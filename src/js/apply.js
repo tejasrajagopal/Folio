@@ -27,8 +27,8 @@
     ring.classList.toggle('noHandles', !F.handles);
     ring.classList.toggle('noLabel', !F.label);
     ring.classList.toggle('noBorder', !F.border);
-    const C = v.Choreography, mStart = C.heroOut*0.9 + C.statementIn + C.read + 0.1;
-    section.style.height = isList(v) ? '' : ((mStart + C.exit + 1) * 100) + 'vh';     // pin long enough for: hero out → read → morph into the grid
+    // pinned until the statement has read in; then the stage scrolls away with the gradient
+    section.style.height = isList(v) ? '' : ((chor(v.Choreography).holdEnd + 1) * 100) + 'vh';
     $('name').textContent = v.Text.name; splitNav();
     $('sub').textContent = v.Text.subtitle;
     $('caption').hidden = !v.Text.showCaption;
@@ -76,7 +76,7 @@
     // statement: one span per word so it can read in with scroll
     const list = isList(v);
     // phones (Figma): every word capitalised (done here: the letters are split, so CSS capitalize would hit each one)
-    const words = v.Text.statement.trim().split(/\s+/).map(w => list ? w.charAt(0).toUpperCase() + w.slice(1) : w);
+    const words = v.Text.statement.trim().split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1));
     // phones: the first sentence sits in the gradient as one span; the rest reads in through the wave
     const firstEnd = list ? words.findIndex(w => /[.!?]$/.test(w)) : -1;
     const wordsHtml = (firstEnd >= 0 ? `<span class="g">${words.slice(0, firstEnd + 1).join(' ')}</span> ` : '') +

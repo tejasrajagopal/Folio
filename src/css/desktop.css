@@ -60,3 +60,12 @@
   .theme-toggle svg{width:20px;height:20px;display:block;transition:transform .3s var(--ease-out-expo)}
   .theme-toggle:active svg{transform:scale(.9) rotate(-15deg)}
   .theme-toggle:hover{color:var(--ink)} .theme-toggle:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
+  /* the statement sits on the gradient: white, no light glow behind it, letters that can blur in one by one.
+     The stage stacks just above the gradient canvas (the orbit has gone by the time the gradient comes up). */
+  html:not(.m-list) .stage{z-index:4}
+  html:not(.m-list) .band-cv{z-index:3}
+  html:not(.m-list) .statement-text{color:#fff}
+  html:not(.m-list) .statement-text::before{content:none}
+  html:not(.m-list) .statement-text .st > span{white-space:nowrap}   /* letters are boxes now: keep each word whole */
+  html:not(.m-list) .statement-text .st i{display:inline-block}
+

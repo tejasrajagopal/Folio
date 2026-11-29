@@ -19,7 +19,7 @@
       // soft on desktop is the bridge from the statement to the work: a band softCover × screen height tall that comes up
       // as the last orbit cards leave and scrolls with the page, with the work starting right under its soft lower edge
       // (softGap: extra space between them, × screen height). Tied directly to the scroll; no easing of its own.
-      softCover:.75, softSpeed:1, softGap:0,
+      softCover:.9, softCentre:.02, softSpeed:1, softGap:0,
       softRise:.16, softRiseScroll:1.6, softRiseIdle:0, softRiseSize:2.2, softRoll:.5,
       ripple:.043, rippleSpeed:.5, rippleScroll:1.5, flowRings:2.8, flowSpeed:.18, flowScroll:1, travelScroll:.5, settle:.6,
       stops:['#F58E3F','#ED583E','#F06F8A','#8D5FB7','#244EE7'],
@@ -173,14 +173,16 @@
         // desktop: it leads the work up the page, its trailing edge just over the work's top edge
         if (isSoft){
           // its stretch: from the end of the orbit's exit; the work is moved down so it arrives just after the band clears
-          const C = V.Choreography, sec = section.offsetTop, secEnd = sec + section.offsetHeight;
-          // it comes up as the last cards leave
-          const g0 = sec + (C.heroOut*0.9 + C.statementIn + C.read + 0.1 + C.exit - 0.3)*vh, speed = Math.max(0.5, B.softSpeed);
+          // it rises (eased, tied to the scroll) as the orbit's last cards leave, settles centred behind the statement while
+          // it reads in, then scrolls away at the page's speed together with the statement; the work follows right under it
+          const CH = chor(V.Choreography), sec = section.offsetTop, secEnd = sec + section.offsetHeight;
           thick = Math.max(0.6, B.softCover)*vh;
-          const wkWant = g0 + vh + thick*(1 - B.softFadeB*0.5) + B.softGap*vh;     // the work starts where the band's colour ends
+          const tc = (vh - thick)/2 + B.softCentre*vh;
+          const g0 = sec + CH.gIn*vh, g1 = sec + CH.arrive*vh, g2 = sec + CH.holdEnd*vh;
+          const wkWant = g2 + tc + thick*(1 - B.softFadeB*0.5) + B.softGap*vh;     // the work starts where the band's colour ends
           const mt = Math.round(wkWant - secEnd) + 'px';
           if (worksEl.style.marginTop !== mt){ worksEl.style.marginTop = mt; requestAnimationFrame(measureSections); }
-          sd = { g0, speed };
+          sd = { g0, g1, g2, tc };
           top = 0;
         }
         else { thick = Math.min(thickW*vw, vh*0.9); top = secs.wkTop - thick*(1 - fadeB*0.6) + vh*0.05; }
@@ -214,9 +216,12 @@
       const P = place();
       // on screen at all? (phones also wait for the hero to come in)
       // the soft band on desktop is pinned to the screen and placed by the scroll: ty is its top edge on screen
-      const ty = P.soft ? vh - (y - P.soft.g0)*P.soft.speed : 0;
+      let ty = 0;
+      if (P.soft){ const S = P.soft;
+        ty = y <= S.g1 ? lerp(vh, S.tc, easeOut(clamp((y - S.g0) / Math.max(1, S.g1 - S.g0))))
+           : y <= S.g2 ? S.tc : S.tc - (y - S.g2); }
       const on = modeNow() !== 7 && (!P.list || centre.classList.contains('in')) &&
-        (P.soft ? ty < vh + 2 && ty + P.thick + P.reach > 0 : P.boxTop < y + vh && P.boxTop + P.boxH > y);
+        (P.soft ? ty < vh - 0.5 && ty + P.thick + P.reach > 0 : P.boxTop < y + vh && P.boxTop + P.boxH > y);
       if (on !== shown){ shown = on; cv.style.visibility = on ? 'visible' : 'hidden'; }
       if (!on){ flP = flT; rpP = rpT; wvP = wvT; vel = 0; lastY = -1; return; }
       // scroll speed, smoothed (0 at rest → 1 at a brisk scroll); only mode 6 reads it

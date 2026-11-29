@@ -44,13 +44,13 @@
     // ---- choreography (in viewport heights of scroll): hero text out → statement in → words read → cards land in the grid
     const C = V.Choreography, cvw = innerWidth, cvh = innerHeight, wy = scrollY, u = wy / cvh;
     const heroAway = clamp(u / C.heroOut);
-    const stIn = clamp((u - C.heroOut*0.9) / C.statementIn);
+    const CH = chor(C);
+    const stIn = clamp((u - CH.stStart) / C.statementIn);
     const listMode0 = isList(V), stTopV = (secs.stTop || 0) - wy;
     // phones: the paragraph reads in from when its top is 85% down the screen until its end is just past the middle
     const readP = listMode0 ? clamp((cvh*0.85 - stTopV) / (cvh*0.3 + (secs.stH || 1)))
-                            : clamp((u - C.heroOut*0.9 - C.statementIn) / C.read);
-    const mStart = C.heroOut*0.9 + C.statementIn + C.read + 0.1;
-    const mph = clamp((u - mStart) / C.exit);                 // orbit leaves while the work rises from below
+                            : clamp((u - CH.readStart) / C.read);
+    const mph = clamp((u - CH.mStart) / C.exit);              // the orbit flies out right after the hero, before the statement
     const exO = easeInOutCubic(mph);
     const dir = S.direction === 'clockwise' ? 1 : -1;
     baseRot = spin + mxS*0.35*par + L.startAngle*Math.PI/180;
@@ -342,7 +342,19 @@
     // ---- statement: words read in with scroll (opacity only); the opening sentence starts already read
     const y = getScrollY(), vh = innerHeight;
     // letters wave in: unread grey → your gradient (orange → red → pink → purple → blue) → ink, one after another
-    if (statementWords.length){
+    if (statementWords.length && !listMode0){
+      // desktop: white letters on the gradient, each one clearing out of a blur as the reading front passes it
+      // (tied to the scroll, so it plays backwards on the way up). Only the few letters mid-reveal carry a filter.
+      const W = V.Wave, n = statementWords.length, win = 9;
+      waveHead += ((readP*(n + win)) - waveHead) * (W.scrub > 0 ? 1 - Math.exp(-dt / W.scrub) : 1);
+      for (let i = 0; i < n; i++){
+        const c = statementWords[i], p = q(clamp((waveHead - i) / win), 0.02);
+        if (c._p === p) continue; c._p = p;
+        const e = easeOutQuad(p);
+        c.style.opacity = p >= 1 ? '' : e.toFixed(2);
+        c.style.filter = p >= 1 || p <= 0 || reduce ? '' : `blur(${((1 - e)*9).toFixed(1)}px)`;
+      }
+    } else if (statementWords.length){
       const W = V.Wave, n = statementWords.length, tNow = now/1000;
       waveHead += (readP*n - waveHead) * (W.scrub > 0 ? 1 - Math.exp(-dt / W.scrub) : 1);
       const dark = isDark(V), inkS = dark ? V.Theme.darkInk : V.Text.ink, bgS = dark ? V.Theme.darkBackground : V.Text.background;
@@ -381,11 +393,11 @@
       put(scrollCueEl, 'opacity', q(k2, 0.01).toFixed(2));
       put(scrollCueEl, 'transform', k2 >= 1 ? 'none' : `translateY(${((1-k2)*20).toFixed(1)}px)`);
     } else {
-    const stOut = clamp(mph*3);
-    put(statementEl, 'opacity', q(stIn * (1 - stOut), 0.005).toFixed(3));
-    const stBlur = (1 - easeOutQuint(stIn)) * C.blur*bK + easeInOutCubic(stOut) * C.blur*bK;
-    put(statementEl, 'filter', (stBlur > 0.05 && !reduce) ? `blur(${stBlur.toFixed(2)}px)` : 'none');
-    statementEl.style.transform = `translate(-50%, calc(-50% + ${((1-easeOutQuint(stIn))*12 - easeInOutCubic(stOut)*16).toFixed(1)}px)) scale(${(1 + easeInOutCubic(stOut)*0.04).toFixed(4)})`;
+    // desktop: the block is simply there once the gradient is (its letters do the revealing); after the hold it leaves
+    // with the stage, which stops being pinned then and scrolls away together with the gradient
+    put(statementEl, 'opacity', stIn > 0 ? '1' : '0');
+    put(statementEl, 'filter', 'none');
+    put(statementEl, 'transform', 'translate(-50%,-50%)');
     }
     // work cells: each one fades and rises in from below as it enters the screen (compositor-only: no filter)
     // ---- dock + edge blur appear once the work is on screen

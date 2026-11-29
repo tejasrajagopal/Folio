@@ -7,6 +7,14 @@
   const easeOut=t=>1-Math.pow(1-t,3);
   const lerp=(a,b,t)=>a+(b-a)*t;
   const TAU=Math.PI*2;
+  // desktop scroll timeline, in screen heights: the hero leaves and the orbit flies out → the gradient rises behind the
+  // centre → the statement reads in, white on the gradient → the gradient (and the statement on it) scrolls away and the
+  // work follows right under its lower edge
+  function chor(C){
+    const mStart = C.heroOut*0.6, gIn = mStart + C.exit*0.7, arrive = gIn + C.bandIn;
+    const stStart = arrive - C.statementIn*0.7, readStart = stStart + C.statementIn*0.4, holdEnd = readStart + C.read + C.hold;
+    return { mStart, gIn, arrive, stStart, readStart, holdEnd };
+  }
   const ASPECT={ "16:9":9/16, "3:2":2/3, "4:3":3/4, "1:1":1, "4:5":5/4 };
 
   const tuneOn = location.hash === "#tune";          // the tuning panel never ships to visitors

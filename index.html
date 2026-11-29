@@ -325,6 +325,15 @@
   .theme-toggle svg{width:20px;height:20px;display:block;transition:transform .3s var(--ease-out-expo)}
   .theme-toggle:active svg{transform:scale(.9) rotate(-15deg)}
   .theme-toggle:hover{color:var(--ink)} .theme-toggle:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
+  /* the statement sits on the gradient: white, no light glow behind it, letters that can blur in one by one.
+     The stage stacks just above the gradient canvas (the orbit has gone by the time the gradient comes up). */
+  html:not(.m-list) .stage{z-index:4}
+  html:not(.m-list) .band-cv{z-index:3}
+  html:not(.m-list) .statement-text{color:#fff}
+  html:not(.m-list) .statement-text::before{content:none}
+  html:not(.m-list) .statement-text .st > span{white-space:nowrap}   /* letters are boxes now: keep each word whole */
+  html:not(.m-list) .statement-text .st i{display:inline-block}
+
   /* ---- phones */
   @media (max-width:700px){
     /* iPhone 16 frames: logo → 47 → [name/sub → 35 → years → 35 → cta] */
@@ -656,6 +665,8 @@
       heroOut:[0.5,0.2,1.5,0.05],
       statementIn:[0.5,0.2,1.5,0.05],
       read:[1.5,0.5,4,0.05],
+      bandIn:[0.8,0.3,2,0.05],      // scroll it takes the gradient to rise into place behind the statement
+      hold:[0.2,0,1,0.05],          // pause once the statement has read in, before the gradient carries it away
       exit:[0.9,0.5,3,0.05],
       flyScale:[2.2,1.5,6,0.1],
       flyStagger:[0.5,0,1.5,0.01],
@@ -736,6 +747,14 @@
   const easeOut=t=>1-Math.pow(1-t,3);
   const lerp=(a,b,t)=>a+(b-a)*t;
   const TAU=Math.PI*2;
+  // desktop scroll timeline, in screen heights: the hero leaves and the orbit flies out → the gradient rises behind the
+  // centre → the statement reads in, white on the gradient → the gradient (and the statement on it) scrolls away and the
+  // work follows right under its lower edge
+  function chor(C){
+    const mStart = C.heroOut*0.6, gIn = mStart + C.exit*0.7, arrive = gIn + C.bandIn;
+    const stStart = arrive - C.statementIn*0.7, readStart = stStart + C.statementIn*0.4, holdEnd = readStart + C.read + C.hold;
+    return { mStart, gIn, arrive, stStart, readStart, holdEnd };
+  }
   const ASPECT={ "16:9":9/16, "3:2":2/3, "4:3":3/4, "1:1":1, "4:5":5/4 };
 
   const tuneOn = location.hash === "#tune";          // the tuning panel never ships to visitors
@@ -1040,8 +1059,8 @@
     ring.classList.toggle('noHandles', !F.handles);
     ring.classList.toggle('noLabel', !F.label);
     ring.classList.toggle('noBorder', !F.border);
-    const C = v.Choreography, mStart = C.heroOut*0.9 + C.statementIn + C.read + 0.1;
-    section.style.height = isList(v) ? '' : ((mStart + C.exit + 1) * 100) + 'vh';     // pin long enough for: hero out → read → morph into the grid
+    // pinned until the statement has read in; then the stage scrolls away with the gradient
+    section.style.height = isList(v) ? '' : ((chor(v.Choreography).holdEnd + 1) * 100) + 'vh';
     $('name').textContent = v.Text.name; splitNav();
     $('sub').textContent = v.Text.subtitle;
     $('caption').hidden = !v.Text.showCaption;
@@ -1089,7 +1108,7 @@
     // statement: one span per word so it can read in with scroll
     const list = isList(v);
     // phones (Figma): every word capitalised (done here: the letters are split, so CSS capitalize would hit each one)
-    const words = v.Text.statement.trim().split(/\s+/).map(w => list ? w.charAt(0).toUpperCase() + w.slice(1) : w);
+    const words = v.Text.statement.trim().split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1));
     // phones: the first sentence sits in the gradient as one span; the rest reads in through the wave
     const firstEnd = list ? words.findIndex(w => /[.!?]$/.test(w)) : -1;
     const wordsHtml = (firstEnd >= 0 ? `<span class="g">${words.slice(0, firstEnd + 1).join(' ')}</span> ` : '') +
@@ -1626,13 +1645,13 @@
     // ---- choreography (in viewport heights of scroll): hero text out → statement in → words read → cards land in the grid
     const C = V.Choreography, cvw = innerWidth, cvh = innerHeight, wy = scrollY, u = wy / cvh;
     const heroAway = clamp(u / C.heroOut);
-    const stIn = clamp((u - C.heroOut*0.9) / C.statementIn);
+    const CH = chor(C);
+    const stIn = clamp((u - CH.stStart) / C.statementIn);
     const listMode0 = isList(V), stTopV = (secs.stTop || 0) - wy;
     // phones: the paragraph reads in from when its top is 85% down the screen until its end is just past the middle
     const readP = listMode0 ? clamp((cvh*0.85 - stTopV) / (cvh*0.3 + (secs.stH || 1)))
-                            : clamp((u - C.heroOut*0.9 - C.statementIn) / C.read);
-    const mStart = C.heroOut*0.9 + C.statementIn + C.read + 0.1;
-    const mph = clamp((u - mStart) / C.exit);                 // orbit leaves while the work rises from below
+                            : clamp((u - CH.readStart) / C.read);
+    const mph = clamp((u - CH.mStart) / C.exit);              // the orbit flies out right after the hero, before the statement
     const exO = easeInOutCubic(mph);
     const dir = S.direction === 'clockwise' ? 1 : -1;
     baseRot = spin + mxS*0.35*par + L.startAngle*Math.PI/180;
@@ -1924,7 +1943,19 @@
     // ---- statement: words read in with scroll (opacity only); the opening sentence starts already read
     const y = getScrollY(), vh = innerHeight;
     // letters wave in: unread grey → your gradient (orange → red → pink → purple → blue) → ink, one after another
-    if (statementWords.length){
+    if (statementWords.length && !listMode0){
+      // desktop: white letters on the gradient, each one clearing out of a blur as the reading front passes it
+      // (tied to the scroll, so it plays backwards on the way up). Only the few letters mid-reveal carry a filter.
+      const W = V.Wave, n = statementWords.length, win = 9;
+      waveHead += ((readP*(n + win)) - waveHead) * (W.scrub > 0 ? 1 - Math.exp(-dt / W.scrub) : 1);
+      for (let i = 0; i < n; i++){
+        const c = statementWords[i], p = q(clamp((waveHead - i) / win), 0.02);
+        if (c._p === p) continue; c._p = p;
+        const e = easeOutQuad(p);
+        c.style.opacity = p >= 1 ? '' : e.toFixed(2);
+        c.style.filter = p >= 1 || p <= 0 || reduce ? '' : `blur(${((1 - e)*9).toFixed(1)}px)`;
+      }
+    } else if (statementWords.length){
       const W = V.Wave, n = statementWords.length, tNow = now/1000;
       waveHead += (readP*n - waveHead) * (W.scrub > 0 ? 1 - Math.exp(-dt / W.scrub) : 1);
       const dark = isDark(V), inkS = dark ? V.Theme.darkInk : V.Text.ink, bgS = dark ? V.Theme.darkBackground : V.Text.background;
@@ -1963,11 +1994,11 @@
       put(scrollCueEl, 'opacity', q(k2, 0.01).toFixed(2));
       put(scrollCueEl, 'transform', k2 >= 1 ? 'none' : `translateY(${((1-k2)*20).toFixed(1)}px)`);
     } else {
-    const stOut = clamp(mph*3);
-    put(statementEl, 'opacity', q(stIn * (1 - stOut), 0.005).toFixed(3));
-    const stBlur = (1 - easeOutQuint(stIn)) * C.blur*bK + easeInOutCubic(stOut) * C.blur*bK;
-    put(statementEl, 'filter', (stBlur > 0.05 && !reduce) ? `blur(${stBlur.toFixed(2)}px)` : 'none');
-    statementEl.style.transform = `translate(-50%, calc(-50% + ${((1-easeOutQuint(stIn))*12 - easeInOutCubic(stOut)*16).toFixed(1)}px)) scale(${(1 + easeInOutCubic(stOut)*0.04).toFixed(4)})`;
+    // desktop: the block is simply there once the gradient is (its letters do the revealing); after the hold it leaves
+    // with the stage, which stops being pinned then and scrolls away together with the gradient
+    put(statementEl, 'opacity', stIn > 0 ? '1' : '0');
+    put(statementEl, 'filter', 'none');
+    put(statementEl, 'transform', 'translate(-50%,-50%)');
     }
     // work cells: each one fades and rises in from below as it enters the screen (compositor-only: no filter)
     // ---- dock + edge blur appear once the work is on screen
@@ -2001,7 +2032,7 @@
       // soft on desktop is the bridge from the statement to the work: a band softCover × screen height tall that comes up
       // as the last orbit cards leave and scrolls with the page, with the work starting right under its soft lower edge
       // (softGap: extra space between them, × screen height). Tied directly to the scroll; no easing of its own.
-      softCover:.75, softSpeed:1, softGap:0,
+      softCover:.9, softCentre:.02, softSpeed:1, softGap:0,
       softRise:.16, softRiseScroll:1.6, softRiseIdle:0, softRiseSize:2.2, softRoll:.5,
       ripple:.043, rippleSpeed:.5, rippleScroll:1.5, flowRings:2.8, flowSpeed:.18, flowScroll:1, travelScroll:.5, settle:.6,
       stops:['#F58E3F','#ED583E','#F06F8A','#8D5FB7','#244EE7'],
@@ -2155,14 +2186,16 @@
         // desktop: it leads the work up the page, its trailing edge just over the work's top edge
         if (isSoft){
           // its stretch: from the end of the orbit's exit; the work is moved down so it arrives just after the band clears
-          const C = V.Choreography, sec = section.offsetTop, secEnd = sec + section.offsetHeight;
-          // it comes up as the last cards leave
-          const g0 = sec + (C.heroOut*0.9 + C.statementIn + C.read + 0.1 + C.exit - 0.3)*vh, speed = Math.max(0.5, B.softSpeed);
+          // it rises (eased, tied to the scroll) as the orbit's last cards leave, settles centred behind the statement while
+          // it reads in, then scrolls away at the page's speed together with the statement; the work follows right under it
+          const CH = chor(V.Choreography), sec = section.offsetTop, secEnd = sec + section.offsetHeight;
           thick = Math.max(0.6, B.softCover)*vh;
-          const wkWant = g0 + vh + thick*(1 - B.softFadeB*0.5) + B.softGap*vh;     // the work starts where the band's colour ends
+          const tc = (vh - thick)/2 + B.softCentre*vh;
+          const g0 = sec + CH.gIn*vh, g1 = sec + CH.arrive*vh, g2 = sec + CH.holdEnd*vh;
+          const wkWant = g2 + tc + thick*(1 - B.softFadeB*0.5) + B.softGap*vh;     // the work starts where the band's colour ends
           const mt = Math.round(wkWant - secEnd) + 'px';
           if (worksEl.style.marginTop !== mt){ worksEl.style.marginTop = mt; requestAnimationFrame(measureSections); }
-          sd = { g0, speed };
+          sd = { g0, g1, g2, tc };
           top = 0;
         }
         else { thick = Math.min(thickW*vw, vh*0.9); top = secs.wkTop - thick*(1 - fadeB*0.6) + vh*0.05; }
@@ -2196,9 +2229,12 @@
       const P = place();
       // on screen at all? (phones also wait for the hero to come in)
       // the soft band on desktop is pinned to the screen and placed by the scroll: ty is its top edge on screen
-      const ty = P.soft ? vh - (y - P.soft.g0)*P.soft.speed : 0;
+      let ty = 0;
+      if (P.soft){ const S = P.soft;
+        ty = y <= S.g1 ? lerp(vh, S.tc, easeOut(clamp((y - S.g0) / Math.max(1, S.g1 - S.g0))))
+           : y <= S.g2 ? S.tc : S.tc - (y - S.g2); }
       const on = modeNow() !== 7 && (!P.list || centre.classList.contains('in')) &&
-        (P.soft ? ty < vh + 2 && ty + P.thick + P.reach > 0 : P.boxTop < y + vh && P.boxTop + P.boxH > y);
+        (P.soft ? ty < vh - 0.5 && ty + P.thick + P.reach > 0 : P.boxTop < y + vh && P.boxTop + P.boxH > y);
       if (on !== shown){ shown = on; cv.style.visibility = on ? 'visible' : 'hidden'; }
       if (!on){ flP = flT; rpP = rpT; wvP = wvT; vel = 0; lastY = -1; return; }
       // scroll speed, smoothed (0 at rest → 1 at a brisk scroll); only mode 6 reads it
@@ -2322,7 +2358,7 @@
       // the stretch it plays over. Desktop: from the moment the statement has been read (the orbit starts to leave) until
       // the work's top edge is a quarter of the way down the screen. Phones: from just after the first screen until the
       // statement is a third of the way down.
-      const y0 = (list ? Math.max(vh*0.06, (secs.ctaBot || 0) - vh*0.8) : (C.heroOut*0.9 + C.statementIn + C.read + 0.1) * vh) + P('sweepStart')*vh;
+      const y0 = (list ? Math.max(vh*0.06, (secs.ctaBot || 0) - vh*0.8) : chor(C).holdEnd * vh) + P('sweepStart')*vh;
       const y1 = Math.max(y0 + vh*0.4, (list ? (secs.stTop || 0) : secs.wkTop) - P('sweepEnd')*vh - (list ? vh*0.05 : 0));
       const p = Math.min(1, Math.max(0, (y - y0) / (y1 - y0)));
       const on = p > 0 && p < 1 && (!list || centre.classList.contains('in'));

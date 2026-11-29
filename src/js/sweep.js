@@ -56,7 +56,7 @@
       // the stretch it plays over. Desktop: from the moment the statement has been read (the orbit starts to leave) until
       // the work's top edge is a quarter of the way down the screen. Phones: from just after the first screen until the
       // statement is a third of the way down.
-      const y0 = (list ? Math.max(vh*0.06, (secs.ctaBot || 0) - vh*0.8) : (C.heroOut*0.9 + C.statementIn + C.read + 0.1) * vh) + P('sweepStart')*vh;
+      const y0 = (list ? Math.max(vh*0.06, (secs.ctaBot || 0) - vh*0.8) : chor(C).holdEnd * vh) + P('sweepStart')*vh;
       const y1 = Math.max(y0 + vh*0.4, (list ? (secs.stTop || 0) : secs.wkTop) - P('sweepEnd')*vh - (list ? vh*0.05 : 0));
       const p = Math.min(1, Math.max(0, (y - y0) / (y1 - y0)));
       const on = p > 0 && p < 1 && (!list || centre.classList.contains('in'));

@@ -124,6 +124,8 @@
       heroOut:[0.5,0.2,1.5,0.05],
       statementIn:[0.5,0.2,1.5,0.05],
       read:[1.5,0.5,4,0.05],
+      bandIn:[0.8,0.3,2,0.05],      // scroll it takes the gradient to rise into place behind the statement
+      hold:[0.2,0,1,0.05],          // pause once the statement has read in, before the gradient carries it away
       exit:[0.9,0.5,3,0.05],
       flyScale:[2.2,1.5,6,0.1],
       flyStagger:[0.5,0,1.5,0.01],
