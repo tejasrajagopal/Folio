@@ -27,7 +27,7 @@
       // strongly it swells and ripples with the writing
       // 11 hill (desktop), in screen heights of scroll: rising and swelling until its core fills the screen, holding, sinking
       // away off the top; band: the width of each ring of colour (screen heights)
-      hillIn:1.3, hillBand:.7,
+      hillR:.95, hillBand:.42, hillOut:.5,     // the ring round the statement: radius and width (screen heights); fade-out length (scroll)
       sphSize:1.12, sphFollow:.32, sphPulse:.7, sphZoom:.85, sphAlive:1,   // zoom: scroll it takes to zoom out (× screen height); alive: breathing/swirl speed
       ripple:.043, rippleSpeed:.5, rippleScroll:1.5, flowRings:2.8, flowSpeed:.18, flowScroll:1, travelScroll:.5, settle:.6,
       stops:['#F58E3F','#ED583E','#F06F8A','#8D5FB7','#244EE7'],
@@ -40,7 +40,7 @@
     precision highp float;
     uniform vec2 uRes, uVP; uniform float uDpr, uTop, uThickPx, uWave, uWaves, uFadeT, uFadeB, uGrain;
     uniform float uMode, uProg, uVel, uCurvePx, uHp, uHPulse, uHPh;
-    uniform vec2 uHead, uMouse; uniform float uHA, uHW, uForm, uPulse, uFade, uSphR, uSphF, uTime, uSq, uZoom;
+    uniform vec2 uHead, uMouse; uniform float uHA, uHW, uHR, uHC, uForm, uPulse, uFade, uSphR, uSphF, uTime, uSq, uZoom;
     uniform float uSoftDip, uSoftLobe, uSoftWash, uSoftGrain, uSoftBlue, uSoftSway, uSoftRise, uSoftRisePh, uSoftRiseSize, uSoftRoll;
     uniform float uPitch, uDot, uDensity, uDotA, uBarW, uBars, uTilt, uRipple, uRipPh, uFlRings, uFlPh, uWvPh;
     uniform vec3 uS0, uS1, uS2, uS3, uS4;
@@ -70,15 +70,15 @@
     void main(){
       vec2 px = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uDpr;      // CSS px inside the canvas
       if (IS(11.0)){
-        // 11 Hill (after the annnimate "gradient reveal"): a soft hill of colour rises from the bottom and spreads; as it
-        // spreads it opens from the inside, so it becomes a widening ring that clears off the screen and leaves the work —
-        // it never fills the screen. Across the ring, from its outer edge in: orange → red → pink → purple → blue, then
+        // 11 Hill (after the annnimate "gradient reveal"): a soft hill of colour rises from the bottom and opens from the
+        // inside into a ring round the middle of the screen; the statement writes in inside it; then the ring fades out with
+        // the text (and moves up with it) before the work appears. It never fills the screen. Across the ring, from its outer edge in: orange → red → pink → purple → blue, then
         // clear. The colours blend smoothly (no flat steps), with no grain; a 1/255 dither keeps the wide gradient from banding.
-        vec2 q = vec2((px.x/uVP.x - 0.5)*uVP.x/uVP.y*0.75, px.y/uVP.y - 1.06);
-        float D = length(q) + (vnoise(q*2.0 + vec2(0.0, uSoftRisePh)) - 0.5)*0.05;
-        float W = uHW, R = mix(-0.05, 1.2 + W*1.7, uHA), sIn = R - D;          // sIn: how far inside the outer edge
+        vec2 q = vec2((px.x/uVP.x - 0.5)*uVP.x/uVP.y*0.75, px.y/uVP.y - uHC);
+        float D = length(q) + (vnoise(q*2.0 + vec2(uTime*0.05, uSoftRisePh)) - 0.5)*0.05;
+        float W = uHW, sIn = uHR - D;                                            // sIn: how far inside the outer edge
         float t = clamp(sIn / W, 0.0, 1.0);
-        float sa = smoothstep(0.0, 0.32*W, sIn) * (1.0 - smoothstep(0.75*W, 1.7*W, sIn)) * (1.0 - smoothstep(0.82, 1.0, uHA));
+        float sa = smoothstep(0.0, 0.32*W, sIn) * (1.0 - smoothstep(0.75*W, 1.7*W, sIn)) * uHA;
         if (sa <= 0.0){ gl_FragColor = vec4(0.0); return; }
         vec3 sc = uS0;
         sc = mix(sc, uS1, smoothstep(0.08, 0.34, t));
@@ -198,7 +198,7 @@
     gl.useProgram(prog);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    const U = {}; ['uHA','uHW','uMouse','uTime','uSq','uZoom','uHead','uForm','uPulse','uFade','uSphR','uSphF','uRes','uVP','uSoftRise','uSoftRisePh','uSoftRiseSize','uSoftRoll','uSoftDip','uSoftLobe','uSoftWash','uSoftGrain','uSoftBlue','uSoftSway','uMode','uProg','uVel','uCurvePx','uHp','uHPulse','uHPh','uDpr','uTop','uThickPx','uWave','uWaves','uFadeT','uFadeB','uGrain','uPitch','uDot','uDensity','uDotA','uBarW','uBars','uTilt','uShapeH','uRipple','uRipPh','uFlRings','uFlPh','uWvPh','uS0','uS1','uS2','uS3','uS4']
+    const U = {}; ['uHA','uHW','uHR','uHC','uMouse','uTime','uSq','uZoom','uHead','uForm','uPulse','uFade','uSphR','uSphF','uRes','uVP','uSoftRise','uSoftRisePh','uSoftRiseSize','uSoftRoll','uSoftDip','uSoftLobe','uSoftWash','uSoftGrain','uSoftBlue','uSoftSway','uMode','uProg','uVel','uCurvePx','uHp','uHPulse','uHPh','uDpr','uTop','uThickPx','uWave','uWaves','uFadeT','uFadeB','uGrain','uPitch','uDot','uDensity','uDotA','uBarW','uBars','uTilt','uShapeH','uRipple','uRipPh','uFlRings','uFlPh','uWvPh','uS0','uS1','uS2','uS3','uS4']
       .forEach(n => U[n] = gl.getUniformLocation(prog, n));
     const rgb = h => { const n = parseInt(h.slice(1), 16); return [(n>>16&255)/255, (n>>8&255)/255, (n&255)/255]; };
     B.stops.forEach((h, i) => gl.uniform3fv(U['uS'+i], rgb(h)));
@@ -251,7 +251,7 @@
           const tc = (vh - thick)/2 + B.softCentre*vh;
           const g0 = sec + CH.gIn*vh, g1 = sec + CH.arrive*vh, g2 = sec + CH.holdEnd*vh;
           // the work starts where the band's colour ends (the sphere: a little later, so its white centre opens first)
-          const wkWant = modeNow() === 11 ? g2 + B.hillIn*vh*0.9
+          const wkWant = modeNow() === 11 ? g2 + vh*0.9
             : g2 + tc + thick*(1 - B.softFadeB*0.5) + B.softGap*vh + (modeNow() === 9 ? B.sphZoom*0.35*vh : 0);
           const mt = Math.round(wkWant - secEnd) + 'px';
           if (worksEl.style.marginTop !== mt){ worksEl.style.marginTop = mt; requestAnimationFrame(measureSections); }
@@ -300,16 +300,16 @@
       const zm = sph ? clamp((y - P.soft.g2) / (B.sphZoom*vh)) : 0;
       if (sph && y > P.soft.g2) ty = P.soft.tc;
       // 11 (desktop): the hill's progress — in (rise + swell), out (sink) — and the work's card-by-card reveal once it has gone
+      // rise: from the gradient's cue to the statement's arrival (g0 → g1); hold while it reads; fade with the text (from g2)
       const hill = P.soft && modeNow() === 11, hy = hill ? (y - P.soft.g2)/vh : 0;
-      const hA = hill ? clamp(hy / B.hillIn) : 0;
+      const hR = hill ? easeInOutCubic(clamp((y - P.soft.g0) / Math.max(1, P.soft.g1 - P.soft.g0))) : 0;
+      const hF = hill ? clamp(hy / B.hillOut) : 0, hA = hR > 0 ? 1 - easeInOutCubic(hF) : 0;
       if (hill !== !!window.FOLIO_HILL){ window.FOLIO_HILL = hill; if (!hill) worksGridEl.classList.remove('wg-hold'); }
-      if (hill){ const hold = hA < 0.6;
+      if (hill){ const hold = hF < 0.8;
         if (worksGridEl._hold !== hold){ worksGridEl._hold = hold; worksGridEl.classList.remove('wg-pre', 'wg-go'); worksGridEl.classList.toggle('wg-hold', hold);
           [...worksGridEl.querySelectorAll('.wcell:not([hidden])')].forEach((c, i) => c.style.setProperty('--d', hold ? '0s' : (i*0.14).toFixed(2) + 's')); } }
       if (hill){ ty = 0; }
-      const zi = hill ? '6' : '';                                        // the hill passes over the text and the work
-      if (cv.style.zIndex !== zi) cv.style.zIndex = zi;
-      const on = modeNow() !== 7 && !(hill && (hA <= 0 || hA >= 1)) && (!P.list || centre.classList.contains('in')) && zm < 1 &&
+      const on = modeNow() !== 7 && !(hill && hA <= 0) && (!P.list || centre.classList.contains('in')) && zm < 1 &&
         (hill ? true : P.soft ? ty < vh - 0.5 && ty + P.thick + P.reach > 0 : P.boxTop < y + vh && P.boxTop + P.boxH > y);
       if (on !== shown){ shown = on; cv.style.visibility = on ? 'visible' : 'hidden'; }
       if (!on){ flP = flT; rpP = rpT; wvP = wvT; vel = 0; lastY = -1; return; }
@@ -328,7 +328,7 @@
         // nothing moved: the canvas keeps its last frame (the reacting styles also wait for the text and the sphere to settle)
         const rs = readState, rsig = rs.p + '|' + rs.drain + '|' + rs.hx + '|' + rs.hy;
         const settling = modeNow() >= 9 && !P.list && (rs.vel > 0.003 || rsig !== lastRs || (hd && Math.abs(hd.x - rs.hx) + Math.abs(hd.y - rs.hy) > 0.5));
-        const alive = modeNow() === 9 && !P.list && !reduce && B.sphAlive > 0;
+        const alive = (modeNow() === 9 && B.sphAlive > 0 || modeNow() === 11) && !P.list && !reduce;
         const quiet = y === lastY && !B.softRiseIdle && !dirtyDraw && !settling;
         if (quiet && (!alive || now - lastDraw < 33)) return;
         lastY = y; lastRs = rsig; dirtyDraw = false;
@@ -349,7 +349,15 @@
       set1('uSphF', md === 9 ? B.sphFollow*(live ? 1 : 0.35) : 0);
       set1('uForm', readState.p); set1('uPulse', reduce ? 0 : Math.min(1, readState.vel*B.sphPulse));
       set1('uFade', md === 10 ? readState.drain : 0);
-      if (md === 11){ set1('uHA', hA); set1('uHW', B.hillBand); }
+      if (md === 11){
+        // the ring: rises from below the screen to the middle while it opens; breathes a touch while the text reads;
+        // spreads a little and moves up with the text as both fade
+        if (!reduce) sphT += dt;
+        const rd = (y - P.soft.g1)/vh, grow = rd > 0 ? Math.min(rd, 2)*0.03 : 0;
+        set1('uHR', lerp(-0.05, B.hillR, hR) + grow + 0.15*easeOut(hF) + (reduce ? 0 : 0.012*Math.sin(sphT*1.2)));
+        set1('uHC', lerp(1.06, 0.5, hR) - Math.max(0, hy));
+        set1('uHA', hA); set1('uHW', B.hillBand); set1('uTime', sphT);
+      }
       if (md === 9){
         if (!reduce) sphT += dt*B.sphAlive;
         const km = 1 - Math.exp(-dt / 0.35); ms.x += (mouse.x - ms.x)*km; ms.y += (mouse.y - ms.y)*km;
