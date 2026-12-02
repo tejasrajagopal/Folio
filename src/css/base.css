@@ -203,8 +203,8 @@
   @media (max-width:800px){ .wg{grid-template-columns:1fr} .wcell:nth-child(odd)::before{display:none} }
   /* dock */
   .dock{position:fixed;left:50%;bottom:77px;z-index:200;display:flex;align-items:stretch;height:60px;background:var(--bg);border:1px solid var(--wframe);
-    transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:opacity .3s var(--ease-out-expo),transform .4s var(--ease-out-expo)}
-  .dock.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+    transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:opacity .15s ease,transform .15s ease}   /* leaving: quick */
+  .dock.show{opacity:1;transform:translate(-50%,0);pointer-events:auto;transition:opacity .2s ease,transform .3s var(--ease-out-expo)}   /* arriving */
   .dock-logo{display:flex;align-items:center;padding:0 40px 0 20px}
   .dock-logo svg{width:60px;height:auto;display:block} .dock-logo path{fill:var(--ink)}
   .dock-tabs{display:flex;align-items:center;gap:30px;padding-right:28px}

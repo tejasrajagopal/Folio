@@ -308,7 +308,7 @@
     } else {
       put(centre, 'opacity', q((1-heroAway)*(1-exAway), 0.005).toFixed(3));
       put(heroCue, '--co', q(1-clamp(heroAway*1.6), 0.005).toFixed(3));
-      put(centre, 'filter', (heroAway > 0.01 && !reduce) ? `blur(${(easeInOutCubic(heroAway)*C.blur*bK).toFixed(2)}px)` : 'none');
+      put(centre, 'filter', 'none');   // fade + lift only: blurring the whole hero (and its running logo loop) repainted every frame
       put(centre, 'pointerEvents', heroAway > 0.5 || exAway > 0.5 ? 'none' : '');
       put(centre, 'transform', `translate(-50%, calc(-50% - ${(easeOutQuad(heroAway)*16).toFixed(1)}px))`);
     }
@@ -355,7 +355,7 @@
         if (c._p === p && c._pc === pc) continue; c._p = p; c._pc = pc;
         const e = easeOutQuad(p);
         c.style.opacity = p >= 1 ? '' : e.toFixed(2);
-        c.style.filter = p >= 1 || p <= 0 || reduce ? '' : `blur(${((1 - e)*9).toFixed(1)}px)`;
+        c.style.filter = p >= 1 || p <= 0 || reduce ? '' : `blur(${((1 - e)*5).toFixed(1)}px)`;
         if (nudge){
           let col;
           if (pc >= 1 || reduce) col = null;

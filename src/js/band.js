@@ -280,9 +280,10 @@
       // card by card
       const hill = P.soft && modeNow() === 11, hy = hill ? (y - P.soft.g2)/vh : 0;
       if (hill !== !!window.FOLIO_HILL){ window.FOLIO_HILL = hill; if (!hill) worksGridEl.classList.remove('wg-hold'); }
-      if (hill){ const hold = hy < 0.3;
+      if (hill){ if (hy >= 0.3) worksGridEl._shown = true;
+        const hold = !worksGridEl._shown;
         if (worksGridEl._hold !== hold){ worksGridEl._hold = hold; worksGridEl.classList.remove('wg-pre', 'wg-go'); worksGridEl.classList.toggle('wg-hold', hold);
-          [...worksGridEl.querySelectorAll('.wcell:not([hidden])')].forEach((c, i) => c.style.setProperty('--d', hold ? '0s' : (i*0.14).toFixed(2) + 's')); } }
+          [...worksGridEl.querySelectorAll('.wcell:not([hidden])')].forEach((c, i) => c.style.setProperty('--d', hold ? '0s' : (i*0.06).toFixed(2) + 's')); } }
       if (hill){ ty = 0; }
       const zi = hill ? '6' : '';                                        // the hill passes over the text and the work
       if (cv.style.zIndex !== zi) cv.style.zIndex = zi;

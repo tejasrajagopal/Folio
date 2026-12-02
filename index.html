@@ -244,8 +244,8 @@
   @media (max-width:800px){ .wg{grid-template-columns:1fr} .wcell:nth-child(odd)::before{display:none} }
   /* dock */
   .dock{position:fixed;left:50%;bottom:77px;z-index:200;display:flex;align-items:stretch;height:60px;background:var(--bg);border:1px solid var(--wframe);
-    transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:opacity .3s var(--ease-out-expo),transform .4s var(--ease-out-expo)}
-  .dock.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+    transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:opacity .15s ease,transform .15s ease}   /* leaving: quick */
+  .dock.show{opacity:1;transform:translate(-50%,0);pointer-events:auto;transition:opacity .2s ease,transform .3s var(--ease-out-expo)}   /* arriving */
   .dock-logo{display:flex;align-items:center;padding:0 40px 0 20px}
   .dock-logo svg{width:60px;height:auto;display:block} .dock-logo path{fill:var(--ink)}
   .dock-tabs{display:flex;align-items:center;gap:30px;padding-right:28px}
@@ -299,7 +299,7 @@
     html:not(.m-list) .wcell:nth-child(even){margin-left:-1px}
     html:not(.m-list) .wcell:nth-child(1){border-top-left-radius:12px} html:not(.m-list) .wcell:nth-child(2){border-top-right-radius:12px}
     html:not(.m-list) .wcell::after,html:not(.m-list) .wcell:nth-child(odd)::before{display:none}
-    html:not(.m-list) .wframe{width:85.46%;border:.5px solid #d6d6d6;transition:outline-color .2s ease;outline:1px dashed transparent;outline-offset:3.5px}
+    html:not(.m-list) .wframe{width:85.46%;border:.5px solid #d6d6d6;transition:outline-color .15s ease;outline:1px dashed transparent;outline-offset:3.5px}
     html:not(.m-list) .wframe i{display:none}
     html:not(.m-list) .wtitle{font-size:16px;color:var(--ink)}
     html:not(.m-list) .wtitle a{text-decoration:none;text-underline-offset:3px}
@@ -372,8 +372,8 @@
   html.st-rg:not(.m-list) .statement-text{color:var(--ink)}
 
   /* style 11: the work appears card by card once the hill of colour has sunk away (JS toggles .wg-hold; --d staggers) */
-  html:not(.m-list) .wg .wcell{transition:opacity .8s ease var(--d,0s),transform 1s cubic-bezier(.22,1,.36,1) var(--d,0s)}
-  html:not(.m-list) .wg-hold .wcell{opacity:0;transform:translateY(36px);transition:opacity .3s ease,transform 0s .3s}
+  html:not(.m-list) .wg .wcell{transition:opacity .5s var(--ease-out-expo) var(--d,0s),transform .6s var(--ease-out-expo) var(--d,0s)}
+  html:not(.m-list) .wg-hold .wcell{opacity:0;transform:translateY(16px);transition:none}
   @media (prefers-reduced-motion: reduce){ html:not(.m-list) .wg-hold .wcell{transform:none} }
   /* ---- phones */
   @media (max-width:700px){
@@ -1962,7 +1962,7 @@
     } else {
       put(centre, 'opacity', q((1-heroAway)*(1-exAway), 0.005).toFixed(3));
       put(heroCue, '--co', q(1-clamp(heroAway*1.6), 0.005).toFixed(3));
-      put(centre, 'filter', (heroAway > 0.01 && !reduce) ? `blur(${(easeInOutCubic(heroAway)*C.blur*bK).toFixed(2)}px)` : 'none');
+      put(centre, 'filter', 'none');   // fade + lift only: blurring the whole hero (and its running logo loop) repainted every frame
       put(centre, 'pointerEvents', heroAway > 0.5 || exAway > 0.5 ? 'none' : '');
       put(centre, 'transform', `translate(-50%, calc(-50% - ${(easeOutQuad(heroAway)*16).toFixed(1)}px))`);
     }
@@ -2009,7 +2009,7 @@
         if (c._p === p && c._pc === pc) continue; c._p = p; c._pc = pc;
         const e = easeOutQuad(p);
         c.style.opacity = p >= 1 ? '' : e.toFixed(2);
-        c.style.filter = p >= 1 || p <= 0 || reduce ? '' : `blur(${((1 - e)*9).toFixed(1)}px)`;
+        c.style.filter = p >= 1 || p <= 0 || reduce ? '' : `blur(${((1 - e)*5).toFixed(1)}px)`;
         if (nudge){
           let col;
           if (pc >= 1 || reduce) col = null;
@@ -2381,9 +2381,10 @@
       // card by card
       const hill = P.soft && modeNow() === 11, hy = hill ? (y - P.soft.g2)/vh : 0;
       if (hill !== !!window.FOLIO_HILL){ window.FOLIO_HILL = hill; if (!hill) worksGridEl.classList.remove('wg-hold'); }
-      if (hill){ const hold = hy < 0.3;
+      if (hill){ if (hy >= 0.3) worksGridEl._shown = true;
+        const hold = !worksGridEl._shown;
         if (worksGridEl._hold !== hold){ worksGridEl._hold = hold; worksGridEl.classList.remove('wg-pre', 'wg-go'); worksGridEl.classList.toggle('wg-hold', hold);
-          [...worksGridEl.querySelectorAll('.wcell:not([hidden])')].forEach((c, i) => c.style.setProperty('--d', hold ? '0s' : (i*0.14).toFixed(2) + 's')); } }
+          [...worksGridEl.querySelectorAll('.wcell:not([hidden])')].forEach((c, i) => c.style.setProperty('--d', hold ? '0s' : (i*0.06).toFixed(2) + 's')); } }
       if (hill){ ty = 0; }
       const zi = hill ? '6' : '';                                        // the hill passes over the text and the work
       if (cv.style.zIndex !== zi) cv.style.zIndex = zi;
