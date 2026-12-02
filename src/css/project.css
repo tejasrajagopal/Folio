@@ -5,11 +5,18 @@
     opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s}
   .pv.open{opacity:1;visibility:visible;transition:opacity .35s ease}
   /* Figma "Desktop – 23": no top bar — the logo heads the info column; the gallery starts at the top edge */
-  .pv-in{display:grid;grid-template-columns:minmax(240px,346px) minmax(0,1fr);column-gap:var(--s-8);padding:var(--s-4) var(--s-4) var(--s-9) var(--s-6);min-height:100%}
+  .pv-in{display:grid;grid-template-columns:minmax(240px,346px) minmax(0,1fr);column-gap:var(--s-8);padding:var(--s-4) var(--s-4) var(--s-4) var(--s-6);min-height:100%}
   .pv-info{position:sticky;top:var(--s-4);align-self:start;height:calc(100vh - 2*var(--s-4));display:flex;flex-direction:column;justify-content:space-between;gap:var(--s-6);padding-bottom:var(--s-5)}
-  .pv-home{display:inline-block;margin:var(--s-1) 0 var(--s-6);color:var(--ink);transition:transform .15s var(--ease-out-quad)}
+  .pv-top{display:flex;align-items:center;justify-content:space-between;gap:var(--s-4);margin:var(--s-1) 0 var(--s-6)}
+  .pv-home{display:inline-block;color:var(--ink);transition:transform .15s var(--ease-out-quad)}
   .pv-home svg{width:90px;height:auto;display:block} .pv-home path{fill:currentColor}
   .pv-home:active{transform:scale(.97)} .pv-home:focus-visible{outline:1px solid var(--ink);outline-offset:4px}
+  /* back: returns to the work where you left it (the same as Esc or the logo) */
+  .pv-back{display:inline-flex;align-items:center;gap:var(--s-2);min-height:44px;padding:0 var(--s-4);background:var(--bg);color:var(--ink);cursor:pointer;
+    border:.5px solid #d9d9d9;border-radius:8px;font-family:"Google Sans Code","Geist Mono",monospace;font-size:14px;letter-spacing:-.02em;text-transform:uppercase;
+    -webkit-user-select:none;user-select:none;transition:transform .15s var(--ease-out-quad),border-color .15s ease}
+  .pv-back:active{transform:scale(.97)} .pv-back:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
+  @media (hover:hover) and (pointer:fine){ .pv-back:hover{border-color:var(--ink)} }
   .pv-title{font-family:"Faculty Glyphic","JejuMyeongjo",serif;font-weight:400;font-size:40px;line-height:108%;letter-spacing:-.03em;text-transform:capitalize;outline:0}
   .pv-desc{margin-top:var(--s-3);max-width:300px;font-family:"Google Sans Flex",system-ui,sans-serif;font-size:16px;line-height:1.1;letter-spacing:-.01em;text-wrap:pretty}
   .pv-tag{display:inline-block;border:.5px solid var(--ink);padding:var(--s-2) var(--s-2);font-family:"Google Sans Code","Geist Mono",monospace;font-size:14px;line-height:1.1;letter-spacing:-.02em;text-transform:uppercase}
@@ -33,7 +40,10 @@
   @media (max-width:700px){
     .pv-in{grid-template-columns:minmax(0,1fr);row-gap:var(--s-6);padding:calc(var(--s-5) + env(safe-area-inset-top,0px)) var(--s-4) calc(110px + env(safe-area-inset-bottom,0px))}
     .pv-info{position:static;height:auto;gap:var(--s-5);padding-bottom:0}
-    .pv-home{margin-bottom:var(--s-5)} .pv-home svg{width:63px}
+    .pv-top{margin-bottom:var(--s-5)} .pv-home svg{width:63px}
+    .pv-back{position:fixed;z-index:5;left:50%;bottom:calc(var(--s-5) + env(safe-area-inset-bottom,0px));transform:translateX(-50%);min-height:46px;padding:0 var(--s-5);
+      border-color:#F58E3F;border-radius:12px;box-shadow:0 4px 2px rgba(0,0,0,.09)}
+    .pv-back:active{transform:translateX(-50%) scale(.97)}
     .pv-title{font-size:32px} .pv-desc{font-size:16px} .pv-disc{font-size:18px} .pv-tag{font-size:14px}
     .pv-g,.pv-row,.pv-col{gap:var(--s-2)} .pv-row{grid-template-columns:minmax(0,1fr)}
     .pv-half,.pv-row.mix .pv-col .pv-half{aspect-ratio:3/2;flex:none}

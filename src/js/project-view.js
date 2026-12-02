@@ -47,7 +47,7 @@
       : r.kind === 'pair' ? `<div class="pv-row">${tile(r.imgs[0], 'pv-half')}${tile(r.imgs[1], 'pv-half')}</div>`
       : `<div class="pv-row"><div class="pv-col">${tile(r.imgs[0], 'pv-half')}${tile(r.imgs[1], 'pv-half')}</div><div class="pv-col">${tile(r.imgs[2], 'pv-half')}${tile(r.imgs[3], 'pv-half')}</div></div>`).join('');
     const mark = (document.querySelector('.dock-logo svg') || {}).outerHTML || '';
-    pvEl.innerHTML = `<div class="pv-in"><div class="pv-info"><div><a class="pv-home" href="#" aria-label="Back to the work">${mark}</a><h2 class="pv-title" id="pvTitle" tabindex="-1">${name}</h2>` +
+    pvEl.innerHTML = `<div class="pv-in"><div class="pv-info"><div><div class="pv-top"><a class="pv-home" href="#" aria-label="Home">${mark}</a><button class="pv-back" type="button"><span aria-hidden="true">←</span> Back</button></div><h2 class="pv-title" id="pvTitle" tabindex="-1">${name}</h2>` +
       (info.description ? `<p class="pv-desc">${info.description}</p>` : '') + `</div><div>` +
       (info.industry ? `<span class="pv-tag">${info.industry}</span>` : '') + (info.disciplines ? `<p class="pv-disc">${info.disciplines}</p>` : '') +
       `</div></div><div class="pv-g">${rows}</div></div>`;
@@ -80,6 +80,6 @@
   addEventListener('hashchange', pvSync);
   $('worksGrid').addEventListener('click', e => { if (e.target.closest('a[href^="#project-"]')) pvCameFromSite = true; });
   addEventListener('keydown', e => { if (e.key === 'Escape' && pvOpen) closeProject(); });
-  $('projectView').addEventListener('click', e => { if (e.target.closest('.pv-home')){ e.preventDefault(); closeProject(); } });
+  $('projectView').addEventListener('click', e => { if (e.target.closest('.pv-home, .pv-back')){ e.preventDefault(); closeProject(); } });
   // the bar's logo, filters and "Works" lead back to the work
   document.querySelectorAll('#dockHome, #dockWorks, [data-filter]').forEach(el => el.addEventListener('click', closeProject, true));
