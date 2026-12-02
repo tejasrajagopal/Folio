@@ -347,6 +347,14 @@
   /* 11 Nudge: no gradient behind the statement; black text, coloured only at the writing front (set per letter by the frame loop) */
   html.st-rg:not(.m-list) .statement-text{color:var(--ink)}
 
+  /* statement → work morph (style 11): the travelling strokes, and the grid holding back its lines, frames, corner marks,
+     pictures and titles until the strokes have landed; then the details fade in */
+  .morph-layer{position:fixed;inset:0;z-index:170;pointer-events:none}
+  .morph-layer b{position:absolute;left:0;top:0;height:1px;display:block;transform-origin:0 50%}
+  .wg-morph .wcell::after,.wg-morph .wcell:nth-child(odd)::before{opacity:0}
+  .wg-morph .wframe{border-color:transparent}
+  .wg .wframe i,.wg .wimg,.wg .wtitle{transition:opacity .7s ease .05s}
+  .wg-morph .wframe i,.wg-morph .wimg,.wg-morph .wtitle{opacity:0;transition:none}
   /* ---- phones */
   @media (max-width:700px){
     /* iPhone 16 frames: logo → 47 → [name/sub → 35 → years → 35 → cta] */
@@ -1993,7 +2001,9 @@
       if (statementWords[0]._cx === undefined){
         const sl = statementEl.offsetLeft - statementEl.offsetWidth/2, stt = statementEl.offsetTop - statementEl.offsetHeight/2;
         const bs = statementEl.offsetWidth + 'px ' + statementEl.offsetHeight + 'px';
+        morphSegs = null; morphSt = stt;
         statementWords.forEach(c => { c._cx = sl + c.offsetLeft + c.offsetWidth/2; c._cy = stt + c.offsetTop + c.offsetHeight/2;
+          c._x0 = sl + c.offsetLeft; c._y0 = stt + c.offsetTop; c._w = c.offsetWidth; c._h = c.offsetHeight;
           c.style.backgroundSize = bs; c.style.backgroundPosition = (-c.offsetLeft) + 'px ' + (-c.offsetTop) + 'px'; });
       }
       const hc = statementWords[Math.max(0, Math.min(n - 1, Math.floor(waveHead - win*0.5)))];
@@ -2048,11 +2058,13 @@
     // desktop: the block is simply there once the gradient is (its letters do the revealing); after the hold it leaves
     // with the stage, which stops being pinned then and scrolls away together with the gradient
     // (Ink: the gradient text fades out as it leaves, so the work arrives on white)
-    // 11 Nudge (desktop): black text, no background; the gradient only rides the writing front (above)
+    // 11 Nudge (desktop): black text, no background; the gradient only rides the writing front (above); then the text
+    // morphs into the work's frames and lines (morph.js)
     const rgOn = bandMode() === 11 && !listMode0;
     if (document.documentElement._rg !== rgOn){ document.documentElement._rg = rgOn; document.documentElement.classList.toggle('st-rg', rgOn); }
+    morphFrame(rgOn);
     // (Sphere: the text fades as the sphere zooms out and opens to white)
-    const inkOut = bandMode() === 10 ? clamp((u - CH.holdEnd) / 0.45) : (bandMode() === 9 || bandMode() === 11) ? clamp((u - CH.holdEnd) / 0.4) : 0;
+    const inkOut = bandMode() === 10 ? clamp((u - CH.holdEnd) / 0.45) : bandMode() === 9 ? clamp((u - CH.holdEnd) / 0.4) : 0;
     put(statementEl, 'opacity', stIn > 0 ? q(1 - easeInOutCubic(inkOut), 0.01).toFixed(2) : '0');
     put(statementEl, 'filter', 'none');
     put(statementEl, 'transform', 'translate(-50%,-50%)');
@@ -2415,6 +2427,7 @@
     let seen = false; try { seen = sessionStorage.getItem('gridBuilt') === '1'; } catch(e){}
     let t = 0;
     function play(){
+      if (window.FOLIO_MORPH){ wg.classList.remove('wg-pre', 'wg-go'); return; }   // the statement morph draws the grid instead
       clearTimeout(t);
       wg.classList.remove('wg-go'); wg.classList.add('wg-pre');
       const cells = [...wg.querySelectorAll('.wcell:not([hidden])')];
@@ -2435,6 +2448,76 @@
     const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)){ io.disconnect(); play(); } }, { rootMargin: '0px 0px -30% 0px' });
     io.observe(wg);
   })();
+  // ---- statement → work morph (desktop, style 11). As the work scrolls up, each line of the statement breaks into short
+  // strokes; the letters fade off them and the strokes travel and stretch into the work's real frame edges, column dividers
+  // and row rules (measured live, so they land exactly where the grid is). When they arrive, the real grid takes over and the
+  // corner marks, pictures and titles fade in. Tied to the scroll, so it runs backwards on the way up.
+  let morphSegs = null, morphSt = 0, morphOn = false, morphLayer = null, morphCols = null;
+  function morphFrame(active){
+    const wg = document.getElementById('worksGrid');
+    if (!active || reduce){
+      if (morphOn){ morphOn = false; window.FOLIO_MORPH = false; wg.classList.remove('wg-morph'); if (morphLayer) morphLayer.hidden = true;
+        statementWords.forEach(c => { if (c._mo){ c._mo = 0; c.style.opacity = ''; c.style.filter = ''; } }); }
+      return;
+    }
+    if (!morphOn){ morphOn = true; window.FOLIO_MORPH = true; wg.classList.remove('wg-pre', 'wg-go'); }
+    if (!statementWords.length || statementWords[0]._x0 === undefined) return;
+    const vh = innerHeight, wt = worksEl.getBoundingClientRect().top, bar = 64;
+    const m = clamp((vh*0.98 - wt) / (vh*0.98 - bar));                 // 0 as the work enters from below → 1 as it reaches the bar
+    // targets: every frame's four edges, each cell's bottom rule, and the dividers on the left-column cells
+    const cells = [...wg.querySelectorAll('.wcell:not([hidden])')];
+    if (!morphSegs || morphSegs.cells !== cells.length){
+      const tN = cells.length*5 + Math.ceil(cells.length/2);
+      // sources: the statement's lines (letters grouped by row), each cut into strokes so there's one per target
+      const rows = [];
+      statementWords.forEach((c, i) => { const r = rows.find(r => Math.abs(r.y - c._y0) < 4); if (r) r.idx.push(i); else rows.push({ y: c._y0, idx: [i] }); });
+      rows.sort((a, b) => a.y - b.y);
+      const per = rows.map((r, k) => Math.floor(tN/rows.length) + (k < tN % rows.length ? 1 : 0)), segs = [];
+      rows.forEach((r, k) => { const n = r.idx.length;
+        for (let s = 0; s < per[k]; s++){ const ids = r.idx.slice(Math.floor(s*n/per[k]), Math.floor((s + 1)*n/per[k])); if (!ids.length) continue;
+          const a = statementWords[ids[0]], b = statementWords[ids[ids.length - 1]];
+          segs.push({ ids, x: a._x0, y: a._y0 + a._h*0.8, w: b._x0 + b._w - a._x0 }); } });
+      morphSegs = { cells: cells.length, segs };
+      if (!morphLayer){ morphLayer = document.createElement('div'); morphLayer.className = 'morph-layer'; morphLayer.setAttribute('aria-hidden', 'true'); document.body.appendChild(morphLayer); }
+      morphLayer.innerHTML = segs.map(() => '<b></b>').join('');
+    }
+    // colours: ink → the frame grey or the grid-line grey (the line colour is translucent ink, so it's mixed from bg + ink)
+    const th = document.documentElement.dataset.theme;
+    if (!morphCols || morphCols.th !== th){
+      const cs = getComputedStyle(document.documentElement), ink = hex(cs.getPropertyValue('--ink').trim()), bg = hex(cs.getPropertyValue('--bg').trim());
+      morphCols = { th, ink, frame: hex(cs.getPropertyValue('--wframe').trim()), line: mixInto([0,0,0], bg, ink, th === 'dark' ? 0.14 : 0.16) };
+    }
+    const T = [];
+    cells.forEach((c, i) => {
+      const r = c.getBoundingClientRect(), f = c.querySelector('.wframe').getBoundingClientRect();
+      T.push([f.left, f.top, f.width, 1, 0], [f.left, f.top, 1, f.height, 0], [f.right - 1, f.top, 1, f.height, 0], [f.left, f.bottom - 1, f.width, 1, 0]);
+      if (i % 2 === 0) T.push([r.right - 0.5, r.top, 1, r.height, 1]);
+      T.push([r.left, r.bottom - 1, r.width, 1, 1]);
+    });
+    T.sort((a, b) => (a[1] - b[1]) || (a[0] - b[0]));                     // reading order, like the strokes
+    const segs = morphSegs.segs, shift = statementEl.getBoundingClientRect().top - morphSt, n = segs.length;
+    const done = m >= 0.999;
+    if (wg._morph !== !done){ wg._morph = !done; wg.classList.toggle('wg-morph', !done); }
+    morphLayer.hidden = m <= 0 || done;
+    const bs = morphLayer.children, col = [0,0,0];
+    for (let k = 0; k < n; k++){
+      const s = segs[k], t = T[Math.min(k, T.length - 1)], st = 0.5/n;
+      const p = easeInOutCubic(clamp((m - k*st) / (1 - (n - 1)*st)));     // each stroke leaves a beat after the one before
+      // its letters fade and soften off the stroke in the first part of its journey
+      const lo = clamp(p*2.6);
+      for (const id of s.ids){ const c = statementWords[id]; const mo = q(lo, 0.02);
+        if (c._mo !== mo){ c._mo = mo; c.style.opacity = mo ? (1 - mo).toFixed(2) : ''; c.style.filter = mo && mo < 1 ? `blur(${(mo*5).toFixed(1)}px)` : ''; } }
+      if (morphLayer.hidden) continue;
+      // a stroke is a 1px line between two ends: from under its words to its edge of the grid (so a horizontal stroke
+      // swings upright to become a vertical edge, like a drafting line, rather than swelling into a block)
+      const vert = t[3] > t[2], tx2 = vert ? t[0] : t[0] + t[2], ty2 = vert ? t[1] + t[3] : t[1];
+      const x1 = lerp(s.x, t[0], p), y1 = lerp(s.y + shift, t[1], p), x2 = lerp(s.x + s.w, tx2, p), y2 = lerp(s.y + shift, ty2, p);
+      const len = Math.hypot(x2 - x1, y2 - y1), ang = Math.atan2(y2 - y1, x2 - x1);
+      mixInto(col, morphCols.ink, t[4] ? morphCols.line : morphCols.frame, clamp(p*1.4));
+      const b = bs[k];
+      b.style.cssText = `width:${Math.max(1, len).toFixed(1)}px;transform:translate(${x1.toFixed(1)}px,${y1.toFixed(1)}px) rotate(${ang.toFixed(4)}rad);opacity:${clamp(p*6).toFixed(2)};background:rgb(${col[0]|0},${col[1]|0},${col[2]|0})`;
+    }
+  }
   // ---- sweep (band mode 7): the gradient as light rising through the screen, after the reference the owner shared.
   // A soft glow comes up from the bottom with a gently domed front (higher in the middle): the deepest colour leads, the
   // warm bright one follows, and behind it the page's own light floods up, pushing the colour off the top; the top
