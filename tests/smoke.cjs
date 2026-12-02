@@ -51,7 +51,7 @@ async function run(browser, base, name, opts){
     check(name, 'band sits below "Get in touch"', g.afterLink >= 0 && g.h > 100, JSON.stringify(g));
     check(name, 'band ends above the statement', g.beforeStatement >= 0, JSON.stringify(g));
     await to(Math.round(wk * 0.3));
-    check(name, 'band is drawn while on screen', (await band()).vis);
+    check(name, 'no gradient is drawn (the site has none)', !(await band()).vis);
   } else {
     check(name, 'band is hidden at the top of the page', !(await band()).vis);
     await to(Math.round(wk - 500));
