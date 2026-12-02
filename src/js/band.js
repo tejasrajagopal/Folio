@@ -228,7 +228,7 @@
           const tc = (vh - thick)/2 + B.softCentre*vh;
           const g0 = sec + CH.gIn*vh, g1 = sec + CH.arrive*vh, g2 = sec + CH.holdEnd*vh;
           // the work starts where the band's colour ends (the sphere: a little later, so its white centre opens first)
-          const wkWant = modeNow() === 11 ? g2 + vh*0.55
+          const wkWant = modeNow() === 11 ? g2 + vh*0.82   // the work follows the statement up with a clear gap
             : g2 + tc + thick*(1 - B.softFadeB*0.5) + B.softGap*vh + (modeNow() === 9 ? B.sphZoom*0.35*vh : 0);
           const mt = Math.round(wkWant - secEnd) + 'px';
           if (worksEl.style.marginTop !== mt){ worksEl.style.marginTop = mt; requestAnimationFrame(measureSections); }

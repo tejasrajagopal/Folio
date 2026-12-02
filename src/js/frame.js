@@ -429,7 +429,7 @@
     const rgOn = bandMode() === 11 && !listMode0;
     if (document.documentElement._rg !== rgOn){ document.documentElement._rg = rgOn; document.documentElement.classList.toggle('st-rg', rgOn); }
     // (Sphere: the text fades as the sphere zooms out and opens to white)
-    const inkOut = bandMode() === 10 ? clamp((u - CH.holdEnd) / 0.45) : (bandMode() === 9 || bandMode() === 11) ? clamp((u - CH.holdEnd) / 0.4) : 0;
+    const inkOut = bandMode() === 10 ? clamp((u - CH.holdEnd) / 0.45) : bandMode() === 9 ? clamp((u - CH.holdEnd) / 0.4) : 0;   // 11: once read, it simply scrolls up with the page
     put(statementEl, 'opacity', stIn > 0 ? q(1 - easeInOutCubic(inkOut), 0.01).toFixed(2) : '0');
     put(statementEl, 'filter', 'none');
     put(statementEl, 'transform', 'translate(-50%,-50%)');
