@@ -11,7 +11,7 @@
   // centre → the statement reads in, white on the gradient → the gradient (and the statement on it) scrolls away and the
   // work follows right under its lower edge
   function chor(C){
-    const mStart = C.heroOut*0.6, gIn = mStart + C.exit*0.7, arrive = gIn + C.bandIn;
+    const mStart = C.heroOut*0.6, gIn = mStart + C.exit*0.55, arrive = gIn + C.bandIn;   // the statement starts as the last cards leave (no empty screen between)
     const stStart = arrive - C.statementIn*0.7, readStart = stStart + C.statementIn*0.4, holdEnd = readStart + C.read + C.hold;
     return { mStart, gIn, arrive, stStart, readStart, holdEnd };
   }
