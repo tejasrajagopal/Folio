@@ -68,4 +68,9 @@
   html:not(.m-list) .statement-text::before{content:none}
   html:not(.m-list) .statement-text .st > span{white-space:nowrap}   /* letters are boxes now: keep each word whole */
   html:not(.m-list) .statement-text .st i{display:inline-block}
+  /* Ink style: each letter shows the statement's gradient, under a white veil (--w) that lifts as the colour drains from the
+     band into the text */
+  html.st-ink:not(.m-list) .statement-text{--w:1}
+  html.st-ink:not(.m-list) .statement-text .st i{color:transparent;-webkit-text-fill-color:transparent;-webkit-background-clip:text;background-clip:text;
+    background-image:linear-gradient(rgba(255,255,255,var(--w)),rgba(255,255,255,var(--w))),linear-gradient(172deg,#F58E3F 0%,#ED583E 30%,#F06F8A 52%,#8D5FB7 72%,#244EE7 100%)}
 

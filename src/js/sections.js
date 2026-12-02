@@ -1,5 +1,8 @@
   // ---- sections
   let txtClear = null, waveHead = 0, statementWords = [], secs = { wkTop:0 }, workCells = [];
+  // desktop statement → gradient link: reading progress (0–1), the reading front's position on screen with the stage
+  // pinned (px), its speed (0 at rest → 1 at a brisk scroll) and, for the Ink style, how far the colour has drained into the text
+  const readState = { p:0, hx:0, hy:0, vel:0, drain:0 };
   function measureSections(){
     const wk = document.getElementById('works'), sy0 = scrollY;
     secs = { wkTop: wk.offsetTop };
@@ -9,6 +12,7 @@
       secs.scTop = sc.getBoundingClientRect().top + sy0; sc.style.transform = t2;
       const ct = document.getElementById('cta'), cr = ct.getBoundingClientRect(), cm = new DOMMatrix(getComputedStyle(ct).transform);
       secs.ctaBot = cr.bottom - cm.m42 + sy0; }
+    statementWords.forEach(c => { c._cx = undefined; });          // re-measured by the frame loop
     workCells = [...document.querySelectorAll('.wcell')].filter(c => !c.hidden);
     const saved = workCells.map(cell => cell.style.transform);
     workCells.forEach(cell => { cell.style.transform = 'none'; });

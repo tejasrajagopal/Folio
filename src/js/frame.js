@@ -354,6 +354,24 @@
         c.style.opacity = p >= 1 ? '' : e.toFixed(2);
         c.style.filter = p >= 1 || p <= 0 || reduce ? '' : `blur(${((1 - e)*9).toFixed(1)}px)`;
       }
+      // tell the gradient where the writing is: each letter's centre (stage pinned) is measured once per layout, and each
+      // letter gets the statement-wide gradient behind it (used by the Ink style, where the letters take the colour)
+      if (statementWords[0]._cx === undefined){
+        const sl = statementEl.offsetLeft - statementEl.offsetWidth/2, stt = statementEl.offsetTop - statementEl.offsetHeight/2;
+        const bs = statementEl.offsetWidth + 'px ' + statementEl.offsetHeight + 'px';
+        statementWords.forEach(c => { c._cx = sl + c.offsetLeft + c.offsetWidth/2; c._cy = stt + c.offsetTop + c.offsetHeight/2;
+          c.style.backgroundSize = bs; c.style.backgroundPosition = (-c.offsetLeft) + 'px ' + (-c.offsetTop) + 'px'; });
+      }
+      const hc = statementWords[Math.max(0, Math.min(n - 1, Math.floor(waveHead - win*0.5)))];
+      readState.hx = hc._cx; readState.hy = hc._cy; readState.p = readP;
+      const hv = dt > 0 ? Math.abs(waveHead - (readState._h ?? waveHead)) / dt / 40 : 0; readState._h = waveHead;
+      readState.vel += (Math.min(1, hv) - readState.vel) * (1 - Math.exp(-dt / (hv > readState.vel ? 0.1 : 0.5)));
+      if (readState.vel < 0.002) readState.vel = 0;
+      // Ink: the colour drains from the band into the letters over the second half of the reading and the pause
+      const ink = bandMode() === 10;
+      if (document.documentElement._ink !== ink){ document.documentElement._ink = ink; document.documentElement.classList.toggle('st-ink', ink); }
+      readState.drain = ink ? easeInOutCubic(clamp((u - (CH.readStart + C.read*0.55)) / (C.read*0.45 + C.hold))) : 0;
+      if (ink) put(statementEl, '--w', (1 - readState.drain).toFixed(3));
     } else if (statementWords.length){
       const W = V.Wave, n = statementWords.length, tNow = now/1000;
       waveHead += (readP*n - waveHead) * (W.scrub > 0 ? 1 - Math.exp(-dt / W.scrub) : 1);
@@ -395,7 +413,9 @@
     } else {
     // desktop: the block is simply there once the gradient is (its letters do the revealing); after the hold it leaves
     // with the stage, which stops being pinned then and scrolls away together with the gradient
-    put(statementEl, 'opacity', stIn > 0 ? '1' : '0');
+    // (Ink: the gradient text fades out as it leaves, so the work arrives on white)
+    const inkOut = bandMode() === 10 ? clamp((u - CH.holdEnd) / 0.45) : 0;
+    put(statementEl, 'opacity', stIn > 0 ? q(1 - easeInOutCubic(inkOut), 0.01).toFixed(2) : '0');
     put(statementEl, 'filter', 'none');
     put(statementEl, 'transform', 'translate(-50%,-50%)');
     }

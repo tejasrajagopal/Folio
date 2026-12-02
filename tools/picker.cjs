@@ -9,6 +9,8 @@ const MODES = [
   ['Stretch', 'Thin and pale at rest; it swells and brightens with the speed of your scroll.'],
   ['Sweep', 'Light rising through the screen: a soft domed glow comes up from the bottom, fills the screen with colour, then the page floods up behind it and the colour leaves off the top. No black, no texture.'],
   ['Soft', 'Matched to your screen recording: a soft blurred band with film grain. Orange on top (lifting at the sides), red-pink, purple, and two blue-purple pools along the bottom.'],
+  ['Sphere', 'Desktop: a glowing sphere of your colours behind the statement. Its warm core follows the letter being written, it swells and ripples as words appear, turns slowly as you read, then rises away with the text and the work follows.'],
+  ['Ink', 'Desktop: the text forms out of the gradient. Letters write in white on the band, then the colour drains out of the background into the letters, leaving gradient text on white; it then fades out as the work comes up.'],
 ];
 // [key, label, min, max, step, default] — defaults mirror src/js/band.js
 const GROUPS = [
@@ -31,15 +33,18 @@ const GROUPS = [
     ['fadeTop', 'Top dissolve', 0.05, 0.6, 0.01, 0.32],
     ['fadeBottom', 'Bottom dissolve', 0.05, 0.6, 0.01, 0.34],
   ]],
-  ['Soft (style 8)', [
+  ['Soft, Sphere, Ink (styles 8–10)', [
     ['softRise', 'Rising plumes', 0, 0.5, 0.01, 0.16],
     ['softRiseScroll', 'Rise from scroll', 0, 5, 0.05, 1.6],
     ['softRiseIdle', 'Rise on its own', 0, 0.4, 0.01, 0],
     ['softRiseSize', 'Plume size', 0.8, 6, 0.1, 2.2],
     ['softRoll', 'Top edge roll', 0, 2, 0.05, 0.5],
+    ['sphSize', 'Sphere size', 0.4, 1.6, 0.01, 1.12],
+    ['sphFollow', 'Sphere follows text', 0, 0.8, 0.01, 0.32],
+    ['sphPulse', 'Sphere reacts', 0, 1.5, 0.01, 0.7],
     ['softSpeed', 'Speed vs page', 0.5, 2, 0.05, 1],
     ['softGap', 'Gap to work', -0.3, 0.5, 0.01, 0],
-    ['softCover', 'Height (desktop)', 0.3, 1.5, 0.01, 0.75],
+    ['softCover', 'Height (desktop)', 0.3, 1.5, 0.01, 0.9],
     ['softThick', 'Thickness (phone)', 0.2, 1, 0.01, 0.68],
     ['softDip', 'Top sag', 0, 0.2, 0.005, 0.09],
     ['softLobe', 'Bottom pools', 0, 0.15, 0.005, 0.07],
@@ -128,7 +133,7 @@ const UI = `
   const sync = () => el.querySelectorAll('[data-k]').forEach(i => { const v = F.p[i.dataset.k] ?? D[i.dataset.k]; i.value = v; document.getElementById('bpo-' + i.dataset.k).textContent = fmt(v, +i.step); });
   el.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => setMode(+b.dataset.m)));
   el.querySelectorAll('[data-k]').forEach(i => i.addEventListener('input', () => { F.p[i.dataset.k] = +i.value; F.rev++; save(); document.getElementById('bpo-' + i.dataset.k).textContent = fmt(+i.value, +i.step); }));
-  addEventListener('keydown', e => { const n = +e.key; if (n >= 1 && n <= M.length && !e.metaKey && !e.ctrlKey && e.target.tagName !== 'INPUT') setMode(n); });
+  addEventListener('keydown', e => { const n = +e.key; if (n >= 1 && n <= 9 && !e.metaKey && !e.ctrlKey && e.target.tagName !== 'INPUT') setMode(n); });
   document.getElementById('bph').addEventListener('click', () => el.classList.toggle('min'));
   document.getElementById('bpw').addEventListener('click', () => { const w = document.getElementById('works');
     scrollTo({ top: w.offsetTop, behavior: 'instant' }); setTimeout(() => window.FOLIO_GRID_REPLAY && window.FOLIO_GRID_REPLAY(), 250); });

@@ -3,6 +3,8 @@
   // every device, including phones' native scrolling, with nothing to catch up. It's only as tall as the band, draws only
   // the rows on screen, and redraws at most 30 times a second for the colour flow; off screen it does nothing.
   const BAND_DEFAULT_MODE = 8;   // 8 Soft. (7 is the sweep, drawn by sweep.js instead of this canvas)
+  // 9 Sphere and 10 Ink are desktop variations of Soft that react to the statement; phones draw them as Soft
+  const bandMode = () => (window.FOLIO_BAND && window.FOLIO_BAND.mode) || BAND_DEFAULT_MODE;
   (() => {
     const cv = document.getElementById('bandCv');
     const gl = cv && cv.getContext('webgl', { antialias:false, premultipliedAlpha:true, alpha:true, preserveDrawingBuffer:false });
@@ -21,6 +23,9 @@
       // (softGap: extra space between them, × screen height). Tied directly to the scroll; no easing of its own.
       softCover:.9, softCentre:.02, softSpeed:1, softGap:0,
       softRise:.16, softRiseScroll:1.6, softRiseIdle:0, softRiseSize:2.2, softRoll:.5,
+      // 9 sphere: diameter as a share of the band height; how far its warm core leans toward the letter being written; how
+      // strongly it swells and ripples with the writing
+      sphSize:1.12, sphFollow:.32, sphPulse:.7,
       ripple:.043, rippleSpeed:.5, rippleScroll:1.5, flowRings:2.8, flowSpeed:.18, flowScroll:1, travelScroll:.5, settle:.6,
       stops:['#F58E3F','#ED583E','#F06F8A','#8D5FB7','#244EE7'],
       // how it moves. 1 Flow: colour layers drift through the band (the original). 2 Rise: bars grow up from the middle outward
@@ -32,6 +37,7 @@
     precision highp float;
     uniform vec2 uRes, uVP; uniform float uDpr, uTop, uThickPx, uWave, uWaves, uFadeT, uFadeB, uGrain;
     uniform float uMode, uProg, uVel, uCurvePx, uHp, uHPulse, uHPh;
+    uniform vec2 uHead; uniform float uForm, uPulse, uFade, uSphR, uSphF;
     uniform float uSoftDip, uSoftLobe, uSoftWash, uSoftGrain, uSoftBlue, uSoftSway, uSoftRise, uSoftRisePh, uSoftRiseSize, uSoftRoll;
     uniform float uPitch, uDot, uDensity, uDotA, uBarW, uBars, uTilt, uRipple, uRipPh, uFlRings, uFlPh, uWvPh;
     uniform vec3 uS0, uS1, uS2, uS3, uS4;
@@ -60,7 +66,33 @@
     }
     void main(){
       vec2 px = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uDpr;      // CSS px inside the canvas
-      if (IS(8.0)){
+      if (IS(9.0)){
+        // 9 Sphere: a soft glowing ball, centred behind the statement. Its warm core leans toward the letter being written,
+        // it swells and sends a faint ring outward while words appear, and its colours turn slowly as the text reads in.
+        vec2 c = vec2(uVP.x*0.5, uTop + uThickPx*0.5);
+        float R = uThickPx*0.5*uSphR*(0.9 + 0.1*uForm + 0.07*uPulse);
+        vec2 core = c + (uHead - c)*uSphF;
+        vec2 dq = (px - c)/R; float d = length(dq), ang = atan(dq.y, dq.x);
+        // rising plumes push the colours around inside it, as in Soft
+        float n = vnoise(vec2(dq.x*uSoftRiseSize*0.8, dq.y*uSoftRiseSize*0.8 + uSoftRisePh))
+                + 0.5*vnoise(vec2(dq.x*1.7 + 3.1, dq.y*1.7 + uSoftRisePh*1.6));
+        float dc = length(px - core)/R + uSoftRise*0.7*(n/1.5 - 0.5) + 0.06*sin(ang*2.0 + uForm*3.1 + uWvPh*4.0);
+        float sa = 1.0 - smoothstep(0.42, 1.0, d + 0.08*(n/1.5 - 0.5));
+        if (sa <= 0.0){ gl_FragColor = vec4(0.0); return; }
+        vec3 bl = mix(uS3, uS4, uSoftBlue), sc;
+        float t = clamp(dc, 0.0, 1.2);
+        if (t < 0.22) sc = uS0;
+        else if (t < 0.42) sc = mix(uS0, uS1, (t-0.22)/0.20);
+        else if (t < 0.58) sc = mix(uS1, uS2, (t-0.42)/0.16);
+        else if (t < 0.76) sc = mix(uS2, uS3, (t-0.58)/0.18);
+        else sc = mix(uS3, bl, clamp((t-0.76)/0.3, 0.0, 1.0));
+        // the writing ring: a faint bright ring travelling out from the core while letters appear
+        float ring = exp(-pow((dc - fract(uFlPh*0.6))*7.0, 2.0)) * uPulse;
+        sc = mix(sc, vec3(1.0), uSoftWash + 0.22*ring);
+        sc += (hash(gl_FragCoord.xy) - 0.5) * uSoftGrain;
+        gl_FragColor = vec4(clamp(sc, 0.0, 1.0)*sa, sa); return;
+      }
+      if (IS(8.0) || IS(10.0)){
         // 8 Soft: the top edge lifts at the sides and sags in the middle; the bottom edge hangs in two pools
         float uu = px.x / uVP.x - 0.5;
         float bt = uSoftDip*uVP.x*cos(6.2831853*(uu - uWvPh*uSoftRoll));      // the top edge rolls sideways as you scroll
@@ -85,6 +117,7 @@
         sa *= mix(1.0, 0.5, (1.0 - clamp(abs(uu)*2.0, 0.0, 1.0)) * (1.0 - smoothstep(0.16, 0.46, sv)));
         sc = mix(sc, vec3(1.0), uSoftWash);
         sc += (hash(gl_FragCoord.xy) - 0.5) * uSoftGrain;                 // film grain: lighter and darker specks
+        sa *= 1.0 - uFade;                                                 // 10 Ink: the colour drains into the text
         gl_FragColor = vec4(clamp(sc, 0.0, 1.0)*sa, sa); return;
       }
       float u, bend = bendAt(px.x, u), au = clamp(abs(u)*2.0, 0.0, 1.0);
@@ -129,7 +162,7 @@
     gl.useProgram(prog);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    const U = {}; ['uRes','uVP','uSoftRise','uSoftRisePh','uSoftRiseSize','uSoftRoll','uSoftDip','uSoftLobe','uSoftWash','uSoftGrain','uSoftBlue','uSoftSway','uMode','uProg','uVel','uCurvePx','uHp','uHPulse','uHPh','uDpr','uTop','uThickPx','uWave','uWaves','uFadeT','uFadeB','uGrain','uPitch','uDot','uDensity','uDotA','uBarW','uBars','uTilt','uShapeH','uRipple','uRipPh','uFlRings','uFlPh','uWvPh','uS0','uS1','uS2','uS3','uS4']
+    const U = {}; ['uHead','uForm','uPulse','uFade','uSphR','uSphF','uRes','uVP','uSoftRise','uSoftRisePh','uSoftRiseSize','uSoftRoll','uSoftDip','uSoftLobe','uSoftWash','uSoftGrain','uSoftBlue','uSoftSway','uMode','uProg','uVel','uCurvePx','uHp','uHPulse','uHPh','uDpr','uTop','uThickPx','uWave','uWaves','uFadeT','uFadeB','uGrain','uPitch','uDot','uDensity','uDotA','uBarW','uBars','uTilt','uShapeH','uRipple','uRipPh','uFlRings','uFlPh','uWvPh','uS0','uS1','uS2','uS3','uS4']
       .forEach(n => U[n] = gl.getUniformLocation(prog, n));
     const rgb = h => { const n = parseInt(h.slice(1), 16); return [(n>>16&255)/255, (n>>8&255)/255, (n&255)/255]; };
     B.stops.forEach((h, i) => gl.uniform3fv(U['uS'+i], rgb(h)));
@@ -141,6 +174,7 @@
       set1('uTilt', B.tilt); set1('uBars', B.barsOn ? 1 : 0); set1('uRipple', B.ripple); set1('uFlRings', B.flowRings);
       set1('uHp', Math.max(3, B.halfPitch)); set1('uHPulse', B.halfPulse);
       set1('uSoftRise', reduce ? 0 : B.softRise); set1('uSoftRiseSize', B.softRiseSize); set1('uSoftRoll', B.softRoll);
+      set1('uSphR', B.sphSize);
       set1('uSoftDip', B.softDip); set1('uSoftLobe', B.softLobe); set1('uSoftWash', B.softWash); set1('uSoftGrain', B.softGrain); set1('uSoftBlue', B.softBlue); set1('uSoftSway', B.softSway);
     };
     applyParams();
@@ -149,6 +183,7 @@
     // the local preview can override the mode and any setting in B, live (window.FOLIO_BAND = { mode, p:{…}, rev })
     let rev = -1;
     const modeNow = () => { const pv = window.FOLIO_BAND; return (pv && pv.mode) || B.mode; };
+    const softish = m => m >= 8;            // 8 Soft, 9 Sphere, 10 Ink share the placement and the scroll-tied phases
     const syncPreview = () => { const pv = window.FOLIO_BAND; const r = pv ? (pv.rev || 0) + '|' + pv.mode : '';
       if (pv && r !== rev){ rev = r; Object.assign(B, pv.p || {}); applyParams(); sig = ''; dirtyDraw = true; } };
     // ---- where the band sits in the page (document px); recomputed only when the layout changes
@@ -158,7 +193,7 @@
       const key = [vh, vw, list, secs.wkTop, secs.ctaBot, secs.stTop].join('|');
       if (key === sig && L) return L;
       sig = key; dirtyDraw = true;
-      const isSoft = modeNow() === 8;
+      const isSoft = softish(modeNow());
       const curvePx = B.curveW*vw, bob = isSoft ? 0 : B.ripple*vw*0.625;
       // how far the shape reaches beyond its nominal top (up) and bottom (down)
       const up = isSoft ? Math.abs(B.softDip)*vw : 0, reach = isSoft ? (Math.abs(B.softDip) + Math.abs(B.softLobe))*vw : (B.wave + B.lobes)*vw + curvePx + bob;
@@ -205,7 +240,7 @@
       return (L = { boxTop, boxH, dpr, H, list, pinned, top, thick, reach, soft: sd });
     }
 
-    let vel = 0, rsP = 0, idle = 0, lastY = -1;
+    let vel = 0, rsP = 0, idle = 0, lastY = -1, lastRs = '', hd = null; const vw0 = () => innerWidth/2;
     let shown = false, prevY = 0, lastT = 0, lastDraw = 0, flT = 0, flP = 0, rpT = 0, rpP = 0, wvT = 0, wvP = 0;
     function tick(now){
       requestAnimationFrame(tick);
@@ -232,17 +267,32 @@
       flP += (flT - flP)*k; rpP += (rpT - rpP)*k; wvP += (wvT - wvP)*k;
       // soft: every motion is a direct function of the scroll position (no easing of its own, so nothing trails the page)
       let wvSoft = wvP;
-      if (modeNow() === 8){
+      if (softish(modeNow())){
         if (!reduce) idle += dt*B.softRiseIdle;
         const s0 = P.soft ? P.soft.g0 : P.boxTop - vh, d = (y - s0)/vh;
         rsP = reduce ? 0 : d*B.softRiseScroll + idle; wvSoft = reduce ? 0 : d*B.travelScroll*0.5;
-        if (y === lastY && !B.softRiseIdle && !dirtyDraw) return;          // nothing moved: the canvas keeps its last frame
-        lastY = y; dirtyDraw = false;
+        // nothing moved: the canvas keeps its last frame (the reacting styles also wait for the text and the sphere to settle)
+        const rs = readState, rsig = rs.p + '|' + rs.drain + '|' + rs.hx + '|' + rs.hy;
+        const settling = modeNow() >= 9 && !P.list && (rs.vel > 0.003 || rsig !== lastRs || (hd && Math.abs(hd.x - rs.hx) + Math.abs(hd.y - rs.hy) > 0.5));
+        if (y === lastY && !B.softRiseIdle && !dirtyDraw && !settling) return;
+        lastY = y; lastRs = rsig; dirtyDraw = false;
       }
       if (!P.pinned && now - lastDraw < 33 && lastDraw) return;      // a pinned canvas follows the scroll, so it draws every frame it's on screen                    // the flow is slow: 30 redraws a second is plenty
       lastDraw = now;
-      set1('uRipPh', rpP); set1('uFlPh', flP); set1('uWvPh', modeNow() === 8 ? wvSoft : wvP);
-      set1('uMode', modeNow()); set1('uVel', reduce ? 1 : vel); set1('uHPh', rpP*B.halfPulseSpeed);
+      set1('uRipPh', rpP); set1('uFlPh', flP); set1('uWvPh', softish(modeNow()) ? wvSoft : wvP);
+      // phones draw the reacting styles as plain Soft
+      const md = P.list && modeNow() > 8 ? 8 : modeNow();
+      set1('uMode', md);
+      // the statement link (desktop): reading progress, the reading front (followed smoothly, so a line break is a swoop,
+      // not a jump; it moves with the stage once that scrolls away) and the writing speed
+      const shift = P.soft && y > P.soft.g2 ? -(y - P.soft.g2) : 0;
+      if (!hd){ hd = { x: readState.hx || vw0(), y: readState.hy || vh/2 }; }
+      const kh = 1 - Math.exp(-dt / 0.22); hd.x += ((readState.hx || hd.x) - hd.x)*kh; hd.y += ((readState.hy || hd.y) - hd.y)*kh;
+      gl.uniform2f(U.uHead, hd.x, hd.y + shift);
+      const live = readState.p > 0.001 && readState.p < 0.999;
+      set1('uSphF', md === 9 ? B.sphFollow*(live ? 1 : 0.35) : 0);
+      set1('uForm', readState.p); set1('uPulse', reduce ? 0 : Math.min(1, readState.vel*B.sphPulse));
+      set1('uFade', md === 10 ? readState.drain : 0); set1('uVel', reduce ? 1 : vel); set1('uHPh', rpP*B.halfPulseSpeed);
       set1('uProg', reduce ? 1 : Math.min(1, Math.max(0, (y + vh - P.boxTop) / (vh + P.boxH))));
       // only the rows that are on screen (plus a margin for scrolling between redraws)
       set1('uSoftRisePh', rsP);
