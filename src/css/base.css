@@ -91,10 +91,10 @@
   .years{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;align-self:stretch}
   .years small{font-family:"Geist Pixel","Geist Mono",monospace;font-size:14px;line-height:118%;letter-spacing:.02em;text-transform:uppercase;
        color:color-mix(in srgb,var(--ink) 70%,transparent)}
-  .logos{display:flex;align-items:center;justify-content:space-between;width:338.3px;height:16.35px;color:var(--ink);
-       font-family:"Inter Tight",system-ui,sans-serif;font-weight:700;font-size:12px;letter-spacing:-.01em}
-  .logos img{height:16.35px;width:auto;display:block}
-  .logos span:nth-child(3){font-style:italic}
+  /* the companies worked at: inline SVG logos in the text colour, each sized on its own so they look even */
+  .logos{display:flex;align-items:center;justify-content:center;gap:22px;list-style:none;margin:0;padding:0;color:var(--ink)}
+  .logos li{display:flex;align-items:center}
+  .logos svg{height:var(--h);width:auto;display:block}
   .cta{font-family:"Geist Mono",monospace;font-weight:500;font-size:16px;line-height:130%;text-align:center;text-decoration:underline;
        text-underline-offset:3px;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 70%,transparent);pointer-events:auto;align-self:stretch}
   .cta{display:inline-block;transition:color .15s ease,transform .15s var(--ease-out-quad);position:relative}
@@ -222,14 +222,3 @@
     -webkit-backdrop-filter:blur(var(--tb,12px));backdrop-filter:blur(var(--tb,12px));transition:opacity .25s cubic-bezier(.645,.045,.355,1)}
   .pixel-wrap.on{opacity:1}
   .dock-right{display:contents} .dock-about,.dock-theme,.dock-works{display:none}
-  /* clients: a row of the companies worked with, set out like the grid below it (thin rules, one cell per logo).
-     The logos are inline SVG in the text colour, so they follow the theme; each has its own height so they look even. */
-  .clients{display:grid;grid-template-columns:minmax(150px,auto) 1fr;border-bottom:.5px solid var(--cellline)}
-  .clients-l{display:flex;flex-direction:column;justify-content:center;gap:4px;margin:0;padding:0 3.7vw;border-right:.5px solid var(--cellline);
-    font-family:"Geist Mono",monospace;font-size:13px;letter-spacing:-.02em;text-transform:uppercase;color:var(--mute)}
-  .clients-l span:first-child{color:var(--ink)}
-  .clients-row{display:grid;grid-template-columns:repeat(6,1fr);list-style:none;margin:0;padding:0}
-  .client{display:flex;align-items:center;justify-content:center;height:112px;color:var(--ink);opacity:.62;transition:opacity .25s ease}
-  .client + .client{border-left:.5px solid var(--cellline)}
-  .client svg{height:var(--h);width:auto;display:block}
-  @media (hover:hover) and (pointer:fine){ .client:hover{opacity:1} }
