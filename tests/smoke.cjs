@@ -82,20 +82,26 @@ async function run(browser, base, name, opts){
       return { fits, worksTop: Math.round(document.getElementById('works').getBoundingClientRect().top) }; });
     check(name, 'phone: statement fills one screen; one scroll lands on the work', snapped.fits && Math.abs(snapped.worksTop) < 2, JSON.stringify(snapped));
     await to(wk + 300);
-    check(name, 'phone: filter bar is shown', await ev(() => document.getElementById('mTop').classList.contains('show')));
-    const d = await ev(() => { const c = document.getElementById('dockCta').getBoundingClientRect(), k = document.getElementById('dock').getBoundingClientRect(); return { cta: Math.round(c.width), dockRight: k.right, vw: innerWidth }; });
-    check(name, 'phone: bottom bar fits the screen', d.dockRight <= d.vw && d.cta === 160, JSON.stringify(d));
-    await page.click('#mTop [data-filter=projects]'); await page.waitForTimeout(900);
+    // the bar: logo, Get in touch, and a menu button that grows the bar into a panel of links; Esc closes it
+    await page.click('#dockMenu'); await page.waitForTimeout(500);
+    const menu = await ev(() => { const p = document.querySelector('.dock-panel-links'), r = p.getBoundingClientRect();
+      return { open: document.getElementById('dock').classList.contains('menu-open'), expanded: document.getElementById('dockMenu').getAttribute('aria-expanded'),
+        h: Math.round(r.height), links: [...p.querySelectorAll('a')].map(a => a.textContent.trim().toUpperCase()).join('|'), scrim: !document.getElementById('dockScrim').hidden }; });
+    check(name, 'phone: the menu opens into Works, About, Process, Studio over a blur', menu.open && menu.expanded === 'true' && menu.h > 150 && menu.links === 'WORKS|ABOUT|PROCESS|STUDIO' && menu.scrim, JSON.stringify(menu));
+    await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+    check(name, 'phone: Esc closes the menu', await ev(() => !document.getElementById('dock').classList.contains('menu-open') && document.getElementById('dockScrim').hidden));
+    const d = await ev(() => { const c = document.getElementById('dockCta').getBoundingClientRect(), k = document.getElementById('dock').getBoundingClientRect(); return { cta: Math.round(c.width), dockLeft: k.left, dockRight: k.right, vw: innerWidth }; });
+    check(name, 'phone: bottom bar fits the screen', d.dockLeft >= 0 && d.dockRight <= d.vw && d.cta === 160, JSON.stringify(d));
   } else {
     check(name, 'desktop: phone filter bar stays hidden', await ev(() => getComputedStyle(document.getElementById('mTop')).display === 'none'));
     // the desktop bar floats at the bottom (no top bar): four links and Get in touch, inside the screen
     const bar = await ev(() => { const d = document.getElementById('dock'), r = d.getBoundingClientRect();
-      const links = [...d.querySelectorAll('a')].filter(a => getComputedStyle(a).display !== 'none').map(a => ((a.querySelector('.sr-only') || a).textContent).trim().toUpperCase());
+      const links = [...d.querySelectorAll('a')].filter(a => a.getClientRects().length > 0).map(a => ((a.querySelector('.sr-only') || a).textContent).trim().toUpperCase());
       return { bottomGap: Math.round(innerHeight - r.bottom), top: Math.round(r.top), vh: innerHeight, links }; });
     check(name, 'desktop: the bar floats at the bottom with Works, About, Process, Studio, Get in touch',
       bar.bottomGap > 0 && bar.bottomGap < 60 && bar.top > bar.vh/2 && bar.links.join('|') === 'WORKS|ABOUT|PROCESS|STUDIO|GET IN TOUCH', JSON.stringify(bar));
   }
-  if (phone){
+  if (false){   // the filters are gone from both designs (the code stays for when there's more work to filter)
     check(name, 'Projects filter keeps the projects', (await cells()) > 0 && await ev(() => [...document.querySelectorAll('.wcell')].every(c => c.hidden || c.dataset.cat === 'projects')));
     await ev(() => document.querySelector('[data-filter=all]').click()); await page.waitForTimeout(500);
     check(name, 'All filter restores everything', (await cells()) === all);

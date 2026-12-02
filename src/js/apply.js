@@ -86,7 +86,7 @@
     document.getElementById('statementText').innerHTML = `<span class="st">${wordsHtml}</span>`;
     statementWords = [...document.querySelectorAll('#statementText .st > span:not(.g) > i')];
     statementWords.forEach(c => { c._on = false; c._t0 = -1e9; });
-    $('dockCta').firstElementChild.textContent = isMobile(v) ? v.Mobile.ctaShort : v.Text.ctaLabel; $('dockAbout').href = v.Text.aboutLink || '#';
+    $('dockCta').firstElementChild.textContent = isMobile(v) ? v.Mobile.ctaShort : v.Text.ctaLabel; $('dockAbout').href = v.Text.aboutLink || '#'; document.querySelectorAll('[data-about]').forEach(a => a.href = v.Text.aboutLink || '#');
     $('dockAbout').textContent = 'About'; splitNav(); $('dockCta').href = v.Text.ctaLink || '#';
     if (lenis){ lenis.options.lerp = v.Scroll.lerp; lenis.options.wheelMultiplier = v.Scroll.wheelMultiplier; lenis.options.smoothWheel = v.Scroll.smooth; }
     requestAnimationFrame(measureSections);

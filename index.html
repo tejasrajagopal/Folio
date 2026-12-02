@@ -425,9 +425,10 @@
   .m-intro{display:none}
   .m-list .m-intro{display:flex;flex-direction:column;align-items:center;gap:var(--s-8);padding:var(--s-2) 0 var(--s-8)}
   .m-list .statement-text{position:relative;left:auto;top:auto;z-index:1;transform:none}
-  .m-list h1{font-size:44px}
-  @media (max-width:700px){ .m-list h1{white-space:normal;width:6.2em;margin:0 auto} }   /* two lines on phones only */
-  .m-list .sub{font-size:16px}
+  /* Figma "iPhone 16 – 24": the name on two lines at 34px, the subtitle in a 216px column */
+  .m-list h1{font-size:34px}
+  @media (max-width:700px){ .m-list h1{white-space:normal;width:5em;margin:0 auto} }   /* two lines on phones only */
+  .m-list .sub{font-size:16px;width:216px;align-self:center}
   .m-list .scroll-cue{display:flex;flex-direction:column;align-items:center;gap:var(--s-8);
     font-family:"Geist Mono",monospace;font-weight:300;font-size:14px;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 70%,transparent);white-space:nowrap}
   /* the line: a quiet travelling highlight that says "keep going" (constant motion → linear) */
@@ -436,23 +437,51 @@
   @keyframes cue{to{transform:translateY(250%)}}
   @media (prefers-reduced-motion: reduce){ .scroll-cue i::after{animation:none;display:none} }
   .m-list .works{margin-top:0}
-  .m-list .wcell{--gx:40px;padding:var(--s-6) 40px var(--s-5);gap:var(--s-4)}
-  .m-list .wtitle{font-size:16px}
-  /* phones (Figma "iPhone 16 – 23"): a frosted bar at the bottom (Works · About · Get in touch) and the filters in a box at the top */
-  .m-list .dock{bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(353px,calc(100vw - 32px));max-width:none;height:auto;gap:4px;padding:4px;
-    background:color-mix(in srgb,var(--bg) 70%,transparent);border:.5px solid color-mix(in srgb,var(--bg) 100%,transparent);box-shadow:0 4px 4px rgba(0,0,0,.09);
-    -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
-  .m-list .dock-logo,.m-list .dock-tabs{display:none}
-  .m-list .dock-right{display:flex;align-items:stretch;gap:16px;width:100%}
-  .m-list .dock-works,.m-list .dock-about{display:flex;align-items:center;min-height:45px;font-family:"Geist Mono",monospace;font-size:16px;letter-spacing:-.03em;
-    line-height:1.38;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 70%,transparent);text-decoration:none}
-  .m-list .dock-works{margin-left:auto;text-decoration:underline;text-underline-offset:3px} .m-list .dock-about{margin-right:auto}
-  .m-list .dock-cta{flex:none;width:160px;height:46px;justify-content:center;margin:0;padding:0;border-radius:0;background:#000;color:#fff;border:.5px solid #F58E3F;
-    font-family:"Geist Mono",monospace;font-size:16px;letter-spacing:-.03em;text-transform:uppercase}
+  /* Figma "iPhone 16 – 26": edge-to-edge tiles with a hairline border, the image 85% wide, the title under it */
+  .m-list .wcell{padding:var(--s-5) 0;gap:var(--s-5);border:.5px solid #d6d6d6;margin-top:-.5px}
+  .m-list .wcell::after,.m-list .wcell::before{display:none}
+  .m-list .wframe{width:85.4%;border:.5px solid #d6d6d6} .m-list .wframe i{display:none}
+  .m-list .wtitle{font-family:"Google Sans Flex",system-ui,sans-serif;font-size:14px}
+  /* phones (Figma "iPhone 16 – 26/27"): a white bar at the bottom — the logo, a black Get in touch and a menu button. The menu
+     grows the bar upward into a panel of links (Works, About, Process, Studio) while the page behind blurs. */
+  .m-list .dock{bottom:calc(var(--s-5) + env(safe-area-inset-bottom,0px));width:min(343px,calc(100vw - 2*var(--s-5)));max-width:none;height:auto;
+    display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:center;padding:var(--s-1);
+    background:var(--bg);border:.5px solid #F58E3F;border-radius:12px;box-shadow:0 4px 2px rgba(0,0,0,.09);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+  .m-list .dock-tabs,.m-list .dock-theme,.m-list .dock-works,.m-list .dock-about,.m-list .dock-more{display:none}
+  .m-list .dock-logo{display:flex;grid-row:2;grid-column:1;padding:0 0 0 6px;min-height:46px} .m-list .dock-logo svg{width:63px}
+  .m-list .dock-right{display:flex;grid-row:2;grid-column:2;justify-content:flex-end;align-items:center;gap:var(--s-2)}
+  .m-list .dock-cta{flex:none;width:160px;height:46px;justify-content:center;margin:0;padding:0;border-radius:8px;background:#000;color:#fff;border:.5px solid #F58E3F;
+    font-family:"Google Sans Code","Geist Mono",monospace;font-size:16px;letter-spacing:-.03em;text-transform:uppercase}
+  .dock-menu{display:none}
+  .m-list .dock-menu{display:grid;place-items:center;width:59px;height:46px;padding:0;background:var(--bg);color:var(--ink);cursor:pointer;
+    border:.5px solid #d9d9d9;border-radius:8px;box-shadow:0 1px 6.9px rgba(0,0,0,.16);transition:transform .15s var(--ease-out-quad)}
+  .m-list .dock-menu:active{transform:scale(.97)}
+  .dock-menu svg{width:24px;height:24px;display:block;overflow:visible} .dock-menu path{stroke:currentColor;stroke-width:1.5;stroke-linecap:round;fill:none}
+  /* the two lines turn into an ×, about their own centres */
+  .dock-menu path{transform-box:fill-box;transform-origin:center;transition:transform .25s var(--ease-out-expo)}
+  .menu-open .dock-menu .l1{transform:translateY(3px) rotate(45deg)} .menu-open .dock-menu .l2{transform:translateY(-3px) rotate(-45deg)}
+  /* the panel: grows from zero height above the bar's row (one small element, so animating its rows is cheap) */
+  .dock-panel{display:none}
+  .m-list .dock-panel{display:grid;grid-row:1;grid-column:1/-1;grid-template-rows:0fr;transition:grid-template-rows .3s var(--ease-out-expo)}
+  .m-list .menu-open .dock-panel{grid-template-rows:1fr}
+  .dock-panel-in{overflow:hidden;min-height:0}
+  .dock-panel-links{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s-1);height:200px;   /* 44px tap rows + 4 = the design's 24px between labels */
+    margin:2px 1.5px var(--s-2);
+    border:.5px solid #d9d9d9;border-radius:8px;opacity:0;transform:translateY(8px);transition:opacity .2s ease,transform .3s var(--ease-out-expo)}
+  .menu-open .dock-panel-links{opacity:1;transform:none;transition-delay:.06s}
+  .dock-panel-links a{font-family:"Google Sans Code","Geist Mono",monospace;font-size:18px;line-height:1.38;letter-spacing:-.03em;text-transform:uppercase;text-decoration:none;
+    color:color-mix(in srgb,var(--ink) 70%,transparent);min-height:44px;display:flex;align-items:center;padding:0 var(--s-4)}
+  .dock-panel-links a[aria-current="true"]{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+  .dock-panel-links a[aria-disabled="true"]{cursor:default}
+  .dock-panel-links a:active{opacity:.6}
+  /* the page behind blurs while the menu is open; tapping it closes the menu */
+  .dock-scrim{position:fixed;inset:0;z-index:199;background:rgba(255,255,255,.02);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);opacity:0;transition:opacity .25s ease}
+  .dock-scrim.on{opacity:1}
+  @media (prefers-reduced-motion: reduce){ .m-list .dock-panel,.dock-panel-links,.dock-menu path{transition:opacity .2s ease} .dock-panel-links{transform:none} }
   .m-top{display:none}
   /* Figma "iPhone 16 – 23": a full-width white bar with a hairline along its bottom; the filters sit in a tab with rounded top
      corners standing on that line, at the left, leaving room for the theme switch on the right */
-  .m-list .m-top{display:flex;align-items:flex-end;position:fixed;z-index:200;top:0;left:0;right:0;
+  .m-list .m-top{display:none;align-items:flex-end;position:fixed;z-index:200;top:0;left:0;right:0;
     height:calc(59px + env(safe-area-inset-top,0px));padding:0 0 0 calc(9px + env(safe-area-inset-left,0px));
     background:var(--bg);border-bottom:.5px solid var(--wframe);
     opacity:0;transform:translateY(-100%);pointer-events:none;transition:opacity .3s var(--ease-out-expo),transform .45s var(--ease-out-expo)}
@@ -465,10 +494,11 @@
   .m-top button:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
   @media (max-width:360px){ .m-top button{font-size:14px} }
   /* the glow the band leaves behind the bottom bar */
-  .m-list .edge-blur{height:150px;background:linear-gradient(to top,color-mix(in srgb,#8D5FB7 55%,transparent) 0%,color-mix(in srgb,#F58E3F 42%,transparent) 32%,color-mix(in srgb,#F58E3F 0%,transparent) 100%)}
+  .m-list .edge-blur{display:none;height:150px;background:linear-gradient(to top,color-mix(in srgb,#8D5FB7 55%,transparent) 0%,color-mix(in srgb,#F58E3F 42%,transparent) 32%,color-mix(in srgb,#F58E3F 0%,transparent) 100%)}
   /* statement (Figma "iPhone 16 – 21"): 22px, each word capitalised, the first sentence in the gradient */
-  .m-list .statement-text{font-size:22px;width:227px;letter-spacing:-.03em;text-align:left}
-  .m-list .statement-text .st > span.g{background:linear-gradient(100deg,#F58E3F 0%,#ED583E 29%,#F06F8A 51%,#8D5FB7 63%,#244EE7 100%);
+  /* Figma "iPhone 16 – 25": 24px, centred in a 256px column, the first sentence in the gradient */
+  .m-list .statement-text{font-size:24px;width:min(256px,86vw);letter-spacing:-.03em;line-height:1.38;text-align:center}
+  .m-list .statement-text .st > span.g{background:radial-gradient(130% 320% at 16% 8%,#F58E3F 0%,#ED583E 29%,#EE6464 40%,#F06F8A 51%,#BE67A0 57%,#8D5FB7 63%,#5857CF 81%,#3E53DB 91%,#244EE7 100%);
     -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
   /* the band runs behind the phone's text */
   .m-list .m-intro{position:relative;z-index:5}
@@ -578,7 +608,11 @@
 <section class="works" id="works" aria-labelledby="worksHeading"><h2 class="sr-only" id="worksHeading">Selected work</h2><div class="wg" id="worksGrid"><article class="wcell" data-cat="projects" data-id="nyuway-1"><div class="wframe"><div class="wimg"><img data-src="works/nyuway-1.webp" alt="Nyuway — Wordmark" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-nyuway">Nyuway</a></h3></article><article class="wcell" data-cat="projects" data-id="avant-1"><div class="wframe"><div class="wimg"><img data-src="works/avant-1.webp" alt="Avant — Identity" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-avant">Avant</a></h3></article><article class="wcell" data-cat="projects" data-id="river-1"><div class="wframe"><div class="wimg"><img data-src="works/river-1.webp" alt="River — AI agent for e-commerce" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-river">River</a></h3></article></div><div class="works-end"></div></section>
 </main>
 <section class="pv" id="projectView" aria-label="Project" data-lenis-prevent hidden></section>
+<div class="dock-scrim" id="dockScrim" hidden></div>
 <nav class="dock" id="dock" aria-label="Site">
+  <div class="dock-panel" id="dockPanel"><div class="dock-panel-in"><div class="dock-panel-links">
+    <a href="#works" data-go="works" aria-current="true">Works</a><a href="#" data-about>About</a><a href="#" aria-disabled="true">Process</a><a href="#" aria-disabled="true">Studio</a>
+  </div></div></div>
   <a class="dock-logo" href="#" id="dockHome" aria-label="Back to top"><svg  viewBox="0 0 98 50" aria-hidden="true"><path d="M48.7745 49.9311C75.7119 49.9311 97.549 38.7537 97.549 24.9656C97.549 11.1775 75.7119 0 48.7745 0C21.8371 0 0 11.1775 0 24.9656C0 38.7537 21.8371 49.9311 48.7745 49.9311ZM92.2885 24.9656C92.2885 37.2405 72.8066 47.1912 48.7745 47.1912C24.7423 47.1912 5.2604 37.2405 5.2604 24.9656C5.2604 12.6908 24.7423 2.74006 48.7745 2.74006C72.8066 2.74006 92.2885 12.6908 92.2885 24.9656Z" fill-rule="evenodd"/><path d="M40.8355 13.3674C43.5762 12.2306 46.607 12.0072 49.4449 12.5072C51.8654 12.9333 53.9115 14.0935 55.7284 15.1236C56.2202 15.4025 56.6953 15.6719 57.1564 15.9146C60.5467 17.699 63.9082 19.4594 67.3627 20.805L68.4664 21.2192C69.0416 21.4266 69.6189 21.6215 70.1997 21.8017C75.0103 23.2928 80.1317 24.0744 85.2039 24.0744H86.5268L85.3926 27.3478H85.2039C80.2659 27.3478 74.2616 26.3279 69.4239 24.9638C69.0475 24.8576 68.6409 25.0183 68.4284 25.3579C65.5685 29.9276 61.0172 33.5165 56.1492 35.4778C52.1044 37.1069 47.4914 38.1057 42.9436 37.494C38.3368 36.8738 34.0659 34.7961 30.5075 32.1312C29.9773 31.7344 29.47 31.3452 28.9776 30.9675C26.3824 28.9766 24.2011 27.3032 21.2587 26.4941L20.9165 26.4046C18.1737 25.727 15.2581 25.6691 12.335 25.9822L10.5199 26.1767L11.7983 22.7476L11.9862 22.7278C15.1661 22.3873 18.485 22.4327 21.7016 23.2273C25.5402 24.176 28.3909 26.3753 31.0766 28.4473C31.5444 28.8082 32.0073 29.1653 32.4694 29.5113L32.7736 29.736C35.9332 32.0399 39.5783 33.7383 43.3803 34.2502C47.1897 34.7625 51.2122 33.9377 54.9259 32.442C58.9977 30.8015 62.6786 28.0243 65.1279 24.4484C65.4034 24.0462 65.2275 23.4777 64.7412 23.2727C61.5841 21.9415 58.5476 20.3455 55.6319 18.8108C54.9929 18.4745 54.4038 18.1423 53.8478 17.8287L53.7994 17.8014C53.2273 17.4787 52.6901 17.1764 52.1586 16.9039C51.0981 16.3602 50.071 15.9406 48.8775 15.7305C46.5017 15.312 44.0316 15.534 41.8868 16.4768L41.7229 16.5505C41.3557 16.7208 41.0043 16.9164 40.6747 17.136L40.6491 17.1538C38.2349 18.7724 37.3532 21.7317 38.7503 24.0865C39.2717 24.965 40.1502 25.4885 41.3183 25.7066C42.5092 25.929 43.8807 25.8011 45.076 25.461C46.9713 24.921 48.5958 23.8064 49.1089 22.3806L49.1724 22.2027L49.36 22.1807L52.8065 21.7711L52.1885 23.4881L52.1873 23.492C51.1077 26.2673 48.2887 27.9494 45.9727 28.6091C44.41 29.0539 42.5152 29.2596 40.7173 28.9238C38.9546 28.5946 37.1784 27.7156 36.0427 25.931L36.0404 25.9275L35.9381 25.7609L35.9354 25.7566C33.4851 21.6268 35.2563 16.8283 38.8258 14.435C39.3815 14.0617 39.9684 13.7444 40.5712 13.4802L40.8355 13.3674Z"/></svg></a>
   <div class="dock-tabs" role="group" aria-label="Filter work">
     <button type="button" data-filter="all" aria-pressed="true">All</button>
@@ -592,6 +626,7 @@
     <a class="dock-more" href="#" aria-disabled="true">Process</a>
     <a class="dock-more" href="#" aria-disabled="true">Studio</a>
     <a class="dock-cta" id="dockCta" href="#"><span>Get in touch</span></a>
+    <button class="dock-menu" id="dockMenu" type="button" aria-expanded="false" aria-controls="dockPanel" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="l1" d="M4 9h16"/><path class="l2" d="M4 15h16"/></svg></button>
   </div>
 </nav>
 <nav class="m-top" id="mTop" aria-label="Filter work"><div class="m-tabs">
@@ -1191,7 +1226,7 @@
     document.getElementById('statementText').innerHTML = `<span class="st">${wordsHtml}</span>`;
     statementWords = [...document.querySelectorAll('#statementText .st > span:not(.g) > i')];
     statementWords.forEach(c => { c._on = false; c._t0 = -1e9; });
-    $('dockCta').firstElementChild.textContent = isMobile(v) ? v.Mobile.ctaShort : v.Text.ctaLabel; $('dockAbout').href = v.Text.aboutLink || '#';
+    $('dockCta').firstElementChild.textContent = isMobile(v) ? v.Mobile.ctaShort : v.Text.ctaLabel; $('dockAbout').href = v.Text.aboutLink || '#'; document.querySelectorAll('[data-about]').forEach(a => a.href = v.Text.aboutLink || '#');
     $('dockAbout').textContent = 'About'; splitNav(); $('dockCta').href = v.Text.ctaLink || '#';
     if (lenis){ lenis.options.lerp = v.Scroll.lerp; lenis.options.wheelMultiplier = v.Scroll.wheelMultiplier; lenis.options.smoothWheel = v.Scroll.smooth; }
     requestAnimationFrame(measureSections);
@@ -1333,6 +1368,23 @@
   function lock(on){
     scrollLocked = on;
     if (lenis){ if (on && !lenis.isStopped) lenis.stop(); else if (!on && lenis.isStopped) lenis.start(); }
+  }
+  // ---- phone menu: the bar grows upward into a panel of links; the page behind blurs. Tap the button, the blur, a link,
+  // or press Esc to close. Focus moves into the panel on open and back to the button on close.
+  { const dockEl = document.getElementById('dock'), btn = document.getElementById('dockMenu'), scrim = document.getElementById('dockScrim'),
+          panel = document.getElementById('dockPanel');
+    const setMenu = open => { if (dockEl.classList.contains('menu-open') === open) return;
+      dockEl.classList.toggle('menu-open', open); btn.setAttribute('aria-expanded', String(open)); btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      panel.inert = !open; scrim.hidden = !open; requestAnimationFrame(() => scrim.classList.toggle('on', open));
+      if (open){ const f = panel.querySelector('a'); f && f.focus({ preventScroll:true }); } else if (dockEl.contains(document.activeElement)) btn.focus({ preventScroll:true }); };
+    panel.inert = true;
+    btn.addEventListener('click', () => setMenu(!dockEl.classList.contains('menu-open')));
+    scrim.addEventListener('click', () => setMenu(false));
+    addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+    panel.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return;
+      if (a.getAttribute('aria-disabled') === 'true'){ e.preventDefault(); return; }
+      if (a.dataset.go === 'works'){ e.preventDefault(); const y = secs.wkTop; lenis ? lenis.scrollTo(y, { duration: 0.9 }) : scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' }); }
+      setMenu(false); });
   }
 
   // ---- case view: a card expands from where it sits (object permanence) and returns there on close

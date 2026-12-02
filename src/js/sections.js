@@ -63,4 +63,21 @@
     scrollLocked = on;
     if (lenis){ if (on && !lenis.isStopped) lenis.stop(); else if (!on && lenis.isStopped) lenis.start(); }
   }
+  // ---- phone menu: the bar grows upward into a panel of links; the page behind blurs. Tap the button, the blur, a link,
+  // or press Esc to close. Focus moves into the panel on open and back to the button on close.
+  { const dockEl = document.getElementById('dock'), btn = document.getElementById('dockMenu'), scrim = document.getElementById('dockScrim'),
+          panel = document.getElementById('dockPanel');
+    const setMenu = open => { if (dockEl.classList.contains('menu-open') === open) return;
+      dockEl.classList.toggle('menu-open', open); btn.setAttribute('aria-expanded', String(open)); btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      panel.inert = !open; scrim.hidden = !open; requestAnimationFrame(() => scrim.classList.toggle('on', open));
+      if (open){ const f = panel.querySelector('a'); f && f.focus({ preventScroll:true }); } else if (dockEl.contains(document.activeElement)) btn.focus({ preventScroll:true }); };
+    panel.inert = true;
+    btn.addEventListener('click', () => setMenu(!dockEl.classList.contains('menu-open')));
+    scrim.addEventListener('click', () => setMenu(false));
+    addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+    panel.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return;
+      if (a.getAttribute('aria-disabled') === 'true'){ e.preventDefault(); return; }
+      if (a.dataset.go === 'works'){ e.preventDefault(); const y = secs.wkTop; lenis ? lenis.scrollTo(y, { duration: 0.9 }) : scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' }); }
+      setMenu(false); });
+  }
 
