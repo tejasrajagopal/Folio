@@ -11,7 +11,7 @@ const MODES = [
   ['Soft', 'Matched to your screen recording: a soft blurred band with film grain. Orange on top (lifting at the sides), red-pink, purple, and two blue-purple pools along the bottom.'],
   ['Sphere', 'Desktop: a glowing sphere of your colours behind the statement. It breathes, its edge wobbles and its colours swirl; its warm core follows the letter being written and leans toward your cursor, with a soft highlight for depth; it swells and ripples as words appear, then zooms out past the screen, opening to white as the work comes up.'],
   ['Ink', 'Desktop: the text forms out of the gradient. Letters write in white on the band, then the colour drains out of the background into the letters, leaving gradient text on white; it then fades out as the work comes up.'],
-  ['Nudge + Hill', 'Desktop: black statement with your gradient riding the writing front. Then a soft hill of colour rises from the bottom and swells until its blue core fills the screen, and sinks away off the top (after annnimate’s Gradient Reveal); the work then appears card by card.'],
+  ['Nudge + Hill', 'Desktop: black statement with your gradient riding the writing front. Then a soft hill of colour rises from the bottom and spreads, opening from the inside into a widening ring of smoothly blended colour that clears off the screen (after annnimate’s Gradient Reveal); the work then appears card by card.'],
 ];
 // [key, label, min, max, step, default] — defaults mirror src/js/band.js
 const GROUPS = [
@@ -40,10 +40,8 @@ const GROUPS = [
     ['softRiseIdle', 'Rise on its own', 0, 0.4, 0.01, 0],
     ['softRiseSize', 'Plume size', 0.8, 6, 0.1, 2.2],
     ['softRoll', 'Top edge roll', 0, 2, 0.05, 0.5],
-    ['hillIn', 'Hill: rise length', 0.4, 2, 0.05, 0.9],
-    ['hillHold', 'Hill: hold on colour', 0, 0.8, 0.05, 0.05],
-    ['hillOut', 'Hill: sink length', 0.4, 2, 0.05, 0.9],
-    ['hillBand', 'Hill: ring width', 0.2, 1, 0.01, 0.55],
+    ['hillIn', 'Hill: length (scroll)', 0.5, 3, 0.05, 1.3],
+    ['hillBand', 'Hill: ring width', 0.3, 1.2, 0.01, 0.7],
     ['sphSize', 'Sphere size', 0.4, 1.6, 0.01, 1.12],
     ['sphFollow', 'Sphere follows text', 0, 0.8, 0.01, 0.32],
     ['sphPulse', 'Sphere reacts', 0, 1.5, 0.01, 0.7],
