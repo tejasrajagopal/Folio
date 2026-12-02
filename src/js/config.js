@@ -158,7 +158,7 @@
     Text: {
       name:"Tejas Rajagopal",
       nameSize:[45,24,200,1],
-      subtitle:"Brand-led generalist designer for fintech, AI and crypto. A few favourites from the archive.",
+      subtitle:"Generalist designer working across brand & product to bring ideas to reality",
       showCaption:false,
       showLogos:true,
       yearsLabel:"5+ Years working at",
@@ -168,7 +168,7 @@
       showCta:true,
       textAboveCards:true,
       showHint:true,
-      statement:"Every startup starts as a story. I help founders tell it through brand, product and marketing, so the idea feels real from day one. These are some of my work",
+      statement:"Every startup starts as a story. I help founders tell it through brand, product and marketing, so the idea feels real from day one.",
       statementLead:6,
       background:"#ffffff",
       ink:"#141414",

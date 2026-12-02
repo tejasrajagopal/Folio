@@ -78,14 +78,14 @@
     // phones (Figma): every word capitalised (done here: the letters are split, so CSS capitalize would hit each one)
     const words = v.Text.statement.trim().split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1));
     // phones: the first sentence sits in the gradient as one span; the rest reads in through the wave
-    const firstEnd = list ? words.findIndex(w => /[.!?]$/.test(w)) : -1;
+    const firstEnd = words.findIndex(w => /[.!?]$/.test(w));
     const wordsHtml = (firstEnd >= 0 ? `<span class="g">${words.slice(0, firstEnd + 1).join(' ')}</span> ` : '') +
       words.slice(firstEnd + 1).map(w => `<span>${[...w].map(ch => `<i>${ch}</i>`).join('')}</span>`).join(' ');
     document.getElementById('statementText').innerHTML = `<span class="st">${wordsHtml}</span>`;
     statementWords = [...document.querySelectorAll('#statementText .st > span:not(.g) > i')];
     statementWords.forEach(c => { c._on = false; c._t0 = -1e9; });
     $('dockCta').firstElementChild.textContent = isMobile(v) ? v.Mobile.ctaShort : v.Text.ctaLabel; $('dockAbout').href = v.Text.aboutLink || '#';
-    $('dockAbout').textContent = isList(v) ? 'About' : 'About me'; splitNav(); $('dockCta').href = v.Text.ctaLink || '#';
+    $('dockAbout').textContent = 'About'; splitNav(); $('dockCta').href = v.Text.ctaLink || '#';
     if (lenis){ lenis.options.lerp = v.Scroll.lerp; lenis.options.wheelMultiplier = v.Scroll.wheelMultiplier; lenis.options.smoothWheel = v.Scroll.smooth; }
     requestAnimationFrame(measureSections);
 

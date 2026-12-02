@@ -35,8 +35,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="fonts/JejuMyeongjo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/GeistMono-Light.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Geist:wght@400&family=Inter+Tight:wght@500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400&family=Inter+Tight:wght@500;700&display=swap" rel="stylesheet"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Faculty+Glyphic&family=Google+Sans+Code:wght@400;500&family=Google+Sans+Flex:wght@300..500&family=Geist:wght@400&family=Inter+Tight:wght@500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Faculty+Glyphic&family=Google+Sans+Code:wght@400;500&family=Google+Sans+Flex:wght@300..500&family=Geist:wght@400&family=Inter+Tight:wght@500;700&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="vendor/lenis.css">
 <style>
   /* fonts are subset to Latin (basic + Latin-1 + punctuation + arrows) */
@@ -126,8 +126,8 @@
   .centre::before{opacity:0;transition:opacity .6s ease} .centre.in::before{opacity:1}
   .mark{width:97.55px;height:auto;display:block}
   .mark path{fill:var(--ink)}
-  h1{font-family:"JejuMyeongjo",serif;font-weight:400;font-size:min(calc(var(--name) * 1px),11vw);line-height:108%;letter-spacing:-.03em;text-transform:capitalize;color:var(--ink);white-space:nowrap}
-  .sub{font-family:"Geist Mono",monospace;font-weight:300;font-size:16px;line-height:145%;text-align:center;text-transform:capitalize;
+  h1{font-family:"Faculty Glyphic","JejuMyeongjo",serif;font-weight:400;font-size:min(calc(var(--name) * 1px),11vw);line-height:108%;letter-spacing:-.03em;text-transform:capitalize;color:var(--ink);white-space:nowrap}
+  .sub{font-family:"Google Sans Flex",system-ui,sans-serif;font-weight:300;font-size:16px;line-height:130%;text-align:center;text-transform:capitalize;
        color:color-mix(in srgb,var(--ink) 70%,transparent);align-self:stretch}
   .years{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;align-self:stretch}
   .years small{font-family:"Geist Pixel","Geist Mono",monospace;font-size:14px;line-height:118%;letter-spacing:.02em;text-transform:uppercase;
@@ -142,7 +142,7 @@
   @keyframes logoLoop{to{transform:translateX(-50%)}}
   @media (prefers-reduced-motion: reduce){ .logos-win{-webkit-mask-image:none;mask-image:none} .logos{animation:none;flex-wrap:wrap;justify-content:center;width:auto;gap:12px 0} .logos li[aria-hidden]{display:none} }
   .logos svg{height:var(--h);width:auto;display:block}
-  .cta{font-family:"Geist Mono",monospace;font-weight:500;font-size:16px;line-height:130%;text-align:center;text-decoration:underline;
+  .cta{font-family:"Google Sans Code","Geist Mono",monospace;font-weight:500;font-size:16px;line-height:130%;text-align:center;text-decoration:underline;
        text-underline-offset:3px;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 70%,transparent);pointer-events:auto;align-self:stretch}
   .cta{display:inline-block;transition:color .15s ease,transform .15s var(--ease-out-quad);position:relative}
   .cta::before{content:"";position:absolute;inset:-14px -12px}   /* ≥44px tap area */
@@ -175,7 +175,7 @@
 
   /* statement: pinned while its words read in, then the work slides up over it */
   /* statement lives in the pinned stage, inside the orbit */
-  .statement-text{position:absolute;left:50%;top:50%;z-index:150;opacity:0;pointer-events:none;transform:translate(-50%,-50%);width:min(425px,86vw);font-family:"JejuMyeongjo",serif;font-weight:400;font-size:34px;line-height:138%;letter-spacing:-.03em;
+  .statement-text{position:absolute;left:50%;top:50%;z-index:150;opacity:0;pointer-events:none;transform:translate(-50%,-50%);width:min(425px,86vw);font-family:"Faculty Glyphic","JejuMyeongjo",serif;font-weight:400;font-size:34px;line-height:138%;letter-spacing:-.03em;
     text-align:justify;text-transform:none;color:var(--ink)}
   /* gradient lives on an inner block so it paints above the colour pool behind the text */
   .statement-text .st-g{position:absolute;inset:0;pointer-events:none;background:radial-gradient(95.97% 27.64% at 15.76% 8.41%,#F58E3F 0%,#ED583E 29.25%,#F06F8A 51.47%,#8D5FB7 62.81%,#244EE7 100%);
@@ -204,7 +204,7 @@
   /* handles sit just outside each corner, touching it diagonally */
   .wframe i:nth-of-type(1){top:-9px;left:-9px} .wframe i:nth-of-type(2){top:-9px;right:-9px}
   .wframe i:nth-of-type(3){bottom:-9px;left:-9px} .wframe i:nth-of-type(4){bottom:-9px;right:-9px}
-  .wtitle{font-family:"JejuMyeongjo",serif;font-weight:400;font-size:26px;letter-spacing:-.03em;line-height:138%}
+  .wtitle{font-family:"Google Sans Flex",system-ui,sans-serif;font-weight:400;font-size:16px;line-height:138%;text-transform:capitalize}
   /* ---- the first time the work is seen, the grid is set out like a drawing (JS adds .wg-pre, then .wg-go): construction
      lines run past each frame, the grid lines draw, each frame is drawn from its corners while it settles to size, the
      corner marks slide into place, grey placeholders hold the picture and the title, then the work fades in and the
@@ -269,28 +269,52 @@
     -webkit-backdrop-filter:blur(var(--tb,12px));backdrop-filter:blur(var(--tb,12px));transition:opacity .25s cubic-bezier(.645,.045,.355,1)}
   .pixel-wrap.on{opacity:1}
   .dock-right{display:contents} .dock-about,.dock-theme,.dock-works{display:none}
-  /* ---- desktop: the dock becomes a top bar once the work is on screen */
+  /* ---- desktop (Figma "Section 1"): no top bar. The navigation floats at the bottom of the screen once the work is on
+     screen: Works / About / Process / Studio and a black Get in touch, in a white bar with a thin orange edge */
   @media (min-width:701px){
-    html:not(.m-list) .works{padding-top:64px}
-    html:not(.m-list) .dock{left:0;right:0;top:0;bottom:auto;width:100%;height:64px;border:0;border-bottom:1px solid var(--wframe);overflow:hidden;
-      transform:translateY(-100%)}
-    html:not(.m-list) .dock.show{transform:none}
-    html:not(.m-list) .dock-logo{padding:0 28px 0 30px} .dock-logo svg{width:59px}
-    /* the filter tabs sit in a tab that rises out of the bar's bottom edge */
-    html:not(.m-list) .dock-tabs{align-self:flex-end;height:56px;gap:32px;padding:0 36px;border:1px solid var(--wframe);border-bottom:0;border-radius:12px 12px 0 0}
-    html:not(.m-list) .dock-tabs button,html:not(.m-list) .dock-about{font-family:"Geist Mono",monospace;font-size:17px;letter-spacing:-.03em;text-transform:uppercase;min-height:44px}
-    html:not(.m-list) .dock-tabs button{color:color-mix(in srgb,var(--ink) 60%,transparent)}
-    html:not(.m-list) .dock-right{display:flex;align-items:stretch;margin-left:auto}
-    html:not(.m-list) .dock-theme{display:grid;place-items:center;align-self:center;width:44px;height:44px;margin-right:8px;border:0;background:none;cursor:pointer;color:var(--mute);transition:color .15s ease}
-    html:not(.m-list) .dock-theme svg{width:20px;height:20px;display:block;transition:transform .3s var(--ease-out-expo)}
-    html:not(.m-list) .dock-theme:hover{color:var(--ink)} .dock-theme:active svg{transform:scale(.9) rotate(-15deg)}
-    html:not(.m-list) .dock-about{display:flex;align-items:center;padding:0 37px 0 12px;color:color-mix(in srgb,var(--ink) 70%,transparent);text-decoration:none;transition:color .15s ease}
-    html:not(.m-list) .dock-about:hover{color:var(--ink)}
-    /* black key, cropped by the bar on the right and bottom like the frame */
-    html:not(.m-list) .dock-cta{align-self:flex-end;align-items:flex-start;width:214px;height:74px;margin:0 -45px -20px 0;padding:14px 0 0 34px;border-radius:12px;
-      background:#000;color:#fff;font-size:21px;box-shadow:inset 0 2px 11.7px rgba(37,79,232,.74),inset 2px -2px 12.5px #F48B3F}
-    html:not(.m-list) .dock-cta:focus-visible{outline:0} .dock-cta:focus-visible span{outline:1px solid #fff;outline-offset:4px}
+    html:not(.m-list) .dock{left:50%;bottom:25px;height:auto;align-items:center;gap:4px;padding:4px;background:var(--bg);border:.5px solid #F58E3F;border-radius:12px;
+      box-shadow:0 4px 2px rgba(0,0,0,.09);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+    html:not(.m-list) .dock-logo,html:not(.m-list) .dock-tabs,html:not(.m-list) .dock-theme{display:none}
+    html:not(.m-list) .dock-right{display:flex;align-items:center;gap:4px}
+    html:not(.m-list) .dock-works,html:not(.m-list) .dock-about,html:not(.m-list) .dock-more{display:flex;align-items:center;min-height:45px;
+      font-family:"Google Sans Code","Geist Mono",monospace;font-size:16px;line-height:1.38;letter-spacing:-.03em;text-transform:uppercase;text-decoration:none;
+      color:color-mix(in srgb,var(--ink) 70%,transparent);transition:color .15s ease}
+    html:not(.m-list) .dock-works{padding-left:22px;margin-right:20px;text-decoration:underline;text-underline-offset:3px}
+    html:not(.m-list) .dock-about{margin-right:20px} html:not(.m-list) .dock-more{margin-right:20px} html:not(.m-list) .dock-more:last-of-type{margin-right:18px}
+    html:not(.m-list) .dock-more[aria-disabled="true"]{cursor:default}
+    html:not(.m-list) .dock-works:hover,html:not(.m-list) .dock-about:hover{color:var(--ink)}
+    html:not(.m-list) .dock-cta{width:160px;height:46px;margin:0;padding:0;justify-content:center;border:.5px solid #F58E3F;border-radius:8px;background:#000;color:#fff;
+      font-family:"Google Sans Code","Geist Mono",monospace;font-size:16px;letter-spacing:-.03em;text-transform:uppercase}
+    html:not(.m-list) .dock-cta:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
     html:not(.m-list) .edge-blur{display:none}
+
+    /* the work: two columns of bordered tiles inside an 18.5px margin; a grey dot near each corner; the image with a hairline
+       edge, the title under it; hovering draws a dashed frame round the image and underlines the title */
+    html:not(.m-list) .wg{padding:0 18.5px}
+    html:not(.m-list) .wcell{aspect-ratio:697/508;gap:40px;justify-content:center;padding:0;border:1px solid #d6d6d6;margin:0 0 -1px;
+      background:radial-gradient(circle,#d9d9d9 2.1px,transparent 2.6px) 9px 7.3px/4.2px 4.2px no-repeat,
+                 radial-gradient(circle,#d9d9d9 2.1px,transparent 2.6px) calc(100% - 9px) 7.3px/4.2px 4.2px no-repeat,
+                 radial-gradient(circle,#d9d9d9 2.1px,transparent 2.6px) 9px calc(100% - 7.3px)/4.2px 4.2px no-repeat,
+                 radial-gradient(circle,#d9d9d9 2.1px,transparent 2.6px) calc(100% - 9px) calc(100% - 7.3px)/4.2px 4.2px no-repeat}
+    html:not(.m-list) .wcell:nth-child(even){margin-left:-1px}
+    html:not(.m-list) .wcell:nth-child(1){border-top-left-radius:12px} html:not(.m-list) .wcell:nth-child(2){border-top-right-radius:12px}
+    html:not(.m-list) .wcell::after,html:not(.m-list) .wcell:nth-child(odd)::before{display:none}
+    html:not(.m-list) .wframe{width:85.46%;border:.5px solid #d6d6d6;transition:outline-color .2s ease;outline:1px dashed transparent;outline-offset:3.5px}
+    html:not(.m-list) .wframe i{display:none}
+    html:not(.m-list) .wtitle{font-size:16px;color:var(--ink)}
+    html:not(.m-list) .wtitle a{text-decoration:none;text-underline-offset:3px}
+    @media (hover:hover) and (pointer:fine){
+      html:not(.m-list) .wcell:hover .wframe{outline-color:#d9d9d9}
+      html:not(.m-list) .wcell:hover .wtitle a{text-decoration:underline}
+      html:not(.m-list) .wcell:hover .wframe img{transform:none}
+    }
+    html:not(.m-list) .works-end{height:120px}
+
+    /* hero spacing and statement (Figma): left-aligned, the opening sentence in the gradient */
+    html:not(.m-list) .centre{gap:52px} html:not(.m-list) .c-text{gap:41px} html:not(.m-list) .sub{width:321px;align-self:center}
+    html:not(.m-list) .statement-text{width:min(422px,86vw);text-align:left;letter-spacing:-.03em;line-height:1.38}
+    html:not(.m-list) .statement-text .st > span.g{background:radial-gradient(130% 320% at 16% 8%,#F58E3F 0%,#ED583E 29%,#EE6464 40%,#F06F8A 51%,#BE67A0 57%,#8D5FB7 63%,#5857CF 81%,#3E53DB 91%,#244EE7 100%);
+      -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
   }
   /* hero: a line under the text with a colour run travelling down it, three times */
   /* sits under the orbit, so cards pass over it rather than being cut by it */
@@ -419,7 +443,7 @@
   /* the glow the band leaves behind the bottom bar */
   .m-list .edge-blur{height:150px;background:linear-gradient(to top,color-mix(in srgb,#8D5FB7 55%,transparent) 0%,color-mix(in srgb,#F58E3F 42%,transparent) 32%,color-mix(in srgb,#F58E3F 0%,transparent) 100%)}
   /* statement (Figma "iPhone 16 – 21"): 22px, each word capitalised, the first sentence in the gradient */
-  .m-list .statement-text{font-size:22px;width:227px;letter-spacing:-.03em}
+  .m-list .statement-text{font-size:22px;width:227px;letter-spacing:-.03em;text-align:left}
   .m-list .statement-text .st > span.g{background:linear-gradient(100deg,#F58E3F 0%,#ED583E 29%,#F06F8A 51%,#8D5FB7 63%,#244EE7 100%);
     -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
   /* the band runs behind the phone's text */
@@ -541,6 +565,8 @@
     <button class="dock-theme" id="dockTheme" type="button" aria-label="Switch to dark mode"></button>
     <a class="dock-works" id="dockWorks" href="#works">Works</a>
     <a class="dock-about" id="dockAbout" href="#">About me</a>
+    <a class="dock-more" href="#" aria-disabled="true">Process</a>
+    <a class="dock-more" href="#" aria-disabled="true">Studio</a>
     <a class="dock-cta" id="dockCta" href="#"><span>Get in touch</span></a>
   </div>
 </nav>
@@ -722,7 +748,7 @@
     Text: {
       name:"Tejas Rajagopal",
       nameSize:[45,24,200,1],
-      subtitle:"Brand-led generalist designer for fintech, AI and crypto. A few favourites from the archive.",
+      subtitle:"Generalist designer working across brand & product to bring ideas to reality",
       showCaption:false,
       showLogos:true,
       yearsLabel:"5+ Years working at",
@@ -732,7 +758,7 @@
       showCta:true,
       textAboveCards:true,
       showHint:true,
-      statement:"Every startup starts as a story. I help founders tell it through brand, product and marketing, so the idea feels real from day one. These are some of my work",
+      statement:"Every startup starts as a story. I help founders tell it through brand, product and marketing, so the idea feels real from day one.",
       statementLead:6,
       background:"#ffffff",
       ink:"#141414",
@@ -1133,14 +1159,14 @@
     // phones (Figma): every word capitalised (done here: the letters are split, so CSS capitalize would hit each one)
     const words = v.Text.statement.trim().split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1));
     // phones: the first sentence sits in the gradient as one span; the rest reads in through the wave
-    const firstEnd = list ? words.findIndex(w => /[.!?]$/.test(w)) : -1;
+    const firstEnd = words.findIndex(w => /[.!?]$/.test(w));
     const wordsHtml = (firstEnd >= 0 ? `<span class="g">${words.slice(0, firstEnd + 1).join(' ')}</span> ` : '') +
       words.slice(firstEnd + 1).map(w => `<span>${[...w].map(ch => `<i>${ch}</i>`).join('')}</span>`).join(' ');
     document.getElementById('statementText').innerHTML = `<span class="st">${wordsHtml}</span>`;
     statementWords = [...document.querySelectorAll('#statementText .st > span:not(.g) > i')];
     statementWords.forEach(c => { c._on = false; c._t0 = -1e9; });
     $('dockCta').firstElementChild.textContent = isMobile(v) ? v.Mobile.ctaShort : v.Text.ctaLabel; $('dockAbout').href = v.Text.aboutLink || '#';
-    $('dockAbout').textContent = isList(v) ? 'About' : 'About me'; splitNav(); $('dockCta').href = v.Text.ctaLink || '#';
+    $('dockAbout').textContent = 'About'; splitNav(); $('dockCta').href = v.Text.ctaLink || '#';
     if (lenis){ lenis.options.lerp = v.Scroll.lerp; lenis.options.wheelMultiplier = v.Scroll.wheelMultiplier; lenis.options.smoothWheel = v.Scroll.smooth; }
     requestAnimationFrame(measureSections);
 

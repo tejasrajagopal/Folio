@@ -88,11 +88,18 @@ async function run(browser, base, name, opts){
     await page.click('#mTop [data-filter=projects]'); await page.waitForTimeout(900);
   } else {
     check(name, 'desktop: phone filter bar stays hidden', await ev(() => getComputedStyle(document.getElementById('mTop')).display === 'none'));
-    await page.click('.dock-tabs [data-filter=projects]'); await page.waitForTimeout(900);
+    // the desktop bar floats at the bottom (no top bar): four links and Get in touch, inside the screen
+    const bar = await ev(() => { const d = document.getElementById('dock'), r = d.getBoundingClientRect();
+      const links = [...d.querySelectorAll('a')].filter(a => getComputedStyle(a).display !== 'none').map(a => ((a.querySelector('.sr-only') || a).textContent).trim().toUpperCase());
+      return { bottomGap: Math.round(innerHeight - r.bottom), top: Math.round(r.top), vh: innerHeight, links }; });
+    check(name, 'desktop: the bar floats at the bottom with Works, About, Process, Studio, Get in touch',
+      bar.bottomGap > 0 && bar.bottomGap < 60 && bar.top > bar.vh/2 && bar.links.join('|') === 'WORKS|ABOUT|PROCESS|STUDIO|GET IN TOUCH', JSON.stringify(bar));
   }
-  check(name, 'Projects filter keeps the projects', (await cells()) > 0 && await ev(() => [...document.querySelectorAll('.wcell')].every(c => c.hidden || c.dataset.cat === 'projects')));
-  await ev(() => document.querySelector('[data-filter=all]').click()); await page.waitForTimeout(500);
-  check(name, 'All filter restores everything', (await cells()) === all);
+  if (phone){
+    check(name, 'Projects filter keeps the projects', (await cells()) > 0 && await ev(() => [...document.querySelectorAll('.wcell')].every(c => c.hidden || c.dataset.cat === 'projects')));
+    await ev(() => document.querySelector('[data-filter=all]').click()); await page.waitForTimeout(500);
+    check(name, 'All filter restores everything', (await cells()) === all);
+  }
 
   // project view: a tile opens its project over the page; Esc brings the work back where it was
   await page.locator('.wcell:not([hidden]) .wtitle a').first().scrollIntoViewIfNeeded(); await page.waitForTimeout(400);   // the click would scroll otherwise

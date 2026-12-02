@@ -66,7 +66,7 @@
   /* the glow the band leaves behind the bottom bar */
   .m-list .edge-blur{height:150px;background:linear-gradient(to top,color-mix(in srgb,#8D5FB7 55%,transparent) 0%,color-mix(in srgb,#F58E3F 42%,transparent) 32%,color-mix(in srgb,#F58E3F 0%,transparent) 100%)}
   /* statement (Figma "iPhone 16 – 21"): 22px, each word capitalised, the first sentence in the gradient */
-  .m-list .statement-text{font-size:22px;width:227px;letter-spacing:-.03em}
+  .m-list .statement-text{font-size:22px;width:227px;letter-spacing:-.03em;text-align:left}
   .m-list .statement-text .st > span.g{background:linear-gradient(100deg,#F58E3F 0%,#ED583E 29%,#F06F8A 51%,#8D5FB7 63%,#244EE7 100%);
     -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
   /* the band runs behind the phone's text */

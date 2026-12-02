@@ -85,8 +85,8 @@
   .centre::before{opacity:0;transition:opacity .6s ease} .centre.in::before{opacity:1}
   .mark{width:97.55px;height:auto;display:block}
   .mark path{fill:var(--ink)}
-  h1{font-family:"JejuMyeongjo",serif;font-weight:400;font-size:min(calc(var(--name) * 1px),11vw);line-height:108%;letter-spacing:-.03em;text-transform:capitalize;color:var(--ink);white-space:nowrap}
-  .sub{font-family:"Geist Mono",monospace;font-weight:300;font-size:16px;line-height:145%;text-align:center;text-transform:capitalize;
+  h1{font-family:"Faculty Glyphic","JejuMyeongjo",serif;font-weight:400;font-size:min(calc(var(--name) * 1px),11vw);line-height:108%;letter-spacing:-.03em;text-transform:capitalize;color:var(--ink);white-space:nowrap}
+  .sub{font-family:"Google Sans Flex",system-ui,sans-serif;font-weight:300;font-size:16px;line-height:130%;text-align:center;text-transform:capitalize;
        color:color-mix(in srgb,var(--ink) 70%,transparent);align-self:stretch}
   .years{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;align-self:stretch}
   .years small{font-family:"Geist Pixel","Geist Mono",monospace;font-size:14px;line-height:118%;letter-spacing:.02em;text-transform:uppercase;
@@ -101,7 +101,7 @@
   @keyframes logoLoop{to{transform:translateX(-50%)}}
   @media (prefers-reduced-motion: reduce){ .logos-win{-webkit-mask-image:none;mask-image:none} .logos{animation:none;flex-wrap:wrap;justify-content:center;width:auto;gap:12px 0} .logos li[aria-hidden]{display:none} }
   .logos svg{height:var(--h);width:auto;display:block}
-  .cta{font-family:"Geist Mono",monospace;font-weight:500;font-size:16px;line-height:130%;text-align:center;text-decoration:underline;
+  .cta{font-family:"Google Sans Code","Geist Mono",monospace;font-weight:500;font-size:16px;line-height:130%;text-align:center;text-decoration:underline;
        text-underline-offset:3px;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 70%,transparent);pointer-events:auto;align-self:stretch}
   .cta{display:inline-block;transition:color .15s ease,transform .15s var(--ease-out-quad);position:relative}
   .cta::before{content:"";position:absolute;inset:-14px -12px}   /* ≥44px tap area */
@@ -134,7 +134,7 @@
 
   /* statement: pinned while its words read in, then the work slides up over it */
   /* statement lives in the pinned stage, inside the orbit */
-  .statement-text{position:absolute;left:50%;top:50%;z-index:150;opacity:0;pointer-events:none;transform:translate(-50%,-50%);width:min(425px,86vw);font-family:"JejuMyeongjo",serif;font-weight:400;font-size:34px;line-height:138%;letter-spacing:-.03em;
+  .statement-text{position:absolute;left:50%;top:50%;z-index:150;opacity:0;pointer-events:none;transform:translate(-50%,-50%);width:min(425px,86vw);font-family:"Faculty Glyphic","JejuMyeongjo",serif;font-weight:400;font-size:34px;line-height:138%;letter-spacing:-.03em;
     text-align:justify;text-transform:none;color:var(--ink)}
   /* gradient lives on an inner block so it paints above the colour pool behind the text */
   .statement-text .st-g{position:absolute;inset:0;pointer-events:none;background:radial-gradient(95.97% 27.64% at 15.76% 8.41%,#F58E3F 0%,#ED583E 29.25%,#F06F8A 51.47%,#8D5FB7 62.81%,#244EE7 100%);
@@ -163,7 +163,7 @@
   /* handles sit just outside each corner, touching it diagonally */
   .wframe i:nth-of-type(1){top:-9px;left:-9px} .wframe i:nth-of-type(2){top:-9px;right:-9px}
   .wframe i:nth-of-type(3){bottom:-9px;left:-9px} .wframe i:nth-of-type(4){bottom:-9px;right:-9px}
-  .wtitle{font-family:"JejuMyeongjo",serif;font-weight:400;font-size:26px;letter-spacing:-.03em;line-height:138%}
+  .wtitle{font-family:"Google Sans Flex",system-ui,sans-serif;font-weight:400;font-size:16px;line-height:138%;text-transform:capitalize}
   /* ---- the first time the work is seen, the grid is set out like a drawing (JS adds .wg-pre, then .wg-go): construction
      lines run past each frame, the grid lines draw, each frame is drawn from its corners while it settles to size, the
      corner marks slide into place, grey placeholders hold the picture and the title, then the work fades in and the
