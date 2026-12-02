@@ -303,7 +303,7 @@
       lastDraw = now;
       set1('uRipPh', rpP); set1('uFlPh', flP); set1('uWvPh', softish(modeNow()) ? wvSoft : wvP);
       // phones draw the reacting styles as plain Soft
-      const md = P.list && modeNow() > 8 ? 8 : modeNow();   // (11 Radial is a CSS layer on desktop, see .rg)
+      const md = P.list && modeNow() > 8 ? 8 : modeNow();   // (11 Nudge draws nothing: its colour rides the text)
       set1('uMode', md);
       // the statement link (desktop): reading progress, the reading front (followed smoothly, so a line break is a swoop,
       // not a jump; it moves with the stage once that scrolls away) and the writing speed

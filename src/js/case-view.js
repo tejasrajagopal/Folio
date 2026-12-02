@@ -7,7 +7,6 @@
   }
   const easeSheet = bezier(.32,.72,0,1);
   let exId = -1, exP = 0, exFrom = 0, exTo = 0, exT0 = 0, exDur = 0.5;
-  const rgBg = document.getElementById('rgBg');
   const statementEl = document.getElementById('statementText'), worksEl = document.getElementById('works');
   const mTop = document.getElementById('mTop');
   const heroCue = document.getElementById('heroCue'), dock = document.getElementById('dock'), edgeBlur = document.getElementById('edgeBlur');

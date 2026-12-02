@@ -73,17 +73,6 @@
   html.st-ink:not(.m-list) .statement-text{--w:1}
   html.st-ink:not(.m-list) .statement-text .st i{color:transparent;-webkit-text-fill-color:transparent;-webkit-background-clip:text;background-clip:text;
     background-image:linear-gradient(rgba(255,255,255,var(--w)),rgba(255,255,255,var(--w))),linear-gradient(172deg,#F58E3F 0%,#ED583E 30%,#F06F8A 52%,#8D5FB7 72%,#244EE7 100%)}
-  /* 11 Radial: the gradient lives inside the letters (each letter shows the statement-wide gradient), then comes out of them
-     as a soft ring of your colours that grows from the text and fades away. --w (0 → 1) settles the letters to ink; --z and --o
-     size and fade the ring. The ring sits in the stage, so it moves with the text; it breathes very slightly. */
-  .rg{display:none}
-  html.st-rg:not(.m-list) .rg{display:block;position:absolute;inset:0;z-index:1;pointer-events:none;opacity:var(--o,0)}
-  .rg-in{position:absolute;inset:0;scale:var(--z,1);animation:rgBreathe 16s ease-in-out infinite;
-    background:radial-gradient(closest-side at 50% 50%,transparent 48%,#F58E3F 60%,#ED583E 69%,#F06F8A 77%,#8D5FB7 86%,#244EE7 94%,transparent 100%)}
-  @keyframes rgBreathe{50%{transform:scale(1.03)}}
-  @media (prefers-reduced-motion: reduce){ .rg-in{animation:none} }
-  html.st-rg:not(.m-list) .statement-text{--w:0}
-  html.st-rg:not(.m-list) .statement-text .st i{color:transparent;-webkit-text-fill-color:transparent;-webkit-background-clip:text;background-clip:text;
-    background-image:linear-gradient(color-mix(in srgb,var(--ink) calc(var(--w)*100%),transparent),color-mix(in srgb,var(--ink) calc(var(--w)*100%),transparent)),
-      linear-gradient(172deg,#F58E3F 0%,#ED583E 30%,#F06F8A 52%,#8D5FB7 72%,#244EE7 100%)}
+  /* 11 Nudge: no gradient behind the statement; black text, coloured only at the writing front (set per letter by the frame loop) */
+  html.st-rg:not(.m-list) .statement-text{color:var(--ink)}
 

@@ -345,14 +345,24 @@
     if (statementWords.length && !listMode0){
       // desktop: white letters on the gradient, each one clearing out of a blur as the reading front passes it
       // (tied to the scroll, so it plays backwards on the way up). Only the few letters mid-reveal carry a filter.
-      const W = V.Wave, n = statementWords.length, win = 9;
-      waveHead += ((readP*(n + win)) - waveHead) * (W.scrub > 0 ? 1 - Math.exp(-dt / W.scrub) : 1);
+      // 11: no background at all; black text, and the gradient rides the writing front — each new letter comes in orange
+      // and runs through red, pink, purple and blue as the front moves on, then settles to ink (a trail of `winC` letters)
+      const W = V.Wave, n = statementWords.length, win = 9, nudge = bandMode() === 11, winC = nudge ? 22 : win;
+      waveHead += ((readP*(n + winC)) - waveHead) * (W.scrub > 0 ? 1 - Math.exp(-dt / W.scrub) : 1);
+      if (nudge){ const dk = isDark(V), inkS = dk ? V.Theme.darkInk : V.Text.ink; if (waveTheme !== 'n' + inkS){ waveTheme = 'n' + inkS; waveInk = hex(inkS); } }
       for (let i = 0; i < n; i++){
-        const c = statementWords[i], p = q(clamp((waveHead - i) / win), 0.02);
-        if (c._p === p) continue; c._p = p;
+        const c = statementWords[i], p = q(clamp((waveHead - i) / win), 0.02), pc = nudge ? q(clamp((waveHead - i) / winC), 0.01) : 1;
+        if (c._p === p && c._pc === pc) continue; c._p = p; c._pc = pc;
         const e = easeOutQuad(p);
         c.style.opacity = p >= 1 ? '' : e.toFixed(2);
         c.style.filter = p >= 1 || p <= 0 || reduce ? '' : `blur(${((1 - e)*9).toFixed(1)}px)`;
+        if (nudge){
+          let col;
+          if (pc >= 1 || reduce) col = null;
+          else { const k = pc * WAVE.length, j = Math.floor(k), f = k - j;
+                 col = mixInto(waveCol, WAVE[j], j + 1 < WAVE.length ? WAVE[j + 1] : waveInk, f); }
+          c.style.color = col ? `rgb(${col[0]|0},${col[1]|0},${col[2]|0})` : '';
+        } else if (c.style.color) c.style.color = '';
       }
       // tell the gradient where the writing is: each letter's centre (stage pinned) is measured once per layout, and each
       // letter gets the statement-wide gradient behind it (used by the Ink style, where the letters take the colour)
@@ -414,17 +424,9 @@
     // desktop: the block is simply there once the gradient is (its letters do the revealing); after the hold it leaves
     // with the stage, which stops being pinned then and scrolls away together with the gradient
     // (Ink: the gradient text fades out as it leaves, so the work arrives on white)
-    // 11 Radial (desktop): the gradient starts INSIDE the text — the letters write in filled with your colours. As the last
-    // words land, the colour comes out of them: the letters settle to ink while a ring of the gradient grows outward from the
-    // text and fades away into the white, and then the work comes up. All tied to the scroll (it plays back on the way up).
+    // 11 Nudge (desktop): black text, no background; the gradient only rides the writing front (above)
     const rgOn = bandMode() === 11 && !listMode0;
     if (document.documentElement._rg !== rgOn){ document.documentElement._rg = rgOn; document.documentElement.classList.toggle('st-rg', rgOn); }
-    if (rgOn){
-      const e0 = CH.readStart + C.read*0.85, e = clamp((u - e0) / (CH.holdEnd + 0.6 - e0));
-      put(statementEl, '--w', (reduce ? (e > 0.5 ? 1 : 0) : easeInOutCubic(clamp(e / 0.6))).toFixed(3));
-      put(rgBg, '--z', lerp(0.12, 2.4, easeOutQuad(e)).toFixed(3));
-      put(rgBg, '--o', (e <= 0 ? 0 : Math.min(1, e / 0.22) * (1 - clamp((e - 0.5) / 0.5))).toFixed(3));
-    }
     // (Sphere: the text fades as the sphere zooms out and opens to white)
     const inkOut = bandMode() === 10 ? clamp((u - CH.holdEnd) / 0.45) : (bandMode() === 9 || bandMode() === 11) ? clamp((u - CH.holdEnd) / 0.4) : 0;
     put(statementEl, 'opacity', stIn > 0 ? q(1 - easeInOutCubic(inkOut), 0.01).toFixed(2) : '0');
