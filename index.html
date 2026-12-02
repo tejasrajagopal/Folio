@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tejas Rajagopal — Brand designer for fintech, AI and crypto</title>
 <meta name="description" content="Tejas Rajagopal is a brand-led generalist designer for fintech, AI and crypto, helping founders tell their story through brand, product and marketing.">
 <link rel="canonical" href="https://tejasrajagopal.com/">
@@ -56,6 +56,14 @@
   /* the intro lock blocks input instead of hiding overflow, so the scrollbar never disappears and reappears */
   html.lenis:not(.lenis-autoToggle).lenis-stopped{overflow:visible}
   body{font-family:"Inter Tight",system-ui,sans-serif}
+  /* feel native on phones: no grey flash on tap (every control below has its own :active state instead); no font
+     inflation in landscape; taps fire at once (no double-tap-zoom wait); control labels can't be long-press selected */
+  html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  a,button,[role="button"]{touch-action:manipulation}
+  button,[role="button"],.dock,.m-tabs,.cta,.theme-toggle{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  /* press feedback on touch (on press, not release) for the controls that had none */
+  .dock a:active,.dock-tabs button:active,.m-tabs button:active,.wtitle a:active{opacity:.6;transition:opacity 0s}
+  .wcell:has(.wtitle a:active) .wframe{transform:scale(.985);transition:transform 100ms var(--ease-out-quad)}
 
   .stage{cursor:grab;touch-action:pan-y pinch-zoom} .stage.dragging{cursor:grabbing} .stage.dragging .card{cursor:grabbing}
   .orbit-section{height:420vh;position:relative}
@@ -138,7 +146,7 @@
   .logos-win{width:min(440px,86vw);overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
   .logos{display:flex;align-items:center;width:max-content;list-style:none;margin:0;padding:0;color:var(--ink);animation:logoLoop 24s linear infinite}
   .logos li{display:flex;align-items:center;padding-right:44px}
-  .logos-win:hover .logos{animation-play-state:paused}
+  @media (hover:hover) and (pointer:fine){ .logos-win:hover .logos{animation-play-state:paused} }
   @keyframes logoLoop{to{transform:translateX(-50%)}}
   @media (prefers-reduced-motion: reduce){ .logos-win{-webkit-mask-image:none;mask-image:none} .logos{animation:none;flex-wrap:wrap;justify-content:center;width:auto;gap:12px 0} .logos li[aria-hidden]{display:none} }
   .logos svg{height:var(--h);width:auto;display:block}
@@ -146,7 +154,7 @@
        text-underline-offset:3px;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 70%,transparent);pointer-events:auto;align-self:stretch}
   .cta{display:inline-block;transition:color .15s ease,transform .15s var(--ease-out-quad);position:relative}
   .cta::before{content:"";position:absolute;inset:-14px -12px}   /* ≥44px tap area */
-  .cta:hover{color:var(--ink)} .cta:active{transform:scale(.97)}
+  @media (hover:hover) and (pointer:fine){ .cta:hover{color:var(--ink)} } .cta:active{transform:scale(.97)}
   .cta:focus-visible{outline:1px solid var(--ink);outline-offset:4px}
   .caption{font-size:12px !important;position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:200;
     font-family:"Geist Mono",monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;
@@ -251,7 +259,8 @@
   .dock-tabs{display:flex;align-items:center;gap:30px;padding-right:28px}
   .dock-tabs button{background:none;border:0;padding:8px 0;cursor:pointer;font-family:"Geist Mono",monospace;font-size:16px;text-transform:uppercase;
     color:color-mix(in srgb,var(--ink) 70%,transparent);transition:color .15s ease}
-  .dock-tabs button:hover,.dock-tabs button[aria-pressed="true"]{color:var(--ink)}
+  .dock-tabs button[aria-pressed="true"]{color:var(--ink)}
+  @media (hover:hover) and (pointer:fine){ .dock-tabs button:hover{color:var(--ink)} }
   .dock-tabs button[aria-pressed="true"]{text-decoration:underline;text-underline-offset:3px}
   .dock-cta{display:flex;align-items:center;padding:0 29px;margin:-1px -1px -1px 0;background:var(--ink);color:var(--bg);text-decoration:none;
     font-family:"JejuMyeongjo",serif;font-size:20px;letter-spacing:-.03em;transition:transform .15s var(--ease-out-quad)}
@@ -282,7 +291,7 @@
     html:not(.m-list) .dock-works{padding-left:22px;margin-right:20px;text-decoration:underline;text-underline-offset:3px}
     html:not(.m-list) .dock-about{margin-right:20px} html:not(.m-list) .dock-more{margin-right:20px} html:not(.m-list) .dock-more:last-of-type{margin-right:18px}
     html:not(.m-list) .dock-more[aria-disabled="true"]{cursor:default}
-    html:not(.m-list) .dock-works:hover,html:not(.m-list) .dock-about:hover{color:var(--ink)}
+    @media (hover:hover) and (pointer:fine){ html:not(.m-list) .dock-works:hover,html:not(.m-list) .dock-about:hover{color:var(--ink)} }
     html:not(.m-list) .dock-cta{width:160px;height:46px;margin:0;padding:0;justify-content:center;border:.5px solid #F58E3F;border-radius:8px;background:#000;color:#fff;
       font-family:"Google Sans Code","Geist Mono",monospace;font-size:16px;letter-spacing:-.03em;text-transform:uppercase}
     html:not(.m-list) .dock-cta:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
@@ -354,7 +363,7 @@
   @media (prefers-reduced-motion: reduce){ .theme-toggle,html.ui-in .theme-toggle{filter:none!important;transform:none!important} }
   .theme-toggle svg{width:20px;height:20px;display:block;transition:transform .3s var(--ease-out-expo)}
   .theme-toggle:active svg{transform:scale(.9) rotate(-15deg)}
-  .theme-toggle:hover{color:var(--ink)} .theme-toggle:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
+  @media (hover:hover) and (pointer:fine){ .theme-toggle:hover{color:var(--ink)} } .theme-toggle:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
   /* the statement sits on the gradient: white, no light glow behind it, letters that can blur in one by one.
      The stage stacks just above the gradient canvas (the orbit has gone by the time the gradient comes up). */
   html:not(.m-list) .stage{z-index:4}
@@ -1089,6 +1098,8 @@
     const r = document.documentElement.style, F = v.Frame, Dm = v.Dummies;
     const set = (k,val) => r.setProperty(k,val);
     const dark = isDark(v), T = v.Theme;
+    { const tc = document.querySelector('meta[name="theme-color"]'), want = dark ? T.darkBackground : '#ffffff';   // browser bar matches the page
+      if (tc && tc.content !== want) tc.content = want; }
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     set('--bg', dark ? T.darkBackground : v.Text.background); set('--ink', dark ? T.darkInk : v.Text.ink);
     set('--mute', dark ? T.darkMute : '#7a766f');

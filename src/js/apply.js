@@ -8,6 +8,8 @@
     const r = document.documentElement.style, F = v.Frame, Dm = v.Dummies;
     const set = (k,val) => r.setProperty(k,val);
     const dark = isDark(v), T = v.Theme;
+    { const tc = document.querySelector('meta[name="theme-color"]'), want = dark ? T.darkBackground : '#ffffff';   // browser bar matches the page
+      if (tc && tc.content !== want) tc.content = want; }
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     set('--bg', dark ? T.darkBackground : v.Text.background); set('--ink', dark ? T.darkInk : v.Text.ink);
     set('--mute', dark ? T.darkMute : '#7a766f');

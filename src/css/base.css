@@ -15,6 +15,14 @@
   /* the intro lock blocks input instead of hiding overflow, so the scrollbar never disappears and reappears */
   html.lenis:not(.lenis-autoToggle).lenis-stopped{overflow:visible}
   body{font-family:"Inter Tight",system-ui,sans-serif}
+  /* feel native on phones: no grey flash on tap (every control below has its own :active state instead); no font
+     inflation in landscape; taps fire at once (no double-tap-zoom wait); control labels can't be long-press selected */
+  html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  a,button,[role="button"]{touch-action:manipulation}
+  button,[role="button"],.dock,.m-tabs,.cta,.theme-toggle{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  /* press feedback on touch (on press, not release) for the controls that had none */
+  .dock a:active,.dock-tabs button:active,.m-tabs button:active,.wtitle a:active{opacity:.6;transition:opacity 0s}
+  .wcell:has(.wtitle a:active) .wframe{transform:scale(.985);transition:transform 100ms var(--ease-out-quad)}
 
   .stage{cursor:grab;touch-action:pan-y pinch-zoom} .stage.dragging{cursor:grabbing} .stage.dragging .card{cursor:grabbing}
   .orbit-section{height:420vh;position:relative}
@@ -97,7 +105,7 @@
   .logos-win{width:min(440px,86vw);overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
   .logos{display:flex;align-items:center;width:max-content;list-style:none;margin:0;padding:0;color:var(--ink);animation:logoLoop 24s linear infinite}
   .logos li{display:flex;align-items:center;padding-right:44px}
-  .logos-win:hover .logos{animation-play-state:paused}
+  @media (hover:hover) and (pointer:fine){ .logos-win:hover .logos{animation-play-state:paused} }
   @keyframes logoLoop{to{transform:translateX(-50%)}}
   @media (prefers-reduced-motion: reduce){ .logos-win{-webkit-mask-image:none;mask-image:none} .logos{animation:none;flex-wrap:wrap;justify-content:center;width:auto;gap:12px 0} .logos li[aria-hidden]{display:none} }
   .logos svg{height:var(--h);width:auto;display:block}
@@ -105,7 +113,7 @@
        text-underline-offset:3px;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 70%,transparent);pointer-events:auto;align-self:stretch}
   .cta{display:inline-block;transition:color .15s ease,transform .15s var(--ease-out-quad);position:relative}
   .cta::before{content:"";position:absolute;inset:-14px -12px}   /* ≥44px tap area */
-  .cta:hover{color:var(--ink)} .cta:active{transform:scale(.97)}
+  @media (hover:hover) and (pointer:fine){ .cta:hover{color:var(--ink)} } .cta:active{transform:scale(.97)}
   .cta:focus-visible{outline:1px solid var(--ink);outline-offset:4px}
   .caption{font-size:12px !important;position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:200;
     font-family:"Geist Mono",monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;
@@ -210,7 +218,8 @@
   .dock-tabs{display:flex;align-items:center;gap:30px;padding-right:28px}
   .dock-tabs button{background:none;border:0;padding:8px 0;cursor:pointer;font-family:"Geist Mono",monospace;font-size:16px;text-transform:uppercase;
     color:color-mix(in srgb,var(--ink) 70%,transparent);transition:color .15s ease}
-  .dock-tabs button:hover,.dock-tabs button[aria-pressed="true"]{color:var(--ink)}
+  .dock-tabs button[aria-pressed="true"]{color:var(--ink)}
+  @media (hover:hover) and (pointer:fine){ .dock-tabs button:hover{color:var(--ink)} }
   .dock-tabs button[aria-pressed="true"]{text-decoration:underline;text-underline-offset:3px}
   .dock-cta{display:flex;align-items:center;padding:0 29px;margin:-1px -1px -1px 0;background:var(--ink);color:var(--bg);text-decoration:none;
     font-family:"JejuMyeongjo",serif;font-size:20px;letter-spacing:-.03em;transition:transform .15s var(--ease-out-quad)}

@@ -124,6 +124,8 @@ async function run(browser, base, name, opts){
   // theme switch (by hand only)
   await ev(() => document.getElementById('themeToggle').click()); await page.waitForTimeout(1200);
   check(name, 'theme switch turns dark on', await ev(() => document.documentElement.dataset.theme === 'dark'));
+  check(name, 'browser bar colour follows the theme', await ev(() => document.querySelector('meta[name="theme-color"]').content.toLowerCase() === getComputedStyle(document.documentElement).getPropertyValue('--bg').trim().toLowerCase()));
+  check(name, 'page can paint under the notch (viewport-fit=cover)', await ev(() => /viewport-fit=cover/.test(document.querySelector('meta[name="viewport"]').content)));
 
   check(name, 'no errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
