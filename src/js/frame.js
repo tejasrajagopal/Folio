@@ -369,9 +369,7 @@
       if (statementWords[0]._cx === undefined){
         const sl = statementEl.offsetLeft - statementEl.offsetWidth/2, stt = statementEl.offsetTop - statementEl.offsetHeight/2;
         const bs = statementEl.offsetWidth + 'px ' + statementEl.offsetHeight + 'px';
-        morphSegs = null; morphSt = stt;
         statementWords.forEach(c => { c._cx = sl + c.offsetLeft + c.offsetWidth/2; c._cy = stt + c.offsetTop + c.offsetHeight/2;
-          c._x0 = sl + c.offsetLeft; c._y0 = stt + c.offsetTop; c._w = c.offsetWidth; c._h = c.offsetHeight;
           c.style.backgroundSize = bs; c.style.backgroundPosition = (-c.offsetLeft) + 'px ' + (-c.offsetTop) + 'px'; });
       }
       const hc = statementWords[Math.max(0, Math.min(n - 1, Math.floor(waveHead - win*0.5)))];
@@ -426,13 +424,12 @@
     // desktop: the block is simply there once the gradient is (its letters do the revealing); after the hold it leaves
     // with the stage, which stops being pinned then and scrolls away together with the gradient
     // (Ink: the gradient text fades out as it leaves, so the work arrives on white)
-    // 11 Nudge (desktop): black text, no background; the gradient only rides the writing front (above); then the text
-    // morphs into the work's frames and lines (morph.js)
+    // 11 Nudge (desktop): black text, no background; the gradient only rides the writing front (above); then a hill of
+    // colour rises, fills the screen and sinks away (band.js), and the work appears card by card
     const rgOn = bandMode() === 11 && !listMode0;
     if (document.documentElement._rg !== rgOn){ document.documentElement._rg = rgOn; document.documentElement.classList.toggle('st-rg', rgOn); }
-    morphFrame(rgOn);
     // (Sphere: the text fades as the sphere zooms out and opens to white)
-    const inkOut = bandMode() === 10 ? clamp((u - CH.holdEnd) / 0.45) : bandMode() === 9 ? clamp((u - CH.holdEnd) / 0.4) : 0;
+    const inkOut = bandMode() === 10 ? clamp((u - CH.holdEnd) / 0.45) : (bandMode() === 9 || bandMode() === 11) ? clamp((u - CH.holdEnd) / 0.4) : 0;
     put(statementEl, 'opacity', stIn > 0 ? q(1 - easeInOutCubic(inkOut), 0.01).toFixed(2) : '0');
     put(statementEl, 'filter', 'none');
     put(statementEl, 'transform', 'translate(-50%,-50%)');

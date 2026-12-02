@@ -6,7 +6,7 @@
   // 9 Sphere and 10 Ink are desktop variations of Soft that react to the statement; phones draw them as Soft
   const bandMode = () => (window.FOLIO_BAND && window.FOLIO_BAND.mode) || BAND_DEFAULT_MODE;
   (() => {
-    const cv = document.getElementById('bandCv');
+    const cv = document.getElementById('bandCv'), worksGridEl = document.getElementById('worksGrid');
     const gl = cv && cv.getContext('webgl', { antialias:false, premultipliedAlpha:true, alpha:true, preserveDrawingBuffer:false });
     if (!gl) return;
     const B = { thickness:.78, wave:.055, waves:1, lobes:.015, fadeTop:.32, fadeBottom:.34, blur:120, grain:.43,   // blur + grain: the Figma layer blur (120) and mono noise (white, 43%)
@@ -25,6 +25,9 @@
       softRise:.16, softRiseScroll:1.6, softRiseIdle:0, softRiseSize:2.2, softRoll:.5,
       // 9 sphere: diameter as a share of the band height; how far its warm core leans toward the letter being written; how
       // strongly it swells and ripples with the writing
+      // 11 hill (desktop), in screen heights of scroll: rising and swelling until its core fills the screen, holding, sinking
+      // away off the top; band: the width of each ring of colour (screen heights)
+      hillIn:.9, hillHold:.05, hillOut:.9, hillBand:.55, hillWash:.12,
       sphSize:1.12, sphFollow:.32, sphPulse:.7, sphZoom:.85, sphAlive:1,   // zoom: scroll it takes to zoom out (× screen height); alive: breathing/swirl speed
       ripple:.043, rippleSpeed:.5, rippleScroll:1.5, flowRings:2.8, flowSpeed:.18, flowScroll:1, travelScroll:.5, settle:.6,
       stops:['#F58E3F','#ED583E','#F06F8A','#8D5FB7','#244EE7'],
@@ -37,7 +40,7 @@
     precision highp float;
     uniform vec2 uRes, uVP; uniform float uDpr, uTop, uThickPx, uWave, uWaves, uFadeT, uFadeB, uGrain;
     uniform float uMode, uProg, uVel, uCurvePx, uHp, uHPulse, uHPh;
-    uniform vec2 uHead, uMouse; uniform float uForm, uPulse, uFade, uSphR, uSphF, uTime, uSq, uZoom;
+    uniform vec2 uHead, uMouse; uniform float uHA, uHB, uHW, uForm, uPulse, uFade, uSphR, uSphF, uTime, uSq, uZoom;
     uniform float uSoftDip, uSoftLobe, uSoftWash, uSoftGrain, uSoftBlue, uSoftSway, uSoftRise, uSoftRisePh, uSoftRiseSize, uSoftRoll;
     uniform float uPitch, uDot, uDensity, uDotA, uBarW, uBars, uTilt, uRipple, uRipPh, uFlRings, uFlPh, uWvPh;
     uniform vec3 uS0, uS1, uS2, uS3, uS4;
@@ -66,6 +69,26 @@
     }
     void main(){
       vec2 px = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uDpr;      // CSS px inside the canvas
+      if (IS(11.0)){
+        // 11 Hill (after the annnimate "gradient reveal"): a soft hill of colour rises from the bottom of the page and swells
+        // until its core (blue) fills the screen; then the white page rises back from the bottom the same way, so the colour
+        // sinks away off the top. Rings: orange at the edge → red → pink → purple → blue core. Edges wobble a little.
+        vec2 q = vec2((px.x/uVP.x - 0.5)*uVP.x/uVP.y*0.75, px.y/uVP.y - 1.06);
+        float D = length(q) + (vnoise(q*2.4 + vec2(0.0, uSoftRisePh)) - 0.5)*0.07;
+        float W = uHW, R1 = mix(-0.05, 1.22 + W, uHA), R2 = mix(-W*0.85, 1.3, uHB);
+        float t = min(clamp((R1 - D)/W, 0.0, 1.0), clamp((D - R2)/W, 0.0, 1.0));
+        float sa = smoothstep(0.0, 0.28, t);
+        if (sa <= 0.0){ gl_FragColor = vec4(0.0); return; }
+        vec3 sc;
+        if (t < 0.28) sc = uS0;
+        else if (t < 0.46) sc = mix(uS0, uS1, (t-0.28)/0.18);
+        else if (t < 0.62) sc = mix(uS1, uS2, (t-0.46)/0.16);
+        else if (t < 0.8) sc = mix(uS2, uS3, (t-0.62)/0.18);
+        else sc = mix(uS3, uS4, clamp((t-0.8)/0.2, 0.0, 1.0));
+        sc = mix(sc, vec3(1.0), uSoftWash*0.5);
+        sc += (hash(gl_FragCoord.xy) - 0.5) * uSoftGrain;
+        gl_FragColor = vec4(clamp(sc, 0.0, 1.0)*sa, sa); return;
+      }
       if (IS(9.0)){
         // 9 Sphere: a living ball of colour behind the statement.
         //  · breathes (a slow swell) and its edge wobbles like a membrane, so it is never still
@@ -175,7 +198,7 @@
     gl.useProgram(prog);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    const U = {}; ['uMouse','uTime','uSq','uZoom','uHead','uForm','uPulse','uFade','uSphR','uSphF','uRes','uVP','uSoftRise','uSoftRisePh','uSoftRiseSize','uSoftRoll','uSoftDip','uSoftLobe','uSoftWash','uSoftGrain','uSoftBlue','uSoftSway','uMode','uProg','uVel','uCurvePx','uHp','uHPulse','uHPh','uDpr','uTop','uThickPx','uWave','uWaves','uFadeT','uFadeB','uGrain','uPitch','uDot','uDensity','uDotA','uBarW','uBars','uTilt','uShapeH','uRipple','uRipPh','uFlRings','uFlPh','uWvPh','uS0','uS1','uS2','uS3','uS4']
+    const U = {}; ['uHA','uHB','uHW','uMouse','uTime','uSq','uZoom','uHead','uForm','uPulse','uFade','uSphR','uSphF','uRes','uVP','uSoftRise','uSoftRisePh','uSoftRiseSize','uSoftRoll','uSoftDip','uSoftLobe','uSoftWash','uSoftGrain','uSoftBlue','uSoftSway','uMode','uProg','uVel','uCurvePx','uHp','uHPulse','uHPh','uDpr','uTop','uThickPx','uWave','uWaves','uFadeT','uFadeB','uGrain','uPitch','uDot','uDensity','uDotA','uBarW','uBars','uTilt','uShapeH','uRipple','uRipPh','uFlRings','uFlPh','uWvPh','uS0','uS1','uS2','uS3','uS4']
       .forEach(n => U[n] = gl.getUniformLocation(prog, n));
     const rgb = h => { const n = parseInt(h.slice(1), 16); return [(n>>16&255)/255, (n>>8&255)/255, (n&255)/255]; };
     B.stops.forEach((h, i) => gl.uniform3fv(U['uS'+i], rgb(h)));
@@ -228,7 +251,8 @@
           const tc = (vh - thick)/2 + B.softCentre*vh;
           const g0 = sec + CH.gIn*vh, g1 = sec + CH.arrive*vh, g2 = sec + CH.holdEnd*vh;
           // the work starts where the band's colour ends (the sphere: a little later, so its white centre opens first)
-          const wkWant = g2 + tc + thick*(1 - B.softFadeB*0.5) + B.softGap*vh + (modeNow() === 9 || modeNow() === 11 ? B.sphZoom*0.35*vh : 0);
+          const wkWant = modeNow() === 11 ? g2 + (B.hillIn + B.hillHold + B.hillOut)*vh - vh*0.15
+            : g2 + tc + thick*(1 - B.softFadeB*0.5) + B.softGap*vh + (modeNow() === 9 ? B.sphZoom*0.35*vh : 0);
           const mt = Math.round(wkWant - secEnd) + 'px';
           if (worksEl.style.marginTop !== mt){ worksEl.style.marginTop = mt; requestAnimationFrame(measureSections); }
           sd = { g0, g1, g2, tc };
@@ -275,8 +299,18 @@
       const sph = P.soft && modeNow() === 9;
       const zm = sph ? clamp((y - P.soft.g2) / (B.sphZoom*vh)) : 0;
       if (sph && y > P.soft.g2) ty = P.soft.tc;
-      const on = modeNow() !== 7 && !(modeNow() === 11 && !P.list) && (!P.list || centre.classList.contains('in')) && zm < 1 &&
-        (P.soft ? ty < vh - 0.5 && ty + P.thick + P.reach > 0 : P.boxTop < y + vh && P.boxTop + P.boxH > y);
+      // 11 (desktop): the hill's progress — in (rise + swell), out (sink) — and the work's card-by-card reveal once it has gone
+      const hill = P.soft && modeNow() === 11, hy = hill ? (y - P.soft.g2)/vh : 0;
+      const hA = hill ? clamp(hy / B.hillIn) : 0, hB = hill ? clamp((hy - B.hillIn - B.hillHold) / B.hillOut) : 0;
+      if (hill !== !!window.FOLIO_HILL){ window.FOLIO_HILL = hill; if (!hill) worksGridEl.classList.remove('wg-hold'); }
+      if (hill){ const hold = hB < 0.55 && hy < B.hillIn + B.hillHold + B.hillOut;
+        if (worksGridEl._hold !== hold){ worksGridEl._hold = hold; worksGridEl.classList.remove('wg-pre', 'wg-go'); worksGridEl.classList.toggle('wg-hold', hold);
+          [...worksGridEl.querySelectorAll('.wcell:not([hidden])')].forEach((c, i) => c.style.setProperty('--d', hold ? '0s' : (i*0.14).toFixed(2) + 's')); } }
+      if (hill){ ty = 0; }
+      const zi = hill ? '6' : '';                                        // the hill passes over the text and the work
+      if (cv.style.zIndex !== zi) cv.style.zIndex = zi;
+      const on = modeNow() !== 7 && !(hill && (hA <= 0 || hB >= 1)) && (!P.list || centre.classList.contains('in')) && zm < 1 &&
+        (hill ? true : P.soft ? ty < vh - 0.5 && ty + P.thick + P.reach > 0 : P.boxTop < y + vh && P.boxTop + P.boxH > y);
       if (on !== shown){ shown = on; cv.style.visibility = on ? 'visible' : 'hidden'; }
       if (!on){ flP = flT; rpP = rpT; wvP = wvT; vel = 0; lastY = -1; return; }
       // scroll speed, smoothed (0 at rest → 1 at a brisk scroll); only mode 6 reads it
@@ -303,7 +337,7 @@
       lastDraw = now;
       set1('uRipPh', rpP); set1('uFlPh', flP); set1('uWvPh', softish(modeNow()) ? wvSoft : wvP);
       // phones draw the reacting styles as plain Soft
-      const md = P.list && modeNow() > 8 ? 8 : modeNow();   // (11 Nudge draws nothing: its colour rides the text)
+      const md = P.list && modeNow() > 8 ? 8 : modeNow();
       set1('uMode', md);
       // the statement link (desktop): reading progress, the reading front (followed smoothly, so a line break is a swoop,
       // not a jump; it moves with the stage once that scrolls away) and the writing speed
@@ -315,6 +349,7 @@
       set1('uSphF', md === 9 ? B.sphFollow*(live ? 1 : 0.35) : 0);
       set1('uForm', readState.p); set1('uPulse', reduce ? 0 : Math.min(1, readState.vel*B.sphPulse));
       set1('uFade', md === 10 ? readState.drain : 0);
+      if (md === 11){ set1('uHA', easeInOutCubic(hA)); set1('uHB', easeOut(hB)); set1('uHW', B.hillBand); }
       if (md === 9){
         if (!reduce) sphT += dt*B.sphAlive;
         const km = 1 - Math.exp(-dt / 0.35); ms.x += (mouse.x - ms.x)*km; ms.y += (mouse.y - ms.y)*km;

@@ -7,7 +7,7 @@
     let seen = false; try { seen = sessionStorage.getItem('gridBuilt') === '1'; } catch(e){}
     let t = 0;
     function play(){
-      if (window.FOLIO_MORPH){ wg.classList.remove('wg-pre', 'wg-go'); return; }   // the statement morph draws the grid instead
+      if (window.FOLIO_HILL){ wg.classList.remove('wg-pre', 'wg-go'); return; }   // style 11 reveals the cards itself
       clearTimeout(t);
       wg.classList.remove('wg-go'); wg.classList.add('wg-pre');
       const cells = [...wg.querySelectorAll('.wcell:not([hidden])')];
