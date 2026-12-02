@@ -11,7 +11,7 @@ const MODES = [
   ['Soft', 'Matched to your screen recording: a soft blurred band with film grain. Orange on top (lifting at the sides), red-pink, purple, and two blue-purple pools along the bottom.'],
   ['Sphere', 'Desktop: a glowing sphere of your colours behind the statement. It breathes, its edge wobbles and its colours swirl; its warm core follows the letter being written and leans toward your cursor, with a soft highlight for depth; it swells and ripples as words appear, then zooms out past the screen, opening to white as the work comes up.'],
   ['Ink', 'Desktop: the text forms out of the gradient. Letters write in white on the band, then the colour drains out of the background into the letters, leaving gradient text on white; it then fades out as the work comes up.'],
-  ['Radial', 'Desktop: your animated-gradient-background pick, rebuilt for this site. A radial gradient with a white centre high up and your colours round its rim; it eases in over 2s from 1.5× size, breathes slowly, and the statement reads in dark on its white centre. Leaving, it zooms out with the scroll until the white fills the screen, and the work follows.'],
+  ['Radial', 'Desktop: the gradient starts inside the text: the statement writes in filled with your colours. As the last words land, the colour comes out of the letters (they settle to ink) as a soft ring that grows outward from the text and fades away into the white, then the work comes up.'],
 ];
 // [key, label, min, max, step, default] — defaults mirror src/js/band.js
 const GROUPS = [

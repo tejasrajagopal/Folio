@@ -414,16 +414,16 @@
     // desktop: the block is simply there once the gradient is (its letters do the revealing); after the hold it leaves
     // with the stage, which stops being pinned then and scrolls away together with the gradient
     // (Ink: the gradient text fades out as it leaves, so the work arrives on white)
-    // 11 Radial (desktop): a radial gradient with a white centre behind the statement (ink text). It eases in once, like the
-    // component it comes from (2s, from 1.5× size), when the statement's stretch starts, and back out if you scroll above it;
-    // it breathes gently; leaving, it zooms out with the scroll so its white centre fills the screen, and the work follows
+    // 11 Radial (desktop): the gradient starts INSIDE the text — the letters write in filled with your colours. As the last
+    // words land, the colour comes out of them: the letters settle to ink while a ring of the gradient grows outward from the
+    // text and fades away into the white, and then the work comes up. All tied to the scroll (it plays back on the way up).
     const rgOn = bandMode() === 11 && !listMode0;
     if (document.documentElement._rg !== rgOn){ document.documentElement._rg = rgOn; document.documentElement.classList.toggle('st-rg', rgOn); }
     if (rgOn){
-      const live = u >= CH.gIn - 0.05 && u < CH.holdEnd + 1.2;
-      if (rgBg._live !== live){ rgBg._live = live; rgBg.classList.toggle('in', live); }
-      const z = clamp((u - CH.holdEnd) / 0.85);
-      put(rgBg, '--z', (1 + easeInOutCubic(z)*z*2.6).toFixed(3));
+      const e0 = CH.readStart + C.read*0.85, e = clamp((u - e0) / (CH.holdEnd + 0.6 - e0));
+      put(statementEl, '--w', (reduce ? (e > 0.5 ? 1 : 0) : easeInOutCubic(clamp(e / 0.6))).toFixed(3));
+      put(rgBg, '--z', lerp(0.12, 2.4, easeOutQuad(e)).toFixed(3));
+      put(rgBg, '--o', (e <= 0 ? 0 : Math.min(1, e / 0.22) * (1 - clamp((e - 0.5) / 0.5))).toFixed(3));
     }
     // (Sphere: the text fades as the sphere zooms out and opens to white)
     const inkOut = bandMode() === 10 ? clamp((u - CH.holdEnd) / 0.45) : (bandMode() === 9 || bandMode() === 11) ? clamp((u - CH.holdEnd) / 0.4) : 0;

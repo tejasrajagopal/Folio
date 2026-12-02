@@ -344,19 +344,19 @@
   html.st-ink:not(.m-list) .statement-text{--w:1}
   html.st-ink:not(.m-list) .statement-text .st i{color:transparent;-webkit-text-fill-color:transparent;-webkit-background-clip:text;background-clip:text;
     background-image:linear-gradient(rgba(255,255,255,var(--w)),rgba(255,255,255,var(--w))),linear-gradient(172deg,#F58E3F 0%,#ED583E 30%,#F06F8A 52%,#8D5FB7 72%,#244EE7 100%)}
-  /* 11 Radial: a radial gradient with a white centre high on the screen and your colours round its rim, behind the statement
-     (adapted from the animated-gradient-background component: 125% ellipse at 50% 20%, stops from 35%, a 2s ease-in from 1.5×,
-     a slow breathing swell). Three layers so the effects don't fight: the outer one eases in, the inner one is zoomed by the
-     scroll (scale) and breathes (transform). The first stop is the page colour, so it opens to the page in either theme. */
+  /* 11 Radial: the gradient lives inside the letters (each letter shows the statement-wide gradient), then comes out of them
+     as a soft ring of your colours that grows from the text and fades away. --w (0 → 1) settles the letters to ink; --z and --o
+     size and fade the ring. The ring sits in the stage, so it moves with the text; it breathes very slightly. */
   .rg{display:none}
-  html.st-rg:not(.m-list) .rg{display:block;position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;transform:scale(1.5);
-    transition:opacity 2s cubic-bezier(.25,.1,.25,1),transform 2s cubic-bezier(.25,.1,.25,1)}
-  html.st-rg:not(.m-list) .rg.in{opacity:1;transform:none}
-  .rg-in{position:absolute;inset:0;transform-origin:50% 20%;scale:var(--z,1);animation:rgBreathe 16s ease-in-out infinite;
-    background:radial-gradient(125% 125% at 50% 20%,var(--bg) 35%,#F58E3F 45%,#ED583E 53%,#F06F8A 60%,#8D5FB7 68%,#244EE7 80%)}
-  @keyframes rgBreathe{50%{transform:scale(1.045)}}
-  @media (prefers-reduced-motion: reduce){ html.st-rg:not(.m-list) .rg{transition:opacity .6s ease;transform:none} .rg-in{animation:none} }
-  html.st-rg:not(.m-list) .statement-text{color:var(--ink)}
+  html.st-rg:not(.m-list) .rg{display:block;position:absolute;inset:0;z-index:1;pointer-events:none;opacity:var(--o,0)}
+  .rg-in{position:absolute;inset:0;scale:var(--z,1);animation:rgBreathe 16s ease-in-out infinite;
+    background:radial-gradient(closest-side at 50% 50%,transparent 48%,#F58E3F 60%,#ED583E 69%,#F06F8A 77%,#8D5FB7 86%,#244EE7 94%,transparent 100%)}
+  @keyframes rgBreathe{50%{transform:scale(1.03)}}
+  @media (prefers-reduced-motion: reduce){ .rg-in{animation:none} }
+  html.st-rg:not(.m-list) .statement-text{--w:0}
+  html.st-rg:not(.m-list) .statement-text .st i{color:transparent;-webkit-text-fill-color:transparent;-webkit-background-clip:text;background-clip:text;
+    background-image:linear-gradient(color-mix(in srgb,var(--ink) calc(var(--w)*100%),transparent),color-mix(in srgb,var(--ink) calc(var(--w)*100%),transparent)),
+      linear-gradient(172deg,#F58E3F 0%,#ED583E 30%,#F06F8A 52%,#8D5FB7 72%,#244EE7 100%)}
 
   /* ---- phones */
   @media (max-width:700px){
@@ -2051,16 +2051,16 @@
     // desktop: the block is simply there once the gradient is (its letters do the revealing); after the hold it leaves
     // with the stage, which stops being pinned then and scrolls away together with the gradient
     // (Ink: the gradient text fades out as it leaves, so the work arrives on white)
-    // 11 Radial (desktop): a radial gradient with a white centre behind the statement (ink text). It eases in once, like the
-    // component it comes from (2s, from 1.5× size), when the statement's stretch starts, and back out if you scroll above it;
-    // it breathes gently; leaving, it zooms out with the scroll so its white centre fills the screen, and the work follows
+    // 11 Radial (desktop): the gradient starts INSIDE the text — the letters write in filled with your colours. As the last
+    // words land, the colour comes out of them: the letters settle to ink while a ring of the gradient grows outward from the
+    // text and fades away into the white, and then the work comes up. All tied to the scroll (it plays back on the way up).
     const rgOn = bandMode() === 11 && !listMode0;
     if (document.documentElement._rg !== rgOn){ document.documentElement._rg = rgOn; document.documentElement.classList.toggle('st-rg', rgOn); }
     if (rgOn){
-      const live = u >= CH.gIn - 0.05 && u < CH.holdEnd + 1.2;
-      if (rgBg._live !== live){ rgBg._live = live; rgBg.classList.toggle('in', live); }
-      const z = clamp((u - CH.holdEnd) / 0.85);
-      put(rgBg, '--z', (1 + easeInOutCubic(z)*z*2.6).toFixed(3));
+      const e0 = CH.readStart + C.read*0.85, e = clamp((u - e0) / (CH.holdEnd + 0.6 - e0));
+      put(statementEl, '--w', (reduce ? (e > 0.5 ? 1 : 0) : easeInOutCubic(clamp(e / 0.6))).toFixed(3));
+      put(rgBg, '--z', lerp(0.12, 2.4, easeOutQuad(e)).toFixed(3));
+      put(rgBg, '--o', (e <= 0 ? 0 : Math.min(1, e / 0.22) * (1 - clamp((e - 0.5) / 0.5))).toFixed(3));
     }
     // (Sphere: the text fades as the sphere zooms out and opens to white)
     const inkOut = bandMode() === 10 ? clamp((u - CH.holdEnd) / 0.45) : (bandMode() === 9 || bandMode() === 11) ? clamp((u - CH.holdEnd) / 0.4) : 0;
