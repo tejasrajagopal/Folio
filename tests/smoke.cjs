@@ -56,9 +56,11 @@ async function run(browser, base, name, opts){
     check(name, 'band is hidden at the top of the page', !(await band()).vis);
     await to(Math.round(wk - 500));
     const b = await band();
-    check(name, 'band is drawn ahead of the work', b.vis && b.top < b.vh && b.bottom > 0, JSON.stringify(b));
+    // the gradient is either the WebGL canvas or (style 11 Radial) a CSS layer behind the statement
+    const rg = await ev(() => { const r = document.getElementById('rgBg'); return !!r && r.classList.contains('in') && getComputedStyle(r).display !== 'none'; });
+    check(name, 'band is drawn ahead of the work', rg || (b.vis && b.top < b.vh && b.bottom > 0), JSON.stringify(Object.assign(b, { rg })));
     const gap = await ev(() => document.getElementById('works').getBoundingClientRect().top - document.getElementById('bandCv').getBoundingClientRect().bottom);
-    check(name, 'no empty gap between the band and the work', gap <= 0, 'gap ' + Math.round(gap) + 'px');
+    check(name, 'no empty gap between the band and the work', rg || gap <= 0, 'gap ' + Math.round(gap) + 'px');
   }
   check(name, 'no sideways scroll mid-page', (await overflow()) <= 0, 'overflow ' + await overflow() + 'px');
 

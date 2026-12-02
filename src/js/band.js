@@ -2,7 +2,7 @@
   // on a curved profile. The canvas sits IN the page (not fixed to the screen), so it scrolls exactly with the content on
   // every device, including phones' native scrolling, with nothing to catch up. It's only as tall as the band, draws only
   // the rows on screen, and redraws at most 30 times a second for the colour flow; off screen it does nothing.
-  const BAND_DEFAULT_MODE = 9;   // 9 Sphere (8 Soft, 10 Ink). (7 is the sweep, drawn by sweep.js instead of this canvas)
+  const BAND_DEFAULT_MODE = 11;   // 11 Radial (8 Soft, 9 Sphere, 10 Ink). (7 is the sweep, drawn by sweep.js instead of this canvas)
   // 9 Sphere and 10 Ink are desktop variations of Soft that react to the statement; phones draw them as Soft
   const bandMode = () => (window.FOLIO_BAND && window.FOLIO_BAND.mode) || BAND_DEFAULT_MODE;
   (() => {
@@ -228,7 +228,7 @@
           const tc = (vh - thick)/2 + B.softCentre*vh;
           const g0 = sec + CH.gIn*vh, g1 = sec + CH.arrive*vh, g2 = sec + CH.holdEnd*vh;
           // the work starts where the band's colour ends (the sphere: a little later, so its white centre opens first)
-          const wkWant = g2 + tc + thick*(1 - B.softFadeB*0.5) + B.softGap*vh + (modeNow() === 9 ? B.sphZoom*0.35*vh : 0);
+          const wkWant = g2 + tc + thick*(1 - B.softFadeB*0.5) + B.softGap*vh + (modeNow() === 9 || modeNow() === 11 ? B.sphZoom*0.35*vh : 0);
           const mt = Math.round(wkWant - secEnd) + 'px';
           if (worksEl.style.marginTop !== mt){ worksEl.style.marginTop = mt; requestAnimationFrame(measureSections); }
           sd = { g0, g1, g2, tc };
@@ -275,7 +275,7 @@
       const sph = P.soft && modeNow() === 9;
       const zm = sph ? clamp((y - P.soft.g2) / (B.sphZoom*vh)) : 0;
       if (sph && y > P.soft.g2) ty = P.soft.tc;
-      const on = modeNow() !== 7 && (!P.list || centre.classList.contains('in')) && zm < 1 &&
+      const on = modeNow() !== 7 && !(modeNow() === 11 && !P.list) && (!P.list || centre.classList.contains('in')) && zm < 1 &&
         (P.soft ? ty < vh - 0.5 && ty + P.thick + P.reach > 0 : P.boxTop < y + vh && P.boxTop + P.boxH > y);
       if (on !== shown){ shown = on; cv.style.visibility = on ? 'visible' : 'hidden'; }
       if (!on){ flP = flT; rpP = rpT; wvP = wvT; vel = 0; lastY = -1; return; }
@@ -303,7 +303,7 @@
       lastDraw = now;
       set1('uRipPh', rpP); set1('uFlPh', flP); set1('uWvPh', softish(modeNow()) ? wvSoft : wvP);
       // phones draw the reacting styles as plain Soft
-      const md = P.list && modeNow() > 8 ? 8 : modeNow();
+      const md = P.list && modeNow() > 8 ? 8 : modeNow();   // (11 Radial is a CSS layer on desktop, see .rg)
       set1('uMode', md);
       // the statement link (desktop): reading progress, the reading front (followed smoothly, so a line break is a swoop,
       // not a jump; it moves with the stage once that scrolls away) and the writing speed

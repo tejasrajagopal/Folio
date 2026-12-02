@@ -344,6 +344,19 @@
   html.st-ink:not(.m-list) .statement-text{--w:1}
   html.st-ink:not(.m-list) .statement-text .st i{color:transparent;-webkit-text-fill-color:transparent;-webkit-background-clip:text;background-clip:text;
     background-image:linear-gradient(rgba(255,255,255,var(--w)),rgba(255,255,255,var(--w))),linear-gradient(172deg,#F58E3F 0%,#ED583E 30%,#F06F8A 52%,#8D5FB7 72%,#244EE7 100%)}
+  /* 11 Radial: a radial gradient with a white centre high on the screen and your colours round its rim, behind the statement
+     (adapted from the animated-gradient-background component: 125% ellipse at 50% 20%, stops from 35%, a 2s ease-in from 1.5×,
+     a slow breathing swell). Three layers so the effects don't fight: the outer one eases in, the inner one is zoomed by the
+     scroll (scale) and breathes (transform). The first stop is the page colour, so it opens to the page in either theme. */
+  .rg{display:none}
+  html.st-rg:not(.m-list) .rg{display:block;position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;transform:scale(1.5);
+    transition:opacity 2s cubic-bezier(.25,.1,.25,1),transform 2s cubic-bezier(.25,.1,.25,1)}
+  html.st-rg:not(.m-list) .rg.in{opacity:1;transform:none}
+  .rg-in{position:absolute;inset:0;transform-origin:50% 20%;scale:var(--z,1);animation:rgBreathe 16s ease-in-out infinite;
+    background:radial-gradient(125% 125% at 50% 20%,var(--bg) 35%,#F58E3F 45%,#ED583E 53%,#F06F8A 60%,#8D5FB7 68%,#244EE7 80%)}
+  @keyframes rgBreathe{50%{transform:scale(1.045)}}
+  @media (prefers-reduced-motion: reduce){ html.st-rg:not(.m-list) .rg{transition:opacity .6s ease;transform:none} .rg-in{animation:none} }
+  html.st-rg:not(.m-list) .statement-text{color:var(--ink)}
 
   /* ---- phones */
   @media (max-width:700px){
@@ -487,6 +500,7 @@
       </defs>
       <path class="m-ring" mask="url(#imRing)" d="M48.7745 49.9311C75.7119 49.9311 97.549 38.7537 97.549 24.9656C97.549 11.1775 75.7119 0 48.7745 0C21.8371 0 0 11.1775 0 24.9656C0 38.7537 21.8371 49.9311 48.7745 49.9311ZM92.2885 24.9656C92.2885 37.2405 72.8066 47.1912 48.7745 47.1912C24.7423 47.1912 5.2604 37.2405 5.2604 24.9656C5.2604 12.6908 24.7423 2.74006 48.7745 2.74006C72.8066 2.74006 92.2885 12.6908 92.2885 24.9656Z" fill-rule="evenodd" pathLength="1"/><path class="m-swirl" mask="url(#imSwirl)" d="M40.8355 13.3674C43.5762 12.2306 46.607 12.0072 49.4449 12.5072C51.8654 12.9333 53.9115 14.0935 55.7284 15.1236C56.2202 15.4025 56.6953 15.6719 57.1564 15.9146C60.5467 17.699 63.9082 19.4594 67.3627 20.805L68.4664 21.2192C69.0416 21.4266 69.6189 21.6215 70.1997 21.8017C75.0103 23.2928 80.1317 24.0744 85.2039 24.0744H86.5268L85.3926 27.3478H85.2039C80.2659 27.3478 74.2616 26.3279 69.4239 24.9638C69.0475 24.8576 68.6409 25.0183 68.4284 25.3579C65.5685 29.9276 61.0172 33.5165 56.1492 35.4778C52.1044 37.1069 47.4914 38.1057 42.9436 37.494C38.3368 36.8738 34.0659 34.7961 30.5075 32.1312C29.9773 31.7344 29.47 31.3452 28.9776 30.9675C26.3824 28.9766 24.2011 27.3032 21.2587 26.4941L20.9165 26.4046C18.1737 25.727 15.2581 25.6691 12.335 25.9822L10.5199 26.1767L11.7983 22.7476L11.9862 22.7278C15.1661 22.3873 18.485 22.4327 21.7016 23.2273C25.5402 24.176 28.3909 26.3753 31.0766 28.4473C31.5444 28.8082 32.0073 29.1653 32.4694 29.5113L32.7736 29.736C35.9332 32.0399 39.5783 33.7383 43.3803 34.2502C47.1897 34.7625 51.2122 33.9377 54.9259 32.442C58.9977 30.8015 62.6786 28.0243 65.1279 24.4484C65.4034 24.0462 65.2275 23.4777 64.7412 23.2727C61.5841 21.9415 58.5476 20.3455 55.6319 18.8108C54.9929 18.4745 54.4038 18.1423 53.8478 17.8287L53.7994 17.8014C53.2273 17.4787 52.6901 17.1764 52.1586 16.9039C51.0981 16.3602 50.071 15.9406 48.8775 15.7305C46.5017 15.312 44.0316 15.534 41.8868 16.4768L41.7229 16.5505C41.3557 16.7208 41.0043 16.9164 40.6747 17.136L40.6491 17.1538C38.2349 18.7724 37.3532 21.7317 38.7503 24.0865C39.2717 24.965 40.1502 25.4885 41.3183 25.7066C42.5092 25.929 43.8807 25.8011 45.076 25.461C46.9713 24.921 48.5958 23.8064 49.1089 22.3806L49.1724 22.2027L49.36 22.1807L52.8065 21.7711L52.1885 23.4881L52.1873 23.492C51.1077 26.2673 48.2887 27.9494 45.9727 28.6091C44.41 29.0539 42.5152 29.2596 40.7173 28.9238C38.9546 28.5946 37.1784 27.7156 36.0427 25.931L36.0404 25.9275L35.9381 25.7609L35.9354 25.7566C33.4851 21.6268 35.2563 16.8283 38.8258 14.435C39.3815 14.0617 39.9684 13.7444 40.5712 13.4802L40.8355 13.3674Z" pathLength="1"/>
     </svg>
+    <div class="rg" id="rgBg" aria-hidden="true"><div class="rg-in"></div></div>
     <p class="statement-text" id="statementText">Every startup starts as a story. I help founders tell it through brand, product and marketing, so the idea feels real from day one. These are some of my work</p>
     <div class="scroll-cue" aria-hidden="true"><i></i><span>Scroll down for works</span></div>
     <div class="centre" id="centre">
@@ -1286,6 +1300,7 @@
   }
   const easeSheet = bezier(.32,.72,0,1);
   let exId = -1, exP = 0, exFrom = 0, exTo = 0, exT0 = 0, exDur = 0.5;
+  const rgBg = document.getElementById('rgBg');
   const statementEl = document.getElementById('statementText'), worksEl = document.getElementById('works');
   const mTop = document.getElementById('mTop');
   const heroCue = document.getElementById('heroCue'), dock = document.getElementById('dock'), edgeBlur = document.getElementById('edgeBlur');
@@ -2036,8 +2051,19 @@
     // desktop: the block is simply there once the gradient is (its letters do the revealing); after the hold it leaves
     // with the stage, which stops being pinned then and scrolls away together with the gradient
     // (Ink: the gradient text fades out as it leaves, so the work arrives on white)
+    // 11 Radial (desktop): a radial gradient with a white centre behind the statement (ink text). It eases in once, like the
+    // component it comes from (2s, from 1.5× size), when the statement's stretch starts, and back out if you scroll above it;
+    // it breathes gently; leaving, it zooms out with the scroll so its white centre fills the screen, and the work follows
+    const rgOn = bandMode() === 11 && !listMode0;
+    if (document.documentElement._rg !== rgOn){ document.documentElement._rg = rgOn; document.documentElement.classList.toggle('st-rg', rgOn); }
+    if (rgOn){
+      const live = u >= CH.gIn - 0.05 && u < CH.holdEnd + 1.2;
+      if (rgBg._live !== live){ rgBg._live = live; rgBg.classList.toggle('in', live); }
+      const z = clamp((u - CH.holdEnd) / 0.85);
+      put(rgBg, '--z', (1 + easeInOutCubic(z)*z*2.6).toFixed(3));
+    }
     // (Sphere: the text fades as the sphere zooms out and opens to white)
-    const inkOut = bandMode() === 10 ? clamp((u - CH.holdEnd) / 0.45) : bandMode() === 9 ? clamp((u - CH.holdEnd) / 0.4) : 0;
+    const inkOut = bandMode() === 10 ? clamp((u - CH.holdEnd) / 0.45) : (bandMode() === 9 || bandMode() === 11) ? clamp((u - CH.holdEnd) / 0.4) : 0;
     put(statementEl, 'opacity', stIn > 0 ? q(1 - easeInOutCubic(inkOut), 0.01).toFixed(2) : '0');
     put(statementEl, 'filter', 'none');
     put(statementEl, 'transform', 'translate(-50%,-50%)');
@@ -2057,7 +2083,7 @@
   // on a curved profile. The canvas sits IN the page (not fixed to the screen), so it scrolls exactly with the content on
   // every device, including phones' native scrolling, with nothing to catch up. It's only as tall as the band, draws only
   // the rows on screen, and redraws at most 30 times a second for the colour flow; off screen it does nothing.
-  const BAND_DEFAULT_MODE = 9;   // 9 Sphere (8 Soft, 10 Ink). (7 is the sweep, drawn by sweep.js instead of this canvas)
+  const BAND_DEFAULT_MODE = 11;   // 11 Radial (8 Soft, 9 Sphere, 10 Ink). (7 is the sweep, drawn by sweep.js instead of this canvas)
   // 9 Sphere and 10 Ink are desktop variations of Soft that react to the statement; phones draw them as Soft
   const bandMode = () => (window.FOLIO_BAND && window.FOLIO_BAND.mode) || BAND_DEFAULT_MODE;
   (() => {
@@ -2283,7 +2309,7 @@
           const tc = (vh - thick)/2 + B.softCentre*vh;
           const g0 = sec + CH.gIn*vh, g1 = sec + CH.arrive*vh, g2 = sec + CH.holdEnd*vh;
           // the work starts where the band's colour ends (the sphere: a little later, so its white centre opens first)
-          const wkWant = g2 + tc + thick*(1 - B.softFadeB*0.5) + B.softGap*vh + (modeNow() === 9 ? B.sphZoom*0.35*vh : 0);
+          const wkWant = g2 + tc + thick*(1 - B.softFadeB*0.5) + B.softGap*vh + (modeNow() === 9 || modeNow() === 11 ? B.sphZoom*0.35*vh : 0);
           const mt = Math.round(wkWant - secEnd) + 'px';
           if (worksEl.style.marginTop !== mt){ worksEl.style.marginTop = mt; requestAnimationFrame(measureSections); }
           sd = { g0, g1, g2, tc };
@@ -2330,7 +2356,7 @@
       const sph = P.soft && modeNow() === 9;
       const zm = sph ? clamp((y - P.soft.g2) / (B.sphZoom*vh)) : 0;
       if (sph && y > P.soft.g2) ty = P.soft.tc;
-      const on = modeNow() !== 7 && (!P.list || centre.classList.contains('in')) && zm < 1 &&
+      const on = modeNow() !== 7 && !(modeNow() === 11 && !P.list) && (!P.list || centre.classList.contains('in')) && zm < 1 &&
         (P.soft ? ty < vh - 0.5 && ty + P.thick + P.reach > 0 : P.boxTop < y + vh && P.boxTop + P.boxH > y);
       if (on !== shown){ shown = on; cv.style.visibility = on ? 'visible' : 'hidden'; }
       if (!on){ flP = flT; rpP = rpT; wvP = wvT; vel = 0; lastY = -1; return; }
@@ -2358,7 +2384,7 @@
       lastDraw = now;
       set1('uRipPh', rpP); set1('uFlPh', flP); set1('uWvPh', softish(modeNow()) ? wvSoft : wvP);
       // phones draw the reacting styles as plain Soft
-      const md = P.list && modeNow() > 8 ? 8 : modeNow();
+      const md = P.list && modeNow() > 8 ? 8 : modeNow();   // (11 Radial is a CSS layer on desktop, see .rg)
       set1('uMode', md);
       // the statement link (desktop): reading progress, the reading front (followed smoothly, so a line break is a swoop,
       // not a jump; it moves with the stage once that scrolls away) and the writing speed

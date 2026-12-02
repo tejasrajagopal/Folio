@@ -11,6 +11,7 @@ const MODES = [
   ['Soft', 'Matched to your screen recording: a soft blurred band with film grain. Orange on top (lifting at the sides), red-pink, purple, and two blue-purple pools along the bottom.'],
   ['Sphere', 'Desktop: a glowing sphere of your colours behind the statement. It breathes, its edge wobbles and its colours swirl; its warm core follows the letter being written and leans toward your cursor, with a soft highlight for depth; it swells and ripples as words appear, then zooms out past the screen, opening to white as the work comes up.'],
   ['Ink', 'Desktop: the text forms out of the gradient. Letters write in white on the band, then the colour drains out of the background into the letters, leaving gradient text on white; it then fades out as the work comes up.'],
+  ['Radial', 'Desktop: your animated-gradient-background pick, rebuilt for this site. A radial gradient with a white centre high up and your colours round its rim; it eases in over 2s from 1.5× size, breathes slowly, and the statement reads in dark on its white centre. Leaving, it zooms out with the scroll until the white fills the screen, and the work follows.'],
 ];
 // [key, label, min, max, step, default] — defaults mirror src/js/band.js
 const GROUPS = [
@@ -77,7 +78,7 @@ const GROUPS = [
     ['wave', 'Wave', 0, 0.15, 0.005, 0.055],
   ]],
 ];
-const HEAD = `<script>(function(){var m=9,p={};try{m=+localStorage.getItem('bandMode5')||9;p=JSON.parse(localStorage.getItem('bandParams')||'{}')}catch(e){}window.FOLIO_BAND={mode:m,p:p,rev:1}})();</script>`;
+const HEAD = `<script>(function(){var m=11,p={};try{m=+localStorage.getItem('bandMode6')||11;p=JSON.parse(localStorage.getItem('bandParams')||'{}')}catch(e){}window.FOLIO_BAND={mode:m,p:p,rev:1}})();</script>`;
 const UI = `
 <style>
   #bp{position:fixed;left:12px;top:50%;transform:translateY(-50%);z-index:5000;font:11px/1.35 ui-monospace,Menlo,monospace;color:#eee;
@@ -124,7 +125,7 @@ const UI = `
 (() => {
   const M = ${JSON.stringify(MODES)}, G = ${JSON.stringify(GROUPS)}, el = document.getElementById('bp'), F = window.FOLIO_BAND;
   const D = {}; G.forEach(g => g[1].forEach(r => D[r[0]] = r[5]));
-  const save = () => { try { localStorage.setItem('bandMode5', F.mode); localStorage.setItem('bandParams', JSON.stringify(F.p)); } catch(e){}
+  const save = () => { try { localStorage.setItem('bandMode6', F.mode); localStorage.setItem('bandParams', JSON.stringify(F.p)); } catch(e){}
     // the phone view follows this panel live
     const fr = document.querySelector('#bpPhone iframe'), T = fr && fr.contentWindow && fr.contentWindow.FOLIO_BAND;
     if (T){ T.mode = F.mode; T.p = Object.assign({}, F.p); T.rev = (T.rev || 0) + 1; } };

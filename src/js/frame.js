@@ -414,8 +414,19 @@
     // desktop: the block is simply there once the gradient is (its letters do the revealing); after the hold it leaves
     // with the stage, which stops being pinned then and scrolls away together with the gradient
     // (Ink: the gradient text fades out as it leaves, so the work arrives on white)
+    // 11 Radial (desktop): a radial gradient with a white centre behind the statement (ink text). It eases in once, like the
+    // component it comes from (2s, from 1.5× size), when the statement's stretch starts, and back out if you scroll above it;
+    // it breathes gently; leaving, it zooms out with the scroll so its white centre fills the screen, and the work follows
+    const rgOn = bandMode() === 11 && !listMode0;
+    if (document.documentElement._rg !== rgOn){ document.documentElement._rg = rgOn; document.documentElement.classList.toggle('st-rg', rgOn); }
+    if (rgOn){
+      const live = u >= CH.gIn - 0.05 && u < CH.holdEnd + 1.2;
+      if (rgBg._live !== live){ rgBg._live = live; rgBg.classList.toggle('in', live); }
+      const z = clamp((u - CH.holdEnd) / 0.85);
+      put(rgBg, '--z', (1 + easeInOutCubic(z)*z*2.6).toFixed(3));
+    }
     // (Sphere: the text fades as the sphere zooms out and opens to white)
-    const inkOut = bandMode() === 10 ? clamp((u - CH.holdEnd) / 0.45) : bandMode() === 9 ? clamp((u - CH.holdEnd) / 0.4) : 0;
+    const inkOut = bandMode() === 10 ? clamp((u - CH.holdEnd) / 0.45) : (bandMode() === 9 || bandMode() === 11) ? clamp((u - CH.holdEnd) / 0.4) : 0;
     put(statementEl, 'opacity', stIn > 0 ? q(1 - easeInOutCubic(inkOut), 0.01).toFixed(2) : '0');
     put(statementEl, 'filter', 'none');
     put(statementEl, 'transform', 'translate(-50%,-50%)');
