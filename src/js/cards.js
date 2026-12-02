@@ -9,7 +9,7 @@
     // the scroll line hangs from "Get in touch" (its resting position: the rise-in offset is taken out)
     const cta = document.getElementById('cta'), cue = document.getElementById('heroCue');
     if (cta && cue && cta.offsetParent){ const cr = cta.getBoundingClientRect(), m = new DOMMatrix(getComputedStyle(cta).transform);
-      cueTopPx = Math.round(cr.bottom - m.m42 - sr.top + 10); cue.style.top = cueTopPx + 'px'; cueDirty = true; }
+      cueTopPx = Math.round(cr.bottom - m.m42 - sr.top + 24); /* --s-5 below the link */ cue.style.top = cueTopPx + 'px'; cueDirty = true; }
   }
   addEventListener('resize', () => requestAnimationFrame(measureMark));
   document.fonts && document.fonts.ready.then(() => requestAnimationFrame(measureMark));

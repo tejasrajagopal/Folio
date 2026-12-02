@@ -4,15 +4,15 @@
   .pv{position:fixed;inset:0;z-index:190;background:var(--bg);color:var(--ink);overflow-y:auto;overscroll-behavior:contain;
     opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s}
   .pv.open{opacity:1;visibility:visible;transition:opacity .35s ease}
-  .pv-in{display:grid;grid-template-columns:minmax(240px,346px) minmax(0,1fr);column-gap:60px;padding:91px 27px 40px 30px;min-height:100%}
+  .pv-in{display:grid;grid-template-columns:minmax(240px,346px) minmax(0,1fr);column-gap:var(--s-8);padding:calc(var(--s-8) + 24px) var(--s-6) var(--s-7) var(--s-6);min-height:100%}
   .pv-info{position:sticky;top:91px;align-self:start;height:calc(100vh - 131px);display:flex;flex-direction:column;justify-content:space-between;gap:32px}
   .pv-title{font-family:"JejuMyeongjo",serif;font-weight:400;font-size:40px;line-height:108%;letter-spacing:-.03em;text-transform:capitalize;outline:0}
-  .pv-desc{margin-top:14px;font-family:"Geist","Inter Tight",system-ui,sans-serif;font-size:18px;line-height:120%;letter-spacing:-.03em;text-wrap:pretty}
-  .pv-tag{display:inline-block;border:1px solid var(--ink);padding:10px;font-family:"Geist Mono",monospace;font-size:16px;line-height:108%;letter-spacing:-.03em;text-transform:uppercase}
-  .pv-disc{margin-top:16px;font-family:"Geist","Inter Tight",system-ui,sans-serif;font-size:22px;line-height:108%;letter-spacing:-.03em}
+  .pv-desc{margin-top:var(--s-4);font-family:"Geist","Inter Tight",system-ui,sans-serif;font-size:18px;line-height:120%;letter-spacing:-.03em;text-wrap:pretty}
+  .pv-tag{display:inline-block;border:1px solid var(--ink);padding:var(--s-2) var(--s-3);font-family:"Geist Mono",monospace;font-size:16px;line-height:108%;letter-spacing:-.03em;text-transform:uppercase}
+  .pv-disc{margin-top:var(--s-4);font-family:"Geist","Inter Tight",system-ui,sans-serif;font-size:22px;line-height:108%;letter-spacing:-.03em}
   .pv-g{display:flex;flex-direction:column;gap:16px;min-width:0}
-  .pv-row{display:grid;grid-template-columns:1fr 1fr;gap:17px}
-  .pv-col{display:flex;flex-direction:column;gap:17px;min-width:0}
+  .pv-row{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-4)}
+  .pv-col{display:flex;flex-direction:column;gap:var(--s-4);min-width:0}
   .pv-t{position:relative;overflow:hidden;background:color-mix(in srgb,var(--ink) 8%,var(--bg));min-height:0}
   .pv-t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
   .pv-wide{aspect-ratio:16/9} .pv-tall{aspect-ratio:3/4} .pv-half{aspect-ratio:479/311}
@@ -27,10 +27,10 @@
   html.pv-open,html.pv-open body{overflow:hidden}
   /* phones (Figma "mobile"): one column — text first, then every image full width in the same order */
   @media (max-width:700px){
-    .pv-in{grid-template-columns:minmax(0,1fr);row-gap:28px;padding:calc(59px + 24px + env(safe-area-inset-top,0px)) 16px calc(110px + env(safe-area-inset-bottom,0px))}
+    .pv-in{grid-template-columns:minmax(0,1fr);row-gap:var(--s-6);padding:calc(59px + var(--s-5) + env(safe-area-inset-top,0px)) var(--s-4) calc(110px + env(safe-area-inset-bottom,0px))}
     .pv-info{position:static;height:auto;gap:24px}
     .pv-title{font-size:32px} .pv-desc{font-size:16px} .pv-disc{font-size:18px} .pv-tag{font-size:14px;padding:8px}
-    .pv-g,.pv-row,.pv-col{gap:6px} .pv-row{grid-template-columns:minmax(0,1fr)}
+    .pv-g,.pv-row,.pv-col{gap:var(--s-2)} .pv-row{grid-template-columns:minmax(0,1fr)}
     .pv-half,.pv-row.mix .pv-col .pv-half{aspect-ratio:3/2;flex:none}
   }
   @media (prefers-reduced-motion: reduce){ .pv-t{transform:none;transition:opacity .3s ease} }

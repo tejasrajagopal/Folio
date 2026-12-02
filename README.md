@@ -64,3 +64,25 @@ node tests/smoke.cjs    # load it at desktop + phone sizes and check it (needs P
 
 The smoke test fails if `index.html` is out of date with `src/`, on any page error, on sideways scrolling, and on the
 band, bars, filters, images and theme switch misbehaving.
+
+## Spacing
+
+One scale, base 4 (mostly steps of 8), as CSS variables in `src/css/base.css`. Every layout gap, padding and margin uses a
+token; raw pixels only for hairline nudges, hit areas and decorative offsets.
+
+| Token | px | Use |
+| --- | --- | --- |
+| `--s-1` | 4 | Inside a control; bar padding; icon ↔ label |
+| `--s-2` | 8 | Small label ↔ what it labels (phones) |
+| `--s-3` | 12 | Label ↔ content ("5+ years working at" ↔ logos) |
+| `--s-4` | 16 | Inside a group (heading ↔ text); page edge on phones; image gutter |
+| `--s-5` | 24 | Between items in a group (mark ↔ name, image ↔ title, nav links); bar ↔ screen edge |
+| `--s-6` | 32 | Between sub-groups; group gaps on phones |
+| `--s-7` | 48 | Between groups (hero: identity ↔ proof ↔ action) |
+| `--s-8` | 64 | Between blocks of a section; top padding under a bar |
+| `--s-9` | 96 | Between sections; end of page |
+
+Rules:
+1. The gap between groups is at least 2× the gaps inside them — proximity is what shows hierarchy.
+2. Measure to what you see: trim text line-height where it makes a gap look bigger than it is.
+3. Phones step group gaps down one size (48 → 32, 24 → 16); never invent a value between steps.

@@ -90,6 +90,21 @@
   .media{position:absolute;inset:0;border-radius:var(--radius);overflow:hidden;background:var(--dummy)}
   .media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
     user-select:none;-webkit-user-drag:none;transition:transform .2s ease}
+  /* ---- SPACING. One scale, base 4 (mostly steps of 8). Every gap, padding and margin that sets layout uses a token;
+     a raw px value is allowed only for hairline/border nudges (-1px), hit areas, and decorative offsets.
+       --s-1 4   tight: icon ↔ label, inside a control, bar padding
+       --s-2 8   label ↔ the thing it labels when small (logo row label on phones)
+       --s-3 12  label ↔ content (e.g. "5+ years working at" ↔ logos)
+       --s-4 16  inside a group: heading ↔ its text; page edge on phones; image grid gutter
+       --s-5 24  between items in a group: mark ↔ name, image ↔ title, nav links; bar ↔ screen edge
+       --s-6 32  between sub-groups; card padding on phones
+       --s-7 48  BETWEEN GROUPS: identity ↔ proof ↔ action (hero), column gap
+       --s-8 64  between blocks of a section; top padding under a bar
+       --s-9 96  between sections / end of page
+     Rules: 1) the gap between groups is at least 2× the gaps inside them (proximity = hierarchy).
+     2) Space is measured to what you see — trim text line-height boxes where they make a gap look bigger.
+     3) Phones step down one size for group gaps (48 → 32/40 is not on the scale: 48 → 32), never invent new values. */
+  :root{--s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:24px;--s-6:32px;--s-7:48px;--s-8:64px;--s-9:96px}
   :root{--ease-out-expo:cubic-bezier(.19,1,.22,1);--ease-out-quad:cubic-bezier(.25,.46,.45,.94);--ease-in-out-cubic:cubic-bezier(.645,.045,.355,1)}
   /* the far-away look (soft + grey) is drawn once per card and crossfaded in by depth — opacity is cheap to animate,
      a live blur on 17 moving images is not */
@@ -122,10 +137,10 @@
 
   .centre{position:absolute;left:50%;top:calc(50% - 2.2vh);transform:translate(-50%,-50%);z-index:50;text-align:center;   /* optical centre: a touch above the geometric middle */
     width:min(92vw,900px);pointer-events:none;will-change:opacity,transform,filter}
-  .centre{display:flex;flex-direction:column;align-items:center;gap:48px;width:min(92vw,469px)}
-  .c-top{display:flex;flex-direction:column;align-items:center;gap:40px;align-self:stretch}
-  .c-text{display:flex;flex-direction:column;align-items:center;gap:40px;width:362px;max-width:100%}
-  .c-name{display:flex;flex-direction:column;align-items:center;gap:20px;width:454px;max-width:92vw}
+  .centre{display:flex;flex-direction:column;align-items:center;gap:var(--s-7);width:min(92vw,469px)}
+  .c-top{display:flex;flex-direction:column;align-items:center;gap:var(--s-5);align-self:stretch}
+  .c-text{display:flex;flex-direction:column;align-items:center;gap:var(--s-7);width:362px;max-width:100%}
+  .c-name{display:flex;flex-direction:column;align-items:center;gap:var(--s-4);width:454px;max-width:92vw}
   /* a soft pool of page colour under the text, so contrast never depends on which picture passes behind */
   .centre::before,.statement-text::before{content:"";position:absolute;inset:-56px -88px;z-index:-1;pointer-events:none;
     background:radial-gradient(closest-side,var(--bg) 72%,color-mix(in srgb,var(--bg) 0%,transparent))}
@@ -137,7 +152,7 @@
   h1{font-family:"Faculty Glyphic","JejuMyeongjo",serif;font-weight:400;font-size:min(calc(var(--name) * 1px),11vw);line-height:108%;letter-spacing:-.03em;text-transform:capitalize;color:var(--ink);white-space:nowrap}
   .sub{font-family:"Google Sans Flex",system-ui,sans-serif;font-weight:300;font-size:16px;line-height:130%;text-align:center;text-transform:capitalize;
        color:color-mix(in srgb,var(--ink) 70%,transparent);align-self:stretch}
-  .years{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;align-self:stretch}
+  .years{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:var(--s-3);align-self:stretch}
   .years small{font-family:"Geist Pixel","Geist Mono",monospace;font-size:14px;line-height:118%;letter-spacing:.02em;text-transform:uppercase;
        color:color-mix(in srgb,var(--ink) 70%,transparent)}
   /* the companies worked at: inline SVG logos in the text colour, each sized on its own so they look even */
@@ -145,7 +160,7 @@
      one copy, so the loop has no seam); hovering pauses it; reduced motion shows them still */
   .logos-win{width:min(440px,86vw);overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
   .logos{display:flex;align-items:center;width:max-content;list-style:none;margin:0;padding:0;color:var(--ink);animation:logoLoop 24s linear infinite}
-  .logos li{display:flex;align-items:center;padding-right:44px}
+  .logos li{display:flex;align-items:center;padding-right:var(--s-7)}
   @media (hover:hover) and (pointer:fine){ .logos-win:hover .logos{animation-play-state:paused} }
   @keyframes logoLoop{to{transform:translateX(-50%)}}
   @media (prefers-reduced-motion: reduce){ .logos-win{-webkit-mask-image:none;mask-image:none} .logos{animation:none;flex-wrap:wrap;justify-content:center;width:auto;gap:12px 0} .logos li[aria-hidden]{display:none} }
@@ -156,16 +171,16 @@
   .cta::before{content:"";position:absolute;inset:-14px -12px}   /* ≥44px tap area */
   @media (hover:hover) and (pointer:fine){ .cta:hover{color:var(--ink)} } .cta:active{transform:scale(.97)}
   .cta:focus-visible{outline:1px solid var(--ink);outline-offset:4px}
-  .caption{font-size:12px !important;position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:200;
+  .caption{font-size:12px !important;position:absolute;left:50%;bottom:var(--s-5);transform:translateX(-50%);z-index:200;
     font-family:"Geist Mono",monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;
-    display:flex;gap:10px;align-items:center;white-space:nowrap}
+    display:flex;gap:var(--s-3);align-items:center;white-space:nowrap}
   .caption[hidden]{display:none}
   .caption .fig{color:var(--mute)}
   /* caption crossfade with a small directional hint: exits up fast, enters from below */
   .caption .name,.caption .fig{display:inline-block;transition:opacity .22s var(--ease-out-expo),transform .22s var(--ease-out-expo),filter .22s var(--ease-out-expo)}
   .caption.out .name,.caption.out .fig{opacity:0;transform:translateY(-4px);filter:blur(2px);transition-duration:.12s;transition-timing-function:var(--ease-out-quad)}
   .caption.pre .name,.caption.pre .fig{opacity:0;transform:translateY(4px);filter:blur(2px);transition:none}
-  .hint{position:absolute;left:16px;bottom:18px;z-index:200;font-family:"Geist Mono",monospace;font-size:12px;color:var(--mute);letter-spacing:.02em}
+  .hint{position:absolute;left:var(--s-4);bottom:var(--s-4);z-index:200;font-family:"Geist Mono",monospace;font-size:12px;color:var(--mute);letter-spacing:.02em}
   .intro-mark{position:absolute;left:50%;top:50%;width:97.55px;overflow:visible;z-index:80;pointer-events:none;transform-origin:50% 50%;will-change:transform,opacity}
   .intro-mark path{fill:var(--ink);stroke:none}
   /* Tide: centre-line pens inside masks write the mark (oval: two pens meet on the right; wave, then the curl peels off the crest) */
@@ -199,7 +214,7 @@
   .band-cv{position:absolute;left:0;top:0;width:100%;height:0;z-index:4;pointer-events:none;visibility:hidden}   /* placed in the page by JS: it scrolls with the content */
   .works{position:relative;z-index:5;margin-top:-25vh}   /* starts rising just as the last cards clear */
   .wg{display:grid;grid-template-columns:1fr 1fr}
-  .wcell{--gx:3.7vw;position:relative;display:flex;flex-direction:column;align-items:center;gap:30px;padding:43px 3.7vw 33px}
+  .wcell{--gx:3.7vw;position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--s-6);padding:var(--s-7) 3.7vw var(--s-6)}
   /* grid lines (pseudo-elements so the first-view drawing can draw them in) */
   .wcell::after{content:"";position:absolute;left:0;right:0;bottom:0;height:.5px;background:var(--cellline);transform-origin:left;pointer-events:none}
   .wcell:nth-child(odd)::before{content:"";position:absolute;top:0;bottom:0;right:0;width:.5px;background:var(--cellline);transform-origin:top;pointer-events:none}
@@ -256,7 +271,7 @@
   .dock.show{opacity:1;transform:translate(-50%,0);pointer-events:auto;transition:opacity .2s ease,transform .3s var(--ease-out-expo)}   /* arriving */
   .dock-logo{display:flex;align-items:center;padding:0 40px 0 20px}
   .dock-logo svg{width:60px;height:auto;display:block} .dock-logo path{fill:var(--ink)}
-  .dock-tabs{display:flex;align-items:center;gap:30px;padding-right:28px}
+  .dock-tabs{display:flex;align-items:center;gap:var(--s-6);padding-right:var(--s-6)}
   .dock-tabs button{background:none;border:0;padding:8px 0;cursor:pointer;font-family:"Geist Mono",monospace;font-size:16px;text-transform:uppercase;
     color:color-mix(in srgb,var(--ink) 70%,transparent);transition:color .15s ease}
   .dock-tabs button[aria-pressed="true"]{color:var(--ink)}
@@ -281,15 +296,15 @@
   /* ---- desktop (Figma "Section 1"): no top bar. The navigation floats at the bottom of the screen once the work is on
      screen: Works / About / Process / Studio and a black Get in touch, in a white bar with a thin orange edge */
   @media (min-width:701px){
-    html:not(.m-list) .dock{left:50%;bottom:25px;height:auto;align-items:center;gap:4px;padding:4px;background:var(--bg);border:.5px solid #F58E3F;border-radius:12px;
+    html:not(.m-list) .dock{left:50%;bottom:var(--s-5);height:auto;align-items:center;gap:var(--s-1);padding:var(--s-1);background:var(--bg);border:.5px solid #F58E3F;border-radius:12px;
       box-shadow:0 4px 2px rgba(0,0,0,.09);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
     html:not(.m-list) .dock-logo,html:not(.m-list) .dock-tabs,html:not(.m-list) .dock-theme{display:none}
-    html:not(.m-list) .dock-right{display:flex;align-items:center;gap:4px}
+    html:not(.m-list) .dock-right{display:flex;align-items:center;gap:var(--s-1)}
     html:not(.m-list) .dock-works,html:not(.m-list) .dock-about,html:not(.m-list) .dock-more{display:flex;align-items:center;min-height:45px;
       font-family:"Google Sans Code","Geist Mono",monospace;font-size:16px;line-height:1.38;letter-spacing:-.03em;text-transform:uppercase;text-decoration:none;
       color:color-mix(in srgb,var(--ink) 70%,transparent);transition:color .15s ease}
-    html:not(.m-list) .dock-works{padding-left:22px;margin-right:20px;text-decoration:underline;text-underline-offset:3px}
-    html:not(.m-list) .dock-about{margin-right:20px} html:not(.m-list) .dock-more{margin-right:20px} html:not(.m-list) .dock-more:last-of-type{margin-right:18px}
+    html:not(.m-list) .dock-works{padding-left:var(--s-5);margin-right:var(--s-5);text-decoration:underline;text-underline-offset:3px}
+    html:not(.m-list) .dock-about,html:not(.m-list) .dock-more{margin-right:var(--s-5)}
     html:not(.m-list) .dock-more[aria-disabled="true"]{cursor:default}
     @media (hover:hover) and (pointer:fine){ html:not(.m-list) .dock-works:hover,html:not(.m-list) .dock-about:hover{color:var(--ink)} }
     html:not(.m-list) .dock-cta{width:160px;height:46px;margin:0;padding:0;justify-content:center;border:.5px solid #F58E3F;border-radius:8px;background:#000;color:#fff;
@@ -299,8 +314,8 @@
 
     /* the work: two columns of bordered tiles inside an 18.5px margin; a grey dot near each corner; the image with a hairline
        edge, the title under it; hovering draws a dashed frame round the image and underlines the title */
-    html:not(.m-list) .wg{padding:0 18.5px}
-    html:not(.m-list) .wcell{aspect-ratio:697/508;gap:40px;justify-content:center;padding:0;border:1px solid #d6d6d6;margin:0 0 -1px;
+    html:not(.m-list) .wg{padding:0 var(--s-4)}
+    html:not(.m-list) .wcell{aspect-ratio:697/508;gap:var(--s-5);justify-content:center;padding:0;border:1px solid #d6d6d6;margin:0 0 -1px;
       background:radial-gradient(circle,#d9d9d9 2.1px,transparent 2.6px) 9px 7.3px/4.2px 4.2px no-repeat,
                  radial-gradient(circle,#d9d9d9 2.1px,transparent 2.6px) calc(100% - 9px) 7.3px/4.2px 4.2px no-repeat,
                  radial-gradient(circle,#d9d9d9 2.1px,transparent 2.6px) 9px calc(100% - 7.3px)/4.2px 4.2px no-repeat,
@@ -317,10 +332,10 @@
       html:not(.m-list) .wcell:hover .wtitle a{text-decoration:underline}
       html:not(.m-list) .wcell:hover .wframe img{transform:none}
     }
-    html:not(.m-list) .works-end{height:120px}
+    html:not(.m-list) .works-end{height:var(--s-9)}
 
     /* hero spacing and statement (Figma): left-aligned, the opening sentence in the gradient */
-    html:not(.m-list) .centre{gap:52px} html:not(.m-list) .c-text{gap:41px} html:not(.m-list) .sub{width:321px;align-self:center}
+    html:not(.m-list) .sub{width:321px;align-self:center}
     html:not(.m-list) .statement-text{width:min(422px,86vw);text-align:left;letter-spacing:-.03em;line-height:1.38}
     html:not(.m-list) .statement-text .st > span.g{background:radial-gradient(130% 320% at 16% 8%,#F58E3F 0%,#ED583E 29%,#EE6464 40%,#F06F8A 51%,#BE67A0 57%,#8D5FB7 63%,#5857CF 81%,#3E53DB 91%,#244EE7 100%);
       -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
@@ -346,7 +361,7 @@
   .edge-blur.show{opacity:1}
   /* small UI text sits on a solid chip so it stays readable over whatever picture passes behind */
   .caption,.hint,.theme-toggle{background:var(--bg)!important}
-  .caption,.hint{padding:6px 10px}
+  .caption,.hint{padding:var(--s-1) var(--s-3)}
   .sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
   .card:focus-visible{outline:2px solid var(--ink);outline-offset:6px}
   /* theme toggle */
@@ -389,12 +404,12 @@
     /* iPhone 16 frames: logo → 47 → [name/sub → 35 → years → 35 → cta] */
     h1{font-size:40px}
     .mark{width:75.38px}
-    .centre{gap:32px;width:min(362px,92vw)} .c-top{gap:48px} .c-text{gap:32px;width:281px} .c-name{gap:24px;width:281px}
-    .sub{font-size:16px} .years{gap:8px} .years small{font-size:12px} .logos-win{width:min(320px,88vw)} .logos li{padding-right:34px} .logos svg{height:calc(var(--h)*.92)} .cta{font-size:14px}
+    .centre{gap:var(--s-6);width:min(362px,92vw)} .c-top{gap:var(--s-4)} .c-text{gap:var(--s-6);width:281px} .c-name{gap:var(--s-3);width:281px}
+    .sub{font-size:16px} .years{gap:var(--s-2)} .years small{font-size:12px} .logos-win{width:min(320px,88vw)} .logos li{padding-right:var(--s-6)} .logos svg{height:calc(var(--h)*.92)} .cta{font-size:14px}
     .statement-text{font-size:21px;line-height:138%;text-align:justify;width:225px}
-    .wcell{--gx:6vw;padding:40px 6vw 32px;gap:22px} .wtitle{font-size:20px}
-    .dock{bottom:16px;height:52px;max-width:94vw} .dock-logo{padding:0 12px} .dock-logo svg{width:44px}
-    .dock-tabs{gap:6px;padding-right:8px} .dock-tabs button{font-size:14px;min-height:44px;padding:0 6px} .dock-cta{font-size:16px;padding:0 14px;white-space:nowrap}
+    .wcell{--gx:6vw;padding:var(--s-7) 6vw var(--s-6);gap:var(--s-5)} .wtitle{font-size:20px}
+    .dock{bottom:var(--s-4);height:52px;max-width:94vw} .dock-logo{padding:0 var(--s-3)} .dock-logo svg{width:44px}
+    .dock-tabs{gap:var(--s-1);padding-right:var(--s-2)} .dock-tabs button{font-size:14px;min-height:44px;padding:0 var(--s-2)} .dock-cta{font-size:16px;padding:0 var(--s-4);white-space:nowrap}
     .edge-blur{height:150px}
   }
   @media (hover:none){ .hint{display:none} }
@@ -408,12 +423,12 @@
   .m-list .centre{position:relative;left:auto;top:auto;transform:none}
   .m-list .hero-cue{display:none}   /* phones: the band takes this space (Figma "iPhone 16 – 20") */
   .m-intro{display:none}
-  .m-list .m-intro{display:flex;flex-direction:column;align-items:center;gap:56px;padding:8px 0 72px}
+  .m-list .m-intro{display:flex;flex-direction:column;align-items:center;gap:var(--s-8);padding:var(--s-2) 0 var(--s-8)}
   .m-list .statement-text{position:relative;left:auto;top:auto;z-index:1;transform:none}
   .m-list h1{font-size:44px}
   @media (max-width:700px){ .m-list h1{white-space:normal;width:6.2em;margin:0 auto} }   /* two lines on phones only */
   .m-list .sub{font-size:16px}
-  .m-list .scroll-cue{display:flex;flex-direction:column;align-items:center;gap:58px;
+  .m-list .scroll-cue{display:flex;flex-direction:column;align-items:center;gap:var(--s-8);
     font-family:"Geist Mono",monospace;font-weight:300;font-size:14px;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 70%,transparent);white-space:nowrap}
   /* the line: a quiet travelling highlight that says "keep going" (constant motion → linear) */
   .scroll-cue i{position:relative;display:block;width:1px;height:128px;background:var(--wframe);overflow:hidden}
@@ -421,7 +436,7 @@
   @keyframes cue{to{transform:translateY(250%)}}
   @media (prefers-reduced-motion: reduce){ .scroll-cue i::after{animation:none;display:none} }
   .m-list .works{margin-top:0}
-  .m-list .wcell{--gx:42px;padding:30px 42px 22px;gap:18px}
+  .m-list .wcell{--gx:40px;padding:var(--s-6) 40px var(--s-5);gap:var(--s-4)}
   .m-list .wtitle{font-size:16px}
   /* phones (Figma "iPhone 16 – 23"): a frosted bar at the bottom (Works · About · Get in touch) and the filters in a box at the top */
   .m-list .dock{bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(353px,calc(100vw - 32px));max-width:none;height:auto;gap:4px;padding:4px;
@@ -442,7 +457,7 @@
     background:var(--bg);border-bottom:.5px solid var(--wframe);
     opacity:0;transform:translateY(-100%);pointer-events:none;transition:opacity .3s var(--ease-out-expo),transform .45s var(--ease-out-expo)}
   .m-list .m-top.show{opacity:1;transform:none;pointer-events:auto}
-  .m-tabs{display:flex;justify-content:space-between;gap:16px;width:min(321px,calc(100vw - 72px));height:50px;padding:0 15px;
+  .m-tabs{display:flex;justify-content:space-between;gap:var(--s-4);width:min(321px,calc(100vw - 72px));height:50px;padding:0 var(--s-4);
     background:var(--bg);border:.5px solid var(--wframe);border-bottom:0;border-radius:8px 8px 0 0}
   .m-top button{background:none;border:0;padding:0;min-height:48px;align-self:stretch;display:flex;align-items:center;cursor:pointer;font-family:"Geist Mono",monospace;font-size:16px;letter-spacing:-.03em;
     line-height:1.38;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 60%,transparent)}
@@ -475,15 +490,15 @@
   .pv{position:fixed;inset:0;z-index:190;background:var(--bg);color:var(--ink);overflow-y:auto;overscroll-behavior:contain;
     opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s}
   .pv.open{opacity:1;visibility:visible;transition:opacity .35s ease}
-  .pv-in{display:grid;grid-template-columns:minmax(240px,346px) minmax(0,1fr);column-gap:60px;padding:91px 27px 40px 30px;min-height:100%}
+  .pv-in{display:grid;grid-template-columns:minmax(240px,346px) minmax(0,1fr);column-gap:var(--s-8);padding:calc(var(--s-8) + 24px) var(--s-6) var(--s-7) var(--s-6);min-height:100%}
   .pv-info{position:sticky;top:91px;align-self:start;height:calc(100vh - 131px);display:flex;flex-direction:column;justify-content:space-between;gap:32px}
   .pv-title{font-family:"JejuMyeongjo",serif;font-weight:400;font-size:40px;line-height:108%;letter-spacing:-.03em;text-transform:capitalize;outline:0}
-  .pv-desc{margin-top:14px;font-family:"Geist","Inter Tight",system-ui,sans-serif;font-size:18px;line-height:120%;letter-spacing:-.03em;text-wrap:pretty}
-  .pv-tag{display:inline-block;border:1px solid var(--ink);padding:10px;font-family:"Geist Mono",monospace;font-size:16px;line-height:108%;letter-spacing:-.03em;text-transform:uppercase}
-  .pv-disc{margin-top:16px;font-family:"Geist","Inter Tight",system-ui,sans-serif;font-size:22px;line-height:108%;letter-spacing:-.03em}
+  .pv-desc{margin-top:var(--s-4);font-family:"Geist","Inter Tight",system-ui,sans-serif;font-size:18px;line-height:120%;letter-spacing:-.03em;text-wrap:pretty}
+  .pv-tag{display:inline-block;border:1px solid var(--ink);padding:var(--s-2) var(--s-3);font-family:"Geist Mono",monospace;font-size:16px;line-height:108%;letter-spacing:-.03em;text-transform:uppercase}
+  .pv-disc{margin-top:var(--s-4);font-family:"Geist","Inter Tight",system-ui,sans-serif;font-size:22px;line-height:108%;letter-spacing:-.03em}
   .pv-g{display:flex;flex-direction:column;gap:16px;min-width:0}
-  .pv-row{display:grid;grid-template-columns:1fr 1fr;gap:17px}
-  .pv-col{display:flex;flex-direction:column;gap:17px;min-width:0}
+  .pv-row{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-4)}
+  .pv-col{display:flex;flex-direction:column;gap:var(--s-4);min-width:0}
   .pv-t{position:relative;overflow:hidden;background:color-mix(in srgb,var(--ink) 8%,var(--bg));min-height:0}
   .pv-t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
   .pv-wide{aspect-ratio:16/9} .pv-tall{aspect-ratio:3/4} .pv-half{aspect-ratio:479/311}
@@ -498,10 +513,10 @@
   html.pv-open,html.pv-open body{overflow:hidden}
   /* phones (Figma "mobile"): one column — text first, then every image full width in the same order */
   @media (max-width:700px){
-    .pv-in{grid-template-columns:minmax(0,1fr);row-gap:28px;padding:calc(59px + 24px + env(safe-area-inset-top,0px)) 16px calc(110px + env(safe-area-inset-bottom,0px))}
+    .pv-in{grid-template-columns:minmax(0,1fr);row-gap:var(--s-6);padding:calc(59px + var(--s-5) + env(safe-area-inset-top,0px)) var(--s-4) calc(110px + env(safe-area-inset-bottom,0px))}
     .pv-info{position:static;height:auto;gap:24px}
     .pv-title{font-size:32px} .pv-desc{font-size:16px} .pv-disc{font-size:18px} .pv-tag{font-size:14px;padding:8px}
-    .pv-g,.pv-row,.pv-col{gap:6px} .pv-row{grid-template-columns:minmax(0,1fr)}
+    .pv-g,.pv-row,.pv-col{gap:var(--s-2)} .pv-row{grid-template-columns:minmax(0,1fr)}
     .pv-half,.pv-row.mix .pv-col .pv-half{aspect-ratio:3/2;flex:none}
   }
   @media (prefers-reduced-motion: reduce){ .pv-t{transform:none;transition:opacity .3s ease} }
@@ -972,7 +987,7 @@
     // the scroll line hangs from "Get in touch" (its resting position: the rise-in offset is taken out)
     const cta = document.getElementById('cta'), cue = document.getElementById('heroCue');
     if (cta && cue && cta.offsetParent){ const cr = cta.getBoundingClientRect(), m = new DOMMatrix(getComputedStyle(cta).transform);
-      cueTopPx = Math.round(cr.bottom - m.m42 - sr.top + 10); cue.style.top = cueTopPx + 'px'; cueDirty = true; }
+      cueTopPx = Math.round(cr.bottom - m.m42 - sr.top + 24); /* --s-5 below the link */ cue.style.top = cueTopPx + 'px'; cueDirty = true; }
   }
   addEventListener('resize', () => requestAnimationFrame(measureMark));
   document.fonts && document.fonts.ready.then(() => requestAnimationFrame(measureMark));

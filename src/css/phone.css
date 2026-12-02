@@ -3,12 +3,12 @@
     /* iPhone 16 frames: logo → 47 → [name/sub → 35 → years → 35 → cta] */
     h1{font-size:40px}
     .mark{width:75.38px}
-    .centre{gap:32px;width:min(362px,92vw)} .c-top{gap:48px} .c-text{gap:32px;width:281px} .c-name{gap:24px;width:281px}
-    .sub{font-size:16px} .years{gap:8px} .years small{font-size:12px} .logos-win{width:min(320px,88vw)} .logos li{padding-right:34px} .logos svg{height:calc(var(--h)*.92)} .cta{font-size:14px}
+    .centre{gap:var(--s-6);width:min(362px,92vw)} .c-top{gap:var(--s-4)} .c-text{gap:var(--s-6);width:281px} .c-name{gap:var(--s-3);width:281px}
+    .sub{font-size:16px} .years{gap:var(--s-2)} .years small{font-size:12px} .logos-win{width:min(320px,88vw)} .logos li{padding-right:var(--s-6)} .logos svg{height:calc(var(--h)*.92)} .cta{font-size:14px}
     .statement-text{font-size:21px;line-height:138%;text-align:justify;width:225px}
-    .wcell{--gx:6vw;padding:40px 6vw 32px;gap:22px} .wtitle{font-size:20px}
-    .dock{bottom:16px;height:52px;max-width:94vw} .dock-logo{padding:0 12px} .dock-logo svg{width:44px}
-    .dock-tabs{gap:6px;padding-right:8px} .dock-tabs button{font-size:14px;min-height:44px;padding:0 6px} .dock-cta{font-size:16px;padding:0 14px;white-space:nowrap}
+    .wcell{--gx:6vw;padding:var(--s-7) 6vw var(--s-6);gap:var(--s-5)} .wtitle{font-size:20px}
+    .dock{bottom:var(--s-4);height:52px;max-width:94vw} .dock-logo{padding:0 var(--s-3)} .dock-logo svg{width:44px}
+    .dock-tabs{gap:var(--s-1);padding-right:var(--s-2)} .dock-tabs button{font-size:14px;min-height:44px;padding:0 var(--s-2)} .dock-cta{font-size:16px;padding:0 var(--s-4);white-space:nowrap}
     .edge-blur{height:150px}
   }
   @media (hover:none){ .hint{display:none} }
@@ -22,12 +22,12 @@
   .m-list .centre{position:relative;left:auto;top:auto;transform:none}
   .m-list .hero-cue{display:none}   /* phones: the band takes this space (Figma "iPhone 16 – 20") */
   .m-intro{display:none}
-  .m-list .m-intro{display:flex;flex-direction:column;align-items:center;gap:56px;padding:8px 0 72px}
+  .m-list .m-intro{display:flex;flex-direction:column;align-items:center;gap:var(--s-8);padding:var(--s-2) 0 var(--s-8)}
   .m-list .statement-text{position:relative;left:auto;top:auto;z-index:1;transform:none}
   .m-list h1{font-size:44px}
   @media (max-width:700px){ .m-list h1{white-space:normal;width:6.2em;margin:0 auto} }   /* two lines on phones only */
   .m-list .sub{font-size:16px}
-  .m-list .scroll-cue{display:flex;flex-direction:column;align-items:center;gap:58px;
+  .m-list .scroll-cue{display:flex;flex-direction:column;align-items:center;gap:var(--s-8);
     font-family:"Geist Mono",monospace;font-weight:300;font-size:14px;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 70%,transparent);white-space:nowrap}
   /* the line: a quiet travelling highlight that says "keep going" (constant motion → linear) */
   .scroll-cue i{position:relative;display:block;width:1px;height:128px;background:var(--wframe);overflow:hidden}
@@ -35,7 +35,7 @@
   @keyframes cue{to{transform:translateY(250%)}}
   @media (prefers-reduced-motion: reduce){ .scroll-cue i::after{animation:none;display:none} }
   .m-list .works{margin-top:0}
-  .m-list .wcell{--gx:42px;padding:30px 42px 22px;gap:18px}
+  .m-list .wcell{--gx:40px;padding:var(--s-6) 40px var(--s-5);gap:var(--s-4)}
   .m-list .wtitle{font-size:16px}
   /* phones (Figma "iPhone 16 – 23"): a frosted bar at the bottom (Works · About · Get in touch) and the filters in a box at the top */
   .m-list .dock{bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(353px,calc(100vw - 32px));max-width:none;height:auto;gap:4px;padding:4px;
@@ -56,7 +56,7 @@
     background:var(--bg);border-bottom:.5px solid var(--wframe);
     opacity:0;transform:translateY(-100%);pointer-events:none;transition:opacity .3s var(--ease-out-expo),transform .45s var(--ease-out-expo)}
   .m-list .m-top.show{opacity:1;transform:none;pointer-events:auto}
-  .m-tabs{display:flex;justify-content:space-between;gap:16px;width:min(321px,calc(100vw - 72px));height:50px;padding:0 15px;
+  .m-tabs{display:flex;justify-content:space-between;gap:var(--s-4);width:min(321px,calc(100vw - 72px));height:50px;padding:0 var(--s-4);
     background:var(--bg);border:.5px solid var(--wframe);border-bottom:0;border-radius:8px 8px 0 0}
   .m-top button{background:none;border:0;padding:0;min-height:48px;align-self:stretch;display:flex;align-items:center;cursor:pointer;font-family:"Geist Mono",monospace;font-size:16px;letter-spacing:-.03em;
     line-height:1.38;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 60%,transparent)}
