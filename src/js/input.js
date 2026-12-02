@@ -46,6 +46,9 @@
   addEventListener('pointermove', e => { mx=e.clientX/innerWidth-.5; my=e.clientY/innerHeight-.5; });
   // ---- Lenis smooth scroll (off for reduced motion)
   let lenis = null;
-  if (!reduce && window.Lenis){ lenis = new Lenis({ lerp: 0.16, smoothWheel: true }); }
+  // smooth wheel scrolling for mouse/trackpad only. Touch screens scroll natively: Lenis would only shadow the native scroll
+  // (and it doesn't support the CSS scroll-snap the phone layout uses), which made phone scrolling feel laggy
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (!reduce && window.Lenis && finePointer){ lenis = new Lenis({ lerp: 0.16, smoothWheel: true }); }
   const getScrollY = () => lenis ? lenis.scroll : scrollY;
 
