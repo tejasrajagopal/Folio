@@ -83,3 +83,10 @@
   .m-list .centre::before{inset:-16px -20px -48px}
   html.m-list,html.m-list body{overflow-x:hidden;overflow-x:clip}
   .m-list .m-intro,.m-list .stage{overflow-x:clip}
+  /* phones: the label on its own line, then the logos three to a row */
+  .m-list .clients{grid-template-columns:1fr;padding-top:59px}   /* clear of the filter bar over the top of the work */
+  .m-list .clients-l{flex-direction:row;justify-content:flex-start;gap:12px;padding:14px 20px;border-right:0;border-bottom:.5px solid var(--cellline);font-size:12px}
+  .m-list .clients-l span + span::before{content:"· "}
+  .m-list .clients-row{grid-template-columns:repeat(3,1fr)}
+  .m-list .client{height:76px} .m-list .client svg{height:calc(var(--h)*.72)}
+  .m-list .client:nth-child(3n+1){border-left:0} .m-list .client:nth-child(n+4){border-top:.5px solid var(--cellline)}

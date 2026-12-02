@@ -9,7 +9,7 @@ const MODES = [
   ['Stretch', 'Thin and pale at rest; it swells and brightens with the speed of your scroll.'],
   ['Sweep', 'Light rising through the screen: a soft domed glow comes up from the bottom, fills the screen with colour, then the page floods up behind it and the colour leaves off the top. No black, no texture.'],
   ['Soft', 'Matched to your screen recording: a soft blurred band with film grain. Orange on top (lifting at the sides), red-pink, purple, and two blue-purple pools along the bottom.'],
-  ['Sphere', 'Desktop: a glowing sphere of your colours behind the statement. Its warm core follows the letter being written, it swells and ripples as words appear, turns slowly as you read, then rises away with the text and the work follows.'],
+  ['Sphere', 'Desktop: a glowing sphere of your colours behind the statement. It breathes, its edge wobbles and its colours swirl; its warm core follows the letter being written and leans toward your cursor, with a soft highlight for depth; it swells and ripples as words appear, then zooms out past the screen, opening to white as the work comes up.'],
   ['Ink', 'Desktop: the text forms out of the gradient. Letters write in white on the band, then the colour drains out of the background into the letters, leaving gradient text on white; it then fades out as the work comes up.'],
 ];
 // [key, label, min, max, step, default] — defaults mirror src/js/band.js
@@ -42,6 +42,8 @@ const GROUPS = [
     ['sphSize', 'Sphere size', 0.4, 1.6, 0.01, 1.12],
     ['sphFollow', 'Sphere follows text', 0, 0.8, 0.01, 0.32],
     ['sphPulse', 'Sphere reacts', 0, 1.5, 0.01, 0.7],
+    ['sphAlive', 'Sphere alive (breath, swirl)', 0, 3, 0.05, 1],
+    ['sphZoom', 'Sphere zoom-out length', 0.3, 2, 0.05, 0.85],
     ['softSpeed', 'Speed vs page', 0.5, 2, 0.05, 1],
     ['softGap', 'Gap to work', -0.3, 0.5, 0.01, 0],
     ['softCover', 'Height (desktop)', 0.3, 1.5, 0.01, 0.9],
@@ -75,7 +77,7 @@ const GROUPS = [
     ['wave', 'Wave', 0, 0.15, 0.005, 0.055],
   ]],
 ];
-const HEAD = `<script>(function(){var m=8,p={};try{m=+localStorage.getItem('bandMode4')||8;p=JSON.parse(localStorage.getItem('bandParams')||'{}')}catch(e){}window.FOLIO_BAND={mode:m,p:p,rev:1}})();</script>`;
+const HEAD = `<script>(function(){var m=9,p={};try{m=+localStorage.getItem('bandMode5')||9;p=JSON.parse(localStorage.getItem('bandParams')||'{}')}catch(e){}window.FOLIO_BAND={mode:m,p:p,rev:1}})();</script>`;
 const UI = `
 <style>
   #bp{position:fixed;left:12px;top:50%;transform:translateY(-50%);z-index:5000;font:11px/1.35 ui-monospace,Menlo,monospace;color:#eee;
@@ -122,7 +124,7 @@ const UI = `
 (() => {
   const M = ${JSON.stringify(MODES)}, G = ${JSON.stringify(GROUPS)}, el = document.getElementById('bp'), F = window.FOLIO_BAND;
   const D = {}; G.forEach(g => g[1].forEach(r => D[r[0]] = r[5]));
-  const save = () => { try { localStorage.setItem('bandMode4', F.mode); localStorage.setItem('bandParams', JSON.stringify(F.p)); } catch(e){}
+  const save = () => { try { localStorage.setItem('bandMode5', F.mode); localStorage.setItem('bandParams', JSON.stringify(F.p)); } catch(e){}
     // the phone view follows this panel live
     const fr = document.querySelector('#bpPhone iframe'), T = fr && fr.contentWindow && fr.contentWindow.FOLIO_BAND;
     if (T){ T.mode = F.mode; T.p = Object.assign({}, F.p); T.rev = (T.rev || 0) + 1; } };
