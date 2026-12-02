@@ -92,8 +92,14 @@
   .years small{font-family:"Geist Pixel","Geist Mono",monospace;font-size:14px;line-height:118%;letter-spacing:.02em;text-transform:uppercase;
        color:color-mix(in srgb,var(--ink) 70%,transparent)}
   /* the companies worked at: inline SVG logos in the text colour, each sized on its own so they look even */
-  .logos{display:flex;align-items:center;justify-content:center;gap:22px;list-style:none;margin:0;padding:0;color:var(--ink)}
-  .logos li{display:flex;align-items:center}
+  /* they loop endlessly through a window that fades at both ends (the list is doubled by JS, and the track moves by exactly
+     one copy, so the loop has no seam); hovering pauses it; reduced motion shows them still */
+  .logos-win{width:min(440px,86vw);overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
+  .logos{display:flex;align-items:center;width:max-content;list-style:none;margin:0;padding:0;color:var(--ink);animation:logoLoop 24s linear infinite}
+  .logos li{display:flex;align-items:center;padding-right:44px}
+  .logos-win:hover .logos{animation-play-state:paused}
+  @keyframes logoLoop{to{transform:translateX(-50%)}}
+  @media (prefers-reduced-motion: reduce){ .logos-win{-webkit-mask-image:none;mask-image:none} .logos{animation:none;flex-wrap:wrap;justify-content:center;width:auto;gap:12px 0} .logos li[aria-hidden]{display:none} }
   .logos svg{height:var(--h);width:auto;display:block}
   .cta{font-family:"Geist Mono",monospace;font-weight:500;font-size:16px;line-height:130%;text-align:center;text-decoration:underline;
        text-underline-offset:3px;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 70%,transparent);pointer-events:auto;align-self:stretch}

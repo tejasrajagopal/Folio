@@ -15,3 +15,7 @@
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', begin); else begin();
   requestAnimationFrame(frame);
   requestAnimationFrame(pvSync);   // a shared #project-… link opens straight on that project
+  // client logos: a second copy (hidden from screen readers) so the loop runs without a seam
+  { const tr = document.getElementById('logoTrack');
+    if (tr && !tr.dataset.looped){ tr.dataset.looped = '1';
+      [...tr.children].forEach(li => { const c = li.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.querySelector('.sr-only')?.remove(); tr.appendChild(c); }); } }
