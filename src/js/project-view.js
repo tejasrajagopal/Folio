@@ -47,7 +47,7 @@
       : r.kind === 'pair' ? `<div class="pv-row">${tile(r.imgs[0], 'pv-half')}${tile(r.imgs[1], 'pv-half')}</div>`
       : `<div class="pv-row"><div class="pv-col">${tile(r.imgs[0], 'pv-half')}${tile(r.imgs[1], 'pv-half')}</div><div class="pv-col">${tile(r.imgs[2], 'pv-half')}${tile(r.imgs[3], 'pv-half')}</div></div>`).join('');
     const mark = (document.querySelector('.dock-logo svg') || {}).outerHTML || '';
-    pvEl.innerHTML = `<div class="pv-in"><div class="pv-info"><div><div class="pv-top"><a class="pv-home" href="#" aria-label="Home">${mark}</a><button class="pv-back" type="button"><span aria-hidden="true">←</span> Back</button></div><h2 class="pv-title" id="pvTitle" tabindex="-1">${name}</h2>` +
+    pvEl.innerHTML = `<div class="pv-in"><div class="pv-info"><div><div class="pv-top"><a class="pv-home" href="#" aria-label="Home">${mark}</a><button class="pv-back" type="button" aria-label="Back to the work"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button></div><h2 class="pv-title" id="pvTitle" tabindex="-1">${name}</h2>` +
       (info.description ? `<p class="pv-desc">${info.description}</p>` : '') + `</div><div>` +
       (info.industry ? `<span class="pv-tag">${info.industry}</span>` : '') + (info.disciplines ? `<p class="pv-disc">${info.disciplines}</p>` : '') +
       `</div></div><div class="pv-g">${rows}</div></div>`;

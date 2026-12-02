@@ -12,9 +12,10 @@
   .pv-home svg{width:90px;height:auto;display:block} .pv-home path{fill:currentColor}
   .pv-home:active{transform:scale(.97)} .pv-home:focus-visible{outline:1px solid var(--ink);outline-offset:4px}
   /* back: returns to the work where you left it (the same as Esc or the logo) */
-  .pv-back{display:inline-flex;align-items:center;gap:var(--s-2);min-height:44px;padding:0 var(--s-4);background:var(--bg);color:var(--ink);cursor:pointer;
+  .pv-back{display:inline-grid;place-items:center;width:44px;height:44px;padding:0;background:var(--bg);color:var(--ink);cursor:pointer;
     border:.5px solid #d9d9d9;border-radius:8px;font-family:"Google Sans Code","Geist Mono",monospace;font-size:14px;letter-spacing:-.02em;text-transform:uppercase;
     -webkit-user-select:none;user-select:none;transition:transform .15s var(--ease-out-quad),border-color .15s ease}
+  .pv-back svg{width:20px;height:20px;display:block} .pv-back path{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
   .pv-back:active{transform:scale(.97)} .pv-back:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
   @media (hover:hover) and (pointer:fine){ .pv-back:hover{border-color:var(--ink)} }
   .pv-title{font-family:"Faculty Glyphic","JejuMyeongjo",serif;font-weight:400;font-size:40px;line-height:108%;letter-spacing:-.03em;text-transform:capitalize;outline:0}
@@ -41,7 +42,7 @@
     .pv-in{grid-template-columns:minmax(0,1fr);row-gap:var(--s-6);padding:calc(var(--s-5) + env(safe-area-inset-top,0px)) var(--s-4) calc(110px + env(safe-area-inset-bottom,0px))}
     .pv-info{position:static;height:auto;gap:var(--s-5);padding-bottom:0}
     .pv-top{margin-bottom:var(--s-5)} .pv-home svg{width:63px}
-    .pv-back{position:fixed;z-index:5;left:50%;bottom:calc(var(--s-5) + env(safe-area-inset-bottom,0px));transform:translateX(-50%);min-height:46px;padding:0 var(--s-5);
+    .pv-back{position:fixed;z-index:5;left:50%;bottom:calc(var(--s-5) + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:52px;height:52px;
       border-color:#F58E3F;border-radius:12px;box-shadow:0 4px 2px rgba(0,0,0,.09)}
     .pv-back:active{transform:translateX(-50%) scale(.97)}
     .pv-title{font-size:32px} .pv-desc{font-size:16px} .pv-disc{font-size:18px} .pv-tag{font-size:14px}
