@@ -78,9 +78,9 @@ async function run(browser, base, name, opts){
     const snapped = await ev(async () => { const it = document.getElementById('mIntro');
       scrollTo(0, it.getBoundingClientRect().top + scrollY); await new Promise(r => setTimeout(r, 900));
       const fits = Math.abs(it.getBoundingClientRect().height - innerHeight) < 2;
-      scrollBy(0, innerHeight*0.25); await new Promise(r => setTimeout(r, 1200));
-      return { fits, worksTop: Math.round(document.getElementById('works').getBoundingClientRect().top) }; });
-    check(name, 'phone: statement fills one screen; one scroll lands on the work', snapped.fits && Math.abs(snapped.worksTop) < 2, JSON.stringify(snapped));
+      const cs = getComputedStyle(document.documentElement);
+      return { fits, snap: cs.scrollSnapType, stop: getComputedStyle(document.getElementById('works')).scrollSnapStop }; });
+    check(name, 'phone: statement fills one screen; snapping is soft (proximity, no forced stops)', snapped.fits && /^y/.test(snapped.snap) && !/mandatory/.test(snapped.snap) && snapped.stop === 'normal', JSON.stringify(snapped));
     await to(wk + 300);
     // the bar: logo, Get in touch, and a menu button that grows the bar into a panel of links; Esc closes it
     await page.click('#dockMenu'); await page.waitForTimeout(500);

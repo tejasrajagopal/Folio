@@ -505,9 +505,10 @@
   /* the statement, its line and "Scroll down for works" fill exactly one screen, centred; the page snaps to the hero, to that
      screen and to the work, so one scroll from the statement lands on the work (the work list itself scrolls freely) */
   .m-list .m-intro{min-height:100vh;min-height:100svh;justify-content:center;padding:24px 0;box-sizing:border-box}
-  html.m-list{scroll-snap-type:y mandatory}
+  /* soft snapping: the page settles onto the hero, the statement or the start of the work only when a scroll ends close to
+     one; a swipe keeps its momentum and is never pulled back or forced to stop (mandatory + always felt like the page tugging) */
+  html.m-list{scroll-snap-type:y proximity}
   .m-list .stage,.m-list .m-intro,.m-list .works{scroll-snap-align:start}
-  .m-list .m-intro,.m-list .works{scroll-snap-stop:always}
   /* phones: nothing may widen the page sideways. The text's soft glow reached 88px past each side of the 227px statement
      (≈403px), so the page could be dragged left and right. Trim the glows and clip any overflow on the x axis only. */
   .m-list .statement-text::before{inset:-48px -20px}
