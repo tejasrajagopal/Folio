@@ -223,7 +223,9 @@
   .intro-mark .pen{fill:none;stroke:#fff;stroke-width:5;stroke-linejoin:round;stroke-dasharray:1 1;stroke-dashoffset:1}
   .intro-mark #penTop,.intro-mark #penBot{stroke-width:7}
   /* text entrance: one orchestrated, staggered rise (CSS transitions, not per-frame JS) */
-  /* hero text: staggered by importance — the name leads with the most travel and time; the logo row only fades */
+  /* hero: four blocks arrive top to bottom — the logo mark lands first (it glides up from the intro), then the name with its
+     subtitle, then "5+ years working at" with the logos, then Get in touch — 120ms apart, each rising a little less, on the
+     strong ease-out so they settle softly */
   .centre .rise{opacity:0;transform:translateY(var(--y,8px));
     transition:opacity var(--dur,.7s) var(--ease-out-expo) var(--d,0s),transform var(--dur,.7s) var(--ease-out-expo) var(--d,0s)}
   .centre.in .rise{opacity:1;transform:none}
