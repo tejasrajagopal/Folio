@@ -2607,7 +2607,7 @@
   (() => {
     const wg = document.getElementById('worksGrid');
     if (!wg || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    const NEAR = 180, mode = () => window.FOLIO_HOVER || 'off';
+    const NEAR = 180, mode = () => window.FOLIO_HOVER || 'lines';   // the site uses the lines; scrub is kept for the coming hover flipbook
     const has = m => { const v = mode(); return v === m || v === 'both'; };
     let mx = -1e4, my = -1e4, raf = 0;
     const cells = () => [...wg.querySelectorAll('.wcell:not([hidden])')];

@@ -78,7 +78,7 @@ const GROUPS = [
     ['wave', 'Wave', 0, 0.15, 0.005, 0.055],
   ]],
 ];
-const HEAD = `<script>(function(){var m=11,p={};try{m=+localStorage.getItem('bandMode6')||11;p=JSON.parse(localStorage.getItem('bandParams')||'{}')}catch(e){}window.FOLIO_BAND={mode:m,p:p,rev:1};try{window.FOLIO_HOVER=localStorage.getItem('workHover')||'both'}catch(e){window.FOLIO_HOVER='both'}})();</script>`;
+const HEAD = `<script>(function(){var m=11,p={};try{m=+localStorage.getItem('bandMode6')||11;p=JSON.parse(localStorage.getItem('bandParams')||'{}')}catch(e){}window.FOLIO_BAND={mode:m,p:p,rev:1};try{window.FOLIO_HOVER=localStorage.getItem('workHover2')||'lines'}catch(e){window.FOLIO_HOVER='lines'}})();</script>`;
 const UI = `
 <style>
   #bp{position:fixed;left:12px;top:50%;transform:translateY(-50%);z-index:5000;font:11px/1.35 ui-monospace,Menlo,monospace;color:#eee;
@@ -138,10 +138,10 @@ const UI = `
     document.getElementById('bpd').textContent = M[n-1][1]; document.getElementById('bpn').textContent = n + ' ' + M[n-1][0]; };
   const sync = () => el.querySelectorAll('[data-k]').forEach(i => { const v = F.p[i.dataset.k] ?? D[i.dataset.k]; i.value = v; document.getElementById('bpo-' + i.dataset.k).textContent = fmt(v, +i.step); });
   el.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => setMode(+b.dataset.m)));
-  const setHover = v => { window.FOLIO_HOVER = v; window.FOLIO_HOVER_SET && window.FOLIO_HOVER_SET(v); try { localStorage.setItem('workHover', v); } catch(e){}
+  const setHover = v => { window.FOLIO_HOVER = v; window.FOLIO_HOVER_SET && window.FOLIO_HOVER_SET(v); try { localStorage.setItem('workHover2', v); } catch(e){}
     el.querySelectorAll('[data-wh]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.wh === v))); };
   el.querySelectorAll('[data-wh]').forEach(b => b.addEventListener('click', () => setHover(b.dataset.wh)));
-  setHover(window.FOLIO_HOVER || 'both');
+  setHover(window.FOLIO_HOVER || 'lines');
   el.querySelectorAll('[data-k]').forEach(i => i.addEventListener('input', () => { F.p[i.dataset.k] = +i.value; F.rev++; save(); document.getElementById('bpo-' + i.dataset.k).textContent = fmt(+i.value, +i.step); }));
   addEventListener('keydown', e => { const n = +e.key; if (n >= 1 && n <= 9 && !e.metaKey && !e.ctrlKey && e.target.tagName !== 'INPUT') setMode(n); });
   document.getElementById('bph').addEventListener('click', () => el.classList.toggle('min'));
