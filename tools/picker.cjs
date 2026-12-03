@@ -78,7 +78,7 @@ const GROUPS = [
     ['wave', 'Wave', 0, 0.15, 0.005, 0.055],
   ]],
 ];
-const HEAD = `<script>(function(){var m=11,p={};try{m=+localStorage.getItem('bandMode6')||11;p=JSON.parse(localStorage.getItem('bandParams')||'{}')}catch(e){}window.FOLIO_BAND={mode:m,p:p,rev:1}})();</script>`;
+const HEAD = `<script>(function(){var m=11,p={};try{m=+localStorage.getItem('bandMode6')||11;p=JSON.parse(localStorage.getItem('bandParams')||'{}')}catch(e){}window.FOLIO_BAND={mode:m,p:p,rev:1};try{window.FOLIO_HOVER=localStorage.getItem('workHover')||'both'}catch(e){window.FOLIO_HOVER='both'}})();</script>`;
 const UI = `
 <style>
   #bp{position:fixed;left:12px;top:50%;transform:translateY(-50%);z-index:5000;font:11px/1.35 ui-monospace,Menlo,monospace;color:#eee;
@@ -110,6 +110,9 @@ const UI = `
 <div id="bp" role="group" aria-label="Band motion (preview only)">
   <header id="bph"><b>Band</b><i id="bpn"></i></header>
   <div class="bpb">
+    <h4 style="margin-top:2px">Work hover</h4>
+    <div class="modes" id="bpwh">${['lines','scrub','both','off'].map(v => `<button type="button" data-wh="${v}">${{lines:'Lines',scrub:'Scrub',both:'Both',off:'Off'}[v]}</button>`).join('')}</div>
+    <h4>Band</h4>
     <div class="modes">${MODES.map((m, i) => `<button type="button" data-m="${i + 1}"><span>${i + 1}</span>${m[0]}</button>`).join('')}</div>
     <p id="bpd"></p>
     ${GROUPS.map(([g, rows]) => `<h4>${g}</h4>` + rows.map(([k, l, a, b, st]) =>
@@ -135,6 +138,10 @@ const UI = `
     document.getElementById('bpd').textContent = M[n-1][1]; document.getElementById('bpn').textContent = n + ' ' + M[n-1][0]; };
   const sync = () => el.querySelectorAll('[data-k]').forEach(i => { const v = F.p[i.dataset.k] ?? D[i.dataset.k]; i.value = v; document.getElementById('bpo-' + i.dataset.k).textContent = fmt(v, +i.step); });
   el.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => setMode(+b.dataset.m)));
+  const setHover = v => { window.FOLIO_HOVER = v; window.FOLIO_HOVER_SET && window.FOLIO_HOVER_SET(v); try { localStorage.setItem('workHover', v); } catch(e){}
+    el.querySelectorAll('[data-wh]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.wh === v))); };
+  el.querySelectorAll('[data-wh]').forEach(b => b.addEventListener('click', () => setHover(b.dataset.wh)));
+  setHover(window.FOLIO_HOVER || 'both');
   el.querySelectorAll('[data-k]').forEach(i => i.addEventListener('input', () => { F.p[i.dataset.k] = +i.value; F.rev++; save(); document.getElementById('bpo-' + i.dataset.k).textContent = fmt(+i.value, +i.step); }));
   addEventListener('keydown', e => { const n = +e.key; if (n >= 1 && n <= 9 && !e.metaKey && !e.ctrlKey && e.target.tagName !== 'INPUT') setMode(n); });
   document.getElementById('bph').addEventListener('click', () => el.classList.toggle('min'));
