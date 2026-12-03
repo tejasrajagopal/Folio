@@ -58,6 +58,12 @@
     --font-ui:"Google Sans Code","Geist Mono",ui-monospace,monospace;   /* buttons, nav, labels, tags */
     --font-label:"Geist Pixel","Geist Mono",monospace;            /* the small "5+ years working at" */
     --text-xs:12px; --text-sm:14px; --text-md:16px; --text-lg:18px; --text-xl:20px; --text-2xl:24px; --text-3xl:34px; --text-4xl:40px; --text-display:45px;
+    /* -- layout grid. Breakpoints (media queries can't read variables, so these are the numbers used everywhere):
+          phone  < 700px      one column of work, the phone layout
+          tablet 700–1023px   the phone layout (no orbit), work two to a row
+          desktop ≥ 1024px    the orbit layout (the switch is Mobile.breakpoint in config.js; CSS keys off html.m-list)
+       Columns: 12 on desktop, 8 on tablet, 4 on phones, with a 16px gutter and margin. ?grid in the URL shows them.        */
+    --grid-columns:12; --grid-gutter:16px; --grid-margin:16px;
     /* -- primitives: shape, depth, time */
     --radius-sm:4px; --radius-md:8px; --radius-lg:12px; --radius-full:999px;
     --dur-instant:100ms; --dur-fast:150ms; --dur-base:250ms; --dur-slow:500ms;
@@ -92,6 +98,13 @@
     --color-action:var(--paper); --color-on-action:var(--neutral-950);      /* the main button inverts so it stays visible on dark bars */
     --shadow-bar:0 4px 2px rgba(0,0,0,.4); --shadow-control:0 1px 6.9px rgba(0,0,0,.5);
   }
+  @media (max-width:1023px){ :root{--grid-columns:8} }
+  @media (max-width:699px){ :root{--grid-columns:4} }
+  /* the column overlay (?grid): checks alignment against the grid */
+  .grid-overlay{position:fixed;inset:0;z-index:9000;pointer-events:none;display:grid;grid-template-columns:repeat(var(--grid-columns),1fr);
+    gap:var(--grid-gutter);padding:0 var(--grid-margin)}
+  .grid-overlay i{background:color-mix(in srgb,var(--orange-500) 10%,transparent);border-inline:1px solid color-mix(in srgb,var(--orange-500) 35%,transparent)}
+
   /* fonts are subset to Latin (basic + Latin-1 + punctuation + arrows) */
   @font-face{font-family:"JejuMyeongjo";src:url(fonts/JejuMyeongjo.woff2) format("woff2");font-weight:400;font-display:swap}
   @font-face{font-family:"Geist Mono";src:url(fonts/GeistMono-Light.woff2) format("woff2");font-weight:300;font-display:swap}
@@ -312,7 +325,9 @@
   @keyframes wgGuideV{0%{transform:scaleY(0);opacity:1}38%{transform:scaleY(1);opacity:1}72%{opacity:1}100%{transform:scaleY(1);opacity:0}}
   .wempty{grid-column:1/-1;padding:120px 0;text-align:center;font-family:var(--font-ui);font-size:var(--text-sm);color:color-mix(in srgb,var(--ink) 60%,transparent)}
   .works-end{height:200px}
-  @media (max-width:800px){ .wg{grid-template-columns:1fr} .wcell:nth-child(odd)::before{display:none} }
+  /* phone layout: one work per row on phones, two on tablets */
+  .m-list .wg{grid-template-columns:1fr} .m-list .wcell:nth-child(odd)::before{display:none}
+  @media (min-width:700px){ .m-list .wg{grid-template-columns:1fr 1fr} .m-list .wcell:nth-child(even){margin-left:-.5px} }
   /* dock */
   .dock{position:fixed;left:50%;bottom:77px;z-index:200;display:flex;align-items:stretch;height:60px;background:var(--bg);border:1px solid var(--wframe);
     transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:opacity .15s ease,transform .15s ease}   /* leaving: quick */
@@ -340,7 +355,7 @@
 
   /* ---- desktop (Figma "Section 1"): no top bar. The navigation floats at the bottom of the screen once the work is on
      screen: Works / About / Process / Studio and a black Get in touch, in a white bar with a thin orange edge */
-  @media (min-width:701px){
+  @media (min-width:700px){
     html:not(.m-list) .dock{left:50%;bottom:var(--s-5);height:auto;align-items:center;gap:var(--s-1);padding:var(--s-1);background:var(--bg);border:.5px solid var(--color-accent);border-radius:var(--radius-lg);
       box-shadow:var(--shadow-bar)}
     html:not(.m-list) .dock-logo,html:not(.m-list) .dock-theme{display:none}
@@ -358,7 +373,7 @@
 
     /* the work: two columns of bordered tiles inside an 18.5px margin; a grey dot near each corner; the image with a hairline
        edge, the title under it; hovering draws a dashed frame round the image and underlines the title */
-    html:not(.m-list) .wg{padding:0 var(--s-4)}
+    html:not(.m-list) .wg{padding:0 var(--grid-margin)}
     html:not(.m-list) .wcell{aspect-ratio:697/508;gap:var(--s-5);justify-content:center;padding:0;border:1px solid var(--color-border);margin:0 0 -1px;
       background:radial-gradient(circle,var(--color-border) 2.1px,transparent 2.6px) 9px 7.3px/4.2px 4.2px no-repeat,
                  radial-gradient(circle,var(--color-border) 2.1px,transparent 2.6px) calc(100% - 9px) 7.3px/4.2px 4.2px no-repeat,
@@ -398,7 +413,7 @@
     transform:translateY(-100%);animation:heroCue 2.2s cubic-bezier(.45,.05,.55,.95) 1s infinite}
   @keyframes heroCue{0%{transform:translateY(-85%)} 100%{transform:translateY(152%)}}
   @media (prefers-reduced-motion: reduce){ .hero-cue .line i{animation:none;transform:translateY(30%)} }
-  @media (max-width:700px){ .hero-cue{display:none} }
+  @media (max-width:699px){ .hero-cue{display:none} }
   /* soft fade at the bottom edge while the work is on screen (a gradient, not a backdrop blur: no per-frame re-blur while scrolling) */
   /* small UI text sits on a solid chip so it stays readable over whatever picture passes behind */
   .caption,.hint,.theme-toggle{background:var(--bg)!important}
@@ -457,7 +472,7 @@
   @media (prefers-reduced-motion: reduce){ .wh-lines .wframe .cl,.wh-lines .wframe .cl-snap{transform:none} }
 
   /* ---- phones */
-  @media (max-width:700px){
+  @media (max-width:699px){
     /* iPhone 16 frames: logo → 47 → [name/sub → 35 → years → 35 → cta] */
     h1{font-size:var(--text-4xl)}
     .mark{width:75.38px}
@@ -482,7 +497,7 @@
   .m-list .statement-text{position:relative;left:auto;top:auto;z-index:1;transform:none}
   /* Figma "iPhone 16 – 24": the name on two lines at 34px, the subtitle in a 216px column */
   .m-list h1{font-size:var(--text-3xl)}
-  @media (max-width:700px){ .m-list h1{white-space:normal;width:5em;margin:0 auto} }   /* two lines on phones only */
+  @media (max-width:699px){ .m-list h1{white-space:normal;width:5em;margin:0 auto} }   /* two lines on phones only */
   .m-list .sub{font-size:var(--text-md);width:216px;align-self:center}
   .m-list .scroll-cue{display:flex;flex-direction:column;align-items:center;gap:var(--s-8);
     font-family:var(--font-ui);font-weight:300;font-size:var(--text-sm);text-transform:uppercase;color:color-mix(in srgb,var(--ink) 70%,transparent);white-space:nowrap}
@@ -596,7 +611,7 @@
   .wtitle a:focus-visible{outline:0} .wtitle a:focus-visible::after{outline:1px solid var(--ink);outline-offset:-6px}
   html.pv-open,html.pv-open body{overflow:hidden}
   /* phones (Figma "mobile"): one column — text first, then every image full width in the same order */
-  @media (max-width:700px){
+  @media (max-width:699px){
     .pv-in{grid-template-columns:minmax(0,1fr);row-gap:var(--s-6);padding:calc(var(--s-5) + env(safe-area-inset-top,0px)) var(--s-4) calc(110px + env(safe-area-inset-bottom,0px))}
     .pv-info{position:static;height:auto;gap:var(--s-5);padding-bottom:0}
     .pv-top{margin-bottom:var(--s-5)} .pv-home svg{width:63px}
@@ -2212,6 +2227,12 @@
     }
     requestAnimationFrame(tick);
   })();
+  // ?grid in the URL: show the layout columns over the page
+  if (/[?&]grid\b/.test(location.search)){ const g = document.createElement('div'); g.className = 'grid-overlay'; g.setAttribute('aria-hidden', 'true');
+    g.innerHTML = '<i></i>'.repeat(12); document.body.appendChild(g);
+    const fit = () => { const n = +getComputedStyle(document.documentElement).getPropertyValue('--grid-columns') || 12; [...g.children].forEach((c, i) => c.hidden = i >= n); };
+    addEventListener('resize', fit); fit(); }
+
   // ---- the work, the first time it's seen: once the grid is a third of the way up the screen (the gradient has passed) it is set out
   // like a drawing over ~3s (styles: .wg-pre / .wg-go in base.css). Once per visit; not with reduced motion. Time-based:
   // scrolling doesn't drive it. window.FOLIO_GRID_REPLAY() plays it again (the preview's picker uses it).

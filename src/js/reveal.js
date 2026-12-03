@@ -27,3 +27,9 @@
     }
     requestAnimationFrame(tick);
   })();
+  // ?grid in the URL: show the layout columns over the page
+  if (/[?&]grid\b/.test(location.search)){ const g = document.createElement('div'); g.className = 'grid-overlay'; g.setAttribute('aria-hidden', 'true');
+    g.innerHTML = '<i></i>'.repeat(12); document.body.appendChild(g);
+    const fit = () => { const n = +getComputedStyle(document.documentElement).getPropertyValue('--grid-columns') || 12; [...g.children].forEach((c, i) => c.hidden = i >= n); };
+    addEventListener('resize', fit); fit(); }
+

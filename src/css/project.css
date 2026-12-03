@@ -38,7 +38,7 @@
   .wtitle a:focus-visible{outline:0} .wtitle a:focus-visible::after{outline:1px solid var(--ink);outline-offset:-6px}
   html.pv-open,html.pv-open body{overflow:hidden}
   /* phones (Figma "mobile"): one column — text first, then every image full width in the same order */
-  @media (max-width:700px){
+  @media (max-width:699px){
     .pv-in{grid-template-columns:minmax(0,1fr);row-gap:var(--s-6);padding:calc(var(--s-5) + env(safe-area-inset-top,0px)) var(--s-4) calc(110px + env(safe-area-inset-bottom,0px))}
     .pv-info{position:static;height:auto;gap:var(--s-5);padding-bottom:0}
     .pv-top{margin-bottom:var(--s-5)} .pv-home svg{width:63px}

@@ -1,5 +1,5 @@
   /* ---- phones */
-  @media (max-width:700px){
+  @media (max-width:699px){
     /* iPhone 16 frames: logo → 47 → [name/sub → 35 → years → 35 → cta] */
     h1{font-size:var(--text-4xl)}
     .mark{width:75.38px}
@@ -24,7 +24,7 @@
   .m-list .statement-text{position:relative;left:auto;top:auto;z-index:1;transform:none}
   /* Figma "iPhone 16 – 24": the name on two lines at 34px, the subtitle in a 216px column */
   .m-list h1{font-size:var(--text-3xl)}
-  @media (max-width:700px){ .m-list h1{white-space:normal;width:5em;margin:0 auto} }   /* two lines on phones only */
+  @media (max-width:699px){ .m-list h1{white-space:normal;width:5em;margin:0 auto} }   /* two lines on phones only */
   .m-list .sub{font-size:var(--text-md);width:216px;align-self:center}
   .m-list .scroll-cue{display:flex;flex-direction:column;align-items:center;gap:var(--s-8);
     font-family:var(--font-ui);font-weight:300;font-size:var(--text-sm);text-transform:uppercase;color:color-mix(in srgb,var(--ink) 70%,transparent);white-space:nowrap}
