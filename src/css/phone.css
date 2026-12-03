@@ -7,9 +7,7 @@
     .sub{font-size:var(--text-md)} .years{gap:var(--s-2)} .years small{font-size:var(--text-xs)} .logos-win{width:min(320px,88vw)} .logos li{padding-right:var(--s-6)} .logos svg{height:calc(var(--h)*.92)} .cta{font-size:var(--text-sm)}
     .statement-text{font-size:var(--text-xl);line-height:138%;text-align:justify;width:225px}
     .wcell{--gx:6vw;padding:var(--s-7) 6vw var(--s-6);gap:var(--s-5)} .wtitle{font-size:var(--text-xl)}
-    .dock{bottom:var(--s-4);height:52px;max-width:94vw} .dock-logo{padding:0 var(--s-3)} .dock-logo svg{width:44px}
-    .dock-tabs{gap:var(--s-1);padding-right:var(--s-2)} .dock-tabs button{font-size:var(--text-sm);min-height:44px;padding:0 var(--s-2)} .dock-cta{font-size:var(--text-md);padding:0 var(--s-4);white-space:nowrap}
-    .edge-blur{height:150px}
+    .dock{bottom:var(--s-4);height:52px;max-width:94vw} .dock-logo{padding:0 var(--s-3)} .dock-logo svg{width:44px} .dock-cta{font-size:var(--text-md);padding:0 var(--s-4);white-space:nowrap}
   }
   @media (hover:none){ .hint{display:none} }
   /* ---- phone list layout: no orbit — hero, a scroll cue, then the work with a bottom bar */
@@ -46,7 +44,7 @@
   .m-list .dock{bottom:calc(var(--s-5) + env(safe-area-inset-bottom,0px));width:min(343px,calc(100vw - 2*var(--s-5)));max-width:none;height:auto;
     display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:center;padding:var(--s-1);
     background:var(--bg);border:.5px solid var(--color-accent);border-radius:var(--radius-lg);box-shadow:var(--shadow-bar)}   /* opaque: no backdrop blur (it cost every scroll frame) */
-  .m-list .dock-tabs,.m-list .dock-theme,.m-list .dock-works,.m-list .dock-about,.m-list .dock-more{display:none}
+  .m-list .dock-theme,.m-list .dock-works,.m-list .dock-about,.m-list .dock-more{display:none}
   .m-list .dock-logo{display:flex;grid-row:2;grid-column:1;padding:0 0 0 6px;min-height:46px} .m-list .dock-logo svg{width:63px}
   .m-list .dock-right{display:flex;grid-row:2;grid-column:2;justify-content:flex-end;align-items:center;gap:var(--s-2)}
   .m-list .dock-cta{flex:none;width:160px;height:46px;justify-content:center;margin:0;padding:0;border-radius:var(--radius-md);background:var(--color-action);color:var(--color-on-action);border:.5px solid var(--color-accent);
@@ -77,23 +75,9 @@
   .dock-scrim{position:fixed;inset:0;z-index:199;background:rgba(255,255,255,.02);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);opacity:0;transition:opacity .25s ease}
   .dock-scrim.on{opacity:1}
   @media (prefers-reduced-motion: reduce){ .m-list .dock-panel,.dock-panel-links,.dock-menu path{transition:opacity .2s ease} .dock-panel-links{transform:none} }
-  .m-top{display:none}
   /* Figma "iPhone 16 – 23": a full-width white bar with a hairline along its bottom; the filters sit in a tab with rounded top
      corners standing on that line, at the left, leaving room for the theme switch on the right */
-  .m-list .m-top{display:none;align-items:flex-end;position:fixed;z-index:200;top:0;left:0;right:0;
-    height:calc(59px + env(safe-area-inset-top,0px));padding:0 0 0 calc(9px + env(safe-area-inset-left,0px));
-    background:var(--bg);border-bottom:.5px solid var(--wframe);
-    opacity:0;transform:translateY(-100%);pointer-events:none;transition:opacity .3s var(--ease-out-expo),transform .45s var(--ease-out-expo)}
-  .m-list .m-top.show{opacity:1;transform:none;pointer-events:auto}
-  .m-tabs{display:flex;justify-content:space-between;gap:var(--s-4);width:min(321px,calc(100vw - 72px));height:50px;padding:0 var(--s-4);
-    background:var(--bg);border:.5px solid var(--wframe);border-bottom:0;border-radius:var(--radius-md) 8px 0 0}
-  .m-top button{background:none;border:0;padding:0;min-height:48px;align-self:stretch;display:flex;align-items:center;cursor:pointer;font-family:var(--font-ui);font-size:var(--text-md);letter-spacing:-.03em;
-    line-height:1.38;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 60%,transparent)}
-  .m-top button[aria-pressed="true"]{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
-  .m-top button:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
-  @media (max-width:360px){ .m-top button{font-size:var(--text-sm)} }
   /* the glow the band leaves behind the bottom bar */
-  .m-list .edge-blur{display:none;height:150px;background:linear-gradient(to top,color-mix(in srgb,var(--purple-500) 55%,transparent) 0%,color-mix(in srgb,var(--orange-500) 42%,transparent) 32%,color-mix(in srgb,var(--orange-500) 0%,transparent) 100%)}
   /* statement (Figma "iPhone 16 – 21"): 22px, each word capitalised, the first sentence in the gradient */
   /* Figma "iPhone 16 – 25": 24px, centred in a 256px column, the first sentence in the gradient */
   .m-list .statement-text{font-size:var(--text-2xl);width:min(256px,86vw);letter-spacing:-.03em;line-height:1.38;text-align:center}

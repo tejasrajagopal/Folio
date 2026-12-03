@@ -3,7 +3,7 @@
   @media (min-width:701px){
     html:not(.m-list) .dock{left:50%;bottom:var(--s-5);height:auto;align-items:center;gap:var(--s-1);padding:var(--s-1);background:var(--bg);border:.5px solid var(--color-accent);border-radius:var(--radius-lg);
       box-shadow:var(--shadow-bar)}
-    html:not(.m-list) .dock-logo,html:not(.m-list) .dock-tabs,html:not(.m-list) .dock-theme{display:none}
+    html:not(.m-list) .dock-logo,html:not(.m-list) .dock-theme{display:none}
     html:not(.m-list) .dock-right{display:flex;align-items:center;gap:var(--s-1)}
     html:not(.m-list) .dock-works,html:not(.m-list) .dock-about,html:not(.m-list) .dock-more{display:flex;align-items:center;min-height:45px;
       font-family:var(--font-ui);font-size:var(--text-md);line-height:1.38;letter-spacing:-.03em;text-transform:uppercase;text-decoration:none;
@@ -15,7 +15,6 @@
     html:not(.m-list) .dock-cta{width:160px;height:46px;margin:0;padding:0;justify-content:center;border:.5px solid var(--color-accent);border-radius:var(--radius-md);background:var(--color-action);color:var(--color-on-action);
       font-family:var(--font-ui);font-size:var(--text-md);letter-spacing:-.03em;text-transform:uppercase}
     html:not(.m-list) .dock-cta:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
-    html:not(.m-list) .edge-blur{display:none}
 
     /* the work: two columns of bordered tiles inside an 18.5px margin; a grey dot near each corner; the image with a hairline
        edge, the title under it; hovering draws a dashed frame round the image and underlines the title */
@@ -61,9 +60,6 @@
   @media (prefers-reduced-motion: reduce){ .hero-cue .line i{animation:none;transform:translateY(30%)} }
   @media (max-width:700px){ .hero-cue{display:none} }
   /* soft fade at the bottom edge while the work is on screen (a gradient, not a backdrop blur: no per-frame re-blur while scrolling) */
-  .edge-blur{position:fixed;left:0;right:0;bottom:0;height:240px;z-index:150;pointer-events:none;opacity:0;transition:opacity .4s ease;
-    background:linear-gradient(to top,color-mix(in srgb,var(--bg) 85%,transparent) 0%,color-mix(in srgb,var(--bg) 55%,transparent) 30%,color-mix(in srgb,var(--bg) 0%,transparent) 100%)}
-  .edge-blur.show{opacity:1}
   /* small UI text sits on a solid chip so it stays readable over whatever picture passes behind */
   .caption,.hint,.theme-toggle{background:var(--bg)!important}
   .caption,.hint{padding:var(--s-1) var(--s-3)}
@@ -87,16 +83,11 @@
   /* the statement sits on the gradient: white, no light glow behind it, letters that can blur in one by one.
      The stage stacks just above the gradient canvas (the orbit has gone by the time the gradient comes up). */
   html:not(.m-list) .stage{z-index:4}
-  html:not(.m-list) .band-cv{z-index:3}
-  html:not(.m-list) .statement-text{color:#fff}
   html:not(.m-list) .statement-text::before{content:none}
   html:not(.m-list) .statement-text .st > span{white-space:nowrap}   /* letters are boxes now: keep each word whole */
   html:not(.m-list) .statement-text .st i{display:inline-block}
   /* Ink style: each letter shows the statement's gradient, under a white veil (--w) that lifts as the colour drains from the
      band into the text */
-  html.st-ink:not(.m-list) .statement-text{--w:1}
-  html.st-ink:not(.m-list) .statement-text .st i{color:transparent;-webkit-text-fill-color:transparent;-webkit-background-clip:text;background-clip:text;
-    background-image:linear-gradient(rgba(255,255,255,var(--w)),rgba(255,255,255,var(--w))),linear-gradient(172deg,var(--orange-500) 0%,var(--red-500) 30%,var(--pink-500) 52%,var(--purple-500) 72%,var(--blue-500) 100%)}
   /* 11 Nudge: no gradient behind the statement; black text, coloured only at the writing front (set per letter by the frame loop) */
   html.st-rg:not(.m-list) .statement-text{color:var(--ink)}
 

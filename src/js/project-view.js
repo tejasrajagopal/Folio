@@ -82,4 +82,4 @@
   addEventListener('keydown', e => { if (e.key === 'Escape' && pvOpen) closeProject(); });
   $('projectView').addEventListener('click', e => { if (e.target.closest('.pv-home, .pv-back')){ e.preventDefault(); closeProject(); } });
   // the bar's logo, filters and "Works" lead back to the work
-  document.querySelectorAll('#dockHome, #dockWorks, [data-filter]').forEach(el => el.addEventListener('click', closeProject, true));
+  document.querySelectorAll('#dockHome, #dockWorks').forEach(el => el.addEventListener('click', closeProject, true));

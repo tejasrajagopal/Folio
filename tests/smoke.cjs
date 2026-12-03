@@ -41,27 +41,14 @@ async function run(browser, base, name, opts){
   check(name, 'statement has its text', await ev(() => document.getElementById('statementText').textContent.trim().length > 40));
 
   const wk = await ev(() => document.getElementById('works').offsetTop);
-  const band = () => ev(() => { const c = document.getElementById('bandCv'), r = c.getBoundingClientRect();
-    return { vis: getComputedStyle(c).visibility === 'visible', top: r.top, bottom: r.bottom, h: r.height, vh: innerHeight }; });
-
-  // the band: hidden where it can't be seen, visible in its stretch, and never covering the text it sits between
-  if (phone){
-    const g = await ev(() => { const c = document.getElementById('bandCv').getBoundingClientRect(), a = document.getElementById('cta').getBoundingClientRect(), s = document.getElementById('statementText').getBoundingClientRect();
-      return { afterLink: c.top - a.bottom, beforeStatement: s.top - c.bottom, h: c.height }; });
-    check(name, 'band sits below "Get in touch"', g.afterLink >= 0 && g.h > 100, JSON.stringify(g));
-    check(name, 'band ends above the statement', g.beforeStatement >= 0, JSON.stringify(g));
-    await to(Math.round(wk * 0.3));
-    check(name, 'no gradient is drawn (the site has none)', !(await band()).vis);
-  } else {
-    check(name, 'band is hidden at the top of the page', !(await band()).vis);
+  // no gradient layer of any kind any more; on desktop the work follows the statement (it isn't hidden behind it)
+  check(name, 'no gradient canvases on the page', await ev(() => !document.querySelector('canvas.band-cv, canvas.sweep-cv')));
+  if (!phone){
     await to(Math.round(wk - 500));
-    const b = await band();
-    // the gradient is the WebGL canvas, except in style 11 (Nudge), which has no background: the colour rides the text
-    const rg = await ev(() => document.documentElement.classList.contains('st-rg'));
-    check(name, 'band is drawn ahead of the work', rg || (b.vis && b.top < b.vh && b.bottom > 0), JSON.stringify(Object.assign(b, { rg })));
-    const gap = await ev(() => document.getElementById('works').getBoundingClientRect().top - document.getElementById('bandCv').getBoundingClientRect().bottom);
-    check(name, 'no empty gap between the band and the work', rg || gap <= 0, 'gap ' + Math.round(gap) + 'px');
-  }
+    const gap = await ev(() => { const st = document.getElementById('statementText').getBoundingClientRect(), w = document.getElementById('works').getBoundingClientRect();
+      return Math.round(w.top - st.bottom); });
+    check(name, 'the work comes after the statement, not over it', gap > 0, 'gap ' + gap + 'px');
+  } else await to(Math.round(wk * 0.3));
   check(name, 'no sideways scroll mid-page', (await overflow()) <= 0, 'overflow ' + await overflow() + 'px');
 
   // the work
@@ -93,7 +80,7 @@ async function run(browser, base, name, opts){
     const d = await ev(() => { const c = document.getElementById('dockCta').getBoundingClientRect(), k = document.getElementById('dock').getBoundingClientRect(); return { cta: Math.round(c.width), dockLeft: k.left, dockRight: k.right, vw: innerWidth }; });
     check(name, 'phone: bottom bar fits the screen', d.dockLeft >= 0 && d.dockRight <= d.vw && d.cta === 160, JSON.stringify(d));
   } else {
-    check(name, 'desktop: phone filter bar stays hidden', await ev(() => getComputedStyle(document.getElementById('mTop')).display === 'none'));
+    check(name, 'desktop: no filter controls left on the page', await ev(() => !document.querySelector('[data-filter], #mTop')));
     // the desktop bar floats at the bottom (no top bar): four links and Get in touch, inside the screen
     const bar = await ev(() => { const d = document.getElementById('dock'), r = d.getBoundingClientRect();
       const links = [...d.querySelectorAll('a')].filter(a => a.getClientRects().length > 0).map(a => ((a.querySelector('.sr-only') || a).textContent).trim().toUpperCase());

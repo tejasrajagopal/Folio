@@ -343,45 +343,23 @@
     const y = getScrollY(), vh = innerHeight;
     // letters wave in: unread grey → your gradient (orange → red → pink → purple → blue) → ink, one after another
     if (statementWords.length && !listMode0){
-      // desktop: white letters on the gradient, each one clearing out of a blur as the reading front passes it
-      // (tied to the scroll, so it plays backwards on the way up). Only the few letters mid-reveal carry a filter.
-      // 11: no background at all; black text, and the gradient rides the writing front — each new letter comes in orange
-      // and runs through red, pink, purple and blue as the front moves on, then settles to ink (a trail of `winC` letters)
-      const W = V.Wave, n = statementWords.length, win = 9, nudge = bandMode() === 11, winC = nudge ? 22 : win;
+      // desktop: black letters, each one clearing out of a blur as the reading front passes it (tied to the scroll, so it
+      // plays backwards on the way up; only the few letters mid-reveal carry a filter). The brand gradient rides the front:
+      // each new letter comes in orange and runs through red, pink, purple and blue, then settles to ink (a trail of winC)
+      const W = V.Wave, n = statementWords.length, win = 9, winC = 22;
       waveHead += ((readP*(n + winC)) - waveHead) * (W.scrub > 0 ? 1 - Math.exp(-dt / W.scrub) : 1);
-      if (nudge){ const dk = isDark(V), inkS = dk ? V.Theme.darkInk : V.Text.ink; if (waveTheme !== 'n' + inkS){ waveTheme = 'n' + inkS; waveInk = hex(inkS); } }
+      { const dk = isDark(V), inkS = dk ? V.Theme.darkInk : V.Text.ink; if (waveTheme !== 'n' + inkS){ waveTheme = 'n' + inkS; waveInk = hex(inkS); } }
       for (let i = 0; i < n; i++){
-        const c = statementWords[i], p = q(clamp((waveHead - i) / win), 0.02), pc = nudge ? q(clamp((waveHead - i) / winC), 0.01) : 1;
+        const c = statementWords[i], p = q(clamp((waveHead - i) / win), 0.02), pc = q(clamp((waveHead - i) / winC), 0.01);
         if (c._p === p && c._pc === pc) continue; c._p = p; c._pc = pc;
         const e = easeOutQuad(p);
         c.style.opacity = p >= 1 ? '' : e.toFixed(2);
         c.style.filter = p >= 1 || p <= 0 || reduce ? '' : `blur(${((1 - e)*5).toFixed(1)}px)`;
-        if (nudge){
-          let col;
-          if (pc >= 1 || reduce) col = null;
-          else { const k = pc * WAVE.length, j = Math.floor(k), f = k - j;
-                 col = mixInto(waveCol, WAVE[j], j + 1 < WAVE.length ? WAVE[j + 1] : waveInk, f); }
-          c.style.color = col ? `rgb(${col[0]|0},${col[1]|0},${col[2]|0})` : '';
-        } else if (c.style.color) c.style.color = '';
+        let col = null;
+        if (pc < 1 && !reduce){ const k = pc * WAVE.length, j = Math.floor(k), f = k - j;
+          col = mixInto(waveCol, WAVE[j], j + 1 < WAVE.length ? WAVE[j + 1] : waveInk, f); }
+        c.style.color = col ? `rgb(${col[0]|0},${col[1]|0},${col[2]|0})` : '';
       }
-      // tell the gradient where the writing is: each letter's centre (stage pinned) is measured once per layout, and each
-      // letter gets the statement-wide gradient behind it (used by the Ink style, where the letters take the colour)
-      if (statementWords[0]._cx === undefined){
-        const sl = statementEl.offsetLeft - statementEl.offsetWidth/2, stt = statementEl.offsetTop - statementEl.offsetHeight/2;
-        const bs = statementEl.offsetWidth + 'px ' + statementEl.offsetHeight + 'px';
-        statementWords.forEach(c => { c._cx = sl + c.offsetLeft + c.offsetWidth/2; c._cy = stt + c.offsetTop + c.offsetHeight/2;
-          c.style.backgroundSize = bs; c.style.backgroundPosition = (-c.offsetLeft) + 'px ' + (-c.offsetTop) + 'px'; });
-      }
-      const hc = statementWords[Math.max(0, Math.min(n - 1, Math.floor(waveHead - win*0.5)))];
-      readState.hx = hc._cx; readState.hy = hc._cy; readState.p = readP;
-      const hv = dt > 0 ? Math.abs(waveHead - (readState._h ?? waveHead)) / dt / 40 : 0; readState._h = waveHead;
-      readState.vel += (Math.min(1, hv) - readState.vel) * (1 - Math.exp(-dt / (hv > readState.vel ? 0.1 : 0.5)));
-      if (readState.vel < 0.002) readState.vel = 0;
-      // Ink: the colour drains from the band into the letters over the second half of the reading and the pause
-      const ink = bandMode() === 10;
-      if (document.documentElement._ink !== ink){ document.documentElement._ink = ink; document.documentElement.classList.toggle('st-ink', ink); }
-      readState.drain = ink ? easeInOutCubic(clamp((u - (CH.readStart + C.read*0.55)) / (C.read*0.45 + C.hold))) : 0;
-      if (ink) put(statementEl, '--w', (1 - readState.drain).toFixed(3));
     } else if (statementWords.length){
       const W = V.Wave, n = statementWords.length, tNow = now/1000;
       waveHead += (readP*n - waveHead) * (W.scrub > 0 ? 1 - Math.exp(-dt / W.scrub) : 1);
@@ -425,11 +403,11 @@
     // with the stage, which stops being pinned then and scrolls away together with the gradient
     // (Ink: the gradient text fades out as it leaves, so the work arrives on white)
     // 11 Nudge (desktop): black text, no background; the gradient only rides the writing front (above); then a hill of
-    // colour rises, fills the screen and sinks away (band.js), and the work appears card by card
-    const rgOn = bandMode() === 11 && !listMode0;
+    // the work then appears card by card (reveal.js)
+    const rgOn = !listMode0;   // desktop statement styling (ink text)
     if (document.documentElement._rg !== rgOn){ document.documentElement._rg = rgOn; document.documentElement.classList.toggle('st-rg', rgOn); }
     // (Sphere: the text fades as the sphere zooms out and opens to white)
-    const inkOut = bandMode() === 10 ? clamp((u - CH.holdEnd) / 0.45) : bandMode() === 9 ? clamp((u - CH.holdEnd) / 0.4) : 0;   // 11: once read, it simply scrolls up with the page
+    const inkOut = 0;   // once read, the statement simply scrolls up with the page
     put(statementEl, 'opacity', stIn > 0 ? q(1 - easeInOutCubic(inkOut), 0.01).toFixed(2) : '0');
     put(statementEl, 'filter', 'none');
     put(statementEl, 'transform', 'translate(-50%,-50%)');
@@ -441,7 +419,7 @@
     if (y < 60 || Math.abs(sdy) > 6){ const hide = y >= 60 && sdy > 0; uiLastY = y;
       if (hide !== uiHide){ uiHide = hide; document.documentElement.classList.toggle('ui-hide', hide); } }
     const showDock = !pvOpen && y + vh*0.6 > secs.wkTop;   // project pages have their own back button instead of the bar
-    if (dock._on !== showDock){ dock._on = showDock; dock.classList.toggle('show', showDock); mTop.classList.toggle('show', showDock && isList(V)); mTop.inert = !showDock; document.documentElement.classList.toggle('bar-on', showDock); edgeBlur.classList.toggle('show', showDock); if (exId === -1) dock.inert = !showDock; }
+    if (dock._on !== showDock){ dock._on = showDock; dock.classList.toggle('show', showDock); document.documentElement.classList.toggle('bar-on', showDock); if (exId === -1) dock.inert = !showDock; }
     if (F.gradient && F.gradientSpin){ gAngle = ((gAngle ?? F.gradientAngle) + F.gradientSpin*dt) % 360; paintFrame(gAngle); } else gAngle = null;
   }
 

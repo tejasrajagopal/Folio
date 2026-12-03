@@ -1,8 +1,5 @@
   // ---- sections
   let txtClear = null, waveHead = 0, statementWords = [], secs = { wkTop:0 }, workCells = [];
-  // desktop statement → gradient link: reading progress (0–1), the reading front's position on screen with the stage
-  // pinned (px), its speed (0 at rest → 1 at a brisk scroll) and, for the Ink style, how far the colour has drained into the text
-  const readState = { p:0, hx:0, hy:0, vel:0, drain:0 };
   function measureSections(){
     const wk = document.getElementById('works'), sy0 = scrollY;
     secs = { wkTop: wk.offsetTop };
@@ -21,23 +18,9 @@
   }
   document.fonts && document.fonts.ready.then(() => requestAnimationFrame(measureSections));
   addEventListener('resize', () => requestAnimationFrame(measureSections));
-  let currentFilter = 'all';
-  function applyFilter(f, quiet){
-    currentFilter = f;
-    document.querySelectorAll('[data-filter]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === f)));
-    let shown = 0;
-    document.querySelectorAll('.wcell').forEach(c => { const on = f === 'all' || c.dataset.cat === f; c.hidden = !on; if (on) shown++; });
-    const empty = document.querySelector('.wempty'); if (empty) empty.hidden = shown > 0;
-    if (!quiet) requestAnimationFrame(measureSections);
-  }
-  document.getElementById('dockWorks').addEventListener('click', e => { e.preventDefault(); const y = secs.wkTop; lenis ? lenis.scrollTo(y, { duration: 0.9 }) : scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' }); });
-  document.querySelectorAll('[data-filter]').forEach(b => b.addEventListener('click', () => {
-    applyFilter(b.dataset.filter);
-    const y = secs.wkTop; lenis ? lenis.scrollTo(y, { duration: 0.9 }) : scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
-  }));
   // nav labels: split into letters for the hover wave (the full word stays as the accessible name)
   function splitNav(){
-    document.querySelectorAll('.dock-tabs button, .dock-about, #name').forEach(el => {
+    document.querySelectorAll('.dock-about, #name').forEach(el => {
       if (el.firstElementChild && el.firstElementChild.classList.contains('sr-only')) return;   // already split
       const t = el.textContent.trim();
       el._waveText = t; el.classList.add('nav-wave');
@@ -45,7 +28,7 @@
       el.innerHTML = `<span class="sr-only">${t}</span>` + [...t].map((ch, i) => ch === ' ' ? (el.id === 'name' ? ' ' : '<i aria-hidden="true">&nbsp;</i>') : `<i aria-hidden="true" style="--i:${i}">${ch}</i>`).join('');   // the name keeps real spaces so it can wrap; flex nav items need a visible one
     });
   }
-  var WAVE_SEL = '.dock-tabs button, .dock-about, #name';
+  var WAVE_SEL = '.dock-about, #name';
   const startWave = el => { if (reduce) return; el.classList.remove('waving'); void el.offsetWidth; el.classList.add('waving'); };
   document.querySelectorAll(WAVE_SEL).forEach(el => {
     el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') startWave(el); });
