@@ -48,7 +48,7 @@
     --color-border-subtle:var(--neutral-100);    /* quiet dividers */
     --color-border-strong:var(--color-text);     /* tags, focus rings */
     --color-grid-line:color-mix(in srgb,var(--color-text) 16%,transparent);
-    --color-accent:var(--orange-500);            /* the thin orange edge on bars and the main button */
+    --color-accent:var(--orange-500);            /* the thin orange edge on the main button (Get in touch) */
     --color-action:var(--neutral-1000);          /* the main button (Get in touch) */
     --color-on-action:var(--neutral-0);
     --color-focus:var(--color-text);
@@ -328,7 +328,7 @@
   /* ---- desktop (Figma "Section 1"): no top bar. The navigation floats at the bottom of the screen once the work is on
      screen: Works / About / Process / Studio and a black Get in touch, in a white bar with a thin orange edge */
   @media (min-width:700px){
-    html:not(.m-list) .dock{left:50%;bottom:var(--s-5);height:auto;align-items:center;gap:var(--s-1);padding:var(--s-1);background:var(--bg);border:.5px solid var(--color-accent);border-radius:var(--radius-lg);
+    html:not(.m-list) .dock{left:50%;bottom:var(--s-5);height:auto;align-items:center;gap:var(--s-1);padding:var(--s-1);background:var(--bg);border:.5px solid var(--color-border-subtle);border-radius:var(--radius-lg);
       box-shadow:var(--shadow-bar)}
     html:not(.m-list) .dock-logo,html:not(.m-list) .dock-theme{display:none}
     html:not(.m-list) .dock-right{display:flex;align-items:center;gap:var(--s-1)}
@@ -488,7 +488,7 @@
      grows the bar upward into a panel of links (Works, About, Process, Studio) while the page behind blurs. */
   .m-list .dock{bottom:calc(var(--s-5) + env(safe-area-inset-bottom,0px));width:min(343px,calc(100vw - 2*var(--s-5)));max-width:none;height:auto;
     display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:center;padding:var(--s-1);
-    background:var(--bg);border:.5px solid var(--color-accent);border-radius:var(--radius-lg);box-shadow:var(--shadow-bar)}   /* opaque: no backdrop blur (it cost every scroll frame) */
+    background:var(--bg);border:.5px solid var(--color-border-subtle);border-radius:var(--radius-lg);box-shadow:var(--shadow-bar)}   /* opaque: no backdrop blur (it cost every scroll frame) */
   .m-list .dock-theme,.m-list .dock-works,.m-list .dock-about,.m-list .dock-more{display:none}
   .m-list .dock-logo{display:flex;grid-row:2;grid-column:1;padding:0 0 0 6px;min-height:46px} .m-list .dock-logo svg{width:63px}
   .m-list .dock-right{display:flex;grid-row:2;grid-column:2;justify-content:flex-end;align-items:center;gap:var(--s-2)}
@@ -588,7 +588,7 @@
     .pv-info{position:static;height:auto;gap:var(--s-5);padding-bottom:0}
     .pv-top{margin-bottom:var(--s-5)} .pv-home svg{width:63px}
     .pv-back{position:fixed;z-index:5;left:50%;bottom:calc(var(--s-5) + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:52px;height:52px;
-      border-color:var(--color-accent);border-radius:var(--radius-lg);box-shadow:var(--shadow-bar)}
+      border-color:var(--color-border-subtle);border-radius:var(--radius-lg);box-shadow:var(--shadow-bar)}
     .pv-back:active{transform:translateX(-50%) scale(.97)}
     .pv-title{font-size:var(--text-3xl)} .pv-desc{font-size:var(--text-md)} .pv-disc{font-size:var(--text-lg)} .pv-tag{font-size:var(--text-sm)}
     .pv-g,.pv-row,.pv-col{gap:var(--s-2)} .pv-row{grid-template-columns:minmax(0,1fr)}

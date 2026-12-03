@@ -108,7 +108,7 @@ All in `src/css/tokens.css`, in two layers. Components use **semantic** tokens o
 | `--color-border` | neutral-200 | neutral-800 | tile, image and control edges |
 | `--color-border-subtle` | neutral-100 | neutral-850 | quiet dividers |
 | `--color-grid-line` | text 16% | text 14% | grid rules |
-| `--color-accent` | orange-500 | orange-500 | the orange edge on bars and the main button |
+| `--color-accent` | orange-500 | orange-500 | the orange edge on the main button |
 | `--color-action` / `--color-on-action` | black / white | paper / neutral-950 | the main button (inverts in dark) |
 | `--shadow-bar`, `--shadow-control` | | stronger | floating bars, small controls |
 

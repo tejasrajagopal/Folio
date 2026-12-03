@@ -37,7 +37,7 @@
     --color-border-subtle:var(--neutral-100);    /* quiet dividers */
     --color-border-strong:var(--color-text);     /* tags, focus rings */
     --color-grid-line:color-mix(in srgb,var(--color-text) 16%,transparent);
-    --color-accent:var(--orange-500);            /* the thin orange edge on bars and the main button */
+    --color-accent:var(--orange-500);            /* the thin orange edge on the main button (Get in touch) */
     --color-action:var(--neutral-1000);          /* the main button (Get in touch) */
     --color-on-action:var(--neutral-0);
     --color-focus:var(--color-text);
