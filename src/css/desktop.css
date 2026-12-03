@@ -1,39 +1,39 @@
   /* ---- desktop (Figma "Section 1"): no top bar. The navigation floats at the bottom of the screen once the work is on
      screen: Works / About / Process / Studio and a black Get in touch, in a white bar with a thin orange edge */
   @media (min-width:701px){
-    html:not(.m-list) .dock{left:50%;bottom:var(--s-5);height:auto;align-items:center;gap:var(--s-1);padding:var(--s-1);background:var(--bg);border:.5px solid #F58E3F;border-radius:12px;
-      box-shadow:0 4px 2px rgba(0,0,0,.09)}
+    html:not(.m-list) .dock{left:50%;bottom:var(--s-5);height:auto;align-items:center;gap:var(--s-1);padding:var(--s-1);background:var(--bg);border:.5px solid var(--color-accent);border-radius:var(--radius-lg);
+      box-shadow:var(--shadow-bar)}
     html:not(.m-list) .dock-logo,html:not(.m-list) .dock-tabs,html:not(.m-list) .dock-theme{display:none}
     html:not(.m-list) .dock-right{display:flex;align-items:center;gap:var(--s-1)}
     html:not(.m-list) .dock-works,html:not(.m-list) .dock-about,html:not(.m-list) .dock-more{display:flex;align-items:center;min-height:45px;
-      font-family:"Google Sans Code","Geist Mono",monospace;font-size:16px;line-height:1.38;letter-spacing:-.03em;text-transform:uppercase;text-decoration:none;
+      font-family:var(--font-ui);font-size:var(--text-md);line-height:1.38;letter-spacing:-.03em;text-transform:uppercase;text-decoration:none;
       color:color-mix(in srgb,var(--ink) 70%,transparent);transition:color .15s ease}
     html:not(.m-list) .dock-works{padding-left:var(--s-5);margin-right:var(--s-5);text-decoration:underline;text-underline-offset:3px}
     html:not(.m-list) .dock-about,html:not(.m-list) .dock-more{margin-right:var(--s-5)}
     html:not(.m-list) .dock-more[aria-disabled="true"]{cursor:default}
     @media (hover:hover) and (pointer:fine){ html:not(.m-list) .dock-works:hover,html:not(.m-list) .dock-about:hover{color:var(--ink)} }
-    html:not(.m-list) .dock-cta{width:160px;height:46px;margin:0;padding:0;justify-content:center;border:.5px solid #F58E3F;border-radius:8px;background:#000;color:#fff;
-      font-family:"Google Sans Code","Geist Mono",monospace;font-size:16px;letter-spacing:-.03em;text-transform:uppercase}
+    html:not(.m-list) .dock-cta{width:160px;height:46px;margin:0;padding:0;justify-content:center;border:.5px solid var(--color-accent);border-radius:var(--radius-md);background:var(--color-action);color:var(--color-on-action);
+      font-family:var(--font-ui);font-size:var(--text-md);letter-spacing:-.03em;text-transform:uppercase}
     html:not(.m-list) .dock-cta:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
     html:not(.m-list) .edge-blur{display:none}
 
     /* the work: two columns of bordered tiles inside an 18.5px margin; a grey dot near each corner; the image with a hairline
        edge, the title under it; hovering draws a dashed frame round the image and underlines the title */
     html:not(.m-list) .wg{padding:0 var(--s-4)}
-    html:not(.m-list) .wcell{aspect-ratio:697/508;gap:var(--s-5);justify-content:center;padding:0;border:1px solid #d6d6d6;margin:0 0 -1px;
-      background:radial-gradient(circle,#d9d9d9 2.1px,transparent 2.6px) 9px 7.3px/4.2px 4.2px no-repeat,
-                 radial-gradient(circle,#d9d9d9 2.1px,transparent 2.6px) calc(100% - 9px) 7.3px/4.2px 4.2px no-repeat,
-                 radial-gradient(circle,#d9d9d9 2.1px,transparent 2.6px) 9px calc(100% - 7.3px)/4.2px 4.2px no-repeat,
-                 radial-gradient(circle,#d9d9d9 2.1px,transparent 2.6px) calc(100% - 9px) calc(100% - 7.3px)/4.2px 4.2px no-repeat}
+    html:not(.m-list) .wcell{aspect-ratio:697/508;gap:var(--s-5);justify-content:center;padding:0;border:1px solid var(--color-border);margin:0 0 -1px;
+      background:radial-gradient(circle,var(--color-border) 2.1px,transparent 2.6px) 9px 7.3px/4.2px 4.2px no-repeat,
+                 radial-gradient(circle,var(--color-border) 2.1px,transparent 2.6px) calc(100% - 9px) 7.3px/4.2px 4.2px no-repeat,
+                 radial-gradient(circle,var(--color-border) 2.1px,transparent 2.6px) 9px calc(100% - 7.3px)/4.2px 4.2px no-repeat,
+                 radial-gradient(circle,var(--color-border) 2.1px,transparent 2.6px) calc(100% - 9px) calc(100% - 7.3px)/4.2px 4.2px no-repeat}
     html:not(.m-list) .wcell:nth-child(even){margin-left:-1px}
     html:not(.m-list) .wcell:nth-child(1){border-top-left-radius:12px} html:not(.m-list) .wcell:nth-child(2){border-top-right-radius:12px}
     html:not(.m-list) .wcell::after,html:not(.m-list) .wcell:nth-child(odd)::before{display:none}
-    html:not(.m-list) .wframe{width:85.46%;border:.5px solid #d6d6d6;transition:outline-color .15s ease;outline:1px dashed transparent;outline-offset:3.5px}
+    html:not(.m-list) .wframe{width:85.46%;border:.5px solid var(--color-border);transition:outline-color .15s ease;outline:1px dashed transparent;outline-offset:3.5px}
     html:not(.m-list) .wframe i{display:none}
-    html:not(.m-list) .wtitle{font-size:16px;color:var(--ink)}
+    html:not(.m-list) .wtitle{font-size:var(--text-md);color:var(--ink)}
     html:not(.m-list) .wtitle a{text-decoration:none;text-underline-offset:3px}
     @media (hover:hover) and (pointer:fine){
-      html:not(.m-list) .wcell:hover .wframe{outline-color:#d9d9d9}
+      html:not(.m-list) .wcell:hover .wframe{outline-color:var(--color-border)}
       html:not(.m-list) .wcell:hover .wtitle a{text-decoration:underline}
       html:not(.m-list) .wcell:hover .wframe img{transform:none}
     }
@@ -42,7 +42,7 @@
     /* hero spacing and statement (Figma): left-aligned, the opening sentence in the gradient */
     html:not(.m-list) .sub{width:321px;align-self:center}
     html:not(.m-list) .statement-text{width:min(422px,86vw);text-align:left;letter-spacing:-.03em;line-height:1.38}
-    html:not(.m-list) .statement-text .st > span.g{background:radial-gradient(130% 320% at 16% 8%,#F58E3F 0%,#ED583E 29%,#EE6464 40%,#F06F8A 51%,#BE67A0 57%,#8D5FB7 63%,#5857CF 81%,#3E53DB 91%,#244EE7 100%);
+    html:not(.m-list) .statement-text .st > span.g{background:radial-gradient(130% 320% at 16% 8%,var(--orange-500) 0%,var(--red-500) 29%,var(--coral-500) 40%,var(--pink-500) 51%,var(--mauve-500) 57%,var(--purple-500) 63%,var(--indigo-500) 81%,var(--cobalt-500) 91%,var(--blue-500) 100%);
       -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
   }
   /* hero: a line under the text with a colour run travelling down it, three times */
@@ -55,7 +55,7 @@
     -webkit-mask-image:linear-gradient(to bottom,transparent,#000 45%);mask-image:linear-gradient(to bottom,transparent,#000 45%)}
   /* a soft-ended gradient run that keeps travelling down the line */
   .hero-cue .line i,.scroll-cue i::after{position:absolute;left:0;top:0;width:1px;height:60%;
-    background:linear-gradient(transparent,#F58E3F 18%,#ED583E 34%,#F06F8A 50%,#8D5FB7 64%,#244EE7 82%,transparent);
+    background:linear-gradient(transparent,var(--orange-500) 18%,var(--red-500) 34%,var(--pink-500) 50%,var(--purple-500) 64%,var(--blue-500) 82%,transparent);
     transform:translateY(-100%);animation:heroCue 2.2s cubic-bezier(.45,.05,.55,.95) 1s infinite}
   @keyframes heroCue{0%{transform:translateY(-85%)} 100%{transform:translateY(152%)}}
   @media (prefers-reduced-motion: reduce){ .hero-cue .line i{animation:none;transform:translateY(30%)} }
@@ -73,7 +73,7 @@
   /* top right; it waits for the hero text, then dissolves in (opacity + blur). It dissolves away while you scroll down and
      back in as soon as you scroll up; on desktop it stays away while the bottom bar (which has its own switch) is up */
   .theme-toggle{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:300;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;cursor:pointer;
-    font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.02em;color:var(--mute);
+    font-family:var(--font-ui);font-size:var(--text-xs);text-transform:uppercase;letter-spacing:.02em;color:var(--mute);
     opacity:0;visibility:hidden;filter:blur(6px);transform:scale(.96);
     transition:color .15s ease,opacity .3s ease,filter .3s ease,transform .3s ease,visibility 0s .3s}
   html.ui-in .theme-toggle{opacity:1;visibility:visible;filter:none;transform:none;
@@ -96,7 +96,7 @@
      band into the text */
   html.st-ink:not(.m-list) .statement-text{--w:1}
   html.st-ink:not(.m-list) .statement-text .st i{color:transparent;-webkit-text-fill-color:transparent;-webkit-background-clip:text;background-clip:text;
-    background-image:linear-gradient(rgba(255,255,255,var(--w)),rgba(255,255,255,var(--w))),linear-gradient(172deg,#F58E3F 0%,#ED583E 30%,#F06F8A 52%,#8D5FB7 72%,#244EE7 100%)}
+    background-image:linear-gradient(rgba(255,255,255,var(--w)),rgba(255,255,255,var(--w))),linear-gradient(172deg,var(--orange-500) 0%,var(--red-500) 30%,var(--pink-500) 52%,var(--purple-500) 72%,var(--blue-500) 100%)}
   /* 11 Nudge: no gradient behind the statement; black text, coloured only at the writing front (set per letter by the frame loop) */
   html.st-rg:not(.m-list) .statement-text{color:var(--ink)}
 

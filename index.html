@@ -39,6 +39,59 @@
 <noscript><link href="https://fonts.googleapis.com/css2?family=Faculty+Glyphic&family=Google+Sans+Code:wght@400;500&family=Google+Sans+Flex:wght@300..500&family=Geist:wght@400&family=Inter+Tight:wght@500;700&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="vendor/lenis.css">
 <style>
+  /* ==== DESIGN TOKENS ====================================================================================================
+     Two layers. PRIMITIVES are the raw palette and scales — never used directly by components. SEMANTIC tokens name a job
+     (background, text, border, action…) and point at a primitive; dark mode swaps the semantic layer only. Components use
+     semantic tokens (and the spacing scale --s-* in base.css). The old names (--bg, --ink, --mute, --line, --wframe,
+     --whandle, --cellline) are kept as aliases so older rules keep working.                                              */
+  :root{
+    /* -- primitives: neutrals (warm-black ink, paper for dark-mode text) */
+    --neutral-0:#ffffff; --neutral-50:#f5f5f5; --neutral-100:#ececec; --neutral-200:#d9d9d9; --neutral-300:#cfcfcf; --neutral-500:#7a766f;
+    --neutral-700:#3a3a3a; --neutral-800:#2a2a2a; --neutral-850:#1c1c1c; --neutral-900:#141414; --neutral-950:#0f0f0f; --neutral-1000:#000000;
+    --paper:#f0eee9; --paper-500:#8f8b84;
+    /* -- primitives: brand — the five gradient stops, plus the in-between tones the radial version uses */
+    --orange-500:#F58E3F; --red-500:#ED583E; --coral-500:#EE6464; --pink-500:#F06F8A; --mauve-500:#BE67A0;
+    --purple-500:#8D5FB7; --indigo-500:#5857CF; --cobalt-500:#3E53DB; --blue-500:#244EE7;
+    /* -- primitives: type */
+    --font-display:"Faculty Glyphic","JejuMyeongjo",serif;      /* name, statement, project titles */
+    --font-body:"Google Sans Flex",system-ui,sans-serif;          /* subtitle, descriptions, work titles */
+    --font-ui:"Google Sans Code","Geist Mono",ui-monospace,monospace;   /* buttons, nav, labels, tags */
+    --font-label:"Geist Pixel","Geist Mono",monospace;            /* the small "5+ years working at" */
+    --text-xs:12px; --text-sm:14px; --text-md:16px; --text-lg:18px; --text-xl:20px; --text-2xl:24px; --text-3xl:34px; --text-4xl:40px; --text-display:45px;
+    /* -- primitives: shape, depth, time */
+    --radius-sm:4px; --radius-md:8px; --radius-lg:12px; --radius-full:999px;
+    --dur-instant:100ms; --dur-fast:150ms; --dur-base:250ms; --dur-slow:500ms;
+
+    /* -- semantic (light) */
+    --color-bg:var(--neutral-0);                 /* the page */
+    --color-surface:var(--neutral-0);            /* bars, panels, buttons that sit on the page */
+    --color-text:var(--neutral-900);             /* primary text and icons */
+    --color-text-muted:color-mix(in srgb,var(--color-text) 70%,transparent);   /* secondary text (≥ 6.8:1 on the page) */
+    --color-text-subtle:var(--neutral-500);      /* hints and captions (4.5:1) */
+    --color-border:var(--neutral-200);           /* tile edges, image edges, control outlines */
+    --color-border-subtle:var(--neutral-100);    /* quiet dividers */
+    --color-border-strong:var(--color-text);     /* tags, focus rings */
+    --color-grid-line:color-mix(in srgb,var(--color-text) 16%,transparent);
+    --color-accent:var(--orange-500);            /* the thin orange edge on bars and the main button */
+    --color-action:var(--neutral-1000);          /* the main button (Get in touch) */
+    --color-on-action:var(--neutral-0);
+    --color-focus:var(--color-text);
+    --gradient-brand:linear-gradient(100deg,var(--orange-500) 0%,var(--red-500) 29%,var(--pink-500) 51%,var(--purple-500) 63%,var(--blue-500) 100%);
+    --shadow-bar:0 4px 2px rgba(0,0,0,.09);
+    --shadow-control:0 1px 6.9px rgba(0,0,0,.16);
+
+    /* -- legacy aliases */
+    --bg:var(--color-bg); --ink:var(--color-text); --mute:var(--color-text-subtle); --line:var(--color-border-subtle);
+    --wframe:var(--color-border); --whandle:var(--color-border); --cellline:var(--color-grid-line);
+  }
+  /* -- semantic (dark): only this layer changes */
+  html[data-theme="dark"]{
+    --color-bg:var(--neutral-950); --color-surface:var(--neutral-900); --color-text:var(--paper); --color-text-subtle:var(--paper-500);
+    --color-border:var(--neutral-800); --color-border-subtle:var(--neutral-850);
+    --color-grid-line:color-mix(in srgb,var(--color-text) 14%,transparent);
+    --color-action:var(--paper); --color-on-action:var(--neutral-950);      /* the main button inverts so it stays visible on dark bars */
+    --shadow-bar:0 4px 2px rgba(0,0,0,.4); --shadow-control:0 1px 6.9px rgba(0,0,0,.5);
+  }
   /* fonts are subset to Latin (basic + Latin-1 + punctuation + arrows) */
   @font-face{font-family:"JejuMyeongjo";src:url(fonts/JejuMyeongjo.woff2) format("woff2");font-weight:400;font-display:swap}
   @font-face{font-family:"Geist Mono";src:url(fonts/GeistMono-Light.woff2) format("woff2");font-weight:300;font-display:swap}
@@ -46,7 +99,7 @@
   @font-face{font-family:"Geist Mono";src:url(fonts/GeistMono-Medium.woff2) format("woff2");font-weight:500;font-display:swap}
   @font-face{font-family:"Geist Pixel";src:url(fonts/GeistPixel-Square.woff2) format("woff2");font-weight:400;font-display:swap}
   :root{
-    --bg:#ffffff; --ink:#141414; --mute:#7a766f; --line:#ececec; --wframe:#dcdcdc; --whandle:#cfcfcf; --radius:6px; --name:45; --hover:1.06;
+    --radius:6px; --name:45; --hover:1.06;
     --fc:#000; --fc2:#000; --fa:135deg; --fbw:1; --htl:#000; --htr:#000; --hbl:#000; --hbr:#000; --hs:8; --ho:1; --lc:#8a8a8a; --ls:10; --lg:6;
     --dummy:#e3e3e3; --dummyInk:#9a9a9a;
   }
@@ -55,7 +108,7 @@
   html{scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink) 26%,transparent) var(--bg)}   /* quiet, theme-matched scrollbar */
   /* the intro lock blocks input instead of hiding overflow, so the scrollbar never disappears and reappears */
   html.lenis:not(.lenis-autoToggle).lenis-stopped{overflow:visible}
-  body{font-family:"Inter Tight",system-ui,sans-serif}
+  body{font-family:var(--font-body)}
   /* feel native on phones: no grey flash on tap (every control below has its own :active state instead); no font
      inflation in landscape; taps fire at once (no double-tap-zoom wait); control labels can't be long-press selected */
   html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -73,9 +126,9 @@
   .case-bg{position:fixed;inset:0;background:var(--bg);opacity:0;z-index:300;pointer-events:none}
   .case-bg.open{pointer-events:auto}
   .case-info{position:fixed;left:50%;z-index:450;display:flex;gap:16px;align-items:baseline;transform:translateX(-50%);opacity:0;pointer-events:none;
-    font-family:"Geist Mono",monospace;font-size:13px;color:color-mix(in srgb,var(--ink) 70%,transparent);white-space:nowrap}
-  .case-info b{font-family:"JejuMyeongjo",serif;font-weight:400;font-size:24px;letter-spacing:-.03em;color:var(--ink)}
-  .case-close{position:fixed;top:20px;left:20px;z-index:460;font-family:"Geist Mono",monospace;font-size:13px;text-transform:uppercase;
+    font-family:var(--font-ui);font-size:var(--text-sm);color:color-mix(in srgb,var(--ink) 70%,transparent);white-space:nowrap}
+  .case-info b{font-family:var(--font-display);font-weight:400;font-size:var(--text-2xl);letter-spacing:-.03em;color:var(--ink)}
+  .case-close{position:fixed;top:20px;left:20px;z-index:460;font-family:var(--font-ui);font-size:var(--text-sm);text-transform:uppercase;
     background:none;border:0;color:var(--ink);cursor:pointer;padding:12px;margin:-12px;opacity:0;pointer-events:none;transition:transform .15s var(--ease-out-quad)}
   .case-close:active{transform:scale(.97)} .case-close:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
 
@@ -114,7 +167,7 @@
   .card .media,.card .frame{transition:transform .15s var(--ease-out-quad)}
   .card:active .media,.card:active .frame{transform:scale(.98)}
   .media .dlabel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-    font-family:"Geist Mono",monospace;font-size:calc(11px / var(--s));letter-spacing:.06em;color:var(--dummyInk);text-transform:uppercase}
+    font-family:var(--font-ui);font-size:calc(11px / var(--s));letter-spacing:.06em;color:var(--dummyInk);text-transform:uppercase}
 
   .frame{position:absolute;inset:0;pointer-events:none;opacity:var(--fo)}
   .stage:not(.ready) .frame{transition:opacity .4s ease}
@@ -131,7 +184,7 @@
   .frame i.tl{top:var(--o);left:var(--o);background:var(--htl)} .frame i.tr{top:var(--o);right:var(--o);background:var(--htr)}
   .frame i.bl{bottom:var(--o);left:var(--o);background:var(--hbl)} .frame i.br{bottom:var(--o);right:var(--o);background:var(--hbr)}
   .frame span{position:absolute;left:0;bottom:100%;margin-bottom:calc(var(--lg) * 1px / var(--s));
-    font-family:"Inter Tight",system-ui,sans-serif;font-weight:500;font-size:calc(var(--ls) * 1px / var(--s));color:var(--lc);white-space:nowrap;line-height:1}
+    font-family:var(--font-body);font-weight:500;font-size:calc(var(--ls) * 1px / var(--s));color:var(--lc);white-space:nowrap;line-height:1}
   .noHandles .frame i, .noLabel .frame span{display:none}
   .noBorder .frame b{display:none}
 
@@ -149,11 +202,11 @@
   .centre::before{opacity:0;transition:opacity .6s ease} .centre.in::before{opacity:1}
   .mark{width:97.55px;height:auto;display:block}
   .mark path{fill:var(--ink)}
-  h1{font-family:"Faculty Glyphic","JejuMyeongjo",serif;font-weight:400;font-size:min(calc(var(--name) * 1px),11vw);line-height:108%;letter-spacing:-.03em;text-transform:capitalize;color:var(--ink);white-space:nowrap}
-  .sub{font-family:"Google Sans Flex",system-ui,sans-serif;font-weight:300;font-size:16px;line-height:130%;text-align:center;text-transform:capitalize;
+  h1{font-family:var(--font-display);font-weight:400;font-size:min(calc(var(--name) * 1px),11vw);line-height:108%;letter-spacing:-.03em;text-transform:capitalize;color:var(--ink);white-space:nowrap}
+  .sub{font-family:var(--font-body);font-weight:300;font-size:var(--text-md);line-height:130%;text-align:center;text-transform:capitalize;
        color:color-mix(in srgb,var(--ink) 70%,transparent);align-self:stretch}
   .years{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:var(--s-3);align-self:stretch}
-  .years small{font-family:"Geist Pixel","Geist Mono",monospace;font-size:14px;line-height:118%;letter-spacing:.02em;text-transform:uppercase;
+  .years small{font-family:var(--font-label);font-size:var(--text-sm);line-height:118%;letter-spacing:.02em;text-transform:uppercase;
        color:color-mix(in srgb,var(--ink) 70%,transparent)}
   /* the companies worked at: inline SVG logos in the text colour, each sized on its own so they look even */
   /* they loop endlessly through a window that fades at both ends (the list is doubled by JS, and the track moves by exactly
@@ -165,14 +218,14 @@
   @keyframes logoLoop{to{transform:translateX(-50%)}}
   @media (prefers-reduced-motion: reduce){ .logos-win{-webkit-mask-image:none;mask-image:none} .logos{animation:none;flex-wrap:wrap;justify-content:center;width:auto;gap:12px 0} .logos li[aria-hidden]{display:none} }
   .logos svg{height:var(--h);width:auto;display:block}
-  .cta{font-family:"Google Sans Code","Geist Mono",monospace;font-weight:500;font-size:16px;line-height:130%;text-align:center;text-decoration:underline;
+  .cta{font-family:var(--font-ui);font-weight:500;font-size:var(--text-md);line-height:130%;text-align:center;text-decoration:underline;
        text-underline-offset:3px;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 70%,transparent);pointer-events:auto;align-self:stretch}
   .cta{display:inline-block;transition:color .15s ease,transform .15s var(--ease-out-quad);position:relative}
   .cta::before{content:"";position:absolute;inset:-14px -12px}   /* ≥44px tap area */
   @media (hover:hover) and (pointer:fine){ .cta:hover{color:var(--ink)} } .cta:active{transform:scale(.97)}
   .cta:focus-visible{outline:1px solid var(--ink);outline-offset:4px}
-  .caption{font-size:12px !important;position:absolute;left:50%;bottom:var(--s-5);transform:translateX(-50%);z-index:200;
-    font-family:"Geist Mono",monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+  .caption{font-size:var(--text-xs) !important;position:absolute;left:50%;bottom:var(--s-5);transform:translateX(-50%);z-index:200;
+    font-family:var(--font-ui);font-size:11px;letter-spacing:.06em;text-transform:uppercase;
     display:flex;gap:var(--s-3);align-items:center;white-space:nowrap}
   .caption[hidden]{display:none}
   .caption .fig{color:var(--mute)}
@@ -180,7 +233,7 @@
   .caption .name,.caption .fig{display:inline-block;transition:opacity .22s var(--ease-out-expo),transform .22s var(--ease-out-expo),filter .22s var(--ease-out-expo)}
   .caption.out .name,.caption.out .fig{opacity:0;transform:translateY(-4px);filter:blur(2px);transition-duration:.12s;transition-timing-function:var(--ease-out-quad)}
   .caption.pre .name,.caption.pre .fig{opacity:0;transform:translateY(4px);filter:blur(2px);transition:none}
-  .hint{position:absolute;left:var(--s-4);bottom:var(--s-4);z-index:200;font-family:"Geist Mono",monospace;font-size:12px;color:var(--mute);letter-spacing:.02em}
+  .hint{position:absolute;left:var(--s-4);bottom:var(--s-4);z-index:200;font-family:var(--font-ui);font-size:var(--text-xs);color:var(--mute);letter-spacing:.02em}
   .intro-mark{position:absolute;left:50%;top:50%;width:97.55px;overflow:visible;z-index:80;pointer-events:none;transform-origin:50% 50%;will-change:transform,opacity}
   .intro-mark path{fill:var(--ink);stroke:none}
   /* Tide: centre-line pens inside masks write the mark (oval: two pens meet on the right; wave, then the curl peels off the crest) */
@@ -198,10 +251,10 @@
 
   /* statement: pinned while its words read in, then the work slides up over it */
   /* statement lives in the pinned stage, inside the orbit */
-  .statement-text{position:absolute;left:50%;top:50%;z-index:150;opacity:0;pointer-events:none;transform:translate(-50%,-50%);width:min(425px,86vw);font-family:"Faculty Glyphic","JejuMyeongjo",serif;font-weight:400;font-size:34px;line-height:138%;letter-spacing:-.03em;
+  .statement-text{position:absolute;left:50%;top:50%;z-index:150;opacity:0;pointer-events:none;transform:translate(-50%,-50%);width:min(425px,86vw);font-family:var(--font-display);font-weight:400;font-size:var(--text-3xl);line-height:138%;letter-spacing:-.03em;
     text-align:justify;text-transform:none;color:var(--ink)}
   /* gradient lives on an inner block so it paints above the colour pool behind the text */
-  .statement-text .st-g{position:absolute;inset:0;pointer-events:none;background:radial-gradient(95.97% 27.64% at 15.76% 8.41%,#F58E3F 0%,#ED583E 29.25%,#F06F8A 51.47%,#8D5FB7 62.81%,#244EE7 100%);
+  .statement-text .st-g{position:absolute;inset:0;pointer-events:none;background:radial-gradient(95.97% 27.64% at 15.76% 8.41%,var(--orange-500) 0%,var(--red-500) 29.25%,var(--pink-500) 51.47%,var(--purple-500) 62.81%,var(--blue-500) 100%);
     -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
   .statement-text .st i{font-style:normal}
   .statement-text .st > span.g{-webkit-text-fill-color:transparent;color:transparent} .statement-text .st-g > span{visibility:hidden} .statement-text .st-g > span.g{visibility:visible}
@@ -227,7 +280,7 @@
   /* handles sit just outside each corner, touching it diagonally */
   .wframe i:nth-of-type(1){top:-9px;left:-9px} .wframe i:nth-of-type(2){top:-9px;right:-9px}
   .wframe i:nth-of-type(3){bottom:-9px;left:-9px} .wframe i:nth-of-type(4){bottom:-9px;right:-9px}
-  .wtitle{font-family:"Google Sans Flex",system-ui,sans-serif;font-weight:400;font-size:16px;line-height:138%;text-transform:capitalize}
+  .wtitle{font-family:var(--font-body);font-weight:400;font-size:var(--text-md);line-height:138%;text-transform:capitalize}
   /* ---- the first time the work is seen, the grid is set out like a drawing (JS adds .wg-pre, then .wg-go): construction
      lines run past each frame, the grid lines draw, each frame is drawn from its corners while it settles to size, the
      corner marks slide into place, grey placeholders hold the picture and the title, then the work fades in and the
@@ -253,8 +306,8 @@
     animation:wgSkel 1.9s ease calc(var(--d,0s) + .95s) both,wgShine 1.3s linear calc(var(--d,0s) + .95s) infinite}
   @keyframes wgSkel{0%{opacity:0}22%{opacity:1}70%{opacity:1}100%{opacity:0}}
   @keyframes wgShine{from{background-position:100% 0}to{background-position:-60% 0}}
-  .wg-pre .wtitle{color:transparent;background-color:color-mix(in srgb,var(--ink) 7%,var(--bg));border-radius:4px;transform:translateY(20px)}
-  .wg-go .wtitle{background-color:transparent;border-radius:4px;
+  .wg-pre .wtitle{color:transparent;background-color:color-mix(in srgb,var(--ink) 7%,var(--bg));border-radius:var(--radius-sm);transform:translateY(20px)}
+  .wg-go .wtitle{background-color:transparent;border-radius:var(--radius-sm);
     transition:transform 1.6s cubic-bezier(.22,1,.36,1) calc(var(--d,0s) + .6s),background-color .7s ease calc(var(--d,0s) + 2.25s),color .8s ease calc(var(--d,0s) + 2.35s)}
   .wg-g{position:absolute;pointer-events:none;z-index:2;background:color-mix(in srgb,var(--ink) 24%,transparent);opacity:0}
   .wg-g.h{height:.5px;left:calc(-1 * var(--gx));right:calc(-1 * var(--gx))} .wg-g.v{width:.5px;top:-43px;bottom:-110px}
@@ -262,7 +315,7 @@
   .wg-go .wg-g.h{animation:wgGuideH 2.6s cubic-bezier(.65,0,.35,1) var(--d,0s) both} .wg-go .wg-g.v{animation:wgGuideV 2.6s cubic-bezier(.65,0,.35,1) calc(var(--d,0s) + .12s) both}
   @keyframes wgGuideH{0%{transform:scaleX(0);opacity:1}38%{transform:scaleX(1);opacity:1}72%{opacity:1}100%{transform:scaleX(1);opacity:0}}
   @keyframes wgGuideV{0%{transform:scaleY(0);opacity:1}38%{transform:scaleY(1);opacity:1}72%{opacity:1}100%{transform:scaleY(1);opacity:0}}
-  .wempty{grid-column:1/-1;padding:120px 0;text-align:center;font-family:"Geist Mono",monospace;font-size:14px;color:color-mix(in srgb,var(--ink) 60%,transparent)}
+  .wempty{grid-column:1/-1;padding:120px 0;text-align:center;font-family:var(--font-ui);font-size:var(--text-sm);color:color-mix(in srgb,var(--ink) 60%,transparent)}
   .works-end{height:200px}
   @media (max-width:800px){ .wg{grid-template-columns:1fr} .wcell:nth-child(odd)::before{display:none} }
   /* dock */
@@ -272,13 +325,13 @@
   .dock-logo{display:flex;align-items:center;padding:0 40px 0 20px}
   .dock-logo svg{width:60px;height:auto;display:block} .dock-logo path{fill:var(--ink)}
   .dock-tabs{display:flex;align-items:center;gap:var(--s-6);padding-right:var(--s-6)}
-  .dock-tabs button{background:none;border:0;padding:8px 0;cursor:pointer;font-family:"Geist Mono",monospace;font-size:16px;text-transform:uppercase;
+  .dock-tabs button{background:none;border:0;padding:8px 0;cursor:pointer;font-family:var(--font-ui);font-size:var(--text-md);text-transform:uppercase;
     color:color-mix(in srgb,var(--ink) 70%,transparent);transition:color .15s ease}
   .dock-tabs button[aria-pressed="true"]{color:var(--ink)}
   @media (hover:hover) and (pointer:fine){ .dock-tabs button:hover{color:var(--ink)} }
   .dock-tabs button[aria-pressed="true"]{text-decoration:underline;text-underline-offset:3px}
   .dock-cta{display:flex;align-items:center;padding:0 29px;margin:-1px -1px -1px 0;background:var(--ink);color:var(--bg);text-decoration:none;
-    font-family:"JejuMyeongjo",serif;font-size:20px;letter-spacing:-.03em;transition:transform .15s var(--ease-out-quad)}
+    font-family:var(--font-display);font-size:var(--text-xl);letter-spacing:-.03em;transition:transform .15s var(--ease-out-quad)}
   .dock-cta:active{transform:scale(.97)}
   .dock button:focus-visible,.dock a:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
   /* nav hover: letters wave through the gradient one after another, then settle back to their own colour */
@@ -286,49 +339,52 @@
   #name{pointer-events:auto;cursor:default}   /* the name takes the hover wave too */
   #name i{text-transform:none}   /* capitalize would treat every letter as a word once split */
   .nav-wave.waving i{animation:navWave .75s cubic-bezier(.25,.46,.45,.94) calc(var(--i) * 32ms) both}
-  @keyframes navWave{18%{color:#F58E3F} 34%{color:#ED583E} 50%{color:#F06F8A} 66%{color:#8D5FB7} 82%{color:#244EE7}}
+  @keyframes navWave{18%{color:var(--orange-500)} 34%{color:var(--red-500)} 50%{color:var(--pink-500)} 66%{color:var(--purple-500)} 82%{color:var(--blue-500)}}
   @media (prefers-reduced-motion: reduce){ .nav-wave.waving i{animation:none} }
   /* theme change: a soft blur over the switch */
   .pixel-wrap{position:fixed;inset:0;z-index:1000;pointer-events:none;opacity:0;
     -webkit-backdrop-filter:blur(var(--tb,12px));backdrop-filter:blur(var(--tb,12px));transition:opacity .25s cubic-bezier(.645,.045,.355,1)}
   .pixel-wrap.on{opacity:1}
   .dock-right{display:contents} .dock-about,.dock-theme,.dock-works{display:none}
+  /* links that aren't ready yet look and behave disabled */
+  a[aria-disabled="true"]{opacity:.45;cursor:default}
+
   /* ---- desktop (Figma "Section 1"): no top bar. The navigation floats at the bottom of the screen once the work is on
      screen: Works / About / Process / Studio and a black Get in touch, in a white bar with a thin orange edge */
   @media (min-width:701px){
-    html:not(.m-list) .dock{left:50%;bottom:var(--s-5);height:auto;align-items:center;gap:var(--s-1);padding:var(--s-1);background:var(--bg);border:.5px solid #F58E3F;border-radius:12px;
-      box-shadow:0 4px 2px rgba(0,0,0,.09)}
+    html:not(.m-list) .dock{left:50%;bottom:var(--s-5);height:auto;align-items:center;gap:var(--s-1);padding:var(--s-1);background:var(--bg);border:.5px solid var(--color-accent);border-radius:var(--radius-lg);
+      box-shadow:var(--shadow-bar)}
     html:not(.m-list) .dock-logo,html:not(.m-list) .dock-tabs,html:not(.m-list) .dock-theme{display:none}
     html:not(.m-list) .dock-right{display:flex;align-items:center;gap:var(--s-1)}
     html:not(.m-list) .dock-works,html:not(.m-list) .dock-about,html:not(.m-list) .dock-more{display:flex;align-items:center;min-height:45px;
-      font-family:"Google Sans Code","Geist Mono",monospace;font-size:16px;line-height:1.38;letter-spacing:-.03em;text-transform:uppercase;text-decoration:none;
+      font-family:var(--font-ui);font-size:var(--text-md);line-height:1.38;letter-spacing:-.03em;text-transform:uppercase;text-decoration:none;
       color:color-mix(in srgb,var(--ink) 70%,transparent);transition:color .15s ease}
     html:not(.m-list) .dock-works{padding-left:var(--s-5);margin-right:var(--s-5);text-decoration:underline;text-underline-offset:3px}
     html:not(.m-list) .dock-about,html:not(.m-list) .dock-more{margin-right:var(--s-5)}
     html:not(.m-list) .dock-more[aria-disabled="true"]{cursor:default}
     @media (hover:hover) and (pointer:fine){ html:not(.m-list) .dock-works:hover,html:not(.m-list) .dock-about:hover{color:var(--ink)} }
-    html:not(.m-list) .dock-cta{width:160px;height:46px;margin:0;padding:0;justify-content:center;border:.5px solid #F58E3F;border-radius:8px;background:#000;color:#fff;
-      font-family:"Google Sans Code","Geist Mono",monospace;font-size:16px;letter-spacing:-.03em;text-transform:uppercase}
+    html:not(.m-list) .dock-cta{width:160px;height:46px;margin:0;padding:0;justify-content:center;border:.5px solid var(--color-accent);border-radius:var(--radius-md);background:var(--color-action);color:var(--color-on-action);
+      font-family:var(--font-ui);font-size:var(--text-md);letter-spacing:-.03em;text-transform:uppercase}
     html:not(.m-list) .dock-cta:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
     html:not(.m-list) .edge-blur{display:none}
 
     /* the work: two columns of bordered tiles inside an 18.5px margin; a grey dot near each corner; the image with a hairline
        edge, the title under it; hovering draws a dashed frame round the image and underlines the title */
     html:not(.m-list) .wg{padding:0 var(--s-4)}
-    html:not(.m-list) .wcell{aspect-ratio:697/508;gap:var(--s-5);justify-content:center;padding:0;border:1px solid #d6d6d6;margin:0 0 -1px;
-      background:radial-gradient(circle,#d9d9d9 2.1px,transparent 2.6px) 9px 7.3px/4.2px 4.2px no-repeat,
-                 radial-gradient(circle,#d9d9d9 2.1px,transparent 2.6px) calc(100% - 9px) 7.3px/4.2px 4.2px no-repeat,
-                 radial-gradient(circle,#d9d9d9 2.1px,transparent 2.6px) 9px calc(100% - 7.3px)/4.2px 4.2px no-repeat,
-                 radial-gradient(circle,#d9d9d9 2.1px,transparent 2.6px) calc(100% - 9px) calc(100% - 7.3px)/4.2px 4.2px no-repeat}
+    html:not(.m-list) .wcell{aspect-ratio:697/508;gap:var(--s-5);justify-content:center;padding:0;border:1px solid var(--color-border);margin:0 0 -1px;
+      background:radial-gradient(circle,var(--color-border) 2.1px,transparent 2.6px) 9px 7.3px/4.2px 4.2px no-repeat,
+                 radial-gradient(circle,var(--color-border) 2.1px,transparent 2.6px) calc(100% - 9px) 7.3px/4.2px 4.2px no-repeat,
+                 radial-gradient(circle,var(--color-border) 2.1px,transparent 2.6px) 9px calc(100% - 7.3px)/4.2px 4.2px no-repeat,
+                 radial-gradient(circle,var(--color-border) 2.1px,transparent 2.6px) calc(100% - 9px) calc(100% - 7.3px)/4.2px 4.2px no-repeat}
     html:not(.m-list) .wcell:nth-child(even){margin-left:-1px}
     html:not(.m-list) .wcell:nth-child(1){border-top-left-radius:12px} html:not(.m-list) .wcell:nth-child(2){border-top-right-radius:12px}
     html:not(.m-list) .wcell::after,html:not(.m-list) .wcell:nth-child(odd)::before{display:none}
-    html:not(.m-list) .wframe{width:85.46%;border:.5px solid #d6d6d6;transition:outline-color .15s ease;outline:1px dashed transparent;outline-offset:3.5px}
+    html:not(.m-list) .wframe{width:85.46%;border:.5px solid var(--color-border);transition:outline-color .15s ease;outline:1px dashed transparent;outline-offset:3.5px}
     html:not(.m-list) .wframe i{display:none}
-    html:not(.m-list) .wtitle{font-size:16px;color:var(--ink)}
+    html:not(.m-list) .wtitle{font-size:var(--text-md);color:var(--ink)}
     html:not(.m-list) .wtitle a{text-decoration:none;text-underline-offset:3px}
     @media (hover:hover) and (pointer:fine){
-      html:not(.m-list) .wcell:hover .wframe{outline-color:#d9d9d9}
+      html:not(.m-list) .wcell:hover .wframe{outline-color:var(--color-border)}
       html:not(.m-list) .wcell:hover .wtitle a{text-decoration:underline}
       html:not(.m-list) .wcell:hover .wframe img{transform:none}
     }
@@ -337,7 +393,7 @@
     /* hero spacing and statement (Figma): left-aligned, the opening sentence in the gradient */
     html:not(.m-list) .sub{width:321px;align-self:center}
     html:not(.m-list) .statement-text{width:min(422px,86vw);text-align:left;letter-spacing:-.03em;line-height:1.38}
-    html:not(.m-list) .statement-text .st > span.g{background:radial-gradient(130% 320% at 16% 8%,#F58E3F 0%,#ED583E 29%,#EE6464 40%,#F06F8A 51%,#BE67A0 57%,#8D5FB7 63%,#5857CF 81%,#3E53DB 91%,#244EE7 100%);
+    html:not(.m-list) .statement-text .st > span.g{background:radial-gradient(130% 320% at 16% 8%,var(--orange-500) 0%,var(--red-500) 29%,var(--coral-500) 40%,var(--pink-500) 51%,var(--mauve-500) 57%,var(--purple-500) 63%,var(--indigo-500) 81%,var(--cobalt-500) 91%,var(--blue-500) 100%);
       -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
   }
   /* hero: a line under the text with a colour run travelling down it, three times */
@@ -350,7 +406,7 @@
     -webkit-mask-image:linear-gradient(to bottom,transparent,#000 45%);mask-image:linear-gradient(to bottom,transparent,#000 45%)}
   /* a soft-ended gradient run that keeps travelling down the line */
   .hero-cue .line i,.scroll-cue i::after{position:absolute;left:0;top:0;width:1px;height:60%;
-    background:linear-gradient(transparent,#F58E3F 18%,#ED583E 34%,#F06F8A 50%,#8D5FB7 64%,#244EE7 82%,transparent);
+    background:linear-gradient(transparent,var(--orange-500) 18%,var(--red-500) 34%,var(--pink-500) 50%,var(--purple-500) 64%,var(--blue-500) 82%,transparent);
     transform:translateY(-100%);animation:heroCue 2.2s cubic-bezier(.45,.05,.55,.95) 1s infinite}
   @keyframes heroCue{0%{transform:translateY(-85%)} 100%{transform:translateY(152%)}}
   @media (prefers-reduced-motion: reduce){ .hero-cue .line i{animation:none;transform:translateY(30%)} }
@@ -368,7 +424,7 @@
   /* top right; it waits for the hero text, then dissolves in (opacity + blur). It dissolves away while you scroll down and
      back in as soon as you scroll up; on desktop it stays away while the bottom bar (which has its own switch) is up */
   .theme-toggle{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:300;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;cursor:pointer;
-    font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.02em;color:var(--mute);
+    font-family:var(--font-ui);font-size:var(--text-xs);text-transform:uppercase;letter-spacing:.02em;color:var(--mute);
     opacity:0;visibility:hidden;filter:blur(6px);transform:scale(.96);
     transition:color .15s ease,opacity .3s ease,filter .3s ease,transform .3s ease,visibility 0s .3s}
   html.ui-in .theme-toggle{opacity:1;visibility:visible;filter:none;transform:none;
@@ -391,7 +447,7 @@
      band into the text */
   html.st-ink:not(.m-list) .statement-text{--w:1}
   html.st-ink:not(.m-list) .statement-text .st i{color:transparent;-webkit-text-fill-color:transparent;-webkit-background-clip:text;background-clip:text;
-    background-image:linear-gradient(rgba(255,255,255,var(--w)),rgba(255,255,255,var(--w))),linear-gradient(172deg,#F58E3F 0%,#ED583E 30%,#F06F8A 52%,#8D5FB7 72%,#244EE7 100%)}
+    background-image:linear-gradient(rgba(255,255,255,var(--w)),rgba(255,255,255,var(--w))),linear-gradient(172deg,var(--orange-500) 0%,var(--red-500) 30%,var(--pink-500) 52%,var(--purple-500) 72%,var(--blue-500) 100%)}
   /* 11 Nudge: no gradient behind the statement; black text, coloured only at the writing front (set per letter by the frame loop) */
   html.st-rg:not(.m-list) .statement-text{color:var(--ink)}
 
@@ -423,14 +479,14 @@
   /* ---- phones */
   @media (max-width:700px){
     /* iPhone 16 frames: logo → 47 → [name/sub → 35 → years → 35 → cta] */
-    h1{font-size:40px}
+    h1{font-size:var(--text-4xl)}
     .mark{width:75.38px}
     .centre{gap:var(--s-6);width:min(362px,92vw)} .c-top{gap:var(--s-4)} .c-text{gap:var(--s-6);width:281px} .c-name{gap:var(--s-3);width:281px}
-    .sub{font-size:16px} .years{gap:var(--s-2)} .years small{font-size:12px} .logos-win{width:min(320px,88vw)} .logos li{padding-right:var(--s-6)} .logos svg{height:calc(var(--h)*.92)} .cta{font-size:14px}
-    .statement-text{font-size:21px;line-height:138%;text-align:justify;width:225px}
-    .wcell{--gx:6vw;padding:var(--s-7) 6vw var(--s-6);gap:var(--s-5)} .wtitle{font-size:20px}
+    .sub{font-size:var(--text-md)} .years{gap:var(--s-2)} .years small{font-size:var(--text-xs)} .logos-win{width:min(320px,88vw)} .logos li{padding-right:var(--s-6)} .logos svg{height:calc(var(--h)*.92)} .cta{font-size:var(--text-sm)}
+    .statement-text{font-size:var(--text-xl);line-height:138%;text-align:justify;width:225px}
+    .wcell{--gx:6vw;padding:var(--s-7) 6vw var(--s-6);gap:var(--s-5)} .wtitle{font-size:var(--text-xl)}
     .dock{bottom:var(--s-4);height:52px;max-width:94vw} .dock-logo{padding:0 var(--s-3)} .dock-logo svg{width:44px}
-    .dock-tabs{gap:var(--s-1);padding-right:var(--s-2)} .dock-tabs button{font-size:14px;min-height:44px;padding:0 var(--s-2)} .dock-cta{font-size:16px;padding:0 var(--s-4);white-space:nowrap}
+    .dock-tabs{gap:var(--s-1);padding-right:var(--s-2)} .dock-tabs button{font-size:var(--text-sm);min-height:44px;padding:0 var(--s-2)} .dock-cta{font-size:var(--text-md);padding:0 var(--s-4);white-space:nowrap}
     .edge-blur{height:150px}
   }
   @media (hover:none){ .hint{display:none} }
@@ -447,11 +503,11 @@
   .m-list .m-intro{display:flex;flex-direction:column;align-items:center;gap:var(--s-8);padding:var(--s-2) 0 var(--s-8)}
   .m-list .statement-text{position:relative;left:auto;top:auto;z-index:1;transform:none}
   /* Figma "iPhone 16 – 24": the name on two lines at 34px, the subtitle in a 216px column */
-  .m-list h1{font-size:34px}
+  .m-list h1{font-size:var(--text-3xl)}
   @media (max-width:700px){ .m-list h1{white-space:normal;width:5em;margin:0 auto} }   /* two lines on phones only */
-  .m-list .sub{font-size:16px;width:216px;align-self:center}
+  .m-list .sub{font-size:var(--text-md);width:216px;align-self:center}
   .m-list .scroll-cue{display:flex;flex-direction:column;align-items:center;gap:var(--s-8);
-    font-family:"Geist Mono",monospace;font-weight:300;font-size:14px;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 70%,transparent);white-space:nowrap}
+    font-family:var(--font-ui);font-weight:300;font-size:var(--text-sm);text-transform:uppercase;color:color-mix(in srgb,var(--ink) 70%,transparent);white-space:nowrap}
   /* the line: a quiet travelling highlight that says "keep going" (constant motion → linear) */
   .scroll-cue i{position:relative;display:block;width:1px;height:128px;background:var(--wframe);overflow:hidden}
   .scroll-cue i::after{content:""}
@@ -459,23 +515,23 @@
   @media (prefers-reduced-motion: reduce){ .scroll-cue i::after{animation:none;display:none} }
   .m-list .works{margin-top:0}
   /* Figma "iPhone 16 – 26": edge-to-edge tiles with a hairline border, the image 85% wide, the title under it */
-  .m-list .wcell{padding:var(--s-5) 0;gap:var(--s-5);border:.5px solid #d6d6d6;margin-top:-.5px}
+  .m-list .wcell{padding:var(--s-5) 0;gap:var(--s-5);border:.5px solid var(--color-border);margin-top:-.5px}
   .m-list .wcell::after,.m-list .wcell::before{display:none}
-  .m-list .wframe{width:85.4%;border:.5px solid #d6d6d6} .m-list .wframe i{display:none}
-  .m-list .wtitle{font-family:"Google Sans Flex",system-ui,sans-serif;font-size:14px}
+  .m-list .wframe{width:85.4%;border:.5px solid var(--color-border)} .m-list .wframe i{display:none}
+  .m-list .wtitle{font-family:var(--font-body);font-size:var(--text-sm)}
   /* phones (Figma "iPhone 16 – 26/27"): a white bar at the bottom — the logo, a black Get in touch and a menu button. The menu
      grows the bar upward into a panel of links (Works, About, Process, Studio) while the page behind blurs. */
   .m-list .dock{bottom:calc(var(--s-5) + env(safe-area-inset-bottom,0px));width:min(343px,calc(100vw - 2*var(--s-5)));max-width:none;height:auto;
     display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:center;padding:var(--s-1);
-    background:var(--bg);border:.5px solid #F58E3F;border-radius:12px;box-shadow:0 4px 2px rgba(0,0,0,.09)}   /* opaque: no backdrop blur (it cost every scroll frame) */
+    background:var(--bg);border:.5px solid var(--color-accent);border-radius:var(--radius-lg);box-shadow:var(--shadow-bar)}   /* opaque: no backdrop blur (it cost every scroll frame) */
   .m-list .dock-tabs,.m-list .dock-theme,.m-list .dock-works,.m-list .dock-about,.m-list .dock-more{display:none}
   .m-list .dock-logo{display:flex;grid-row:2;grid-column:1;padding:0 0 0 6px;min-height:46px} .m-list .dock-logo svg{width:63px}
   .m-list .dock-right{display:flex;grid-row:2;grid-column:2;justify-content:flex-end;align-items:center;gap:var(--s-2)}
-  .m-list .dock-cta{flex:none;width:160px;height:46px;justify-content:center;margin:0;padding:0;border-radius:8px;background:#000;color:#fff;border:.5px solid #F58E3F;
-    font-family:"Google Sans Code","Geist Mono",monospace;font-size:16px;letter-spacing:-.03em;text-transform:uppercase}
+  .m-list .dock-cta{flex:none;width:160px;height:46px;justify-content:center;margin:0;padding:0;border-radius:var(--radius-md);background:var(--color-action);color:var(--color-on-action);border:.5px solid var(--color-accent);
+    font-family:var(--font-ui);font-size:var(--text-md);letter-spacing:-.03em;text-transform:uppercase}
   .dock-menu{display:none}
   .m-list .dock-menu{display:grid;place-items:center;width:59px;height:46px;padding:0;background:var(--bg);color:var(--ink);cursor:pointer;
-    border:.5px solid #d9d9d9;border-radius:8px;box-shadow:0 1px 6.9px rgba(0,0,0,.16);transition:transform .15s var(--ease-out-quad)}
+    border:.5px solid var(--color-border);border-radius:var(--radius-md);box-shadow:var(--shadow-control);transition:transform .15s var(--ease-out-quad)}
   .m-list .dock-menu:active{transform:scale(.97)}
   .dock-menu svg{width:24px;height:24px;display:block;overflow:visible} .dock-menu path{stroke:currentColor;stroke-width:1.5;stroke-linecap:round;fill:none}
   /* the two lines turn into an ×, about their own centres */
@@ -488,9 +544,9 @@
   .dock-panel-in{overflow:hidden;min-height:0}
   .dock-panel-links{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s-1);height:200px;   /* 44px tap rows + 4 = the design's 24px between labels */
     margin:2px 1.5px var(--s-2);
-    border:.5px solid #d9d9d9;border-radius:8px;opacity:0;transform:translateY(8px);transition:opacity .2s ease,transform .3s var(--ease-out-expo)}
+    border:.5px solid var(--color-border);border-radius:var(--radius-md);opacity:0;transform:translateY(8px);transition:opacity .2s ease,transform .3s var(--ease-out-expo)}
   .menu-open .dock-panel-links{opacity:1;transform:none;transition-delay:.06s}
-  .dock-panel-links a{font-family:"Google Sans Code","Geist Mono",monospace;font-size:18px;line-height:1.38;letter-spacing:-.03em;text-transform:uppercase;text-decoration:none;
+  .dock-panel-links a{font-family:var(--font-ui);font-size:var(--text-lg);line-height:1.38;letter-spacing:-.03em;text-transform:uppercase;text-decoration:none;
     color:color-mix(in srgb,var(--ink) 70%,transparent);min-height:44px;display:flex;align-items:center;padding:0 var(--s-4)}
   .dock-panel-links a[aria-current="true"]{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
   .dock-panel-links a[aria-disabled="true"]{cursor:default}
@@ -508,18 +564,18 @@
     opacity:0;transform:translateY(-100%);pointer-events:none;transition:opacity .3s var(--ease-out-expo),transform .45s var(--ease-out-expo)}
   .m-list .m-top.show{opacity:1;transform:none;pointer-events:auto}
   .m-tabs{display:flex;justify-content:space-between;gap:var(--s-4);width:min(321px,calc(100vw - 72px));height:50px;padding:0 var(--s-4);
-    background:var(--bg);border:.5px solid var(--wframe);border-bottom:0;border-radius:8px 8px 0 0}
-  .m-top button{background:none;border:0;padding:0;min-height:48px;align-self:stretch;display:flex;align-items:center;cursor:pointer;font-family:"Geist Mono",monospace;font-size:16px;letter-spacing:-.03em;
+    background:var(--bg);border:.5px solid var(--wframe);border-bottom:0;border-radius:var(--radius-md) 8px 0 0}
+  .m-top button{background:none;border:0;padding:0;min-height:48px;align-self:stretch;display:flex;align-items:center;cursor:pointer;font-family:var(--font-ui);font-size:var(--text-md);letter-spacing:-.03em;
     line-height:1.38;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 60%,transparent)}
   .m-top button[aria-pressed="true"]{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
   .m-top button:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
-  @media (max-width:360px){ .m-top button{font-size:14px} }
+  @media (max-width:360px){ .m-top button{font-size:var(--text-sm)} }
   /* the glow the band leaves behind the bottom bar */
-  .m-list .edge-blur{display:none;height:150px;background:linear-gradient(to top,color-mix(in srgb,#8D5FB7 55%,transparent) 0%,color-mix(in srgb,#F58E3F 42%,transparent) 32%,color-mix(in srgb,#F58E3F 0%,transparent) 100%)}
+  .m-list .edge-blur{display:none;height:150px;background:linear-gradient(to top,color-mix(in srgb,var(--purple-500) 55%,transparent) 0%,color-mix(in srgb,var(--orange-500) 42%,transparent) 32%,color-mix(in srgb,var(--orange-500) 0%,transparent) 100%)}
   /* statement (Figma "iPhone 16 – 21"): 22px, each word capitalised, the first sentence in the gradient */
   /* Figma "iPhone 16 – 25": 24px, centred in a 256px column, the first sentence in the gradient */
-  .m-list .statement-text{font-size:24px;width:min(256px,86vw);letter-spacing:-.03em;line-height:1.38;text-align:center}
-  .m-list .statement-text .st > span.g{background:radial-gradient(130% 320% at 16% 8%,#F58E3F 0%,#ED583E 29%,#EE6464 40%,#F06F8A 51%,#BE67A0 57%,#8D5FB7 63%,#5857CF 81%,#3E53DB 91%,#244EE7 100%);
+  .m-list .statement-text{font-size:var(--text-2xl);width:min(256px,86vw);letter-spacing:-.03em;line-height:1.38;text-align:center}
+  .m-list .statement-text .st > span.g{background:radial-gradient(130% 320% at 16% 8%,var(--orange-500) 0%,var(--red-500) 29%,var(--coral-500) 40%,var(--pink-500) 51%,var(--mauve-500) 57%,var(--purple-500) 63%,var(--indigo-500) 81%,var(--cobalt-500) 91%,var(--blue-500) 100%);
     -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
   /* the band runs behind the phone's text */
   .m-list .m-intro{position:relative;z-index:5}
@@ -551,15 +607,15 @@
   .pv-home:active{transform:scale(.97)} .pv-home:focus-visible{outline:1px solid var(--ink);outline-offset:4px}
   /* back: returns to the work where you left it (the same as Esc or the logo) */
   .pv-back{display:inline-grid;place-items:center;width:44px;height:44px;padding:0;background:var(--bg);color:var(--ink);cursor:pointer;
-    border:.5px solid #d9d9d9;border-radius:8px;font-family:"Google Sans Code","Geist Mono",monospace;font-size:14px;letter-spacing:-.02em;text-transform:uppercase;
+    border:.5px solid var(--color-border);border-radius:var(--radius-md);font-family:var(--font-ui);font-size:var(--text-sm);letter-spacing:-.02em;text-transform:uppercase;
     -webkit-user-select:none;user-select:none;transition:transform .15s var(--ease-out-quad),border-color .15s ease}
   .pv-back svg{width:20px;height:20px;display:block} .pv-back path{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
   .pv-back:active{transform:scale(.97)} .pv-back:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
   @media (hover:hover) and (pointer:fine){ .pv-back:hover{border-color:var(--ink)} }
-  .pv-title{font-family:"Faculty Glyphic","JejuMyeongjo",serif;font-weight:400;font-size:40px;line-height:108%;letter-spacing:-.03em;text-transform:capitalize;outline:0}
-  .pv-desc{margin-top:var(--s-3);max-width:300px;font-family:"Google Sans Flex",system-ui,sans-serif;font-size:16px;line-height:1.1;letter-spacing:-.01em;text-wrap:pretty}
-  .pv-tag{display:inline-block;border:.5px solid var(--ink);padding:var(--s-2) var(--s-2);font-family:"Google Sans Code","Geist Mono",monospace;font-size:14px;line-height:1.1;letter-spacing:-.02em;text-transform:uppercase}
-  .pv-disc{margin-top:var(--s-4);font-family:"Google Sans Flex",system-ui,sans-serif;font-size:20px;line-height:1.1;letter-spacing:-.01em}
+  .pv-title{font-family:var(--font-display);font-weight:400;font-size:var(--text-4xl);line-height:108%;letter-spacing:-.03em;text-transform:capitalize;outline:0}
+  .pv-desc{margin-top:var(--s-3);max-width:300px;font-family:var(--font-body);font-size:var(--text-md);line-height:1.1;letter-spacing:-.01em;text-wrap:pretty}
+  .pv-tag{display:inline-block;border:.5px solid var(--ink);padding:var(--s-2) var(--s-2);font-family:var(--font-ui);font-size:var(--text-sm);line-height:1.1;letter-spacing:-.02em;text-transform:uppercase}
+  .pv-disc{margin-top:var(--s-4);font-family:var(--font-body);font-size:var(--text-xl);line-height:1.1;letter-spacing:-.01em}
   .pv-g{display:flex;flex-direction:column;gap:16px;min-width:0}
   .pv-row{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-4)}
   .pv-col{display:flex;flex-direction:column;gap:var(--s-4);min-width:0}
@@ -581,9 +637,9 @@
     .pv-info{position:static;height:auto;gap:var(--s-5);padding-bottom:0}
     .pv-top{margin-bottom:var(--s-5)} .pv-home svg{width:63px}
     .pv-back{position:fixed;z-index:5;left:50%;bottom:calc(var(--s-5) + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:52px;height:52px;
-      border-color:#F58E3F;border-radius:12px;box-shadow:0 4px 2px rgba(0,0,0,.09)}
+      border-color:var(--color-accent);border-radius:var(--radius-lg);box-shadow:var(--shadow-bar)}
     .pv-back:active{transform:translateX(-50%) scale(.97)}
-    .pv-title{font-size:32px} .pv-desc{font-size:16px} .pv-disc{font-size:18px} .pv-tag{font-size:14px}
+    .pv-title{font-size:var(--text-3xl)} .pv-desc{font-size:var(--text-md)} .pv-disc{font-size:var(--text-lg)} .pv-tag{font-size:var(--text-sm)}
     .pv-g,.pv-row,.pv-col{gap:var(--s-2)} .pv-row{grid-template-columns:minmax(0,1fr)}
     .pv-half,.pv-row.mix .pv-col .pv-half{aspect-ratio:3/2;flex:none}
   }
@@ -1189,10 +1245,7 @@
     { const tc = document.querySelector('meta[name="theme-color"]'), want = dark ? T.darkBackground : '#ffffff';   // browser bar matches the page
       if (tc && tc.content !== want) tc.content = want; }
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    set('--bg', dark ? T.darkBackground : v.Text.background); set('--ink', dark ? T.darkInk : v.Text.ink);
-    set('--mute', dark ? T.darkMute : '#7a766f');
-    set('--line', dark ? T.darkLine : '#ececec');
-    set('--wframe', dark ? T.darkFrame : '#d5d5d5'); set('--whandle', dark ? T.darkFrame : '#d5d5d5'); set('--cellline', dark ? 'rgba(255,255,255,.14)' : 'rgba(0,0,0,.16)');
+    // colours come from src/css/tokens.css (semantic tokens switch on data-theme); nothing is set inline here
     set('--dummy', dark ? '#1c1c1c' : v.Dummies.fill);
     document.documentElement.style.colorScheme = dark ? 'dark' : 'only light';   // scrollbars etc. follow the site's theme, not the OS
     ['themeToggle','dockTheme'].forEach(id => { const tt = document.getElementById(id);

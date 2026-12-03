@@ -86,3 +86,28 @@ Rules:
 1. The gap between groups is at least 2× the gaps inside them — proximity is what shows hierarchy.
 2. Measure to what you see: trim text line-height where it makes a gap look bigger than it is.
 3. Phones step group gaps down one size (48 → 32, 24 → 16); never invent a value between steps.
+
+## Design tokens
+
+All in `src/css/tokens.css`, in two layers. Components use **semantic** tokens only; dark mode swaps the semantic layer.
+
+**Primitives** (raw values)
+- Neutrals: `--neutral-0` #fff · `-50` · `-100` #ececec · `-200` #d9d9d9 · `-300` · `-500` #7a766f · `-700` · `-800` #2a2a2a · `-850` · `-900` #141414 · `-950` #0f0f0f · `-1000` #000; `--paper` #f0eee9 (dark-mode text), `--paper-500`
+- Brand: `--orange-500` #F58E3F · `--red-500` #ED583E · `--pink-500` #F06F8A · `--purple-500` #8D5FB7 · `--blue-500` #244EE7 (+ `coral`, `mauve`, `indigo`, `cobalt` in-between tones)
+- Type: `--font-display` Faculty Glyphic · `--font-body` Google Sans Flex · `--font-ui` Google Sans Code · `--font-label` Geist Pixel; sizes `--text-xs` 12 · `sm` 14 · `md` 16 · `lg` 18 · `xl` 20 · `2xl` 24 · `3xl` 34 · `4xl` 40 · `display` 45
+- Shape and time: `--radius-sm` 4 · `md` 8 · `lg` 12 · `full`; `--dur-instant` 100 · `fast` 150 · `base` 250 · `slow` 500 ms; easing `--ease-out-expo`, `--ease-out-quad`, `--ease-in-out-cubic`
+
+**Semantic** (light → dark)
+| Token | Light | Dark | Use |
+| --- | --- | --- | --- |
+| `--color-bg` | neutral-0 | neutral-950 | the page |
+| `--color-surface` | neutral-0 | neutral-900 | bars, panels |
+| `--color-text` | neutral-900 | paper | text, icons |
+| `--color-text-muted` | text 70% | text 70% | secondary text |
+| `--color-text-subtle` | neutral-500 | paper-500 | hints, captions |
+| `--color-border` | neutral-200 | neutral-800 | tile, image and control edges |
+| `--color-border-subtle` | neutral-100 | neutral-850 | quiet dividers |
+| `--color-grid-line` | text 16% | text 14% | grid rules |
+| `--color-accent` | orange-500 | orange-500 | the orange edge on bars and the main button |
+| `--color-action` / `--color-on-action` | black / white | paper / neutral-950 | the main button (inverts in dark) |
+| `--shadow-bar`, `--shadow-control` | | stronger | floating bars, small controls |

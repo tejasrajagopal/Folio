@@ -1,14 +1,14 @@
   /* ---- phones */
   @media (max-width:700px){
     /* iPhone 16 frames: logo → 47 → [name/sub → 35 → years → 35 → cta] */
-    h1{font-size:40px}
+    h1{font-size:var(--text-4xl)}
     .mark{width:75.38px}
     .centre{gap:var(--s-6);width:min(362px,92vw)} .c-top{gap:var(--s-4)} .c-text{gap:var(--s-6);width:281px} .c-name{gap:var(--s-3);width:281px}
-    .sub{font-size:16px} .years{gap:var(--s-2)} .years small{font-size:12px} .logos-win{width:min(320px,88vw)} .logos li{padding-right:var(--s-6)} .logos svg{height:calc(var(--h)*.92)} .cta{font-size:14px}
-    .statement-text{font-size:21px;line-height:138%;text-align:justify;width:225px}
-    .wcell{--gx:6vw;padding:var(--s-7) 6vw var(--s-6);gap:var(--s-5)} .wtitle{font-size:20px}
+    .sub{font-size:var(--text-md)} .years{gap:var(--s-2)} .years small{font-size:var(--text-xs)} .logos-win{width:min(320px,88vw)} .logos li{padding-right:var(--s-6)} .logos svg{height:calc(var(--h)*.92)} .cta{font-size:var(--text-sm)}
+    .statement-text{font-size:var(--text-xl);line-height:138%;text-align:justify;width:225px}
+    .wcell{--gx:6vw;padding:var(--s-7) 6vw var(--s-6);gap:var(--s-5)} .wtitle{font-size:var(--text-xl)}
     .dock{bottom:var(--s-4);height:52px;max-width:94vw} .dock-logo{padding:0 var(--s-3)} .dock-logo svg{width:44px}
-    .dock-tabs{gap:var(--s-1);padding-right:var(--s-2)} .dock-tabs button{font-size:14px;min-height:44px;padding:0 var(--s-2)} .dock-cta{font-size:16px;padding:0 var(--s-4);white-space:nowrap}
+    .dock-tabs{gap:var(--s-1);padding-right:var(--s-2)} .dock-tabs button{font-size:var(--text-sm);min-height:44px;padding:0 var(--s-2)} .dock-cta{font-size:var(--text-md);padding:0 var(--s-4);white-space:nowrap}
     .edge-blur{height:150px}
   }
   @media (hover:none){ .hint{display:none} }
@@ -25,11 +25,11 @@
   .m-list .m-intro{display:flex;flex-direction:column;align-items:center;gap:var(--s-8);padding:var(--s-2) 0 var(--s-8)}
   .m-list .statement-text{position:relative;left:auto;top:auto;z-index:1;transform:none}
   /* Figma "iPhone 16 – 24": the name on two lines at 34px, the subtitle in a 216px column */
-  .m-list h1{font-size:34px}
+  .m-list h1{font-size:var(--text-3xl)}
   @media (max-width:700px){ .m-list h1{white-space:normal;width:5em;margin:0 auto} }   /* two lines on phones only */
-  .m-list .sub{font-size:16px;width:216px;align-self:center}
+  .m-list .sub{font-size:var(--text-md);width:216px;align-self:center}
   .m-list .scroll-cue{display:flex;flex-direction:column;align-items:center;gap:var(--s-8);
-    font-family:"Geist Mono",monospace;font-weight:300;font-size:14px;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 70%,transparent);white-space:nowrap}
+    font-family:var(--font-ui);font-weight:300;font-size:var(--text-sm);text-transform:uppercase;color:color-mix(in srgb,var(--ink) 70%,transparent);white-space:nowrap}
   /* the line: a quiet travelling highlight that says "keep going" (constant motion → linear) */
   .scroll-cue i{position:relative;display:block;width:1px;height:128px;background:var(--wframe);overflow:hidden}
   .scroll-cue i::after{content:""}
@@ -37,23 +37,23 @@
   @media (prefers-reduced-motion: reduce){ .scroll-cue i::after{animation:none;display:none} }
   .m-list .works{margin-top:0}
   /* Figma "iPhone 16 – 26": edge-to-edge tiles with a hairline border, the image 85% wide, the title under it */
-  .m-list .wcell{padding:var(--s-5) 0;gap:var(--s-5);border:.5px solid #d6d6d6;margin-top:-.5px}
+  .m-list .wcell{padding:var(--s-5) 0;gap:var(--s-5);border:.5px solid var(--color-border);margin-top:-.5px}
   .m-list .wcell::after,.m-list .wcell::before{display:none}
-  .m-list .wframe{width:85.4%;border:.5px solid #d6d6d6} .m-list .wframe i{display:none}
-  .m-list .wtitle{font-family:"Google Sans Flex",system-ui,sans-serif;font-size:14px}
+  .m-list .wframe{width:85.4%;border:.5px solid var(--color-border)} .m-list .wframe i{display:none}
+  .m-list .wtitle{font-family:var(--font-body);font-size:var(--text-sm)}
   /* phones (Figma "iPhone 16 – 26/27"): a white bar at the bottom — the logo, a black Get in touch and a menu button. The menu
      grows the bar upward into a panel of links (Works, About, Process, Studio) while the page behind blurs. */
   .m-list .dock{bottom:calc(var(--s-5) + env(safe-area-inset-bottom,0px));width:min(343px,calc(100vw - 2*var(--s-5)));max-width:none;height:auto;
     display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:center;padding:var(--s-1);
-    background:var(--bg);border:.5px solid #F58E3F;border-radius:12px;box-shadow:0 4px 2px rgba(0,0,0,.09)}   /* opaque: no backdrop blur (it cost every scroll frame) */
+    background:var(--bg);border:.5px solid var(--color-accent);border-radius:var(--radius-lg);box-shadow:var(--shadow-bar)}   /* opaque: no backdrop blur (it cost every scroll frame) */
   .m-list .dock-tabs,.m-list .dock-theme,.m-list .dock-works,.m-list .dock-about,.m-list .dock-more{display:none}
   .m-list .dock-logo{display:flex;grid-row:2;grid-column:1;padding:0 0 0 6px;min-height:46px} .m-list .dock-logo svg{width:63px}
   .m-list .dock-right{display:flex;grid-row:2;grid-column:2;justify-content:flex-end;align-items:center;gap:var(--s-2)}
-  .m-list .dock-cta{flex:none;width:160px;height:46px;justify-content:center;margin:0;padding:0;border-radius:8px;background:#000;color:#fff;border:.5px solid #F58E3F;
-    font-family:"Google Sans Code","Geist Mono",monospace;font-size:16px;letter-spacing:-.03em;text-transform:uppercase}
+  .m-list .dock-cta{flex:none;width:160px;height:46px;justify-content:center;margin:0;padding:0;border-radius:var(--radius-md);background:var(--color-action);color:var(--color-on-action);border:.5px solid var(--color-accent);
+    font-family:var(--font-ui);font-size:var(--text-md);letter-spacing:-.03em;text-transform:uppercase}
   .dock-menu{display:none}
   .m-list .dock-menu{display:grid;place-items:center;width:59px;height:46px;padding:0;background:var(--bg);color:var(--ink);cursor:pointer;
-    border:.5px solid #d9d9d9;border-radius:8px;box-shadow:0 1px 6.9px rgba(0,0,0,.16);transition:transform .15s var(--ease-out-quad)}
+    border:.5px solid var(--color-border);border-radius:var(--radius-md);box-shadow:var(--shadow-control);transition:transform .15s var(--ease-out-quad)}
   .m-list .dock-menu:active{transform:scale(.97)}
   .dock-menu svg{width:24px;height:24px;display:block;overflow:visible} .dock-menu path{stroke:currentColor;stroke-width:1.5;stroke-linecap:round;fill:none}
   /* the two lines turn into an ×, about their own centres */
@@ -66,9 +66,9 @@
   .dock-panel-in{overflow:hidden;min-height:0}
   .dock-panel-links{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s-1);height:200px;   /* 44px tap rows + 4 = the design's 24px between labels */
     margin:2px 1.5px var(--s-2);
-    border:.5px solid #d9d9d9;border-radius:8px;opacity:0;transform:translateY(8px);transition:opacity .2s ease,transform .3s var(--ease-out-expo)}
+    border:.5px solid var(--color-border);border-radius:var(--radius-md);opacity:0;transform:translateY(8px);transition:opacity .2s ease,transform .3s var(--ease-out-expo)}
   .menu-open .dock-panel-links{opacity:1;transform:none;transition-delay:.06s}
-  .dock-panel-links a{font-family:"Google Sans Code","Geist Mono",monospace;font-size:18px;line-height:1.38;letter-spacing:-.03em;text-transform:uppercase;text-decoration:none;
+  .dock-panel-links a{font-family:var(--font-ui);font-size:var(--text-lg);line-height:1.38;letter-spacing:-.03em;text-transform:uppercase;text-decoration:none;
     color:color-mix(in srgb,var(--ink) 70%,transparent);min-height:44px;display:flex;align-items:center;padding:0 var(--s-4)}
   .dock-panel-links a[aria-current="true"]{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
   .dock-panel-links a[aria-disabled="true"]{cursor:default}
@@ -86,18 +86,18 @@
     opacity:0;transform:translateY(-100%);pointer-events:none;transition:opacity .3s var(--ease-out-expo),transform .45s var(--ease-out-expo)}
   .m-list .m-top.show{opacity:1;transform:none;pointer-events:auto}
   .m-tabs{display:flex;justify-content:space-between;gap:var(--s-4);width:min(321px,calc(100vw - 72px));height:50px;padding:0 var(--s-4);
-    background:var(--bg);border:.5px solid var(--wframe);border-bottom:0;border-radius:8px 8px 0 0}
-  .m-top button{background:none;border:0;padding:0;min-height:48px;align-self:stretch;display:flex;align-items:center;cursor:pointer;font-family:"Geist Mono",monospace;font-size:16px;letter-spacing:-.03em;
+    background:var(--bg);border:.5px solid var(--wframe);border-bottom:0;border-radius:var(--radius-md) 8px 0 0}
+  .m-top button{background:none;border:0;padding:0;min-height:48px;align-self:stretch;display:flex;align-items:center;cursor:pointer;font-family:var(--font-ui);font-size:var(--text-md);letter-spacing:-.03em;
     line-height:1.38;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 60%,transparent)}
   .m-top button[aria-pressed="true"]{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
   .m-top button:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
-  @media (max-width:360px){ .m-top button{font-size:14px} }
+  @media (max-width:360px){ .m-top button{font-size:var(--text-sm)} }
   /* the glow the band leaves behind the bottom bar */
-  .m-list .edge-blur{display:none;height:150px;background:linear-gradient(to top,color-mix(in srgb,#8D5FB7 55%,transparent) 0%,color-mix(in srgb,#F58E3F 42%,transparent) 32%,color-mix(in srgb,#F58E3F 0%,transparent) 100%)}
+  .m-list .edge-blur{display:none;height:150px;background:linear-gradient(to top,color-mix(in srgb,var(--purple-500) 55%,transparent) 0%,color-mix(in srgb,var(--orange-500) 42%,transparent) 32%,color-mix(in srgb,var(--orange-500) 0%,transparent) 100%)}
   /* statement (Figma "iPhone 16 – 21"): 22px, each word capitalised, the first sentence in the gradient */
   /* Figma "iPhone 16 – 25": 24px, centred in a 256px column, the first sentence in the gradient */
-  .m-list .statement-text{font-size:24px;width:min(256px,86vw);letter-spacing:-.03em;line-height:1.38;text-align:center}
-  .m-list .statement-text .st > span.g{background:radial-gradient(130% 320% at 16% 8%,#F58E3F 0%,#ED583E 29%,#EE6464 40%,#F06F8A 51%,#BE67A0 57%,#8D5FB7 63%,#5857CF 81%,#3E53DB 91%,#244EE7 100%);
+  .m-list .statement-text{font-size:var(--text-2xl);width:min(256px,86vw);letter-spacing:-.03em;line-height:1.38;text-align:center}
+  .m-list .statement-text .st > span.g{background:radial-gradient(130% 320% at 16% 8%,var(--orange-500) 0%,var(--red-500) 29%,var(--coral-500) 40%,var(--pink-500) 51%,var(--mauve-500) 57%,var(--purple-500) 63%,var(--indigo-500) 81%,var(--cobalt-500) 91%,var(--blue-500) 100%);
     -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
   /* the band runs behind the phone's text */
   .m-list .m-intro{position:relative;z-index:5}

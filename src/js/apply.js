@@ -11,10 +11,7 @@
     { const tc = document.querySelector('meta[name="theme-color"]'), want = dark ? T.darkBackground : '#ffffff';   // browser bar matches the page
       if (tc && tc.content !== want) tc.content = want; }
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    set('--bg', dark ? T.darkBackground : v.Text.background); set('--ink', dark ? T.darkInk : v.Text.ink);
-    set('--mute', dark ? T.darkMute : '#7a766f');
-    set('--line', dark ? T.darkLine : '#ececec');
-    set('--wframe', dark ? T.darkFrame : '#d5d5d5'); set('--whandle', dark ? T.darkFrame : '#d5d5d5'); set('--cellline', dark ? 'rgba(255,255,255,.14)' : 'rgba(0,0,0,.16)');
+    // colours come from src/css/tokens.css (semantic tokens switch on data-theme); nothing is set inline here
     set('--dummy', dark ? '#1c1c1c' : v.Dummies.fill);
     document.documentElement.style.colorScheme = dark ? 'dark' : 'only light';   // scrollbars etc. follow the site's theme, not the OS
     ['themeToggle','dockTheme'].forEach(id => { const tt = document.getElementById(id);

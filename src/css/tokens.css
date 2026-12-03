@@ -1,0 +1,53 @@
+  /* ==== DESIGN TOKENS ====================================================================================================
+     Two layers. PRIMITIVES are the raw palette and scales — never used directly by components. SEMANTIC tokens name a job
+     (background, text, border, action…) and point at a primitive; dark mode swaps the semantic layer only. Components use
+     semantic tokens (and the spacing scale --s-* in base.css). The old names (--bg, --ink, --mute, --line, --wframe,
+     --whandle, --cellline) are kept as aliases so older rules keep working.                                              */
+  :root{
+    /* -- primitives: neutrals (warm-black ink, paper for dark-mode text) */
+    --neutral-0:#ffffff; --neutral-50:#f5f5f5; --neutral-100:#ececec; --neutral-200:#d9d9d9; --neutral-300:#cfcfcf; --neutral-500:#7a766f;
+    --neutral-700:#3a3a3a; --neutral-800:#2a2a2a; --neutral-850:#1c1c1c; --neutral-900:#141414; --neutral-950:#0f0f0f; --neutral-1000:#000000;
+    --paper:#f0eee9; --paper-500:#8f8b84;
+    /* -- primitives: brand — the five gradient stops, plus the in-between tones the radial version uses */
+    --orange-500:#F58E3F; --red-500:#ED583E; --coral-500:#EE6464; --pink-500:#F06F8A; --mauve-500:#BE67A0;
+    --purple-500:#8D5FB7; --indigo-500:#5857CF; --cobalt-500:#3E53DB; --blue-500:#244EE7;
+    /* -- primitives: type */
+    --font-display:"Faculty Glyphic","JejuMyeongjo",serif;      /* name, statement, project titles */
+    --font-body:"Google Sans Flex",system-ui,sans-serif;          /* subtitle, descriptions, work titles */
+    --font-ui:"Google Sans Code","Geist Mono",ui-monospace,monospace;   /* buttons, nav, labels, tags */
+    --font-label:"Geist Pixel","Geist Mono",monospace;            /* the small "5+ years working at" */
+    --text-xs:12px; --text-sm:14px; --text-md:16px; --text-lg:18px; --text-xl:20px; --text-2xl:24px; --text-3xl:34px; --text-4xl:40px; --text-display:45px;
+    /* -- primitives: shape, depth, time */
+    --radius-sm:4px; --radius-md:8px; --radius-lg:12px; --radius-full:999px;
+    --dur-instant:100ms; --dur-fast:150ms; --dur-base:250ms; --dur-slow:500ms;
+
+    /* -- semantic (light) */
+    --color-bg:var(--neutral-0);                 /* the page */
+    --color-surface:var(--neutral-0);            /* bars, panels, buttons that sit on the page */
+    --color-text:var(--neutral-900);             /* primary text and icons */
+    --color-text-muted:color-mix(in srgb,var(--color-text) 70%,transparent);   /* secondary text (≥ 6.8:1 on the page) */
+    --color-text-subtle:var(--neutral-500);      /* hints and captions (4.5:1) */
+    --color-border:var(--neutral-200);           /* tile edges, image edges, control outlines */
+    --color-border-subtle:var(--neutral-100);    /* quiet dividers */
+    --color-border-strong:var(--color-text);     /* tags, focus rings */
+    --color-grid-line:color-mix(in srgb,var(--color-text) 16%,transparent);
+    --color-accent:var(--orange-500);            /* the thin orange edge on bars and the main button */
+    --color-action:var(--neutral-1000);          /* the main button (Get in touch) */
+    --color-on-action:var(--neutral-0);
+    --color-focus:var(--color-text);
+    --gradient-brand:linear-gradient(100deg,var(--orange-500) 0%,var(--red-500) 29%,var(--pink-500) 51%,var(--purple-500) 63%,var(--blue-500) 100%);
+    --shadow-bar:0 4px 2px rgba(0,0,0,.09);
+    --shadow-control:0 1px 6.9px rgba(0,0,0,.16);
+
+    /* -- legacy aliases */
+    --bg:var(--color-bg); --ink:var(--color-text); --mute:var(--color-text-subtle); --line:var(--color-border-subtle);
+    --wframe:var(--color-border); --whandle:var(--color-border); --cellline:var(--color-grid-line);
+  }
+  /* -- semantic (dark): only this layer changes */
+  html[data-theme="dark"]{
+    --color-bg:var(--neutral-950); --color-surface:var(--neutral-900); --color-text:var(--paper); --color-text-subtle:var(--paper-500);
+    --color-border:var(--neutral-800); --color-border-subtle:var(--neutral-850);
+    --color-grid-line:color-mix(in srgb,var(--color-text) 14%,transparent);
+    --color-action:var(--paper); --color-on-action:var(--neutral-950);      /* the main button inverts so it stays visible on dark bars */
+    --shadow-bar:0 4px 2px rgba(0,0,0,.4); --shadow-control:0 1px 6.9px rgba(0,0,0,.5);
+  }
