@@ -164,7 +164,7 @@
       yearsLabel:"5+ Years working at",
       ctaLabel:"Get in touch",
       aboutLink:"#",
-      ctaLink:"mailto:",
+      ctaLink:"mailto:tejasrajagopal2004@gmail.com",
       showCta:true,
       textAboveCards:true,
       showHint:true,
