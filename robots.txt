@@ -3,3 +3,4 @@ Allow: /
 Disallow: /prototypes/
 
 Sitemap: https://tejasrajagopal.com/sitemap.xml
+Disallow: /styleguide.html

@@ -111,3 +111,9 @@ All in `src/css/tokens.css`, in two layers. Components use **semantic** tokens o
 | `--color-accent` | orange-500 | orange-500 | the orange edge on bars and the main button |
 | `--color-action` / `--color-on-action` | black / white | paper / neutral-950 | the main button (inverts in dark) |
 | `--shadow-bar`, `--shadow-control` | | stronger | floating bars, small controls |
+
+## Grid, breakpoints and the styleguide
+
+- **Breakpoints:** phone < 700px · tablet 700–1023px (the phone layout, work two to a row) · desktop ≥ 1024px (the orbit layout; the switch is `Mobile.breakpoint` in `src/js/config.js`, and CSS keys off `html.m-list`).
+- **Grid:** 12 columns on desktop, 8 on tablet, 4 on phones, 16px gutter and margin (`--grid-columns`, `--grid-gutter`, `--grid-margin`). Add `?grid` to the URL to see the columns.
+- **Styleguide:** `/styleguide.html` (built from `src/styleguide.html`, not linked, not indexed) shows every token and component in its states, in light and dark, rendered from the site's own CSS so it never drifts.
