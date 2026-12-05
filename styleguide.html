@@ -177,7 +177,7 @@
   .c-top{display:flex;flex-direction:column;align-items:center;gap:var(--s-5);align-self:stretch}
   .c-text{display:flex;flex-direction:column;align-items:center;gap:var(--s-7);width:362px;max-width:100%}
   .centre > .cta{margin-top:var(--s-4)}   /* the action gets the most room: 48 + 16 = 64 above it (proximity: the CTA stands alone) */
-  .c-name{display:flex;flex-direction:column;align-items:center;gap:var(--s-4);width:454px;max-width:92vw}
+  .c-name{display:flex;flex-direction:column;align-items:center;gap:20px;width:454px;max-width:92vw}
   /* a soft pool of page colour under the text, so contrast never depends on which picture passes behind */
   .centre::before,.statement-text::before{content:"";position:absolute;inset:-56px -88px;z-index:-1;pointer-events:none;
     background:radial-gradient(closest-side,var(--bg) 72%,color-mix(in srgb,var(--bg) 0%,transparent))}
@@ -449,7 +449,7 @@
     /* iPhone 16 frames: logo → 47 → [name/sub → 35 → years → 35 → cta] */
     h1{font-size:var(--text-4xl)}
     .mark{width:75.38px}
-    .centre{gap:var(--s-6);width:min(362px,92vw)} .c-top{gap:var(--s-4)} .c-text{gap:var(--s-6);width:281px} .c-name{gap:var(--s-4);width:281px}
+    .centre{gap:var(--s-6);width:min(362px,92vw)} .c-top{gap:var(--s-4)} .c-text{gap:var(--s-6);width:281px} .c-name{gap:20px;width:281px}
     .sub{font-size:var(--text-md)} .years{gap:var(--s-2)} .years small{font-size:var(--text-xs)} .logos-win{width:min(320px,88vw)} .logos li{padding-right:var(--s-6)} .logos svg{height:calc(var(--h)*.92)} .cta{font-size:var(--text-sm)}
     .statement-text{font-size:var(--text-xl);line-height:138%;text-align:justify;width:225px}
     .wcell{--gx:6vw;padding:var(--s-7) 6vw var(--s-6);gap:var(--s-5)} .wtitle{font-size:var(--text-xl)}
