@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Folio Canvas</title>
+<style>
+  :root{--ui-bg:#2c2c2c;--ui-bg2:#383838;--ui-line:#444;--ui-text:#e6e6e6;--ui-mute:#a0a0a0;--ui-blue:#0d99ff;--canvas:#1e1e1e;--panel:280px;--bar:44px}
+  *{box-sizing:border-box} [hidden]{display:none !important} html,body{margin:0;height:100%;overflow:hidden;background:var(--canvas);color:var(--ui-text);font:12px/1.4 Inter,system-ui,-apple-system,sans-serif}
+  button,input,select{font:inherit;color:inherit}
+  /* top bar */
+  .bar{position:fixed;inset:0 0 auto 0;height:var(--bar);display:flex;align-items:center;gap:8px;padding:0 10px;background:var(--ui-bg);border-bottom:1px solid var(--ui-line);z-index:20}
+  .bar b{font-weight:600;margin-right:8px} .sp{flex:1}
+  .seg{display:flex;background:var(--ui-bg2);border-radius:6px;padding:2px}
+  .seg button{border:0;background:none;padding:5px 10px;border-radius:4px;cursor:pointer;color:var(--ui-mute)} .seg button[aria-pressed=true]{background:#4a4a4a;color:#fff}
+  .btn{border:0;background:var(--ui-bg2);padding:6px 10px;border-radius:6px;cursor:pointer} .btn:hover{background:#454545} .btn.blue{background:var(--ui-blue);color:#fff}
+  .zoom{min-width:48px;text-align:center;color:var(--ui-mute)}
+  /* canvas */
+  .stage{position:fixed;left:0;right:var(--panel);top:var(--bar);bottom:0;overflow:hidden;cursor:default}
+  .stage.panning,.stage.space{cursor:grab} .stage.panning{cursor:grabbing}
+  .world{position:absolute;left:0;top:0;transform-origin:0 0}
+  .frame{position:absolute;top:0}
+  .frame .lbl{position:absolute;left:0;bottom:100%;margin-bottom:calc(8px / var(--z,1));font-size:calc(12px / var(--z,1));color:var(--ui-mute);white-space:nowrap;cursor:pointer}
+  .frame .lbl:hover{color:#fff}
+  .frame iframe{display:block;border:0;background:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 10px 40px rgba(0,0,0,.4)}
+  .shield{position:absolute;inset:0;display:none} .stage.space .shield,.stage.panning .shield{display:block}
+  /* inspector */
+  .panel{position:fixed;right:0;top:var(--bar);bottom:0;width:var(--panel);background:var(--ui-bg);border-left:1px solid var(--ui-line);overflow:auto;z-index:10}
+  .tabs{display:flex;border-bottom:1px solid var(--ui-line);position:sticky;top:0;background:var(--ui-bg);z-index:2}
+  .tabs button{flex:1;border:0;background:none;padding:10px;cursor:pointer;color:var(--ui-mute)} .tabs button[aria-pressed=true]{color:#fff;box-shadow:inset 0 -2px var(--ui-blue)}
+  .sec{padding:10px 12px;border-bottom:1px solid var(--ui-line)}
+  .sec h4{margin:0 0 8px;font-size:11px;font-weight:600;color:#fff}
+  .sec p{margin:0;color:var(--ui-mute)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px} .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+  .f{display:flex;align-items:center;background:var(--ui-bg2);border-radius:5px;border:1px solid transparent;padding:0 6px;height:28px}
+  .f:focus-within{border-color:var(--ui-blue)} .f.changed{box-shadow:inset 2px 0 var(--ui-blue)}
+  .f span{color:var(--ui-mute);font-size:10px;margin-right:6px;white-space:nowrap} .f input{width:100%;min-width:0;background:none;border:0;outline:0;padding:0}
+  .tok{display:grid;grid-template-columns:72px 1fr 54px;gap:6px;align-items:center;margin-bottom:6px}
+  .tok label{color:var(--ui-mute);font-family:ui-monospace,Menlo,monospace;font-size:10.5px} .tok input[type=range]{width:100%;accent-color:var(--ui-blue)}
+  .tok .f{height:24px}
+  .sel-name{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#fff;word-break:break-all}
+  .row{display:flex;gap:6px;align-items:center;margin-top:8px}
+  select.f{appearance:none;width:100%}
+  /* prototype */
+  .proto{position:fixed;inset:var(--bar) 0 0 0;background:#111;display:none;align-items:center;justify-content:center;z-index:15}
+  .proto.on{display:flex}
+  .proto .dev{transform-origin:center;border-radius:12px;overflow:hidden;box-shadow:0 20px 80px rgba(0,0,0,.6)}
+  .proto .dev.phone{border-radius:46px;border:12px solid #000}
+  .proto .dev.tablet{border-radius:28px;border:14px solid #000}
+  .proto iframe{display:block;border:0;background:#fff}
+  .proto .meta{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);color:var(--ui-mute)}
+  /* export */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:40}
+  .modal.on{display:flex} .modal .box{width:min(640px,92vw);background:var(--ui-bg);border-radius:10px;padding:14px;border:1px solid var(--ui-line)}
+  .modal textarea{width:100%;height:320px;background:#1b1b1b;color:#ddd;border:1px solid var(--ui-line);border-radius:6px;font:11px/1.5 ui-monospace,Menlo,monospace;padding:10px}
+  kbd{background:#444;border-radius:3px;padding:0 4px;font-size:10px}
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>Folio canvas</b>
+  <div class="seg" id="mode"><button data-m="design" aria-pressed="true">Design</button><button data-m="proto" aria-pressed="false">Prototype</button></div>
+  <div class="seg" id="pdev" hidden><button data-d="desktop" aria-pressed="true">Desktop</button><button data-d="tablet" aria-pressed="false">Tablet</button><button data-d="phone" aria-pressed="false">Mobile</button></div>
+  <div class="sp"></div>
+  <span id="hint" style="color:var(--ui-mute)">Click an element to edit it · drag the canvas or hold <kbd>Space</kbd> to pan · <kbd>⌘/Ctrl</kbd>+scroll to zoom</span>
+  <div class="sp"></div>
+  <button class="btn" id="zOut" title="Zoom out">−</button><span class="zoom" id="zVal">50%</span><button class="btn" id="zIn" title="Zoom in">+</button>
+  <button class="btn" id="zFit" title="Zoom to fit (Shift+1)">Fit</button>
+  <button class="btn" id="reset">Reset</button>
+  <button class="btn blue" id="export">Export CSS</button>
+</div>
+
+<div class="stage" id="stage"><div class="world" id="world"></div></div>
+
+<aside class="panel">
+  <div class="tabs" id="tabs"><button data-t="sel" aria-pressed="true">Selection</button><button data-t="tok" aria-pressed="false">Tokens</button></div>
+  <div id="tab-sel">
+    <div class="sec" id="selEmpty"><p>Click any element in a frame to inspect and edit its spacing and type. Edits apply to the same element in every frame (or one size only).</p></div>
+    <div id="selBody" hidden>
+      <div class="sec"><h4>Element</h4><div class="sel-name" id="selName"></div><p id="selSize" style="margin-top:4px"></p>
+        <div class="row"><select class="f" id="scope"><option value="all">Apply to all sizes</option><option value="desktop">Desktop only (≥ 1024)</option><option value="tablet">Tablet only (700–1023)</option><option value="phone">Phone only (&lt; 700)</option></select></div>
+        <div class="row"><button class="btn" id="selParent">Select parent</button><button class="btn" id="selClear">Clear edits</button></div></div>
+      <div class="sec"><h4>Layout</h4><div class="grid2">
+        <label class="f"><span>W</span><input data-p="width"></label><label class="f"><span>Max W</span><input data-p="max-width"></label>
+        <label class="f"><span>Gap</span><input data-p="row-gap"></label><label class="f"><span>Col gap</span><input data-p="column-gap"></label></div></div>
+      <div class="sec"><h4>Padding</h4><div class="grid4">
+        <label class="f"><span>T</span><input data-p="padding-top"></label><label class="f"><span>R</span><input data-p="padding-right"></label>
+        <label class="f"><span>B</span><input data-p="padding-bottom"></label><label class="f"><span>L</span><input data-p="padding-left"></label></div></div>
+      <div class="sec"><h4>Margin</h4><div class="grid4">
+        <label class="f"><span>T</span><input data-p="margin-top"></label><label class="f"><span>R</span><input data-p="margin-right"></label>
+        <label class="f"><span>B</span><input data-p="margin-bottom"></label><label class="f"><span>L</span><input data-p="margin-left"></label></div></div>
+      <div class="sec"><h4>Type</h4><div class="grid2">
+        <label class="f"><span>Size</span><input data-p="font-size"></label><label class="f"><span>Line</span><input data-p="line-height"></label>
+        <label class="f"><span>Track</span><input data-p="letter-spacing"></label><label class="f"><span>Weight</span><input data-p="font-weight"></label></div></div>
+      <div class="sec"><h4>Appearance</h4><div class="grid2">
+        <label class="f"><span>Radius</span><input data-p="border-radius"></label><label class="f"><span>Opacity</span><input data-p="opacity"></label></div></div>
+    </div>
+  </div>
+  <div id="tab-tok" hidden></div>
+</aside>
+
+<div class="proto" id="proto"><div class="dev" id="pDev"></div><div class="meta" id="pMeta"></div></div>
+<div class="modal" id="modal"><div class="box"><h4 style="margin:0 0 8px">Your edits as CSS</h4><textarea id="css" readonly></textarea>
+  <div class="row" style="justify-content:flex-end"><button class="btn" id="copy">Copy</button><button class="btn" id="close">Close</button></div></div></div>
+
+<script>
+(() => {
+  const SITE = 'site.html';
+  const DEVICES = { desktop: { w: 1440, h: 900, label: 'Desktop · 1440' }, tablet: { w: 820, h: 1180, label: 'Tablet · 820' }, phone: { w: 393, h: 852, label: 'Phone · 393' } };
+  const MEDIA = { all: '', desktop: '(min-width:1024px)', tablet: '(min-width:700px) and (max-width:1023px)', phone: '(max-width:699px)' };
+  // the token controls: [css variable, label, min, max, step, unit]
+  const TOKENS = [
+    ['Spacing', [['--s-1',4],['--s-2',8],['--s-3',12],['--s-4',16],['--s-5',24],['--s-6',32],['--s-7',48],['--s-8',64],['--s-9',96]].map(([k,v]) => [k, k.replace('--',''), 0, Math.max(24, v*2), 1, 'px', v])],
+    ['Type size', [['--text-xs',12],['--text-sm',14],['--text-md',16],['--text-lg',18],['--text-xl',20],['--text-2xl',24],['--text-3xl',34],['--text-4xl',40],['--text-display',45]].map(([k,v]) => [k, k.replace('--text-',''), 8, Math.max(24, Math.round(v*1.6)), 1, 'px', v])],
+    ['Radius', [['--radius-sm',4],['--radius-md',8],['--radius-lg',12]].map(([k,v]) => [k, k.replace('--radius-','radius '), 0, 32, 1, 'px', v])],
+    ['Grid', [['--grid-margin',16],['--grid-gutter',16]].map(([k,v]) => [k, k.replace('--grid-',''), 0, 64, 1, 'px', v])],
+  ];
+  const COLORS = [['--color-text','text'],['--color-bg','background'],['--color-border','border'],['--color-accent','accent'],['--color-action','button']];
+  const KEY = 'folioCanvas1';
+  let state = { tokens: {}, colors: {}, rules: {} };       // rules: { "scope|selector": { prop: value } }
+  try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e){}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} };
+
+  // ---------- CSS from the edits, injected into every frame
+  function cssText(){
+    let out = '';
+    const tk = Object.entries(state.tokens).concat(Object.entries(state.colors));
+    if (tk.length) out += ':root,html[data-theme]{' + tk.map(([k, v]) => `${k}:${v}`).join(';') + '}\n';
+    const byScope = {};
+    for (const [key, props] of Object.entries(state.rules)){ const [scope, sel] = key.split('|'); const body = Object.entries(props).filter(([,v]) => v !== '').map(([p, v]) => `${p}:${v} !important`).join(';');
+      if (body) (byScope[scope] = byScope[scope] || []).push(`${sel}{${body}}`); }
+    for (const [scope, rules] of Object.entries(byScope)) out += MEDIA[scope] ? `@media ${MEDIA[scope]}{\n  ${rules.join('\n  ')}\n}\n` : rules.join('\n') + '\n';
+    return out;
+  }
+  const frames = [];
+  function applyAll(){ const css = cssText(); for (const f of frames.concat(protoFrame ? [protoFrame] : [])) inject(f, css); save(); }
+  function inject(ifr, css){ try { const d = ifr.contentDocument; if (!d || !d.head) return;
+    let s = d.getElementById('cv-edits'); if (!s){ s = d.createElement('style'); s.id = 'cv-edits'; d.head.appendChild(s); }
+    s.textContent = css; } catch(e){} }
+
+  // ---------- canvas: frames side by side, pan and zoom
+  const stage = document.getElementById('stage'), world = document.getElementById('world');
+  let z = 0.5, tx = 60, ty = 60;
+  const place = () => { world.style.transform = `translate(${tx}px,${ty}px) scale(${z})`; world.style.setProperty('--z', z); /* labels stay 12px at any zoom */ document.getElementById('zVal').textContent = Math.round(z*100) + '%'; };
+  let x = 0;
+  for (const [id, d] of Object.entries(DEVICES)){
+    const fr = document.createElement('div'); fr.className = 'frame'; fr.style.left = x + 'px';
+    fr.innerHTML = `<div class="lbl">${d.label}</div><iframe title="${d.label}" width="${d.w}" height="${d.h}" src="${SITE}"></iframe><div class="shield"></div>`;
+    world.appendChild(fr); const ifr = fr.querySelector('iframe'); ifr.dataset.dev = id; frames.push(ifr);
+    ifr.addEventListener('load', () => hook(ifr));
+    fr.querySelector('.lbl').addEventListener('click', () => focusFrame(fr, d));
+    x += d.w + 120;
+  }
+  const WORLD_W = x - 120, WORLD_H = Math.max(...Object.values(DEVICES).map(d => d.h));
+  function fit(){ const r = stage.getBoundingClientRect(); z = Math.min((r.width - 120) / WORLD_W, (r.height - 120) / WORLD_H, 1); tx = (r.width - WORLD_W*z)/2; ty = Math.max(50, (r.height - WORLD_H*z)/2); place(); }
+  function focusFrame(fr, d){ const r = stage.getBoundingClientRect(); z = Math.min((r.width - 80)/d.w, (r.height - 90)/d.h, 1); tx = (r.width - d.w*z)/2 - parseFloat(fr.style.left)*z; ty = 50; place(); }
+  const zoomAt = (f, cx, cy) => { const nz = Math.min(4, Math.max(0.1, z*f)); tx = cx - (cx - tx)*nz/z; ty = cy - (cy - ty)*nz/z; z = nz; place(); };
+  stage.addEventListener('wheel', e => { e.preventDefault(); const r = stage.getBoundingClientRect();
+    if (e.ctrlKey || e.metaKey) zoomAt(Math.exp(-e.deltaY*0.01), e.clientX - r.left, e.clientY - r.top); else { tx -= e.deltaX; ty -= e.deltaY; place(); } }, { passive:false });
+  let drag = null;
+  stage.addEventListener('pointerdown', e => { if (e.target.closest('iframe') && !stage.classList.contains('space')) return;
+    drag = { x: e.clientX, y: e.clientY, tx, ty }; stage.classList.add('panning'); stage.setPointerCapture(e.pointerId); });
+  stage.addEventListener('pointermove', e => { if (!drag) return; tx = drag.tx + e.clientX - drag.x; ty = drag.ty + e.clientY - drag.y; place(); });
+  stage.addEventListener('pointerup', () => { drag = null; stage.classList.remove('panning'); });
+  addEventListener('keydown', e => { if (e.target.matches('input,textarea,select')) return;
+    if (e.code === 'Space'){ stage.classList.add('space'); e.preventDefault(); }
+    if ((e.metaKey || e.ctrlKey) && (e.key === '=' || e.key === '+')){ e.preventDefault(); zoomAt(1.25, stage.clientWidth/2, stage.clientHeight/2); }
+    if ((e.metaKey || e.ctrlKey) && e.key === '-'){ e.preventDefault(); zoomAt(0.8, stage.clientWidth/2, stage.clientHeight/2); }
+    if (e.shiftKey && e.key === '!'){ fit(); }
+    if (e.key === 'Escape') select(null); });
+  addEventListener('keyup', e => { if (e.code === 'Space') stage.classList.remove('space'); });
+  document.getElementById('zIn').onclick = () => zoomAt(1.25, stage.clientWidth/2, stage.clientHeight/2);
+  document.getElementById('zOut').onclick = () => zoomAt(0.8, stage.clientWidth/2, stage.clientHeight/2);
+  document.getElementById('zFit').onclick = fit;
+  addEventListener('resize', fit); fit();
+
+  // ---------- selection inside the frames (design mode): hover outline, click to select (links don't navigate)
+  const DYN = /^(in|show|ready|exiting|waving|scrubbing|nav-wave|menu-open|wg-pre|wg-go|wg-hold|wh-lines|wh-scrub|open|cv-.*|rise|dragging|on)$/;
+  function selectorFor(el){
+    if (!el || el.nodeType !== 1) return '';
+    if (el.id) return '#' + CSS.escape(el.id);
+    const cls = [...el.classList].filter(c => !DYN.test(c));
+    let s = el.tagName.toLowerCase() + cls.map(c => '.' + CSS.escape(c)).join('');
+    if (!cls.length && el.parentElement && el.parentElement !== el.ownerDocument.body) s = selectorFor(el.parentElement) + ' > ' + s;
+    return s;
+  }
+  let selSel = null, selEl = null, selFrame = null, mode = 'design';
+  function hook(ifr){
+    const d = ifr.contentDocument; if (!d) return;
+    const st = d.createElement('style'); st.textContent = `.cv-hover{outline:1px solid #0d99ff !important;outline-offset:-1px} .cv-sel{outline:2px solid #0d99ff !important;outline-offset:-2px}`; d.head.appendChild(st);
+    inject(ifr, cssText());
+    let hov = null;
+    d.addEventListener('mouseover', e => { if (mode !== 'design') return; if (hov) hov.classList.remove('cv-hover'); hov = e.target; hov.classList.add('cv-hover'); }, true);
+    d.addEventListener('mouseout', () => { if (hov) hov.classList.remove('cv-hover'); hov = null; }, true);
+    d.addEventListener('click', e => { if (mode !== 'design') return; e.preventDefault(); e.stopPropagation(); select(e.target, ifr); }, true);
+    if (selSel) markSel();
+  }
+  function markSel(){ for (const f of frames){ try { const d = f.contentDocument; d.querySelectorAll('.cv-sel').forEach(n => n.classList.remove('cv-sel'));
+    if (selSel) d.querySelectorAll(selSel).forEach(n => n.classList.add('cv-sel')); } catch(e){} } }
+  const ruleKey = () => document.getElementById('scope').value + '|' + selSel;
+  function select(el, ifr){
+    selEl = el; selFrame = ifr || selFrame; selSel = el ? selectorFor(el) : null; markSel();
+    document.getElementById('selEmpty').hidden = !!el; document.getElementById('selBody').hidden = !el;
+    if (!el) return;
+    showTab('sel'); fillSel();
+  }
+  function fillSel(){
+    const el = selEl, cs = el.ownerDocument.defaultView.getComputedStyle(el), r = el.getBoundingClientRect();
+    document.getElementById('selName').textContent = selSel;
+    document.getElementById('selSize').textContent = `${Math.round(r.width)} × ${Math.round(r.height)} · in ${DEVICES[selFrame.dataset.dev].label}`;
+    const edits = state.rules[ruleKey()] || {};
+    document.querySelectorAll('#selBody input[data-p]').forEach(inp => { const p = inp.dataset.p;
+      inp.value = edits[p] ?? (cs.getPropertyValue(p) || '').replace(/(\.\d)\d+px/, '$1px');
+      inp.parentElement.classList.toggle('changed', p in edits); });
+  }
+  document.querySelectorAll('#selBody input[data-p]').forEach(inp => {
+    const commit = () => { if (!selSel) return; let v = inp.value.trim(); if (/^-?\d+(\.\d+)?$/.test(v) && !/opacity|font-weight|line-height/.test(inp.dataset.p)) v += 'px';
+      const k = ruleKey(); state.rules[k] = state.rules[k] || {}; state.rules[k][inp.dataset.p] = v; applyAll(); setTimeout(fillSel, 30); };
+    inp.addEventListener('change', commit);
+    inp.addEventListener('keydown', e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown'){ const m = inp.value.match(/^(-?\d+(?:\.\d+)?)(.*)$/); if (!m) return;
+      e.preventDefault(); const step = (e.shiftKey ? 10 : 1) * (e.key === 'ArrowUp' ? 1 : -1) * (/line-height|opacity/.test(inp.dataset.p) && !m[2] ? 0.05 : 1);
+      inp.value = (+(+m[1] + step).toFixed(2)) + m[2]; commit(); } });
+  });
+  document.getElementById('scope').addEventListener('change', fillSel);
+  document.getElementById('selParent').onclick = () => { if (selEl && selEl.parentElement && selEl.parentElement !== selEl.ownerDocument.body) select(selEl.parentElement, selFrame); };
+  document.getElementById('selClear').onclick = () => { delete state.rules[ruleKey()]; applyAll(); fillSel(); };
+
+  // ---------- tokens
+  const tokBox = document.getElementById('tab-tok');
+  tokBox.innerHTML = TOKENS.map(([g, rows]) => `<div class="sec"><h4>${g}</h4>` + rows.map(([k, l, a, b, st, u, def]) =>
+    `<div class="tok"><label>${l}</label><input type="range" data-k="${k}" min="${a}" max="${b}" step="${st}" value="${parseFloat(state.tokens[k] ?? def)}"><label class="f"><input data-kt="${k}" value="${parseFloat(state.tokens[k] ?? def)}"></label></div>`).join('') + '</div>').join('')
+    + `<div class="sec"><h4>Colour (current theme)</h4>` + COLORS.map(([k, l]) => `<div class="tok"><label>${l}</label><input type="color" data-c="${k}" value="${state.colors[k] || '#000000'}"><button class="btn" data-cr="${k}">Reset</button></div>`).join('') + `<p style="margin-top:6px">Colours start from the site's values; pick one to override it.</p></div>`;
+  const setTok = (k, v) => { state.tokens[k] = v + 'px'; tokBox.querySelectorAll(`[data-k="${k}"],[data-kt="${k}"]`).forEach(i => i.value = v); applyAll(); };
+  tokBox.querySelectorAll('[data-k]').forEach(i => i.addEventListener('input', () => setTok(i.dataset.k, i.value)));
+  tokBox.querySelectorAll('[data-kt]').forEach(i => i.addEventListener('change', () => setTok(i.dataset.kt, parseFloat(i.value) || 0)));
+  tokBox.querySelectorAll('[data-c]').forEach(i => i.addEventListener('input', () => { state.colors[i.dataset.c] = i.value; applyAll(); }));
+  tokBox.querySelectorAll('[data-cr]').forEach(b => b.addEventListener('click', () => { delete state.colors[b.dataset.cr]; applyAll(); }));
+  // colour pickers show the site's real values once a frame has loaded
+  frames[0].addEventListener('load', () => { try { const cs = frames[0].contentWindow.getComputedStyle(frames[0].contentDocument.documentElement);
+    tokBox.querySelectorAll('[data-c]').forEach(i => { if (!state.colors[i.dataset.c]){ const v = cs.getPropertyValue(i.dataset.c).trim(); if (/^#[0-9a-f]{6}$/i.test(v)) i.value = v; } }); } catch(e){} });
+
+  // ---------- tabs
+  function showTab(t){ document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === t)));
+    document.getElementById('tab-sel').hidden = t !== 'sel'; document.getElementById('tab-tok').hidden = t !== 'tok'; }
+  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.t));
+
+  // ---------- prototype: one device, full size (scaled to fit), fully interactive, with the edits applied
+  const proto = document.getElementById('proto'), pDev = document.getElementById('pDev');
+  let protoFrame = null, protoDev = 'desktop';
+  function showProto(){ const d = DEVICES[protoDev]; pDev.className = 'dev ' + protoDev;
+    pDev.innerHTML = `<iframe title="Prototype" width="${d.w}" height="${d.h}" src="${SITE}"></iframe>`; protoFrame = pDev.querySelector('iframe');
+    protoFrame.addEventListener('load', () => inject(protoFrame, cssText())); fitProto(); document.getElementById('pMeta').textContent = d.label + ' · interactive'; }
+  function fitProto(){ if (!protoFrame) return; const d = DEVICES[protoDev], pad = protoDev === 'desktop' ? 0 : 28;
+    const s = Math.min(1, (innerWidth - 60) / (d.w + pad), (innerHeight - 44 - 70) / (d.h + pad)); pDev.style.transform = `scale(${s})`; }
+  addEventListener('resize', fitProto);
+  document.querySelectorAll('#mode button').forEach(b => b.onclick = () => { mode = b.dataset.m;
+    document.querySelectorAll('#mode button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    const on = mode === 'proto'; proto.classList.toggle('on', on); document.getElementById('pdev').hidden = !on;
+    document.getElementById('hint').textContent = on ? 'Use the page as a visitor would — scroll, hover, open a project' : 'Click an element to edit it · drag the canvas or hold Space to pan · ⌘/Ctrl+scroll to zoom';
+    if (on) showProto(); else { pDev.innerHTML = ''; protoFrame = null; } });
+  document.querySelectorAll('#pdev button').forEach(b => b.onclick = () => { protoDev = b.dataset.d;
+    document.querySelectorAll('#pdev button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); showProto(); });
+
+  // ---------- reset / export
+  document.getElementById('reset').onclick = () => { if (!confirm('Clear all your edits?')) return; state = { tokens: {}, colors: {}, rules: {} }; save(); location.reload(); };
+  const modal = document.getElementById('modal');
+  document.getElementById('export').onclick = () => { document.getElementById('css').value = cssText() || '/* no edits yet */'; modal.classList.add('on'); };
+  document.getElementById('close').onclick = () => modal.classList.remove('on');
+  document.getElementById('copy').onclick = () => { const t = document.getElementById('css'); t.select(); try { navigator.clipboard.writeText(t.value); } catch(e){ document.execCommand('copy'); } };
+})();
+</script>
+</body>
+</html>

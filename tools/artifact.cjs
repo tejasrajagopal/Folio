@@ -17,8 +17,11 @@ body = body.replace(/<script>\s*\/\/ DialKit[\s\S]*?<\/script>/, '');
 const jxlSource = `<source type="image/jxl" srcset="\${set('jxl')}" sizes="\${sizes}">`;
 if (!body.includes(jxlSource)) throw new Error('JPEG XL <source> not found in the built page');
 body = body.replace(jxlSource, '');          // the #tune panel isn't part of the preview
+// the same Google Fonts the site loads (Faculty Glyphic, Google Sans Flex/Code…), read from the built page so they never drift
+const fontsUrl = (html.match(/https:\/\/fonts\.googleapis\.com\/css2\?[^"']+/) || [])[0];
+if (!fontsUrl) throw new Error('Google Fonts link not found in index.html');
 const out = `<title>Folio Motion Preview</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400&family=Inter+Tight:wght@500;700&display=swap">
+<link rel="stylesheet" href="${fontsUrl.replace(/&amp;/g, '&')}">
 <style>${read('vendor/lenis.css')}</style>
 <style>${css}</style>
 ${HEAD}
