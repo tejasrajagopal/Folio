@@ -88,6 +88,13 @@ Rules:
    between letters: heading → its text ≈ 12–14; label → its content ≈ 10–14; between groups 48 (desktop) / 32–36 (phone).
    Paragraphs use line-height 1.3–1.4; single-line display type 1.08; the UI face (Google Sans Code) is always −0.03em.
 3. Phones step group gaps down one size (48 → 32, 24 → 16); never invent a value between steps.
+4. The primary action gets the most room: 64 above Get in touch on desktop, 48 on phones (one step more than the other groups),
+   so it isn't read as part of the logo row.
+5. Padding (inside a box) is set before margin (between boxes), and a label sits closer to its own picture than to the box's
+   edge: tile image → title 16 (desktop) / 12 (phone), inside 24-ish tile padding.
+6. A cue sits next to what it points to: on phones "Scroll down for works" sits at the foot of its screen, right above the work,
+   its line 16 above it, rather than floating halfway between the statement and the work.
+(After the Webflow guide to element spacing: proximity groups things, more space means more importance, padding before margin.)
 
 ## Design tokens
 

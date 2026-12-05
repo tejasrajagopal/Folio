@@ -99,7 +99,8 @@
   .centre{display:flex;flex-direction:column;align-items:center;gap:var(--s-7);width:min(92vw,469px)}
   .c-top{display:flex;flex-direction:column;align-items:center;gap:var(--s-5);align-self:stretch}
   .c-text{display:flex;flex-direction:column;align-items:center;gap:var(--s-7);width:362px;max-width:100%}
-  .c-name{display:flex;flex-direction:column;align-items:center;gap:var(--s-4);width:454px;max-width:92vw}
+  .centre > .cta{margin-top:var(--s-4)}   /* the action gets the most room: 48 + 16 = 64 above it (proximity: the CTA stands alone) */
+  .c-name{display:flex;flex-direction:column;align-items:center;gap:var(--s-3);width:454px;max-width:92vw}
   /* a soft pool of page colour under the text, so contrast never depends on which picture passes behind */
   .centre::before,.statement-text::before{content:"";position:absolute;inset:-56px -88px;z-index:-1;pointer-events:none;
     background:radial-gradient(closest-side,var(--bg) 72%,color-mix(in srgb,var(--bg) 0%,transparent))}
@@ -111,7 +112,7 @@
   h1{font-family:var(--font-display);font-weight:400;font-size:min(calc(var(--name) * 1px),11vw);line-height:108%;letter-spacing:-.03em;text-transform:capitalize;color:var(--ink);white-space:nowrap}
   .sub{font-family:var(--font-body);font-weight:300;font-size:var(--text-md);line-height:130%;text-align:center;text-transform:capitalize;
        color:color-mix(in srgb,var(--ink) 70%,transparent);align-self:stretch}
-  .years{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:var(--s-2);align-self:stretch}
+  .years{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:var(--s-3);align-self:stretch}
   .years small{font-family:var(--font-label);font-size:var(--text-sm);line-height:118%;letter-spacing:.02em;text-transform:uppercase;
        color:color-mix(in srgb,var(--ink) 70%,transparent)}
   /* the companies worked at: inline SVG logos in the text colour, each sized on its own so they look even */
