@@ -111,7 +111,7 @@
   h1{font-family:var(--font-display);font-weight:400;font-size:min(calc(var(--name) * 1px),11vw);line-height:108%;letter-spacing:-.03em;text-transform:capitalize;color:var(--ink);white-space:nowrap}
   .sub{font-family:var(--font-body);font-weight:300;font-size:var(--text-md);line-height:130%;text-align:center;text-transform:capitalize;
        color:color-mix(in srgb,var(--ink) 70%,transparent);align-self:stretch}
-  .years{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:var(--s-3);align-self:stretch}
+  .years{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:var(--s-2);align-self:stretch}
   .years small{font-family:var(--font-label);font-size:var(--text-sm);line-height:118%;letter-spacing:.02em;text-transform:uppercase;
        color:color-mix(in srgb,var(--ink) 70%,transparent)}
   /* the companies worked at: inline SVG logos in the text colour, each sized on its own so they look even */
@@ -124,7 +124,7 @@
   @keyframes logoLoop{to{transform:translateX(-50%)}}
   @media (prefers-reduced-motion: reduce){ .logos-win{-webkit-mask-image:none;mask-image:none} .logos{animation:none;flex-wrap:wrap;justify-content:center;width:auto;gap:12px 0} .logos li[aria-hidden]{display:none} }
   .logos svg{height:var(--h);width:auto;display:block}
-  .cta{font-family:var(--font-ui);font-weight:500;font-size:var(--text-md);line-height:130%;text-align:center;text-decoration:underline;
+  .cta{font-family:var(--font-ui);font-weight:500;font-size:var(--text-md);line-height:130%;letter-spacing:-.03em;text-align:center;text-decoration:underline;
        text-underline-offset:3px;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 70%,transparent);pointer-events:auto;align-self:stretch}
   .cta{display:inline-block;transition:color .15s ease,transform .15s var(--ease-out-quad);position:relative}
   .cta::before{content:"";position:absolute;inset:-14px -12px}   /* ≥44px tap area */

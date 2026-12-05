@@ -4,7 +4,7 @@
     h1{font-size:var(--text-4xl)}
     .mark{width:75.38px}
     .centre{gap:var(--s-6);width:min(362px,92vw)} .c-top{gap:var(--s-4)} .c-text{gap:var(--s-6);width:281px} .c-name{gap:var(--s-3);width:281px}
-    .sub{font-size:var(--text-md)} .years{gap:var(--s-2)} .years small{font-size:var(--text-xs)} .logos-win{width:min(320px,88vw)} .logos li{padding-right:var(--s-6)} .logos svg{height:calc(var(--h)*.92)} .cta{font-size:var(--text-sm)}
+    .sub{font-size:var(--text-md)} .years{gap:var(--s-1)} .years small{font-size:var(--text-xs)} .logos-win{width:min(320px,88vw)} .logos li{padding-right:var(--s-6)} .logos svg{height:calc(var(--h)*.92)} .cta{font-size:var(--text-sm)}
     .statement-text{font-size:var(--text-xl);line-height:138%;text-align:justify;width:225px}
     .wcell{--gx:6vw;padding:var(--s-7) 6vw var(--s-6);gap:var(--s-5)} .wtitle{font-size:var(--text-xl)}
     .dock{bottom:var(--s-4);height:52px;max-width:94vw} .dock-logo{padding:0 var(--s-3)} .dock-logo svg{width:44px} .dock-cta{font-size:var(--text-md);padding:0 var(--s-4);white-space:nowrap}

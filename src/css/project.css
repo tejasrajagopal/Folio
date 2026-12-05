@@ -19,9 +19,9 @@
   .pv-back:active{transform:scale(.97)} .pv-back:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
   @media (hover:hover) and (pointer:fine){ .pv-back:hover{border-color:var(--ink)} }
   .pv-title{font-family:var(--font-display);font-weight:400;font-size:var(--text-4xl);line-height:108%;letter-spacing:-.03em;text-transform:capitalize;outline:0}
-  .pv-desc{margin-top:var(--s-3);max-width:300px;font-family:var(--font-body);font-size:var(--text-md);line-height:1.1;letter-spacing:-.01em;text-wrap:pretty}
+  .pv-desc{margin-top:var(--s-1);max-width:300px;font-family:var(--font-body);font-size:var(--text-md);line-height:1.35;letter-spacing:0;text-wrap:pretty}
   .pv-tag{display:inline-block;border:.5px solid var(--ink);padding:var(--s-2) var(--s-2);font-family:var(--font-ui);font-size:var(--text-sm);line-height:1.1;letter-spacing:-.02em;text-transform:uppercase}
-  .pv-disc{margin-top:var(--s-4);font-family:var(--font-body);font-size:var(--text-xl);line-height:1.1;letter-spacing:-.01em}
+  .pv-disc{margin-top:var(--s-2);font-family:var(--font-body);font-size:var(--text-xl);line-height:1.1;letter-spacing:-.01em}
   .pv-g{display:flex;flex-direction:column;gap:16px;min-width:0}
   .pv-row{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-4)}
   .pv-col{display:flex;flex-direction:column;gap:var(--s-4);min-width:0}

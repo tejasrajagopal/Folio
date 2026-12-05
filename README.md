@@ -84,7 +84,9 @@ token; raw pixels only for hairline nudges, hit areas and decorative offsets.
 
 Rules:
 1. The gap between groups is at least 2× the gaps inside them — proximity is what shows hierarchy.
-2. Measure to what you see: trim text line-height where it makes a gap look bigger than it is.
+2. Measure to what you see: trim text line-height where it makes a gap look bigger than it is. Targets for the visible gap
+   between letters: heading → its text ≈ 12–14; label → its content ≈ 10–14; between groups 48 (desktop) / 32–36 (phone).
+   Paragraphs use line-height 1.3–1.4; single-line display type 1.08; the UI face (Google Sans Code) is always −0.03em.
 3. Phones step group gaps down one size (48 → 32, 24 → 16); never invent a value between steps.
 
 ## Design tokens
