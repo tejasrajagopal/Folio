@@ -11,7 +11,7 @@
     html:not(.m-list) .dock-works{padding-left:var(--s-5);margin-right:var(--s-5);text-decoration:underline;text-underline-offset:3px}
     html:not(.m-list) .dock-about,html:not(.m-list) .dock-more{margin-right:var(--s-5)}
     html:not(.m-list) .dock-more[aria-disabled="true"]{cursor:default}
-    @media (hover:hover) and (pointer:fine){ html:not(.m-list) .dock-works:hover,html:not(.m-list) .dock-about:hover{color:var(--ink)} }
+    @media (hover:hover) and (pointer:fine){ html:not(.m-list) .dock-works:hover,html:not(.m-list) .dock-about:hover,html:not(.m-list) .dock-more:not([aria-disabled]):hover{color:var(--ink)} }
     html:not(.m-list) .dock-cta{width:160px;height:46px;margin:0;padding:0;justify-content:center;border:.5px solid var(--color-accent);border-radius:var(--radius-md);background:var(--color-action);color:var(--color-on-action);
       font-family:var(--font-ui);font-size:var(--text-md);letter-spacing:-.03em;text-transform:uppercase}
     html:not(.m-list) .dock-cta:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
