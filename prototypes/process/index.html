@@ -22,9 +22,20 @@
     --radius-lg:12px;
     --color-bg:var(--neutral-0); --color-text:var(--neutral-900); --color-text-muted:color-mix(in srgb,var(--color-text) 70%,transparent);
     --color-text-subtle:var(--neutral-500); --color-border:var(--neutral-200); --color-accent:var(--orange-500);
+    /* glass: clear (cool) and accent (orange); each face a two-stop tint, plus highlight and the light it throws on the floor */
+    --g-hi:#ffffff;
+    --gc-t1:rgba(206,224,246,.62); --gc-t2:rgba(242,247,253,.32); --gc-l1:rgba(186,208,238,.6); --gc-l2:rgba(228,238,250,.28);
+    --gc-r1:rgba(140,170,214,.6);  --gc-r2:rgba(194,212,238,.34); --gc-sh:rgba(120,152,204,.2);
+    --ga-t1:rgba(252,204,164,.66); --ga-t2:rgba(255,236,218,.34); --ga-l1:rgba(249,182,132,.6);  --ga-l2:rgba(255,224,198,.3);
+    --ga-r1:rgba(240,138,74,.62);  --ga-r2:rgba(248,192,152,.36); --ga-sh:rgba(245,142,63,.26);
   }
   html[data-theme="dark"]{
     --color-bg:var(--neutral-950); --color-text:var(--paper); --color-text-subtle:var(--paper-500); --color-border:var(--neutral-800);
+    --g-hi:rgba(255,255,255,.8);
+    --gc-t1:rgba(196,218,255,.24); --gc-t2:rgba(196,218,255,.06); --gc-l1:rgba(170,198,245,.18); --gc-l2:rgba(170,198,245,.04);
+    --gc-r1:rgba(120,152,216,.28); --gc-r2:rgba(120,152,216,.08); --gc-sh:rgba(140,172,230,.14);
+    --ga-t1:rgba(255,190,140,.36); --ga-t2:rgba(255,190,140,.08); --ga-l1:rgba(250,165,105,.28); --ga-l2:rgba(250,165,105,.06);
+    --ga-r1:rgba(240,130,60,.4);   --ga-r2:rgba(240,130,60,.1);   --ga-sh:rgba(245,142,63,.2);
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{background:var(--color-bg);color:var(--color-text);-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
@@ -51,6 +62,13 @@
   .art .fo{fill:var(--color-bg);stroke:var(--color-bg);stroke-width:.6;vector-effect:non-scaling-stroke}
   .art .l{fill:none;stroke:var(--color-text);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
   .art .a{stroke:var(--color-accent)}
+  .art .gb{fill:none;stroke:var(--color-text);stroke-opacity:.2;stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+  .art .gb.a{stroke:var(--color-accent);stroke-opacity:.45}
+  .art .ge{fill:none;stroke:var(--color-text);stroke-width:1.1;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+  .art .ge.a{stroke:var(--color-accent)}
+  .art .gh{fill:none;stroke:var(--g-hi);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+  .art .gs{fill:var(--gc-sh);stroke:none} .art .gs.a{fill:var(--ga-sh)}
+  .art .mf{fill:var(--color-accent);stroke:none}
   .art .grid{fill:none;stroke:var(--color-border);stroke-width:1;vector-effect:non-scaling-stroke}
   .art .sh{fill:none;stroke:var(--color-text-subtle);stroke-width:1;stroke-dasharray:2 3;vector-effect:non-scaling-stroke;opacity:.7}
 
@@ -125,6 +143,15 @@
   <button id="theme" type="button">Dark</button>
 </div>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <linearGradient id="g-ct" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--gc-t2)"/><stop offset="1" style="stop-color:var(--gc-t1)"/></linearGradient>
+  <linearGradient id="g-cl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--gc-l1)"/><stop offset="1" style="stop-color:var(--gc-l2)"/></linearGradient>
+  <linearGradient id="g-cr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--gc-r2)"/><stop offset="1" style="stop-color:var(--gc-r1)"/></linearGradient>
+  <linearGradient id="g-at" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--ga-t2)"/><stop offset="1" style="stop-color:var(--ga-t1)"/></linearGradient>
+  <linearGradient id="g-al" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--ga-l1)"/><stop offset="1" style="stop-color:var(--ga-l2)"/></linearGradient>
+  <linearGradient id="g-ar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--ga-r2)"/><stop offset="1" style="stop-color:var(--ga-r1)"/></linearGradient>
+</defs></svg>
+
 <script>
 /* ============================================================================================================================
    PROCESS — six isometric line drawings, each a seamless loop.
@@ -167,7 +194,7 @@
       sides.push([[ax,ay,z0],[bx,by,z0],[bx,by,z1],[ax,ay,z1]]); }
     let cx = 0, cy = 0; base.forEach(([x,y]) => { cx += x; cy += y; });
     return { top, bot, sides, hard: base.map(v => v[2] !== false), depth: o.depth ?? (cx + cy)/base.length + (z0 + z1)/2*.5,
-      accent: o.accent, marks: o.marks || [] };
+      accent: o.accent, marks: o.marks || [], glass: o.glass, inner: o.inner || [] };
   };
   const box = (cx,cy,z0,w,d,h,o={}) => prism(rect(cx,cy,w,d,o.rot||0), z0, z0 + h, o);
   const circle3 = (cx,cy,cz,r,plane='xy',n=32) => Array.from({length:n+1}, (_,i) => { const a = i/n*TAU, c = r*Math.cos(a), s = r*Math.sin(a);
@@ -183,9 +210,12 @@
     }
     for (const s of scene.floor || []) out += `<path class="${s.cls || 'sh'}" d="${pathOf(s.pts.map(v => P(...v)), s.close !== false)}"/>`;
     const solids = scene.solids.slice().sort((a,b) => a.depth - b.depth);
+    const markPath = (m, acc) => m.fill ? `<path class="mf" d="${pathOf(m.pts.map(v => P(...v)))}"/>`
+      : `<path class="l${(m.accent ?? acc) ? ' a' : ''}" d="${pathOf(m.pts.map(v => P(...v)), !!m.close)}"/>`;
     for (const o of solids){
       const acc = o.accent ? ' a' : '';
       const faces = (q => Math.sign(area(q)) === FRONT);
+      if (o.glass){ out += glass(o, acc, faces, markPath); continue; }
       const sides = o.sides.map(f => f.map(v => P(...v))), n = sides.length;
       const on = sides.map(q => faces(q) && Math.abs(area(q)) > .001);
       // sides: fill each visible one (no outline), then draw their top and bottom edges, and a vertical edge only where the
@@ -200,11 +230,48 @@
       }
       if (fill) out += `<path class="fo" d="${fill}"/><path class="l${acc}" d="${lines}"/>`;
       for (const f of [o.bot, o.top]){ const q = f.map(v => P(...v)); if (faces(q)) out += `<path class="f${acc}" d="${pathOf(q)}"/>`; }
-      for (const m of o.marks) out += `<path class="l${(m.accent ?? o.accent) ? ' a' : ''}" d="${pathOf(m.pts.map(v => P(...v)), !!m.close)}"/>`;
+      for (const m of o.marks) out += markPath(m, o.accent);
     }
     svg.innerHTML = out;
   };
-  const shadow = (base) => ({ pts: base.map(([x,y]) => [x,y,0]) });
+
+  /* GLASS — a see-through box: its far edges show faintly through it, anything inside it next, then the near faces in a
+     tinted gradient (top lightest, the side away from the light darkest), crisp near edges, and white highlights: a bevel
+     inset on the top and two streaks across the lit side.                                                                */
+  const lerp3 = (a,b,v) => [lerp(a[0],b[0],v), lerp(a[1],b[1],v), lerp(a[2],b[2],v)];
+  const onFace = (f, u, v) => lerp3(lerp3(f[0], f[1], u), lerp3(f[3], f[2], u), v);   // a point on a side face
+  const glass = (o, acc, faces, markPath) => {
+    const t = o.accent ? 'a' : 'c';
+    const sideQ = o.sides.map(f => f.map(v => P(...v))), topQ = o.top.map(v => P(...v)), botQ = o.bot.map(v => P(...v));
+    const vis = sideQ.map(q => faces(q) && Math.abs(area(q)) > .001);
+    let back = '', front = '', edges = '', hi = '';
+    sideQ.forEach((q, i) => { if (!vis[i]) back += pathOf(q); });
+    if (!faces(botQ)) back += pathOf(botQ); if (!faces(topQ)) back += pathOf(topQ);
+    sideQ.forEach((q, i) => {
+      if (!vis[i]) return;
+      const f = o.sides[i], nx = f[1][1] - f[0][1], ny = -(f[1][0] - f[0][0]);        // outward normal of this side
+      const lit = nx - ny <= 0;                                                       // facing down-left, toward the light
+      front += `<path fill="url(#g-${t}${lit ? 'l' : 'r'})" stroke="none" d="${pathOf(q)}"/>`;
+      edges += pathOf(q);
+      if (lit){
+        hi += pathOf([onFace(f,.16,.22), onFace(f,.42,.84)].map(v => P(...v)), false);
+        hi += pathOf([onFace(f,.34,.22), onFace(f,.46,.5)].map(v => P(...v)), false);
+      }
+    });
+    if (faces(topQ)){
+      front += `<path fill="url(#g-${t}t)" stroke="none" d="${pathOf(topQ)}"/>`;
+      edges += pathOf(topQ);
+      const c = topQ.reduce((s,v) => [s[0] + v[0]/topQ.length, s[1] + v[1]/topQ.length], [0,0]);
+      const inset = topQ.map(v => [lerp(c[0], v[0], .74), lerp(c[1], v[1], .74)]);
+      hi += pathOf(inset.slice(0, 3), false);                                         // a bevel catching the light on two sides
+    }
+    let out = `<path class="gb${acc}" d="${back}"/>`;
+    for (const m of o.inner) out += markPath(m, o.accent);
+    out += front + `<path class="ge${acc}" d="${edges}"/><path class="gh" d="${hi}"/>`;
+    for (const m of o.marks) out += markPath(m, o.accent);
+    return out;
+  };
+  const shadow = (base, cls) => ({ pts: base.map(([x,y]) => [x,y,0]), cls });
 
   /* ---- the six scenes ------------------------------------------------------------------------------------------------- */
   const SCENES = {
@@ -218,8 +285,8 @@
         const z = .35 + .25*Math.sin(p*TAU*k + ph) + .9*ease(found);
         const rot = ph + p*TAU*(i % 2 ? 1 : -1)*.25;
         const s = .6;
-        floor.push(shadow(rect(x, y, s*.9, s*.9, rot)));
-        solids.push(box(x, y, z, s, s, s, { rot, accent: found > .45 }));
+        floor.push(shadow(rect(x + .08, y + .08, s*1.05, s*1.05, rot), 'gs' + (found > .45 ? ' a' : '')));
+        solids.push(box(x, y, z, s, s, s, { rot, accent: found > .45, glass: true }));
       });
       return { solids, floor };
     }},
@@ -236,8 +303,9 @@
       const [fx, fy] = half ? A : B, [tx, ty] = half ? B : A;
       const x = lerp(fx*.55, tx*.55, v), y = lerp(fy*.55, ty*.55, v), z = .75 + 1.5*4*v*(1 - v);
       const s = .38;
-      solids.push(box(x, y, z, s, s, s, { rot: v*Math.PI/2, accent: true, depth: 9 }));
-      return { solids, floor: [shadow(rect(x, y, s, s, v*Math.PI/2))].map(f => (f.pts = f.pts.map(([a,b]) => [a,b,.56]), f)) };
+      solids.push(box(x, y, z, s, s, s, { rot: v*Math.PI/2, accent: true, glass: true, depth: 9 }));
+      const onTable = Math.abs(x) < .65 && Math.abs(y) < .65;
+      return { solids, floor: [shadow(rect(x + .05, y + .05, s*1.1, s*1.1, v*Math.PI/2), 'gs a')].map(f => (f.pts = f.pts.map(([a,b]) => [a,b,onTable ? .56 : 0]), f)) };
     }},
 
     // 03 Strategy — the archetype wheel: twelve wedges, each rising in turn until one is chosen.
@@ -298,16 +366,17 @@
       const assemble = ease((p - .12)/.33), apart = ease((p - .82)/.18), e = 1 - assemble + apart;  // 1 = apart, 0 = together
       const solids = [], s = .8, cz = 1.05;
       if (e < .002){
-        const mark = [{ pts: circle3(0, 0, cz + s, .42), accent: true }, { pts: circle3(0, 0, cz + s, .14), accent: true }];
-        solids.push(box(0, 0, cz - s, s*2, s*2, s*2, { marks: mark }));
+        // the mark, set into the glass on the side away from the light
+        const marks = [{ pts: circle3(s + .002, 0, cz, .46, 'yz'), accent: true }, { pts: circle3(s + .002, 0, cz, .17, 'yz'), fill: true }];
+        solids.push(box(0, 0, cz - s, s*2, s*2, s*2, { glass: true, marks }));
       } else {
         for (const sx of [-1,1]) for (const sy of [-1,1]) for (const sz of [-1,1]){
           const o = s/2 + e*.45;
           const x = sx*o, y = sy*o, z = cz + sz*o - s/2 + Math.sin((p + (sx+sy+sz)*.05)*TAU)*.05*e;
-          solids.push(box(x, y, z, s, s, s, { depth: x + y + z }));
+          solids.push(box(x, y, z, s, s, s, { depth: x + y + z, glass: true }));
         }
       }
-      const ringT = (p - .45)/.2, floor = [{ pts: rect(0, 0, 1.6, 1.6).map(([a,b]) => [a,b,0]) }];
+      const ringT = (p - .45)/.2, floor = [shadow(rect(.15, .15, 1.6 + e*.9, 1.6 + e*.9), 'gs')];
       if (ringT > 0 && ringT < 1) floor.push({ pts: circle3(0, 0, 0, 1.1 + ringT*1.2), cls: 'l a' });
       return { solids, floor };
     }},
