@@ -61,10 +61,6 @@
     .step{min-height:340px}
   }
 
-  /* prototype controls */
-  .ctl{position:fixed;right:12px;bottom:12px;display:flex;gap:6px;z-index:5}
-  .ctl button{font-family:var(--font-ui);font-size:12px;letter-spacing:-.03em;padding:8px 12px;border-radius:999px;border:1px solid var(--color-border);
-    background:var(--color-bg);color:var(--color-text);cursor:pointer}
 </style>
 </head>
 <body>
@@ -115,9 +111,6 @@
   </ol>
 </section>
 
-<div class="ctl">
-  <button id="theme" type="button">Dark</button>
-</div>
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/dialkit@2.3.0/dist/vanilla/styles.css">
 <script type="importmap">
@@ -584,9 +577,10 @@ REDUCED ? tick(0) : requestAnimationFrame(tick);
 
 /* ---- controls (DialKit) ------------------------------------------------------------------------------------------------
    One panel, one folder per part of the look. Every change lands in P and is pushed to the materials, lights and camera.
-   Values persist in this browser; "Copy prompt" in the panel copies the tuned values, to bake them in as the new defaults. */
-createDialRoot({ position: 'top-right', theme: 'light' });
+   Theme switches the page between light and dark (it opens light every time). Values persist in this browser; "Copy prompt" in the panel copies the tuned values, to bake them in as the new defaults. */
+let root = createDialRoot({ position: 'top-right', theme: 'light' }), rootTheme = 'light';
 const kit = createDialKit('Process glass', {
+  theme: { type: 'select', options: ['light', 'dark'], default: 'light' },
   glass: { frost: [P.glass.frost, 0, 1, .01], glowingFrost: [P.glass.frostLit, 0, 1, .01], refraction: [P.glass.ior, 1, 2.4, .01],
     thickness: [P.glass.thickness, 0, 3, .05], clearCoat: [P.glass.clearcoat, 0, 1, .01], reflections: [P.glass.reflections, 0, 3, .05],
     grain: [P.glass.grain, 0, .15, .005] },
@@ -602,7 +596,11 @@ const kit = createDialKit('Process glass', {
   motion: { speed: [P.motion.speed, 0, 3, .05], paused: P.motion.paused, restart: { type: 'action', label: 'Restart loops' } },
 }, { id: 'process-glass', persist: true, onAction: path => { if (path === 'motion.restart') clock = 0; } });
 
+kit.setValue('theme', 'light');                             // the page always opens light, whatever was last picked
 kit.subscribe(v => {
+  if (v.theme !== (document.documentElement.dataset.theme || 'light')) document.documentElement.dataset.theme = v.theme;
+  if (v.theme !== rootTheme){                                  // the panel follows the page (a root can't be re-themed in place)
+    rootTheme = v.theme; root.destroy(); root = createDialRoot({ position: 'top-right', theme: v.theme }); }
   const { gradient, ...glow } = v.glow, g = v.glass;
   Object.assign(P.glass, { frost: g.frost, frostLit: g.glowingFrost, ior: g.refraction, thickness: g.thickness, clearcoat: g.clearCoat,
     reflections: g.reflections, grain: g.grain }); Object.assign(P.glow, glow, gradient); Object.assign(P.halo, v.halo);
@@ -616,13 +614,6 @@ kit.subscribe(v => {
   if (REDUCED || P.motion.paused) cards.forEach(c => draw(c, REDUCED ? .55 : frac(clock/c.def.T)));   // no loop running: redraw now
 });
 window.__process = { cards, draw };
-</script>
-<script>
-  // prototype only: theme switch
-  document.getElementById('theme').onclick = e => {
-    const dark = document.documentElement.dataset.theme !== 'dark';
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light'; e.target.textContent = dark ? 'Light' : 'Dark';
-  };
 </script>
 </body>
 </html>
