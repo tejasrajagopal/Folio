@@ -119,10 +119,12 @@
   <button id="theme" type="button">Dark</button>
 </div>
 
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/dialkit@2.3.0/dist/vanilla/styles.css">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+  "dialkit/vanilla": "https://cdn.jsdelivr.net/npm/dialkit@2.3.0/dist/vanilla/index.js"
 } }
 </script>
 <script type="module">
@@ -141,6 +143,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import { createDialKit, createDialRoot } from 'dialkit/vanilla';
 
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TAU = Math.PI*2, DPR = Math.min(2, devicePixelRatio || 1);
@@ -150,6 +153,19 @@ const bump = (v, i = .25, o = .25) => v < 0 || v > 1 ? 0 : v < i ? ease(v/i) : v
 const frac = v => v - Math.floor(v);
 const lerp = (a,b,v) => a + (b - a)*v;
 const at = (obj, x, y, z) => obj.position.set(x, z, y);        // scene axes → three's (y up)
+
+// ---- every tunable number in one place; the DialKit panel at the bottom writes here
+const P = {
+  glass: { frost: .36, frostLit: .3, ior: 1.5, thickness: .9, clearcoat: 1, reflections: 1, grain: .035 },
+  glow: { power: 1.25, coreSize: .45, rise: .6, drift: .14, pale: .62,
+    c0: '#F58E3F', c1: '#ED583E', c2: '#F06F8A', c3: '#8D5FB7', c4: '#3F55E6' },
+  halo: { strength: 1, size: 2.1 },
+  light: { key: 2, ambient: 1.2, azimuth: 210, elevation: 72, shadow: .1, softness: 6, contact: 1 },
+  camera: { fov: 24, height: .95, zoom: 1, lift: .5 },
+  motion: { speed: 1, paused: false },
+};
+const U = { grain: { value: P.glass.grain }, power: { value: P.glow.power }, rise: { value: P.glow.rise }, drift: { value: P.glow.drift },
+  pale: { value: P.glow.pale } };                                 // shader uniforms shared by every material
 
 // ---- renderer, shared by all cards
 let renderer;
@@ -176,7 +192,7 @@ const readTheme = () => {
   SHADOWS.forEach(m => m.uniforms.dark.value = C.dark ? 1 : 0);
   CORES.forEach(m => m.uniforms.dark.value = C.dark ? 1 : 0);
   GLASS.forEach(m => setGlass(m, m.userData.b ?? 0));
-  CATCHERS.forEach(m => m.opacity = C.dark ? .5 : .1);
+  CATCHERS.forEach(m => m.opacity = P.light.shadow*(C.dark ? 5 : 1));
   HALOS.forEach(m => m.uniforms.dark.value = C.dark ? 1 : 0);
 };
 
@@ -210,14 +226,14 @@ const RAMP = ['#F58E3F', '#ED583E', '#F06F8A', '#8D5FB7', '#3F55E6'].map(h => ne
 // reads as light held inside the volume. Its colour is laid out on screen: orange up top, red, then violet and blue
 // towards the lower right. Clear glass gets a pale core, which frosts to the soft grey of the white cube.
 const CORE_FS = `
-  uniform vec3 r0, r1, r2, r3, r4; uniform float brand, dark, power; varying vec2 vS;
+  uniform vec3 r0, r1, r2, r3, r4; uniform float brand, dark, power, rise, drift, pale; varying vec2 vS;
   vec3 ramp(float t){ t = clamp(t, 0., 1.);
     return t < .25 ? mix(r0, r1, t/.25) : t < .5 ? mix(r1, r2, (t - .25)/.25) : t < .72 ? mix(r2, r3, (t - .5)/.22) : mix(r3, r4, (t - .72)/.28); }
   void main(){
-    float t = .44 - .6*vS.y + .14*vS.x;                       // laid out on screen: orange up top, blue at the lower right
+    float t = .44 - rise*vS.y + drift*vS.x;                       // laid out on screen: orange up top, blue at the lower right
     vec3 glow = ramp(t)*power;
-    vec3 pale = dark > .5 ? vec3(.05) : vec3(.62);
-    gl_FragColor = vec4(mix(pale, glow, brand), 1.);
+    vec3 paleC = dark > .5 ? vec3(.05) : vec3(pale);
+    gl_FragColor = vec4(mix(paleC, glow, brand), 1.);
   }`;
 const CORE_VS = `uniform vec3 mid; uniform float rad; varying vec2 vS; void main(){
   vec4 v = modelViewMatrix*vec4(position, 1.), o = modelViewMatrix*vec4(mid, 1.);
@@ -226,7 +242,7 @@ const CORE_VS = `uniform vec3 mid; uniform float rad; varying vec2 vS; void main
 const CORES = [];
 const coreMat = () => { const m = new THREE.ShaderMaterial({ vertexShader: CORE_VS, fragmentShader: CORE_FS, toneMapped: false,
   uniforms: { r0: { value: RAMP[0] }, r1: { value: RAMP[1] }, r2: { value: RAMP[2] }, r3: { value: RAMP[3] }, r4: { value: RAMP[4] },
-    brand: { value: 0 }, dark: { value: C.dark ? 1 : 0 }, power: { value: 1.25 }, mid: { value: new THREE.Vector3() }, rad: { value: 1 } } });
+    brand: { value: 0 }, dark: { value: C.dark ? 1 : 0 }, power: U.power, rise: U.rise, drift: U.drift, pale: U.pale, mid: { value: new THREE.Vector3() }, rad: { value: 1 } } });
   CORES.push(m); return m; };
 
 // frosted glass: real transmission (it refracts and blurs the floor, the grid and the core behind it), a clear coat that
@@ -236,18 +252,22 @@ const glassMat = thick => {
   const m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: .36, transmission: 1, thickness: thick, ior: 1.5,
     clearcoat: 1, clearcoatRoughness: .06, specularIntensity: 1, envMap: ENV_L, envMapIntensity: 1,
     attenuationColor: new THREE.Color(1, 1, 1), attenuationDistance: 6 });
-  m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>',
+  m.userData.thick = thick;
+  m.onBeforeCompile = sh => { sh.uniforms.grain = U.grain;
+    sh.fragmentShader = 'uniform float grain;\n' + sh.fragmentShader.replace('#include <dithering_fragment>',
     `#include <dithering_fragment>
      { vec2 g = fract(gl_FragCoord.xy*vec2(.1031, .1030)); g += dot(g, g.yx + 33.33);
-       gl_FragColor.rgb += (fract((g.x + g.y)*g.x) - .5)*.035; }`); };
+       gl_FragColor.rgb += (fract((g.x + g.y)*g.x) - .5)*grain; }`); };
   GLASS.push(m); setGlass(m, 0); return m;
 };
 const setGlass = (m, b) => {
   m.userData.b = b;
-  m.envMap = C.dark ? ENV_D : ENV_L; m.envMapIntensity = C.dark ? 1.5 : 1;
+  const G = P.glass;
+  m.envMap = C.dark ? ENV_D : ENV_L; m.envMapIntensity = (C.dark ? 1.5 : 1)*G.reflections;
   m.attenuationColor.setRGB(1, 1, 1).lerp(new THREE.Color(1, .9, .94), b);
   m.attenuationDistance = lerp(6, 2.2, b);
-  m.roughness = lerp(.36, .3, b);
+  m.roughness = lerp(G.frost, G.frostLit, b);
+  m.ior = G.ior; m.clearcoat = G.clearcoat; m.thickness = m.userData.thick*G.thickness;
 };
 
 // soft contact shadow: multiplies the floor, so it also shows through glass
@@ -265,7 +285,7 @@ const shadowMat = () => { const m = new THREE.ShaderMaterial({
 const shadow = (scene, size) => { const s = new THREE.Mesh(SHADOW_GEO, shadowMat()); s.renderOrder = -1; s.scale.set(size, 1, size); scene.add(s); return s; };
 const placeShadow = (s, x, y, z, size, floorZ = 0) => {
   at(s, x, y, floorZ + .003); const h = Math.max(0, z - floorZ);
-  s.scale.set(size*(1 + h*.35), 1, size*(1 + h*.35)); s.material.uniforms.amount.value = .5/(1 + h*1.4);
+  s.scale.set(size*(1 + h*.35), 1, size*(1 + h*.35)); s.material.uniforms.amount.value = .5*P.light.contact/(1 + h*1.4);
 };
 
 // the warm light a glowing object throws on the floor
@@ -306,22 +326,29 @@ const solid = (scene, geo, g, accent, { core = .72, thick } = {}) => {
   const mesh = new THREE.Mesh(geo, glassMat(thick ?? Math.min(size.x, size.y, size.z)*.9));
   mesh.castShadow = true;
   const inner = core === 'sphere' ? new THREE.Mesh(SPHERE, coreMat()) : new THREE.Mesh(geo, coreMat());
-  if (core === 'sphere') inner.scale.copy(size).multiplyScalar(.45); else inner.scale.setScalar(core);
-  inner.position.copy(mid).multiplyScalar(core === 'sphere' ? 1 : 1 - core);
+  inner.userData = { core, size, mid }; sizeCore(inner); CORE_MESHES.push(inner);
   if (core !== 'sphere'){ inner.material.uniforms.mid.value.copy(mid); inner.material.uniforms.rad.value = size.length()*.5; }
   mesh.add(inner);
   const halo = new THREE.Mesh(HALO_GEO, haloMat()); halo.renderOrder = -1; scene.add(halo);
   mesh.userData = { inner, halo, mid, size: Math.max(size.x, size.z) };
   scene.add(mesh); setLook(mesh, g, accent); return mesh;
 };
+// the core grows and shrinks with the Glow › core size dial (.45 is the reference: a sphere 45% of the box, or the body's
+// own shape at 72%)
+const CORE_MESHES = [];
+function sizeCore(inner){
+  const { core, size, mid } = inner.userData, k = P.glow.coreSize/.45;
+  if (core === 'sphere'){ inner.scale.copy(size).multiplyScalar(.45*k); inner.position.copy(mid); }
+  else { const c = Math.min(.92, core*k); inner.scale.setScalar(c); inner.position.copy(mid).multiplyScalar(1 - c); }
+}
 // g·accent = how much the object glows with the brand gradient
 const setLook = (mesh, g, accent) => {
   const b = g*accent, { inner, halo, mid, size } = mesh.userData;
   inner.material.uniforms.brand.value = b; setGlass(mesh.material, b);
   halo.visible = b > .01 && mesh.visible; if (!halo.visible) return;
   mesh.updateMatrixWorld(); _c.copy(mid).applyMatrix4(mesh.matrixWorld);
-  const k = size*mesh.scale.x*2.1 + _c.y*.5;
-  halo.position.set(_c.x, .0025, _c.z); halo.scale.set(k, 1, k); halo.material.uniforms.amount.value = b;
+  const k = size*mesh.scale.x*P.halo.size + _c.y*.5;
+  halo.position.set(_c.x, .0025, _c.z); halo.scale.set(k, 1, k); halo.material.uniforms.amount.value = b*P.halo.strength;
 };
 
 // ---- every scene: floor, grid, a key light that casts real shadows, camera framing
@@ -332,24 +359,33 @@ const baseScene = () => {
   const E = 2.5, pairs = [];
   for (let i = -E; i <= E + 1e-6; i++){ pairs.push([[i,-E,0],[i,E,0]], [[-E,i,0],[E,i,0]]); }
   const grid = segs(pairs, 'border', 1); grid.position.y = .001; grid.renderOrder = -2; scene.add(grid);
-  const catcherM = new THREE.ShadowMaterial({ opacity: C.dark ? .5 : .1, depthWrite: false }); CATCHERS.push(catcherM);
+  const catcherM = new THREE.ShadowMaterial({ opacity: P.light.shadow*(C.dark ? 5 : 1), depthWrite: false }); CATCHERS.push(catcherM);
   const catcher = new THREE.Mesh(new THREE.PlaneGeometry(14, 14).rotateX(-Math.PI/2), catcherM);
   catcher.position.y = .002; catcher.receiveShadow = true; catcher.renderOrder = -1; scene.add(catcher);
-  const key = new THREE.DirectionalLight(0xffffff, 2); key.position.set(-2.5, 9, -1.5); key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 6; key.shadow.blurSamples = 16; key.shadow.bias = -.0006;
-  Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 20 });
-  scene.add(key, new THREE.HemisphereLight(0xffffff, 0xe8e6e1, 1.2));
+  const key = new THREE.DirectionalLight(0xffffff, 2); key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024); key.shadow.blurSamples = 16; key.shadow.bias = -.0006;
+  Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 30 });
+  const hemi = new THREE.HemisphereLight(0xffffff, 0xe8e6e1, 1.2);
+  scene.add(key, hemi); RIGS.push({ key, hemi }); placeLight(RIGS.at(-1));
   return scene;
 };
-const CATCHERS = [];
+const CATCHERS = [], RIGS = [];
+// the key light sits on a sphere around the scene: azimuth round the floor, elevation up from it
+function placeLight({ key, hemi }){
+  const L = P.light, az = THREE.MathUtils.degToRad(L.azimuth), el = THREE.MathUtils.degToRad(L.elevation), r = 9.5;
+  key.position.set(r*Math.cos(el)*Math.cos(az), r*Math.sin(el), r*Math.cos(el)*Math.sin(az));
+  key.intensity = L.key; key.shadow.radius = L.softness; hemi.intensity = L.ambient;
+}
 // a long lens from the isometric direction: true perspective, but only just, so the scenes keep their composure
-const camera = new THREE.PerspectiveCamera(24, 1, .5, 100);
-const VIEW = { w: 7.1, h: 5.0, up: .5, dir: new THREE.Vector3(1, .95, 1).normalize() };
+const camera = new THREE.PerspectiveCamera(24, 1, .5, 200);
+const VIEW = { w: 7.1, h: 5.0 };
+const _dir = new THREE.Vector3();
 const frame = aspect => {
+  const Cm = P.camera; camera.fov = Cm.fov;                   // a wider lens moves in closer, so the framing holds
   const vt = Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
-  const hh = Math.max(VIEW.h/2, VIEW.w/2/aspect), dist = hh/vt;
-  const target = new THREE.Vector3(0, VIEW.up, 0);
-  camera.aspect = aspect; camera.position.copy(VIEW.dir).multiplyScalar(dist).add(target); camera.lookAt(target);
+  const hh = Math.max(VIEW.h/2, VIEW.w/2/aspect)/Cm.zoom, dist = hh/vt;
+  const target = new THREE.Vector3(0, Cm.lift, 0), VIEWdir = _dir.set(1, Cm.height, 1).normalize();
+  camera.aspect = aspect; camera.position.copy(VIEWdir).multiplyScalar(dist).add(target); camera.lookAt(target);
   camera.updateProjectionMatrix();
 };
 
@@ -501,7 +537,7 @@ const SCENES = {
     });
     setLook(this.cube, 1, 1);
     if (!together){ const h = this.blocks[0].mesh.userData.halo; h.visible = e < .6; h.position.set(0, .0025, 0);
-      h.scale.set(5.4, 1, 5.4); h.material.uniforms.amount.value = (1 - e)*(1 - e); }
+      h.scale.set(5.4, 1, 5.4); h.material.uniforms.amount.value = (1 - e)*(1 - e)*P.halo.strength; }
     placeShadow(this.sh, 0, 0, .3*e, 2.2 + e*.8);
     const r = (p - .45)/.2; this.pulse.visible = r > 0 && r < 1;
     if (this.pulse.visible){ const k = 1.1 + r*1.2; this.pulse.scale.set(k, 1, k); this.pulse.material.opacity = 1 - r; }
@@ -537,11 +573,49 @@ const draw = (c, p) => {
   renderer.render(c.scene, camera);
   c.g2.clearRect(0, 0, c.W, c.H); c.g2.drawImage(renderer.domElement, 0, 0);
 };
+// the loop runs on its own clock, so Motion › speed and pause can bend time without jumps
+let clock = 0, last = 0;
 const tick = ms => {
-  for (const c of cards) if (c.visible || REDUCED) draw(c, REDUCED ? .55 : frac(ms/1000/c.def.T));
+  const dt = last ? Math.min(.1, (ms - last)/1000) : 0; last = ms;
+  if (!P.motion.paused) clock += dt*P.motion.speed;
+  for (const c of cards) if (c.visible || REDUCED) draw(c, REDUCED ? .55 : frac(clock/c.def.T));
   if (!REDUCED) requestAnimationFrame(tick);
 };
 REDUCED ? tick(0) : requestAnimationFrame(tick);
+
+/* ---- controls (DialKit) ------------------------------------------------------------------------------------------------
+   One panel, one folder per part of the look. Every change lands in P and is pushed to the materials, lights and camera.
+   Values persist in this browser; "Copy prompt" in the panel copies the tuned values, to bake them in as the new defaults. */
+createDialRoot({ position: 'top-right' });
+const kit = createDialKit('Process glass', {
+  glass: { frost: [P.glass.frost, 0, 1, .01], glowingFrost: [P.glass.frostLit, 0, 1, .01], refraction: [P.glass.ior, 1, 2.4, .01],
+    thickness: [P.glass.thickness, 0, 3, .05], clearCoat: [P.glass.clearcoat, 0, 1, .01], reflections: [P.glass.reflections, 0, 3, .05],
+    grain: [P.glass.grain, 0, .15, .005] },
+  glow: { power: [P.glow.power, 0, 4, .05], coreSize: [P.glow.coreSize, .15, .65, .01], rise: [P.glow.rise, -1.5, 1.5, .01],
+    drift: [P.glow.drift, -1, 1, .01], pale: [P.glow.pale, 0, 1, .01],
+    gradient: { _collapsed: true, c0: P.glow.c0, c1: P.glow.c1, c2: P.glow.c2, c3: P.glow.c3, c4: P.glow.c4 } },
+  halo: { strength: [P.halo.strength, 0, 3, .05], size: [P.halo.size, .5, 5, .05] },
+  light: { key: [P.light.key, 0, 6, .05], ambient: [P.light.ambient, 0, 3, .05], azimuth: [P.light.azimuth, 0, 360, 1],
+    elevation: [P.light.elevation, 10, 89, 1], shadow: [P.light.shadow, 0, .4, .01], softness: [P.light.softness, 0, 20, .5],
+    contact: [P.light.contact, 0, 2, .05] },
+  camera: { fov: [P.camera.fov, 6, 70, 1], height: [P.camera.height, .3, 2.5, .01], zoom: [P.camera.zoom, .5, 2, .01],
+    lift: [P.camera.lift, -1, 2, .01] },
+  motion: { speed: [P.motion.speed, 0, 3, .05], paused: P.motion.paused, restart: { type: 'action', label: 'Restart loops' } },
+}, { id: 'process-glass', persist: true, onAction: path => { if (path === 'motion.restart') clock = 0; } });
+
+kit.subscribe(v => {
+  const { gradient, ...glow } = v.glow, g = v.glass;
+  Object.assign(P.glass, { frost: g.frost, frostLit: g.glowingFrost, ior: g.refraction, thickness: g.thickness, clearcoat: g.clearCoat,
+    reflections: g.reflections, grain: g.grain }); Object.assign(P.glow, glow, gradient); Object.assign(P.halo, v.halo);
+  Object.assign(P.light, v.light); Object.assign(P.camera, v.camera); P.motion.speed = v.motion.speed; P.motion.paused = v.motion.paused;
+  U.grain.value = P.glass.grain; U.power.value = P.glow.power; U.rise.value = P.glow.rise; U.drift.value = P.glow.drift; U.pale.value = P.glow.pale;
+  [P.glow.c0, P.glow.c1, P.glow.c2, P.glow.c3, P.glow.c4].forEach((c, i) => RAMP[i].setStyle(c));
+  GLASS.forEach(m => setGlass(m, m.userData.b ?? 0));
+  CORE_MESHES.forEach(sizeCore);
+  RIGS.forEach(placeLight);
+  CATCHERS.forEach(m => m.opacity = P.light.shadow*(C.dark ? 5 : 1));
+  if (REDUCED || P.motion.paused) cards.forEach(c => draw(c, REDUCED ? .55 : frac(clock/c.def.T)));   // no loop running: redraw now
+});
 window.__process = { cards, draw };
 </script>
 <script>
