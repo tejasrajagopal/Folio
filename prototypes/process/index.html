@@ -129,13 +129,15 @@
 /* ============================================================================================================================
    PROCESS — six isometric scenes in WebGL, each a seamless loop.
    One renderer draws every card in turn and copies the frame into that card's own canvas (one GL context for the page).
-   Material: frosted glass, drawn by one shader. Each face is lit from inside: a soft core of colour that frosts to white
-   towards the edges, light streaks out of the corners, a bright inner rim, film grain, and a hairline outline. Everything
-   is clear frosted glass; the thing each step is about glows with the brand gradient (orange → red → violet → blue) and
-   casts a warm halo on the floor. All six stand on the same 5×5 floor grid.
+   Material: real frosted glass — transmission with a rough surface, so it refracts and blurs whatever is behind it, a clear
+   coat with studio reflections, softened edges that catch the light. Inside each object sits a core: pale in clear glass,
+   the brand gradient (orange → red → violet → blue) in the object each step is about, seen only through the frost, so it
+   reads as light held in the volume. A key light casts real shadows; the glowing object throws a warm halo on the floor.
+   A long-lens perspective camera from the isometric direction. All six stand on the same 5×5 floor grid.
    Axes in the scene code: x runs down-right on screen, y down-left, z up (three's Y). Loop phase p runs 0 → 1.
    ========================================================================================================================== */
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
@@ -156,11 +158,12 @@ catch (e) { document.documentElement.classList.add('no-gl'); throw e; }
 renderer.setPixelRatio(1);
 renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
 
 // ---- theme: read from the page's own tokens, re-read when the theme changes
 const C = { bg: new THREE.Color(), ink: new THREE.Color(), border: new THREE.Color(), accent: new THREE.Color('#F58E3F'),
   light: new THREE.Color('#ffffff'), edge: new THREE.Color(), dark: false };
-const LINES = { ink: [], border: [], accent: [], light: [], edge: [] }, FLOORS = [], SHADOWS = [], FROST = [], HALOS = [];
+const LINES = { ink: [], border: [], accent: [], light: [], edge: [] }, FLOORS = [], SHADOWS = [], HALOS = [];
 const readTheme = () => {
   const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim();
   C.bg.setStyle(v('--color-bg') || '#fff'); C.ink.setStyle(v('--color-text') || '#141414'); C.border.setStyle(v('--color-border') || '#d9d9d9');
@@ -171,134 +174,157 @@ const readTheme = () => {
   for (const k in LINES) LINES[k].forEach(m => m.color.copy(C[k]));
   FLOORS.forEach(m => m.color.copy(C.bg));
   SHADOWS.forEach(m => m.uniforms.dark.value = C.dark ? 1 : 0);
-  FROST.forEach(m => m.uniforms.dark.value = C.dark ? 1 : 0);
+  CORES.forEach(m => m.uniforms.dark.value = C.dark ? 1 : 0);
+  GLASS.forEach(m => setGlass(m, m.userData.b ?? 0));
+  CATCHERS.forEach(m => m.opacity = C.dark ? .5 : .1);
   HALOS.forEach(m => m.uniforms.dark.value = C.dark ? 1 : 0);
 };
 
 // ---- materials
 const lineMat = (kind, w = 1.15, fades = false) => { const m = new LineMaterial({ linewidth: w*DPR, toneMapped: false, transparent: fades });
   LINES[kind].push(m); m.color.copy(C[kind]); return m; };
-// frosted glass. brand = 0 clear frosted (white, grey core), 1 lit from inside by the brand gradient.
-// The face is found from the object-space position q (−1…1 across the object's box) and the normal: the two axes that
-// run along the face give the face's own (u, v), so the core, the frosting, the streaks and the rim follow every face.
-const FROST_VS = `
-  uniform vec3 center, ext; varying vec3 vQ, vN, vWN, vVN; varying float vH, vR; varying vec2 vS;
-  void main(){
-    vQ = (position - center)/ext; vN = normal;
-    vWN = normalize(mat3(modelMatrix)*normal); vVN = normalize(normalMatrix*normal);
-    vec4 wp = modelMatrix*vec4(position, 1.), wc = modelMatrix*vec4(center, 1.);
-    float r = max(ext.x, max(ext.y, ext.z))*length(modelMatrix[1].xyz);
-    vH = clamp((wp.y - wc.y)/max(r, 1e-3), -1., 1.);       // height through the object, in world space, so tumbling cubes keep orange on top
-    // where this point sits on screen relative to the object's centre, in units of the object's outline: the glow is a
-    // volume seen through the glass, strongest where the faces meet in front and frosting out towards the silhouette
-    vS = (viewMatrix*wp).xy - (viewMatrix*wc).xy;
-    vec3 sc = vec3(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz), length(modelMatrix[2].xyz));
-    vR = length(ext*sc)*.94;
-    gl_Position = projectionMatrix*viewMatrix*wp;
-  }`;
-const FROST_FS = `
-  uniform float brand, dark; varying vec3 vQ, vN, vWN, vVN; varying float vH, vR; varying vec2 vS;
-  vec3 ramp(float t){                                       // the brand gradient
-    vec3 c0 = vec3(245.,142.,63.)/255., c1 = vec3(237.,88.,62.)/255., c2 = vec3(240.,111.,138.)/255.,
-         c3 = vec3(141.,95.,183.)/255., c4 = vec3(72.,92.,232.)/255.;
-    t = clamp(t, 0., 1.);
-    return t < .29 ? mix(c0, c1, t/.29) : t < .51 ? mix(c1, c2, (t - .29)/.22) : t < .7 ? mix(c2, c3, (t - .51)/.19) : mix(c3, c4, (t - .7)/.3);
-  }
-  float hash(vec2 p){ p = fract(p*vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y)*p.x); }
-  void main(){
-    vec3 n = normalize(vN), an = abs(n), q = clamp(vQ, -1., 1.);
-    vec2 uv = an.y >= max(an.x, an.z) ? q.xz : an.x >= an.z ? q.zy : q.xy;      // the face's own coordinates
-    vec2 a = abs(uv);
-    float e = max(a.x, a.y);                                // 0 at the face centre, 1 at its edges
-    float sil = smoothstep(.8, 1., 1. - abs(normalize(vVN).z));   // round things frost at their silhouette
-    e = max(e, sil);
-    float sd = length(vS)/max(vR, 1e-4);                     // 0 at the object's centre on screen, ~1 at its outline
-    float core = 1. - smoothstep(.24, 1.2, max(sd, .45*e + .2*sil));
-    core = core*core*(3. - 2.*core);
-    float streak = pow(clamp(1. - abs(a.x - a.y)*1.6, 0., 1.), 5.)*smoothstep(.45, 1., length(a)/1.4142);   // light out of the corners
-    float rim = 1. - smoothstep(0., fwidth(e)*1.6, 1. - e);       // hairline of light just inside each edge
-    float top = smoothstep(.55, .9, normalize(vWN).y), right = smoothstep(-.15, .6, normalize(vVN).x);
-    // inside colour: orange on top, red → violet → blue down the sides, the right side cooler
-    float t = mix(mix(.27, .9, (1. - vH)*.5) + .14*right, .05 + .2*sd, top);
-    vec3 glow = ramp(t);
-    vec3 frost = dark > .5 ? vec3(.20, .20, .215) : vec3(.975);           // what the edges frost to
-    vec3 greyCore = dark > .5 ? vec3(.105, .105, .115) : vec3(mix(.835, .905, top) - .02*right - .03*(1. - top)*(.5 - vH*.5));
-    vec3 clearGlass = mix(frost, greyCore, core);
-    vec3 lit = mix(mix(frost, vec3(1.), .3*(1. - dark)), glow, clamp(core*1.15 + .06, 0., 1.)*.97);
-    vec3 col = mix(clearGlass, lit, brand);
-    col = mix(col, mix(frost, vec3(1.), .5), streak*.55*(1. - core*.5));
-    col = mix(col, dark > .5 ? vec3(.55) : vec3(1.), rim*.95);
-    col += (hash(gl_FragCoord.xy) - .5)*(dark > .5 ? .04 : .045);         // grain
-    gl_FragColor = vec4(col, 1.);
-  }`;
-const frost = (geo, brand = 0) => {
-  geo.computeBoundingBox(); const bb = geo.boundingBox;
-  const m = new THREE.ShaderMaterial({ vertexShader: FROST_VS, fragmentShader: FROST_FS,
-    uniforms: { center: { value: bb.getCenter(new THREE.Vector3()) }, ext: { value: bb.getSize(new THREE.Vector3()).multiplyScalar(.5).max(new THREE.Vector3(1e-3,1e-3,1e-3)) },
-      brand: { value: brand }, dark: { value: C.dark ? 1 : 0 } },
-    polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
-  FROST.push(m); return m;
-};
 
-// the warm halo a lit object throws on the floor (drawn over the floor and grid, under the objects)
-const HALO_GEO = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI/2);
-const haloMat = () => { const m = new THREE.ShaderMaterial({
-  uniforms: { amount: { value: 0 }, dark: { value: C.dark ? 1 : 0 } },
-  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-  fragmentShader: `varying vec2 vUv; uniform float amount, dark;
-    void main(){ vec2 d = (vUv - .5)*2.; float r = length(d);
-      float a = 1. - smoothstep(0., 1., r); a = a*a*amount*mix(.42, .5, dark);
-      vec3 c = mix(vec3(237.,88.,62.)/255., vec3(240.,111.,138.)/255., smoothstep(.2, .9, r));
-      gl_FragColor = vec4(c, a); }`,
-  transparent: true, depthWrite: false });
-  HALOS.push(m); return m; };
+// a photo studio for the glass to reflect: dark room, a soft box overhead, strip lights at the sides, a low bounce card.
+// The strips are what draw the bright lines along the rounded edges.
+const pmrem = new THREE.PMREMGenerator(renderer);
+const studio = (room = .08) => {
+  const s = new THREE.Scene(); s.background = new THREE.Color(room, room, room);
+  const card = (w, h, x, y, z, k, look = [0, 0, 0]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(k, k, k), side: THREE.DoubleSide }));
+    m.position.set(x, y, z); m.lookAt(...look); s.add(m); };
+  card(6, 4, -1, 9, 1, 3.2);          // overhead soft box
+  card(.9, 8, -9, 2, 3, 6);           // strip, left
+  card(.9, 8, 6, 2, -8, 4);           // strip, back right
+  card(14, 1.6, 0, -2, 9, 1.1);       // low bounce in front
+  card(30, 30, 0, -9, 0, room > .3 ? 1 : .05, [0, 0, 0]);   // the floor, seen from inside the glass
+  card(3, 6, 8, 3, 4, room*.25);      // a dark flag at the right, so the glass has an edge to show
+  return s;
+};
+// a pale room for the light page (white glass stays white, the strips still draw its edges), a dark one for the dark page
+const ENV_L = pmrem.fromScene(studio(.62), .02).texture, ENV_D = pmrem.fromScene(studio(.05), .02).texture;
+
+// the brand gradient, linear for the shaders
+const RAMP = ['#F58E3F', '#ED583E', '#F06F8A', '#8D5FB7', '#3F55E6'].map(h => new THREE.Color(h));
+
+// The glow inside: an opaque core, hidden behind the glass and only seen through it. Frosted transmission blurs it, so it
+// reads as light held inside the volume. Its colour is laid out on screen: orange up top, red, then violet and blue
+// towards the lower right. Clear glass gets a pale core, which frosts to the soft grey of the white cube.
+const CORE_FS = `
+  uniform vec3 r0, r1, r2, r3, r4; uniform float brand, dark, power; varying vec2 vS;
+  vec3 ramp(float t){ t = clamp(t, 0., 1.);
+    return t < .25 ? mix(r0, r1, t/.25) : t < .5 ? mix(r1, r2, (t - .25)/.25) : t < .72 ? mix(r2, r3, (t - .5)/.22) : mix(r3, r4, (t - .72)/.28); }
+  void main(){
+    float t = .44 - .6*vS.y + .14*vS.x;                       // laid out on screen: orange up top, blue at the lower right
+    vec3 glow = ramp(t)*power;
+    vec3 pale = dark > .5 ? vec3(.05) : vec3(.62);
+    gl_FragColor = vec4(mix(pale, glow, brand), 1.);
+  }`;
+const CORE_VS = `uniform vec3 mid; uniform float rad; varying vec2 vS; void main(){
+  vec4 v = modelViewMatrix*vec4(position, 1.), o = modelViewMatrix*vec4(mid, 1.);
+  vS = (v.xy - o.xy)/max(rad*length(modelViewMatrix[0].xyz), 1e-4);  // where this point sits on screen around the core's centre
+  gl_Position = projectionMatrix*v; }`;
+const CORES = [];
+const coreMat = () => { const m = new THREE.ShaderMaterial({ vertexShader: CORE_VS, fragmentShader: CORE_FS, toneMapped: false,
+  uniforms: { r0: { value: RAMP[0] }, r1: { value: RAMP[1] }, r2: { value: RAMP[2] }, r3: { value: RAMP[3] }, r4: { value: RAMP[4] },
+    brand: { value: 0 }, dark: { value: C.dark ? 1 : 0 }, power: { value: 1.25 }, mid: { value: new THREE.Vector3() }, rad: { value: 1 } } });
+  CORES.push(m); return m; };
+
+// frosted glass: real transmission (it refracts and blurs the floor, the grid and the core behind it), a clear coat that
+// carries sharp studio reflections over the frost, and a little film grain
+const GLASS = [];
+const glassMat = thick => {
+  const m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: .36, transmission: 1, thickness: thick, ior: 1.5,
+    clearcoat: 1, clearcoatRoughness: .06, specularIntensity: 1, envMap: ENV_L, envMapIntensity: 1,
+    attenuationColor: new THREE.Color(1, 1, 1), attenuationDistance: 6 });
+  m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>',
+    `#include <dithering_fragment>
+     { vec2 g = fract(gl_FragCoord.xy*vec2(.1031, .1030)); g += dot(g, g.yx + 33.33);
+       gl_FragColor.rgb += (fract((g.x + g.y)*g.x) - .5)*.035; }`); };
+  GLASS.push(m); setGlass(m, 0); return m;
+};
+const setGlass = (m, b) => {
+  m.userData.b = b;
+  m.envMap = C.dark ? ENV_D : ENV_L; m.envMapIntensity = C.dark ? 1.5 : 1;
+  m.attenuationColor.setRGB(1, 1, 1).lerp(new THREE.Color(1, .9, .94), b);
+  m.attenuationDistance = lerp(6, 2.2, b);
+  m.roughness = lerp(.36, .3, b);
+};
 
 // soft contact shadow: multiplies the floor, so it also shows through glass
 const SHADOW_GEO = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI/2);
 const shadowMat = () => { const m = new THREE.ShaderMaterial({
-  uniforms: { amount: { value: .5 }, tint: { value: new THREE.Color(1,1,1) }, dark: { value: 0 } },
+  uniforms: { amount: { value: .5 }, dark: { value: 0 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-  fragmentShader: `varying vec2 vUv; uniform float amount; uniform vec3 tint; uniform float dark;
-    void main(){ float d = length(vUv - .5)*2.; float a = 1. - smoothstep(.15, 1., d); a *= a*amount;
-      vec3 shade = mix(vec3(.55,.54,.52)*tint, vec3(.35)*tint, dark);
+  fragmentShader: `varying vec2 vUv; uniform float amount, dark;
+    void main(){ float d = length(vUv - .5)*2.; float a = 1. - smoothstep(.0, 1., d); a *= a*amount;
+      vec3 shade = mix(vec3(.5,.49,.47), vec3(.3), dark);
       gl_FragColor = vec4(mix(vec3(1.), shade, a), 1.); }`,
   depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation,
   blendSrc: THREE.DstColorFactor, blendDst: THREE.ZeroFactor });
   m.uniforms.dark.value = C.dark ? 1 : 0; SHADOWS.push(m); return m; };
 const shadow = (scene, size) => { const s = new THREE.Mesh(SHADOW_GEO, shadowMat()); s.renderOrder = -1; s.scale.set(size, 1, size); scene.add(s); return s; };
-const placeShadow = (s, x, y, z, size, floorZ = 0, glassTint) => {
+const placeShadow = (s, x, y, z, size, floorZ = 0) => {
   at(s, x, y, floorZ + .003); const h = Math.max(0, z - floorZ);
-  s.scale.set(size*(1 + h*.35), 1, size*(1 + h*.35)); s.material.uniforms.amount.value = .55/(1 + h*1.4);
-  if (glassTint) s.material.uniforms.tint.value.copy(glassTint);
+  s.scale.set(size*(1 + h*.35), 1, size*(1 + h*.35)); s.material.uniforms.amount.value = .5/(1 + h*1.4);
 };
 
-// lines: edges of a geometry, or segments from a list of [x,y,z] scene points
-const edges = (geo, kind = 'edge', angle = 25) => new LineSegments2(new LineSegmentsGeometry().fromEdgesGeometry(new THREE.EdgesGeometry(geo, angle)), lineMat(kind, 1));
+// the warm light a glowing object throws on the floor
+const HALO_GEO = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI/2);
+const haloMat = () => { const m = new THREE.ShaderMaterial({
+  uniforms: { amount: { value: 0 }, dark: { value: C.dark ? 1 : 0 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+  fragmentShader: `varying vec2 vUv; uniform float amount, dark;
+    void main(){ float r = length((vUv - .5)*2.);
+      float a = 1. - smoothstep(0., 1., r); a = a*a*amount*mix(.38, .5, dark);
+      vec3 c = mix(vec3(237.,88.,62.)/255., vec3(240.,111.,138.)/255., smoothstep(.2, .9, r));
+      gl_FragColor = vec4(c, a); }`,
+  transparent: true, depthWrite: false });
+  HALOS.push(m); return m; };
+
+// lines: segments from a list of [x,y,z] scene points
 const segs = (pairs, kind = 'ink', w, fades) => { const g = new LineSegmentsGeometry(); g.setPositions(pairs.flatMap(([a,b]) => [a[0],a[2],a[1], b[0],b[2],b[1]]));
   return new LineSegments2(g, lineMat(kind, w, fades)); };
 const loop = pts => pts.map((p, i) => [p, pts[(i + 1) % pts.length]]);
 const circlePts = (r, n = 64, f = (a) => [r*Math.cos(a), r*Math.sin(a), 0]) => Array.from({length: n}, (_, i) => f(i/n*TAU));
 
-// a solid: frosted mesh + hairline outline + (for the lit one) a halo on the floor
+// geometry: everything has softened edges, so the studio strips run along them as lines of light
+const rbox = (w, h, d, r = .045) => new RoundedBoxGeometry(w, h, d, 5, Math.min(r, w/2.2, h/2.2, d/2.2));
+const rcyl = (rad, h, b = .05, n = 64) => {                    // a cylinder with rounded rims, turned on a lathe
+  const p = [new THREE.Vector2(0, -h/2)];
+  for (let i = 0; i <= 6; i++){ const a = -Math.PI/2 + i/6*Math.PI/2; p.push(new THREE.Vector2(rad - b + b*Math.cos(a), -h/2 + b + b*Math.sin(a))); }
+  for (let i = 0; i <= 6; i++){ const a = i/6*Math.PI/2; p.push(new THREE.Vector2(rad - b + b*Math.cos(a), h/2 - b + b*Math.sin(a))); }
+  p.push(new THREE.Vector2(0, h/2));
+  return new THREE.LatheGeometry(p, n);
+};
+const SPHERE = new THREE.SphereGeometry(1, 48, 32);
+
+// a solid: a frosted glass body, a glowing core inside it, a shadow it casts and a halo it throws.
+// core: 'sphere' (a round glow, for boxes) or a number (the body's own shape scaled down, for everything else)
 const _c = new THREE.Vector3();
-const solid = (scene, geo, g, accent) => {
-  const mesh = new THREE.Mesh(geo, frost(geo, g*accent));
-  const l = edges(geo); mesh.add(l); mesh.userData.lines = l;
-  const halo = new THREE.Mesh(HALO_GEO, haloMat()); halo.renderOrder = -1; scene.add(halo); mesh.userData.halo = halo;
-  mesh.userData.size = Math.max(geo.boundingBox.max.x - geo.boundingBox.min.x, geo.boundingBox.max.z - geo.boundingBox.min.z);
+const solid = (scene, geo, g, accent, { core = .72, thick } = {}) => {
+  geo.computeBoundingBox(); const bb = geo.boundingBox, size = bb.getSize(new THREE.Vector3()), mid = bb.getCenter(new THREE.Vector3());
+  const mesh = new THREE.Mesh(geo, glassMat(thick ?? Math.min(size.x, size.y, size.z)*.9));
+  mesh.castShadow = true;
+  const inner = core === 'sphere' ? new THREE.Mesh(SPHERE, coreMat()) : new THREE.Mesh(geo, coreMat());
+  if (core === 'sphere') inner.scale.copy(size).multiplyScalar(.45); else inner.scale.setScalar(core);
+  inner.position.copy(mid).multiplyScalar(core === 'sphere' ? 1 : 1 - core);
+  if (core !== 'sphere'){ inner.material.uniforms.mid.value.copy(mid); inner.material.uniforms.rad.value = size.length()*.5; }
+  mesh.add(inner);
+  const halo = new THREE.Mesh(HALO_GEO, haloMat()); halo.renderOrder = -1; scene.add(halo);
+  mesh.userData = { inner, halo, mid, size: Math.max(size.x, size.z) };
   scene.add(mesh); setLook(mesh, g, accent); return mesh;
 };
 // g·accent = how much the object glows with the brand gradient
 const setLook = (mesh, g, accent) => {
-  const b = g*accent, { halo, size } = mesh.userData;
-  mesh.material.uniforms.brand.value = b;
+  const b = g*accent, { inner, halo, mid, size } = mesh.userData;
+  inner.material.uniforms.brand.value = b; setGlass(mesh.material, b);
   halo.visible = b > .01 && mesh.visible; if (!halo.visible) return;
-  mesh.updateMatrixWorld(); _c.copy(mesh.material.uniforms.center.value).applyMatrix4(mesh.matrixWorld);
-  const k = size*mesh.scale.x*2.5 + _c.y*.6;
+  mesh.updateMatrixWorld(); _c.copy(mid).applyMatrix4(mesh.matrixWorld);
+  const k = size*mesh.scale.x*2.1 + _c.y*.5;
   halo.position.set(_c.x, .0025, _c.z); halo.scale.set(k, 1, k); halo.material.uniforms.amount.value = b;
 };
 
-// ---- every scene: floor, grid, light, camera framing
+// ---- every scene: floor, grid, a key light that casts real shadows, camera framing
 const baseScene = () => {
   const scene = new THREE.Scene();
   const floorM = new THREE.MeshBasicMaterial({ color: C.bg, toneMapped: false }); FLOORS.push(floorM);
@@ -306,24 +332,34 @@ const baseScene = () => {
   const E = 2.5, pairs = [];
   for (let i = -E; i <= E + 1e-6; i++){ pairs.push([[i,-E,0],[i,E,0]], [[-E,i,0],[E,i,0]]); }
   const grid = segs(pairs, 'border', 1); grid.position.y = .001; grid.renderOrder = -2; scene.add(grid);
+  const catcherM = new THREE.ShadowMaterial({ opacity: C.dark ? .5 : .1, depthWrite: false }); CATCHERS.push(catcherM);
+  const catcher = new THREE.Mesh(new THREE.PlaneGeometry(14, 14).rotateX(-Math.PI/2), catcherM);
+  catcher.position.y = .002; catcher.receiveShadow = true; catcher.renderOrder = -1; scene.add(catcher);
+  const key = new THREE.DirectionalLight(0xffffff, 2); key.position.set(-2.5, 9, -1.5); key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 6; key.shadow.blurSamples = 16; key.shadow.bias = -.0006;
+  Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 20 });
+  scene.add(key, new THREE.HemisphereLight(0xffffff, 0xe8e6e1, 1.2));
   return scene;
 };
-const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 100);
-camera.position.set(12, 12, 12); camera.lookAt(0, 0, 0);
-const VIEW = { w: 7.6, h: 5.3, up: .38 };                       // world units the frame must show, and how far to lift it
+const CATCHERS = [];
+// a long lens from the isometric direction: true perspective, but only just, so the scenes keep their composure
+const camera = new THREE.PerspectiveCamera(24, 1, .5, 100);
+const VIEW = { w: 7.1, h: 5.0, up: .5, dir: new THREE.Vector3(1, .95, 1).normalize() };
 const frame = aspect => {
-  let hw, hh;
-  if (aspect > VIEW.w/VIEW.h){ hh = VIEW.h/2; hw = hh*aspect; } else { hw = VIEW.w/2; hh = hw/aspect; }
-  camera.left = -hw; camera.right = hw; camera.top = hh + VIEW.up; camera.bottom = -hh + VIEW.up; camera.updateProjectionMatrix();
+  const vt = Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+  const hh = Math.max(VIEW.h/2, VIEW.w/2/aspect), dist = hh/vt;
+  const target = new THREE.Vector3(0, VIEW.up, 0);
+  camera.aspect = aspect; camera.position.copy(VIEW.dir).multiplyScalar(dist).add(target); camera.lookAt(target);
+  camera.updateProjectionMatrix();
 };
 
 /* ---- the six scenes -------------------------------------------------------------------------------------------------- */
 const SCENES = {
   // 01 Discovery — six glass cubes drift and turn; a search ring roams the floor and lifts whatever it finds (it turns amber).
   discovery: { T: 10, build(scene){
-    const s = .62, geo = new THREE.BoxGeometry(s, s, s);
+    const s = .62, geo = rbox(s, s, s, .06);
     this.cubes = [[-1.5,-1.3,0,1],[1.3,-1.6,1.3,2],[-.2,.2,2.1,1],[1.6,.9,.7,1],[-1.6,1.4,4.2,2],[.6,1.8,3.1,1]].map(d =>
-      ({ d, mesh: solid(scene, geo, 1, 0), sh: shadow(scene, s) }));
+      ({ d, mesh: solid(scene, geo, 1, 0, { core: 'sphere' }), sh: shadow(scene, s) }));
     this.ring = segs(loop(circlePts(.85)), 'accent', 1.4); this.ring.position.y = .004; scene.add(this.ring);
     this.s = s;
   }, update(p){
@@ -340,14 +376,14 @@ const SCENES = {
 
   // 02 Workshop — two of us across a table (clay); an idea, in amber glass, passed back and forth between us.
   workshop: { T: 4, build(scene){
-    const body = new THREE.CylinderGeometry(.5, .5, 1.3, 64), head = new THREE.CylinderGeometry(.3, .3, .3, 48);
+    const body = rcyl(.5, 1.3, .09), head = rcyl(.3, .3, .07);
     this.A = [-1.35, 1.35]; this.B = [1.35, -1.35];
     for (const [x, y] of [this.A, this.B]){
       at(solid(scene, body, 0, 0), x, y, .65); at(solid(scene, head, 0, 0), x, y, 1.57);
       placeShadow(shadow(scene, 1.3), x, y, 0, 1.3);
     }
-    const table = new THREE.BoxGeometry(1.3, .55, 1.3); at(solid(scene, table, 0, 0), 0, 0, .275); placeShadow(shadow(scene, 1.9), 0, 0, 0, 1.9);
-    this.s = .42; this.idea = solid(scene, new THREE.BoxGeometry(this.s, this.s, this.s), 1, 1);
+    const table = rbox(1.3, .55, 1.3, .06); at(solid(scene, table, 0, 0), 0, 0, .275); placeShadow(shadow(scene, 1.9), 0, 0, 0, 1.9);
+    this.s = .42; this.idea = solid(scene, rbox(this.s, this.s, this.s, .05), 1, 1, { core: 'sphere' });
     this.sh = shadow(scene, this.s);
   }, update(p){
     const half = p < .5, v = ease(half ? p*2 : (p - .5)*2);
@@ -364,24 +400,25 @@ const SCENES = {
     this.w = [];
     for (let i = 0; i < 12; i++){
       const a0 = i/12*TAU + .035, a1 = (i + 1)/12*TAU - .035, sh = new THREE.Shape();
-      sh.absarc(0, 0, 2.25, a0, a1, false); sh.absarc(0, 0, .55, a1, a0, true);
-      const geo = new THREE.ExtrudeGeometry(sh, { depth: 1, bevelEnabled: false, curveSegments: 18 }).rotateX(-Math.PI/2);
+      sh.absarc(0, 0, 2.2, a0, a1, false); sh.absarc(0, 0, .6, a1, a0, true);
+      const geo = new THREE.ExtrudeGeometry(sh, { depth: 1.15, curveSegments: 18,
+        bevelEnabled: true, bevelThickness: .035, bevelSize: .035, bevelSegments: 4 }).rotateX(-Math.PI/2);
       this.w.push(solid(scene, geo, 0, 0));
     }
-    const hub = new THREE.CylinderGeometry(.38, .38, .45, 48); at(solid(scene, hub, 0, 0), 0, 0, .225);
+    const hub = rcyl(.38, .45, .06); at(solid(scene, hub, 0, 0), 0, 0, .225);
     placeShadow(shadow(scene, 5.4), 0, 0, 0, 5.4);
   }, update(p){
     const k = Math.floor(p*12), local = frac(p*12);
     this.w.forEach((m, i) => {
       const up = i === k ? bump(local, .3, .3) : 0;
-      m.scale.y = .14 + 1.05*up;
+      m.position.y = .16 + 1.03*up - 1.19;           // they rise out of the floor
       setLook(m, up, 1);
     });
   }},
 
   // 04 Moodboard — three directions stand side by side; one at a time steps forward and turns to glass.
   moodboard: { T: 7.5, build(scene){
-    const w = 1.25, h = 1.85, th = .1, geo = new THREE.BoxGeometry(w, h, th);
+    const w = 1.25, h = 1.85, th = .1, geo = rbox(w, h, th, .045);
     this.p = [-1.55, 0, 1.55].map((x, i) => {
       const mesh = solid(scene, geo, 0, 0);
       const f = th/2 + .004, motif = [
@@ -409,7 +446,7 @@ const SCENES = {
 
   // 05 Explorations — five frames laid out in a row, each a different take; a wave lifts them, glass while in the air.
   explorations: { T: 5, build(scene){
-    const w = .84, d = 1.1, th = .08, geo = new THREE.BoxGeometry(w, th, d);
+    const w = .84, d = 1.1, th = .08, geo = rbox(w, th, d, .035);
     const on = (u, v) => [u*w, v*d, th/2 + .004];
     const motifs = [
       loop(circlePts(.2, 40, a => on(.24*Math.cos(a), .24*Math.sin(a)*w/d))),
@@ -438,11 +475,11 @@ const SCENES = {
   // 06 Brand — eight glass blocks come together into one glass cube carrying the mark. Then it all comes apart again.
   brand: { T: 7, build(scene){
     this.s = .8; this.cz = 1.1;
-    const small = new THREE.BoxGeometry(this.s, this.s, this.s), big = new THREE.BoxGeometry(this.s*2, this.s*2, this.s*2);
+    const small = rbox(this.s, this.s, this.s, .06), big = rbox(this.s*2, this.s*2, this.s*2, .09);
     this.blocks = [];
     for (const sx of [-1,1]) for (const sy of [-1,1]) for (const sz of [-1,1])
-      this.blocks.push({ sx, sy, sz, mesh: solid(scene, small, 1, 0) });
-    this.cube = solid(scene, big, 1, 1);
+      this.blocks.push({ sx, sy, sz, mesh: solid(scene, small, 1, 0, { core: 'sphere' }) });
+    this.cube = solid(scene, big, 1, 1, { core: 'sphere' });
     // the mark on the face away from the light: a ring and a dot
     const f = this.s + .006;
     this.ring = segs(loop(circlePts(.46, 64, a => [f, .46*Math.cos(a), .46*Math.sin(a)])), 'light', 1.8);
