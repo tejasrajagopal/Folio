@@ -913,7 +913,7 @@
   const GALLERIES = {"avant":[{"n":"01","w":2540,"h":1428,"kind":"wide"},{"n":"02","w":1246,"h":1661,"kind":"tall"},{"n":"03","w":1246,"h":808,"kind":"half"},{"n":"04","w":1246,"h":808,"kind":"half"},{"n":"05","w":2540,"h":1428,"kind":"wide"},{"n":"06","w":1246,"h":1661,"kind":"tall"},{"n":"07","w":1246,"h":1661,"kind":"tall"},{"n":"08","w":2540,"h":1428,"kind":"wide"},{"n":"09","w":1246,"h":1661,"kind":"tall"},{"n":"10","w":1246,"h":808,"kind":"half"},{"n":"11","w":1246,"h":808,"kind":"half"},{"n":"12","w":2540,"h":1428,"kind":"wide"}],"nyuway":[{"n":"01","w":2640,"h":1498,"kind":"wide"},{"n":"02","w":1300,"h":1733,"kind":"tall"},{"n":"03","w":1300,"h":850,"kind":"half"},{"n":"04","w":1300,"h":850,"kind":"half"},{"n":"05","w":2640,"h":1498,"kind":"wide"},{"n":"06","w":1300,"h":847,"kind":"half"},{"n":"07","w":1306,"h":847,"kind":"half"},{"n":"08","w":2640,"h":1498,"kind":"wide"},{"n":"09","w":1300,"h":847,"kind":"half"},{"n":"10","w":1300,"h":847,"kind":"half"},{"n":"11","w":1300,"h":1733,"kind":"tall"},{"n":"12","w":1300,"h":1733,"kind":"tall"},{"n":"13","w":1300,"h":847,"kind":"half"},{"n":"14","w":1300,"h":847,"kind":"half"},{"n":"15","w":1300,"h":847,"kind":"half"},{"n":"16","w":1300,"h":847,"kind":"half"}],"river":[{"n":"01","w":2538,"h":1428,"kind":"wide"},{"n":"02","w":1246,"h":1661,"kind":"tall"},{"n":"03","w":1246,"h":808,"kind":"half"},{"n":"04","w":1246,"h":808,"kind":"half"},{"n":"05","w":2538,"h":1428,"kind":"wide"},{"n":"06","w":1246,"h":1661,"kind":"tall"},{"n":"07","w":1246,"h":1661,"kind":"tall"},{"n":"08","w":2538,"h":1428,"kind":"wide"},{"n":"09","w":1246,"h":808,"kind":"half"},{"n":"10","w":1246,"h":808,"kind":"half"},{"n":"11","w":1246,"h":808,"kind":"half"},{"n":"12","w":1246,"h":808,"kind":"half"},{"n":"13","w":2538,"h":1428,"kind":"wide"}]};
   // ---------- state ----------
   let V = null;
-  let pRaw=0, p=0, pV=0, auto=0, drift=0, offset=0, offsetT=0, mx=0, my=0, mxS=0, myS=0, front=-1, baseRot=0, order=[], orderTh=[];
+  let pRaw=0, p=0, pV=0, auto=0, drift=0, offset=0, offsetT=0, mx=0, my=0, mxS=0, myS=0, front=-1, baseRot=0, order=[];
   let introStart=Infinity, introDone=false;
   const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
   const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
@@ -1127,10 +1127,10 @@
   let farKey = '';
   function refreshFar(v, force){
     const D = v.Depth, bK = isMobile(v) ? v.Mobile.blur : 1, ar = ASPECT[v.Cards.aspect] || 9/16;
-    const key = [D.backBlur*bK, D.backGreyscale, ar, v.Cards.width, isMobile(v), window.FOLIO_RATIOS].join('|');
+    const key = [D.backBlur*bK, D.backGreyscale, ar, v.Cards.width, isMobile(v)].join('|');
     if (key === farKey && !force) return; farKey = key;
     cards.forEach(c => { if (!c.far) return; c.farOk = false;
-      const go = () => { c.farOk = buildFar(c, D.backBlur*bK, D.backGreyscale, c.w ? c.h/c.w : ar); };
+      const go = () => { c.farOk = buildFar(c, D.backBlur*bK, D.backGreyscale, ar); };
       if (c.img.complete && c.img.naturalWidth) go(); else c.img.addEventListener('load', go, { once:true }); });
   }
   const cards = [];
@@ -1257,8 +1257,6 @@
         if (c.show && !isList(v) && !c.img.src) c.img.src = c.img.dataset.src;   // load only shown cards, only when the orbit is on screen
       }
       c.w = (isMobile(v) ? v.Mobile.cardWidth : v.Cards.width) * c.size; c.h = c.w * ar;
-      // mixed ratios (16:9, 1:1, 4:3 in turn): every card keeps the same height, only its width changes
-      if (window.FOLIO_RATIOS === 'mixed' && !c.dummy){ c.w = c.h / [9/16, 1, 3/4][[0,1,2,1,2,0,2,0,1][i % 9]]; }
       Object.assign(c.el.style, { width:c.w+'px', height:c.h+'px', marginLeft:(-c.w/2)+'px', marginTop:(-c.h/2)+'px' });
       
       c.lbl.textContent = F.labelText === 'title' ? c.title : `Frame 21472302${String(29+i).padStart(2,'0')}`;
@@ -1313,9 +1311,6 @@
         if (wantD && di<ds.length) order.push(ds[di++]); else if (wi<ws.length) order.push(ws[wi++]); else order.push(ds[di++]);
       }
     } else order = ws.concat(ds);
-    // each card's place on the ring, by its width (equal widths → equal steps), so mixed ratios overlap evenly
-    { let tot = 0; order.forEach(ci => tot += cards[ci].w); let acc = 0; const w0 = order.length ? cards[order[0]].w : 0;
-      orderTh = order.map(ci => { const w = cards[ci].w, t = tot ? (acc + w/2 - w0/2) / tot * TAU : 0; acc += w; return t; }); }
     front = -1;
   }
 
@@ -1894,7 +1889,7 @@
       heroCue.style.height = Math.round(clamp((minTop === Infinity ? cueTopPx + 176 : minTop) - cueTopPx - 26, 48, 150)) + 'px';
     }
     for (let k = 0; k < order.length; k++){
-      const o = poses[k], th = Math.PI/2 + (orderTh.length === order.length ? orderTh[k] : k*step) - baseRot;
+      const o = poses[k], th = Math.PI/2 + k*step - baseRot;
       const x = R*Math.cos(th), z = R*Math.sin(th);
       const ps = persp/Math.max(120, persp - z*cT);
       let a = (th - Math.PI/2) % TAU; if (a > Math.PI) a -= TAU; if (a <= -Math.PI) a += TAU;   // angle from the front
