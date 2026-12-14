@@ -52,6 +52,8 @@
         if (c.show && !isList(v) && !c.img.src) c.img.src = c.img.dataset.src;   // load only shown cards, only when the orbit is on screen
       }
       c.w = (isMobile(v) ? v.Mobile.cardWidth : v.Cards.width) * c.size; c.h = c.w * ar;
+      // mixed ratios (16:9, 1:1, 4:3 in turn): every card keeps the same height, only its width changes
+      if (window.FOLIO_RATIOS === 'mixed' && !c.dummy){ c.w = c.h / [9/16, 1, 3/4][[0,1,2,1,2,0,2,0,1][i % 9]]; }
       Object.assign(c.el.style, { width:c.w+'px', height:c.h+'px', marginLeft:(-c.w/2)+'px', marginTop:(-c.h/2)+'px' });
       
       c.lbl.textContent = F.labelText === 'title' ? c.title : `Frame 21472302${String(29+i).padStart(2,'0')}`;
@@ -106,6 +108,9 @@
         if (wantD && di<ds.length) order.push(ds[di++]); else if (wi<ws.length) order.push(ws[wi++]); else order.push(ds[di++]);
       }
     } else order = ws.concat(ds);
+    // each card's place on the ring, by its width (equal widths → equal steps), so mixed ratios overlap evenly
+    { let tot = 0; order.forEach(ci => tot += cards[ci].w); let acc = 0; const w0 = order.length ? cards[order[0]].w : 0;
+      orderTh = order.map(ci => { const w = cards[ci].w, t = tot ? (acc + w/2 - w0/2) / tot * TAU : 0; acc += w; return t; }); }
     front = -1;
   }
 

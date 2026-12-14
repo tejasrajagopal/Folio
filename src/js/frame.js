@@ -109,7 +109,7 @@
       heroCue.style.height = Math.round(clamp((minTop === Infinity ? cueTopPx + 176 : minTop) - cueTopPx - 26, 48, 150)) + 'px';
     }
     for (let k = 0; k < order.length; k++){
-      const o = poses[k], th = Math.PI/2 + k*step - baseRot;
+      const o = poses[k], th = Math.PI/2 + (orderTh.length === order.length ? orderTh[k] : k*step) - baseRot;
       const x = R*Math.cos(th), z = R*Math.sin(th);
       const ps = persp/Math.max(120, persp - z*cT);
       let a = (th - Math.PI/2) % TAU; if (a > Math.PI) a -= TAU; if (a <= -Math.PI) a += TAU;   // angle from the front

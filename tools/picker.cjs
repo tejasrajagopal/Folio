@@ -1,7 +1,7 @@
 // The preview panel shown by the local preview and the artifact preview. Never part of index.html.
 // It switches the work hover (window.FOLIO_HOVER), replays the first-visit grid drawing, and opens a phone view.
 // (the gradient band and its presets were removed from the site; this panel now only switches the work hover)
-const HEAD = `<script>(function(){try{window.FOLIO_HOVER=localStorage.getItem('workHover2')||'lines'}catch(e){window.FOLIO_HOVER='lines'}})();</script>`;
+const HEAD = `<script>(function(){try{window.FOLIO_HOVER=localStorage.getItem('workHover2')||'lines';window.FOLIO_RATIOS=localStorage.getItem('ringRatios')||'mixed'}catch(e){window.FOLIO_HOVER='lines';window.FOLIO_RATIOS='mixed'}})();</script>`;
 const UI = `
 <style>
   #bp{position:fixed;left:12px;top:50%;transform:translateY(-50%);z-index:5000;font:11px/1.35 ui-monospace,Menlo,monospace;color:#eee;
@@ -33,7 +33,9 @@ const UI = `
 <div id="bp" role="group" aria-label="Preview controls (preview only)">
   <header id="bph"><b>Preview</b><i id="bpn"></i></header>
   <div class="bpb">
-    <h4 style="margin-top:2px">Work hover</h4>
+    <h4 style="margin-top:2px">Ring images</h4>
+    <div class="modes" id="bprr"><button type="button" data-rr="mixed">Mixed ratios</button><button type="button" data-rr="same">All 16:9</button></div>
+    <h4>Work hover</h4>
     <div class="modes" id="bpwh">${['lines','scrub','both','off'].map(v => `<button type="button" data-wh="${v}">${{lines:'Lines',scrub:'Scrub',both:'Both',off:'Off'}[v]}</button>`).join('')}</div>
     <div class="row"><button type="button" id="bpw">Replay the work drawing</button></div>
     <div class="row" id="bpmRow"><button type="button" id="bpm">Phone view</button></div>
@@ -47,6 +49,8 @@ const UI = `
     el.querySelectorAll('[data-wh]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.wh === v))); };
   el.querySelectorAll('[data-wh]').forEach(b => b.addEventListener('click', () => setHover(b.dataset.wh)));
   setHover(window.FOLIO_HOVER || 'lines');
+  el.querySelectorAll('[data-rr]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.rr === (window.FOLIO_RATIOS || 'same')));
+    b.addEventListener('click', () => { try { localStorage.setItem('ringRatios', b.dataset.rr); } catch(e){} location.hash = ''; scrollTo(0,0); location.reload(); }); });
   document.getElementById('bph').addEventListener('click', () => el.classList.toggle('min'));
   document.getElementById('bpw').addEventListener('click', () => { const w = document.getElementById('works');
     scrollTo({ top: w.offsetTop, behavior: 'instant' }); setTimeout(() => window.FOLIO_GRID_REPLAY && window.FOLIO_GRID_REPLAY(), 250); });

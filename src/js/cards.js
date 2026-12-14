@@ -49,10 +49,10 @@
   let farKey = '';
   function refreshFar(v, force){
     const D = v.Depth, bK = isMobile(v) ? v.Mobile.blur : 1, ar = ASPECT[v.Cards.aspect] || 9/16;
-    const key = [D.backBlur*bK, D.backGreyscale, ar, v.Cards.width, isMobile(v)].join('|');
+    const key = [D.backBlur*bK, D.backGreyscale, ar, v.Cards.width, isMobile(v), window.FOLIO_RATIOS].join('|');
     if (key === farKey && !force) return; farKey = key;
     cards.forEach(c => { if (!c.far) return; c.farOk = false;
-      const go = () => { c.farOk = buildFar(c, D.backBlur*bK, D.backGreyscale, ar); };
+      const go = () => { c.farOk = buildFar(c, D.backBlur*bK, D.backGreyscale, c.w ? c.h/c.w : ar); };
       if (c.img.complete && c.img.naturalWidth) go(); else c.img.addEventListener('load', go, { once:true }); });
   }
   const cards = [];
