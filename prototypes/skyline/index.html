@@ -44,11 +44,9 @@
   .axis span{position:absolute}
   .axis span{padding:3px 5px;border-radius:3px;background:#fff;color:#8a8a84}
   .axis .y{left:10px;transform:translateY(50%)}
-  .axis .x{bottom:8px;transform:translateX(-50%)}
   .tip{left:0;bottom:0;padding:7px 9px;border-radius:4px;background:var(--btn);color:#fff;font-size:12px;white-space:nowrap;
     opacity:0;transition:opacity .2s}
   .tip.on{opacity:1}
-  .tip b{font-weight:500;opacity:.6;margin-right:6px}
 
   @media (max-width:640px){
     .links a:not(.btn){display:none}
@@ -82,36 +80,18 @@
 
 <script id="frag" type="x-shader/x-fragment">
 precision highp float;
-uniform vec2  uRes;    // canvas size, CSS px
+uniform vec2  uRes;      // canvas size, CSS px
 uniform float uDpr;
 uniform float uTime;
-uniform float uIntro;  // 0 → 1 as the bars grow in
-uniform vec2  uMouse;  // x in CSS px, strength 0..1
-uniform float uLayers; // how many layers of bars, worked out from the width in the script below
-uniform float uCols;   // how many data points (columns) the chart has
-uniform float uData[12]; // their values as a fraction of H, animated in the script
-uniform float uHover;  // the column under the pointer, or -1
-
-const float PHI=1.6180339887;
+uniform float uIntro;    // 0 → 1 as the bars grow in
+uniform float uN;        // how many bars
+uniform vec3  uBar[40];  // each bar: left edge (CSS px), height (fraction of H), a fixed random
+uniform float uHover;    // the bar under the pointer, or -1
 
 float h1(float n){ return fract(sin(n*127.1)*43758.5453); }
 float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
 float vn(float x){ float i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(h1(i),h1(i+1.),f); }
-
-// The valley: bar height (fraction of H) across the width. Low in the middle, higher on the right than the left.
-float env(float u){
-  float c=.52;
-  return u<c ? mix(.27,.47,smoothstep(0.,1.,(c-u)/.40))
-             : mix(.27,.56,smoothstep(0.,1.,(u-c)/.33));
-}
-
-// Uneven bars: each grid line is pushed sideways by a random amount. Returns (left, right, id).
-vec3 cell(float x,float w,float s){
-  float i=floor(x/w);
-  float b=(i+.8*h2(vec2(i,s)))*w;
-  if(x<b){ i-=1.; return vec3((i+.8*h2(vec2(i,s)))*w,b,i); }
-  return vec3(b,(i+1.+.8*h2(vec2(i+1.,s)))*w,i);
-}
+float snap(float y){ return floor(y*uDpr+.5)/uDpr; }   // whole screen pixels, so edges never shimmer
 
 // One soft sunset, top (0) to bottom (1): lavender, a single orange band, a wide glowing pink, then grey and olive.
 vec3 ramp(float t){
@@ -128,116 +108,92 @@ vec3 ramp(float t){
   return c;
 }
 
-// How far a bar has grown in; r is its delay (0 first, 1 last).
-float grow(float r){
-  float g=clamp(uIntro*1.7-r*.7,0.,1.);
-  return 1.-pow(1.-g,4.);
-}
-
-// One swell travelling left to right; everything rides it. Fraction of H.
-float wave(float x,float f){
-  float u=x/uRes.x;
-  return .050*sin(u*7.2-uTime*.42-f*.22)+.020*sin(u*16.-uTime*.66+1.3-f*.35);
-}
-
-float dataAt(float i){ float v=0.; for(int j=0;j<12;j++) if(float(j)==i) v=uData[j]; return v; }
-float snap(float y){ return floor(y*uDpr+.5)/uDpr; }   // whole screen pixels, so edges never shimmer
-
-// A layer's bar under x: (left, right, top, random).
-vec4 bar(float x,float f,float H){
-  float back=uLayers-1., cw=uRes.x/uCols;
-  if(f>back-.5){                                   // the back layer is the chart itself: one even column per data point
-    float i=clamp(floor(x/cw),0.,uCols-1.);
-    return vec4(i*cw,(i+1.)*cw,snap(H*dataAt(i)),h2(vec2(i,99.)));
-  }
-  float s=f*17.+3.;
-  vec3 b=cell(x,cw/pow(PHI,back-f),s);             // each layer in front: bars PHI times narrower, unevenly cut
-  float r=h2(vec2(b.z,s+7.));
-  float xc=.5*(b.x+b.y);
-  float h=env(xc/uRes.x)*mix(.46,.95,f/back)+(r-.5)*.10+wave(xc,f);
-  float d=(xc-uMouse.x)/170.;
-  h+=.05*uMouse.y*exp(-d*d);                                  // lifts under the pointer
-  // leave room for the headline: heights ease off as they near a ceiling that is lower behind the text
-  float cap=mix(.40,.56,smoothstep(.12,.30,abs(xc/uRes.x-.5)));
-  float over=max(h-(cap-.08),0.);
-  h=min(h,cap-.08)+.08*over/(over+.08);
-  // the intro starts in the middle and spreads outwards
-  return vec4(b.x,b.y,snap(H*max(h,.04)*grow(min(abs(xc/uRes.x-.52)*1.7,1.)*.8+r*.2)),r);
-}
-
 void main(){
   vec2 p=gl_FragCoord.xy/uDpr;                    // CSS px, origin bottom-left
   float H=min(uRes.y,uRes.x*1.3);                 // keep the bars clear of the text on tall phones
-  float k=clamp(uRes.x/1300.,.55,1.25);           // bar widths follow the screen a little
-  float c0=.52*uRes.x;
+  float k=clamp(uRes.x/1300.,.55,1.25);
   vec3 col=vec3(1.);
-  float lift=.058*H;                              // how far the dotted backing stands above its bar
+  bool inked=false;
+  float lift=.058*H;                              // how far the step line stands above each bar
 
   // ---- gridlines at 25, 50, 75 and 100; the upper ones fade out behind the headline
-  bool inked=false;
   for(int j=1;j<=4;j++){
     float gy=floor(H*.62*float(j)/4.)+.5;
     float fade=gy>.40*H ? smoothstep(.20,.32,abs(p.x/uRes.x-.5)) : 1.;
     if(abs(p.y-gy)<.5 && mod(p.x,8.)<4.) col=mix(col,vec3(.85,.85,.82),fade);
   }
 
-  // ---- the step chart: one column per data point, dotted fill, an orange step line and a point on each step
-  float back=uLayers-1., cw=uRes.x/uCols;
-  float ci=clamp(floor(p.x/cw),0.,uCols-1.);
-  float gl0=ci*cw, gr=gl0+cw;
-  float gTop=snap(H*dataAt(ci))+lift;
-  float tl=ci>.5 ? snap(H*dataAt(ci-1.))+lift : gTop;          // the steps on either side
-  float tr=ci<uCols-1.5 ? snap(H*dataAt(ci+1.))+lift : gTop;
+  // ---- which bar is this pixel in? One row of bars, side by side, none in front of another.
+  float id=0., x0=0., x1=uRes.x, v=0., vl=-1., vr=-1., r=0.;
+  bool past=false;
+  for(int j=0;j<40;j++){
+    if(float(j)>=uN) break;
+    vec3 b=uBar[j];
+    if(b.x<=p.x){ vl=id==0.&&j==0?-1.:v; id=float(j); x0=b.x; v=b.y; r=b.z; }
+    else if(!past){ x1=b.x; vr=b.y; past=true; }
+  }
+  float top=snap(H*v);
+  float gTop=top+lift;
+  float tl=vl<0. ? gTop : snap(H*vl)+lift;        // the steps on either side
+  float tr=vr<0. ? gTop : snap(H*vr)+lift;
   vec3 orange=vec3(.93,.47,.22);
+
+  // ---- the step chart behind: dotted fill, an orange step line, a point where a step drops towards the middle
   if(p.y<gTop){
     inked=true;
     vec2 q=mod(floor(p),vec2(4.,3.));
     float dash=step(q.x,1.5)*step(q.y,.5);
     col=mix(vec3(.972,.972,.962),vec3(.80,.80,.77),dash);
-    if(ci==uHover) col=mix(col,orange,.10+.25*dash);            // the column under the pointer
+    if(id==uHover) col=mix(col,orange,.10+.25*dash);            // the bar under the pointer
   }
   float lw=.8;
   if(abs(p.y-gTop)<lw
-     || (p.x-gl0<lw && p.y>min(gTop,tl)-lw && p.y<max(gTop,tl)+lw)
-     || (gr-p.x<lw && p.y>min(gTop,tr)-lw && p.y<max(gTop,tr)+lw)){ col=orange; inked=true; }
-  bool left=.5*(gl0+gr)<c0;
-  float m=(ci==uHover?17.:13.)*max(k,.8);                       // the data point, on the step's inner corner
-  float mx=left?gr-p.x:p.x-gl0;
-  if(mx<m && abs(gTop-p.y-.5*m+2.)<.5*m && uIntro>.999){ col=mix(orange,vec3(.97,.62,.40),h1(floor(p.y/3.)+ci*7.)); inked=true; }
+     || (p.x-x0<lw && p.y>min(gTop,tl)-lw && p.y<max(gTop,tl)+lw)
+     || (x1-p.x<lw && p.y>min(gTop,tr)-lw && p.y<max(gTop,tr)+lw)){ col=orange; inked=true; }
+  bool left=.5*(x0+x1)<.52*uRes.x;
+  float inner=left?tr:tl;
+  float m=min(13.*max(k,.8),x1-x0);
+  float mx=left?x1-p.x:p.x-x0;
+  if(mx<m && gTop-p.y<m && gTop-p.y>-lw && gTop-inner>5. && id!=uHover && uIntro>.999){
+    col=mix(orange,vec3(.97,.62,.40),h1(floor(p.y/3.)+id*7.)); inked=true;
+  }
 
-  // ---- six layers of bars, front (short, narrow) to back (tall, wide).
-  // Each bar is a stack of separate strands: one flat colour each, a hairline apart, cut square to the bar's rectangle.
-  float px=max(1.,floor(uDpr+.5));                // whole screen pixels per CSS px
-  float sh=3.*px;                                 // strand thickness, in screen pixels
-  for(int L=0;L<6;L++){
-    float f=float(L);
-    if(f>back) break;
-    vec4 b=bar(p.x,f,H);
-    if(p.y>=b.z) continue;
-    float seed=b.w*90.+f*13.;
-    float dy=floor(gl_FragCoord.y);                         // whole screen pixels up from the bottom: strands stay put
-    float si=floor(dy/sh), row=dy-si*sh;                    // which strand, and which pixel row inside it
+  // ---- the bar itself: a stack of separate strands, one flat colour each, cut square to its rectangle
+  if(p.y<top){
+    float px=max(1.,floor(uDpr+.5));                // whole screen pixels per CSS px
+    float sh=3.*px;                                 // strand thickness, in screen pixels
+    float seed=r*90.+id*3.;
+    float dy=floor(gl_FragCoord.y);                 // counted up from the bottom, so strands stay put as bars move
+    float si=floor(dy/sh), row=dy-si*sh;
     float r1=h2(vec2(si,seed)), r2=h2(vec2(si,seed+31.));
-    float e=p.x-b.x, er=b.y-p.x;
-    float span=.55*b.z+.12*H;
-    float t=(b.z-(si+.5)*3.)/span+(b.w-.5)*.07;
-    t+=(r1-.5)*.018+(vn(si*.15+seed)-.5)*.035;    // neighbours drift apart in colour, a little
+    float e=p.x-x0, er=x1-p.x;
+    float span=.90*top+.10*H;                       // tall bars reach olive at the foot, short ones stop at pink or grey
+    float t=(top-(si+.5)*3.)/span+(r-.5)*.07;
+    t+=(r1-.5)*.018+(vn(si*.15+seed-uTime*.22)-.5)*.045;   // neighbours drift apart in colour, and the pattern creeps down
+    // the bars stand still; the colour moves. A swell passes from bar to bar, sliding each one's bands up and down
+    // through its fixed strands.
+    float uc=.5*(x0+x1)/uRes.x;
+    t+=.085*sin(uc*7.2-uTime*.55)+.035*sin(uc*16.-uTime*.9+1.3+r*3.);
     col=ramp(t);
     col=mix(col,vec3(.93,.48,.24),step(.955,r2)*(1.-smoothstep(.22,.34,t))*.7);                         // a rare stray orange strand
     col=mix(col,vec3(1.,.93,.92),step(.90,r1)*smoothstep(.30,.42,t)*(1.-smoothstep(.56,.66,t))*.6);     // a stray pale one
     col*=.975+.04*r2;
-    col*=1.-.045*step(row,px-.5);                    // a faint hairline between strands
-    // the pink band glows, a little unevenly along its length
-    float glow=smoothstep(.30,.43,t)*(1.-smoothstep(.50,.63,t));
+    col*=1.-.045*step(row,px-.5);                   // a faint hairline between strands
+    float glow=smoothstep(.30,.43,t)*(1.-smoothstep(.50,.63,t));                                        // the pink band glows
     col=mix(col,vec3(1.,.95,.93),.26*glow*(.55+.45*vn(p.x*.006+seed)));
-    // distance: back layers are paler and washed out, front layers richer
-    float q=f/back;
-    col=mix(col,vec3(1.,.975,.965),.20*q);
-    col=mix(vec3(dot(col,vec3(.3,.59,.11))),col,1.+.14*(1.-q));
-    col=mix(col,vec3(1.),.62*(1.-smoothstep(1.5,3.,e))+.10*(1.-smoothstep(3.,14.,e)));   // the bar's lit left edge
-    col*=1.-.06*smoothstep(8.,0.,er);                                                      // and shaded right edge
+    col=mix(vec3(dot(col,vec3(.3,.59,.11))),col,1.08);
+    col=mix(col,vec3(1.),.62*(1.-smoothstep(1.5,3.,e))+.10*(1.-smoothstep(3.,14.,e)));   // lit left edge
+    col*=1.-.06*smoothstep(8.,0.,er);                                                      // shaded right edge
     inked=true;
-    break;
+  }
+  // ---- a frame around the bar under the pointer: an outline with a handle in each top corner
+  if(id==uHover && p.y<gTop+.8){
+    vec3 ink=vec3(.08);
+    float e=p.x-x0, er=x1-p.x, et=gTop-p.y;
+    if(min(min(e,er),et+.8)<1.5) col=ink;
+    float hx=min(e,er);
+    if(hx<7. && et<6.2){ col=(hx>1.5 && hx<5.5 && et>.7 && et<4.7) ? vec3(1.) : ink; }
+    inked=true;
   }
   if(inked) col+=(h2(floor(gl_FragCoord.xy))-.5)*.022;   // fine, still grain; never on the bare page
   gl_FragColor=vec4(col,1.);
@@ -269,59 +225,70 @@ void main(){
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);  // one big triangle
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const U = {};
-  for (const n of ['uRes', 'uDpr', 'uTime', 'uIntro', 'uMouse', 'uLayers', 'uCols', 'uData', 'uHover']) U[n] = gl.getUniformLocation(prog, n);
+  for (const n of ['uRes', 'uDpr', 'uTime', 'uIntro', 'uN', 'uBar', 'uHover']) U[n] = gl.getUniformLocation(prog, n);
 
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  let w = 0, h = 0, dpr = 1, layers = 4, cols = 12, H = 0, hover = -1;
-  const data = new Float32Array(12);
-  const axis = hero.querySelector('.axis'), tip = hero.querySelector('.tip');
-  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const RAND = [.62, .18, .81, .40, .07, .55, .93, .29, .70, .12, .86, .47];   // each column's fixed offset
+  const MAX = 40, PHI = (1 + Math.sqrt(5)) / 2;
   const TOP = .62, LIFT = .058;            // 100 on the scale, and how far the step line stands above its bar (fractions of H)
+  let w = 0, h = 0, dpr = 1, H = 0, hover = -1;
+  let bars = [];                           // {x, w, r}: left edge, width, fixed random
+  const packed = new Float32Array(MAX * 3);
+  const axis = hero.querySelector('.axis'), tip = hero.querySelector('.tip');
   const ss = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
   const mix = (a, b, t) => a + (b - a) * t;
 
-  // The chart's data: the same valley, swell, ceiling and intro as the bars in front, worked out here so the
-  // labels and the hover readout show exactly what is drawn. Values are fractions of H.
-  function series(time, intro, pointer) {
-    const back = layers - 1;
-    for (let i = 0; i < cols; i++) {
-      const u = (i + .5) / cols, r = RAND[i];
-      let v = (u < .52 ? mix(.27, .47, ss(0, 1, (.52 - u) / .40)) : mix(.27, .56, ss(0, 1, (u - .52) / .33))) * .95;
-      v += (r - .5) * .10;
-      v += .050 * Math.sin(u * 7.2 - time * .42 - back * .22) + .020 * Math.sin(u * 16 - time * .66 + 1.3 - back * .35);
-      const d = (u * w - mx) / 170;
-      v += .05 * pointer * Math.exp(-d * d);
-      const cap = mix(.40, .56, ss(.12, .30, Math.abs(u - .5))), over = Math.max(v - (cap - .08), 0);
-      v = Math.min(v, cap - .08) + .08 * over / (over + .08);
-      const g = Math.max(0, Math.min(1, intro * 1.7 - (Math.min(Math.abs(u - .52) * 1.7, 1) * .8 + r * .2) * .7));
-      data[i] = Math.max(v, .04) * (1 - (1 - g) ** 4);
+  // The row of bars. Widths come from a golden-ratio scale: a unit of W/60 (never under 14px), times PHI^0..3,
+  // so every bar is 1, 1.6, 2.6 or 4.2 units wide. Narrow ones are picked more often, and no two neighbours
+  // are the same size. That gives about 30 bars on a desktop and about 14 on a phone.
+  function layout() {
+    let seed = 7;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    const unit = Math.max(14, w / 60), odds = [.34, .64, .87, 1];
+    bars = [];
+    let x = 0, last = -1;
+    while (x < w - 1 && bars.length < MAX) {
+      let k; do { const q = rnd(); k = odds.findIndex(o => q < o); } while (k === last);
+      last = k;
+      let bw = unit * PHI ** k;
+      if (w - x - bw < unit || bars.length === MAX - 1) bw = w - x;     // the last bar takes what is left
+      bars.push({ x, w: bw, r: rnd() });
+      x += bw;
     }
   }
+
+  // Each bar's height, as a fraction of H: a valley that is low behind the headline and higher on the right,
+  // the bar's own offset, a ceiling near the text, and the intro spreading out from the middle. The heights do not
+  // move after that. Worked out here so the readout shows exactly what is drawn.
+  function series(intro) {
+    bars.forEach((b, i) => {
+      const u = (b.x + b.w / 2) / w;
+      let v = u < .52 ? mix(.25, .45, ss(0, 1, (.52 - u) / .40)) : mix(.25, .54, ss(0, 1, (u - .52) / .33));
+      v += (b.r - .5) * .17;
+      const cap = mix(.40, .56, ss(.12, .30, Math.abs(u - .5))), over = Math.max(v - (cap - .08), 0);
+      v = Math.min(v, cap - .08) + .08 * over / (over + .08);
+      const g = Math.max(0, Math.min(1, intro * 1.7 - (Math.min(Math.abs(u - .52) * 1.7, 1) * .8 + b.r * .2) * .7));
+      b.v = Math.max(v, .06) * (1 - (1 - g) ** 4);
+      packed[i * 3] = b.x; packed[i * 3 + 1] = b.v; packed[i * 3 + 2] = b.r;
+    });
+  }
   let t0 = performance.now(), raf = 0, onScreen = true;
-  let mx = 0, mTarget = 0, mStrength = 0, mxTarget = 0;
 
   function draw(now) {
     const t = (now - t0) / 1000;
-    mx += (mxTarget - mx) * .12;
-    mStrength += (mTarget - mStrength) * .06;
+    const intro = still.matches ? 1 : Math.min(1, t / 2.8);
+    series(intro);
+    gl.uniform1f(U.uTime, still.matches ? 20 : t + 20);
     gl.uniform2f(U.uRes, w, h);
     gl.uniform1f(U.uDpr, dpr);
-    const time = still.matches ? 20 : t + 20, intro = still.matches ? 1 : Math.min(1, t / 2.8);
-    const pointer = still.matches ? 0 : mStrength;
-    series(time, intro, pointer);
-    gl.uniform1f(U.uLayers, layers);
-    gl.uniform1f(U.uCols, cols);
-    gl.uniform1fv(U.uData, data);
-    gl.uniform1f(U.uHover, hover);
-    gl.uniform1f(U.uTime, time);
     gl.uniform1f(U.uIntro, intro);
-    gl.uniform2f(U.uMouse, mx, pointer);
+    gl.uniform1f(U.uN, bars.length);
+    gl.uniform3fv(U.uBar, packed);
+    gl.uniform1f(U.uHover, hover);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    if (hover >= 0) {                        // the readout rides on its column's data point
-      const cw = w / cols, x = Math.max(44, Math.min(w - 44, (hover + .5) * cw));
-      tip.innerHTML = '<b>' + MONTHS[12 - cols + hover] + '</b>' + Math.round((data[hover] + LIFT) / TOP * 100)   // the step line's height on the scale;
-      tip.style.transform = 'translate(' + x + 'px,' + -(Math.round(H * data[hover]) + H * LIFT + 14) + 'px) translateX(-50%)';
+    if (hover >= 0) {                        // the readout rides on its bar's step
+      const b = bars[hover], x = Math.max(30, Math.min(w - 30, b.x + b.w / 2));
+      tip.textContent = Math.round((b.v + LIFT) / TOP * 100);            // the step line's height on the scale
+      tip.style.transform = 'translate(' + x + 'px,' + -(Math.round(H * b.v) + H * LIFT + 12) + 'px) translateX(-50%)';
     }
   }
   function loop(now) { draw(now); raf = requestAnimationFrame(loop); }
@@ -334,21 +301,10 @@ void main(){
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     w = hero.clientWidth; h = hero.clientHeight;
     H = Math.min(h, w * 1.3);
-    // How many bars: a golden-ratio scale (PHI = 1.618).
-    //   back layer: the chart, C even columns (12 months; the last 6 on narrow screens)
-    //   each layer in front: bars PHI times narrower, so PHI times as many
-    //   layers n: keep adding layers until the next would average under MIN_BAR px (8 strands) wide,
-    //             n = 1 + floor(log_PHI(W / (C * MIN_BAR))), held between 3 and 6
-    //   total bars: N = C * (1 + PHI + ... + PHI^(n-1)) = C * PHI * (PHI^n - 1)
-    const PHI = (1 + Math.sqrt(5)) / 2, MIN_BAR = 24;
-    cols = w >= 900 ? 12 : 6;
-    layers = Math.max(3, Math.min(6, 1 + Math.floor(Math.log(w / (cols * MIN_BAR)) / Math.log(PHI))));
-    canvas.dataset.layers = layers;
-    canvas.dataset.bars = Math.round(cols * PHI * (PHI ** layers - 1));
-    // axis labels: the scale up the left edge, months along the bottom
-    let html = '';
+    layout();
+    canvas.dataset.bars = bars.length;
+    let html = '';                           // the scale up the left edge
     for (let j = 1; j <= 4; j++) html += '<span class="y" style="bottom:' + (Math.floor(H * TOP * j / 4) + .5) + 'px">' + j * 25 + '</span>';
-    for (let i = 0; i < cols; i++) html += '<span class="x" style="left:' + (i + .5) * w / cols + 'px">' + MONTHS[12 - cols + i] + '</span>';
     axis.innerHTML = html;
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -361,14 +317,13 @@ void main(){
   still.addEventListener('change', play);
   hero.addEventListener('pointermove', e => {
     const r = hero.getBoundingClientRect();
-    mxTarget = e.clientX - r.left; mTarget = 1;
-    const y = r.bottom - e.clientY;        // read a column only while the pointer is down in the chart
-    hover = y < H * (TOP + LIFT) + 30 ? Math.max(0, Math.min(cols - 1, Math.floor(mxTarget / (w / cols)))) : -1;
+    const x = e.clientX - r.left;
+    const y = r.bottom - e.clientY;        // read a bar only while the pointer is down in the chart
+    hover = y < H * (TOP + LIFT) + 30 ? bars.findIndex(b => x < b.x + b.w) : -1;
     tip.classList.toggle('on', hover >= 0);
     if (still.matches) draw(performance.now());
-    if (mStrength < .02) mx = mxTarget;      // don't sweep in from the last place the pointer left
   });
-  hero.addEventListener('pointerleave', () => { mTarget = 0; hover = -1; tip.classList.remove('on'); });
+  hero.addEventListener('pointerleave', () => { hover = -1; tip.classList.remove('on'); if (still.matches) draw(performance.now()); });
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(raf); });
   canvas.addEventListener('webglcontextrestored', () => location.reload());
   resize(); play();
