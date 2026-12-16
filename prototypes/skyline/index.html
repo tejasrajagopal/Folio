@@ -157,7 +157,7 @@ void main(){
   }
 
   // ---- six layers of bars, front (short, narrow) to back (tall, wide).
-  // Each bar is a stack of separate strands: one flat colour each, a hairline apart, ends a little uneven.
+  // Each bar is a stack of separate strands: one flat colour each, a hairline apart, cut square to the bar's rectangle.
   float sh=3.;                                    // strand thickness, CSS px
   for(int L=0;L<6;L++){
     float f=float(L);
@@ -168,7 +168,6 @@ void main(){
     float si=floor(d), fy=fract(d);
     float r1=h2(vec2(si,seed)), r2=h2(vec2(si,seed+31.));
     float e=p.x-b.x, er=b.y-p.x;
-    if(e<3.*r1*r1 || er<7.*r2*r2) continue;       // this strand stops short here: see through to the bar behind
     float span=.55*b.z+.12*H;
     float t=(si+.5)*sh/span+(b.w-.5)*.07;
     t+=(r1-.5)*.035+(vn(si*.22+seed)-.5)*.06;     // neighbours drift apart in colour
@@ -177,7 +176,8 @@ void main(){
     col=mix(col,vec3(1.,.93,.92),step(.86,r1)*smoothstep(.30,.42,t)*(1.-smoothstep(.60,.72,t))*.7);     // a stray pale one
     col*=.94+.10*r2;
     col*=1.-.16*step(.66,fy);                     // the hairline between strands
-    col=mix(col,vec3(1.),.35*(1.-smoothstep(1.,2.5,e-3.*r1*r1)));   // each strand's lit tip
+    col=mix(col,vec3(1.),.62*(1.-smoothstep(1.5,3.,e))+.10*(1.-smoothstep(3.,14.,e)));   // the bar's lit left edge
+    col*=1.-.06*smoothstep(8.,0.,er);                                                      // and shaded right edge
     break;
   }
   gl_FragColor=vec4(col,1.);
