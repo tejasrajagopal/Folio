@@ -38,11 +38,12 @@
   .copy p{margin:20px auto 0;max-width:23.5em;font-size:clamp(14px,1.1vw,16px);line-height:1.38;letter-spacing:-.01em;text-wrap:balance}
   .cta{display:flex;justify-content:center;gap:8px;margin-top:22px}
 
-  /* names the hexagram under the pointer */
-  .tip{position:absolute;pointer-events:none;line-height:1;letter-spacing:0;font-variant-numeric:tabular-nums}
-  .tip{left:0;bottom:0;padding:7px 9px;border-radius:4px;background:var(--btn);color:#fff;font-size:12px;white-space:nowrap;
-    opacity:0;transition:opacity .2s}
-  .tip.on{opacity:1}
+  /* a hint that the bars can be played with; it leaves on the first press */
+  .hint{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);pointer-events:none;padding:8px 12px;border-radius:999px;
+    background:rgba(20,20,20,.82);color:#fff;font-size:12px;line-height:1;letter-spacing:0;white-space:nowrap;transition:opacity .5s}
+  .hint.off{opacity:0}
+  .hero.play{cursor:grab}
+  .hero.drag{cursor:grabbing;user-select:none;-webkit-user-select:none}
 
   @media (max-width:640px){
     .links a:not(.btn){display:none}
@@ -70,7 +71,7 @@
     <p>Continuous, research-grade brand tracking that tells you what's working, without the wait or the price tag.</p>
     <div class="cta"><a class="btn" href="#">Live Demo</a><a class="btn soft" href="#">Book a Call</a></div>
   </div>
-  <div class="tip" aria-hidden="true"></div>
+  <div class="hint" aria-hidden="true">Drag the bars &nbsp;·&nbsp; click for a ripple</div>
 </header>
 
 <script id="frag" type="x-shader/x-fragment">
@@ -80,9 +81,8 @@ uniform float uDpr;
 uniform float uTime;
 uniform float uIntro;    // 0 → 1 as the bars grow in
 uniform float uN;        // how many bars
-uniform vec3  uBar[40];  // each bar: left edge and height (CSS px), a fixed random
-uniform sampler2D uLines; // one texel per line of every bar: 0 whole (yang) … 1 broken (yin)
-uniform vec2  uHover;    // the bar and the hexagram under the pointer, or -1
+uniform vec3  uBar[40];  // each bar: left edge (CSS px), height (fraction of H), a fixed random
+uniform float uHover;    // the bar under the pointer, or -1
 
 float h1(float n){ return fract(sin(n*127.1)*43758.5453); }
 float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
@@ -104,60 +104,78 @@ vec3 ramp(float t){
   return c;
 }
 
-// Every bar is a column of hexagrams from the Book of Changes, read from the bottom up. A hexagram is six lines;
-// a line is three strands of colour; a whole line is yang, a line broken in the middle is yin.
-const float STRAND=3.;       // CSS px
-const float PERIOD=25.;      // strands per hexagram: 6 lines of 3 strands + 1 gap, and one more gap between hexagrams
-
 void main(){
   vec2 p=gl_FragCoord.xy/uDpr;                    // CSS px, origin bottom-left
-  float H=min(uRes.y,uRes.x*1.3);
+  float H=min(uRes.y,uRes.x*1.3);                 // keep the bars clear of the text on tall phones
+  float k=clamp(uRes.x/1300.,.55,1.25);
   vec3 col=vec3(1.);
+  bool inked=false;
+  float lift=.058*H;                              // how far the step line stands above each bar
 
-  // ---- which bar is this pixel in? One row of bars, side by side.
-  float id=0., x0=0., x1=uRes.x, top=0., r=0.;
+  // ---- which bar is this pixel in? One row of bars, side by side, none in front of another.
+  float id=0., x0=0., x1=uRes.x, v=0., vl=-1., vr=-1., r=0.;
   bool past=false;
   for(int j=0;j<40;j++){
     if(float(j)>=uN) break;
     vec3 b=uBar[j];
-    if(b.x<=p.x){ id=float(j); x0=b.x; top=b.y; r=b.z; }
-    else if(!past){ x1=b.x; past=true; }
+    if(b.x<=p.x){ vl=id==0.&&j==0?-1.:v; id=float(j); x0=b.x; v=b.y; r=b.z; }
+    else if(!past){ x1=b.x; vr=b.y; past=true; }
+  }
+  float top=snap(H*v);
+  float gTop=top+lift;
+  float tl=vl<0. ? gTop : snap(H*vl)+lift;        // the steps on either side
+  float tr=vr<0. ? gTop : snap(H*vr)+lift;
+  vec3 orange=vec3(.93,.47,.22);
+
+  // ---- the step chart behind: dotted fill, an orange step line, a point where a step drops towards the middle
+  if(p.y<gTop){
+    inked=true;
+    vec2 q=mod(floor(p),vec2(4.,3.));
+    float dash=step(q.x,1.5)*step(q.y,.5);
+    col=mix(vec3(.972,.972,.962),vec3(.80,.80,.77),dash);
+    if(id==uHover) col=mix(col,orange,.10+.25*dash);            // the bar under the pointer
+  }
+  float lw=.8;
+  if(abs(p.y-gTop)<lw
+     || (p.x-x0<lw && p.y>min(gTop,tl)-lw && p.y<max(gTop,tl)+lw)
+     || (x1-p.x<lw && p.y>min(gTop,tr)-lw && p.y<max(gTop,tr)+lw)){ col=orange; inked=true; }
+  bool left=.5*(x0+x1)<.52*uRes.x;
+  float inner=left?tr:tl;
+  float m=min(13.*max(k,.8),x1-x0);
+  float mx=left?x1-p.x:p.x-x0;
+  if(mx<m && gTop-p.y<m && gTop-p.y>-lw && uIntro>.999){
+    col=mix(col,mix(orange,vec3(.97,.62,.40),h1(floor(p.y/3.)+id*7.)),smoothstep(3.,10.,gTop-inner)); inked=true;
   }
 
+  // ---- the bar itself: a stack of separate strands, one flat colour each, cut square to its rectangle
   if(p.y<top){
     float px=max(1.,floor(uDpr+.5));                // whole screen pixels per CSS px
-    float sh=STRAND*px;
+    float sh=3.*px;                                 // strand thickness, in screen pixels
     float seed=r*90.+id*3.;
-    float dy=floor(gl_FragCoord.y);                 // counted up from the bottom: strands never move
-    float si=floor(dy/sh), row=dy-si*sh;            // which strand, and which pixel row inside it
-    float hex=floor(si/PERIOD), sp=si-hex*PERIOD;   // which hexagram, and which strand inside it
-    float ln=floor(sp/4.), within=sp-ln*4.;         // which of its six lines
-    float line=hex*6.+ln;
-    float open=texture2D(uLines,vec2((line+.5)/64.,(id+.5)/40.)).r;
-    float e=p.x-x0, er=x1-p.x, w=x1-x0;
-    float gap=clamp(.18*(w-4.),5.,20.)*open;             // a broken line parts in the middle
-    bool ink=sp<24. && within<3. && abs(p.x-.5*(x0+x1)+2.)>=.5*gap && er>4.;   // 4px of page between columns
-    if(ink){
-      float r1=h2(vec2(si,seed)), r2=h2(vec2(si,seed+31.));
-      float span=.90*top+.10*H;                     // tall bars reach olive at the foot, short ones stop at pink or grey
-      float t=(top-(si+.5)*STRAND)/span+(r-.5)*.07;
-      t+=(r1-.5)*.018+(vn(si*.15+seed-uTime*.22)-.5)*.045;
-      // the bars stand still; the colour moves. A swell passes from bar to bar, sliding each one's bands up and down.
-      float uc=.5*(x0+x1)/uRes.x;
-      t+=.085*sin(uc*7.2-uTime*.55)+.035*sin(uc*16.-uTime*.9+1.3+r*3.);
-      col=ramp(t);
-      col=mix(col,vec3(.93,.48,.24),step(.955,r2)*(1.-smoothstep(.22,.34,t))*.7);
-      col=mix(col,vec3(1.,.93,.92),step(.90,r1)*smoothstep(.30,.42,t)*(1.-smoothstep(.56,.66,t))*.6);
-      col*=.975+.04*r2;
-      col*=1.-.045*step(row,px-.5);                 // a faint hairline between strands
-      float glow=smoothstep(.30,.43,t)*(1.-smoothstep(.50,.63,t));
-      col=mix(col,vec3(1.,.95,.93),.26*glow*(.55+.45*vn(p.x*.006+seed)));
-      col=mix(vec3(dot(col,vec3(.3,.59,.11))),col,1.08);
-      col=mix(col,vec3(1.),.45*(1.-smoothstep(1.,2.5,e)));          // each line's lit left end
-      if(uHover.x>=0. && !(id==uHover.x && hex==uHover.y)) col=mix(col,vec3(1.),.32);   // the rest steps back
-      col+=(h2(floor(gl_FragCoord.xy))-.5)*.022;                    // fine, still grain
-    }
+    float dy=floor(gl_FragCoord.y);                 // counted up from the bottom, so strands stay put as bars move
+    float si=floor(dy/sh), row=dy-si*sh;
+    float r1=h2(vec2(si,seed)), r2=h2(vec2(si,seed+31.));
+    float e=p.x-x0, er=x1-p.x;
+    float span=.90*top+.10*H;                       // tall bars reach olive at the foot, short ones stop at pink or grey
+    float t=(top-(si+.5)*3.)/span+(r-.5)*.07;
+    t+=(r1-.5)*.018+(vn(si*.15+seed-uTime*.22)-.5)*.045;   // neighbours drift apart in colour, and the pattern creeps down
+    // the bars stand still; the colour moves. A swell passes from bar to bar, sliding each one's bands up and down
+    // through its fixed strands.
+    float uc=.5*(x0+x1)/uRes.x;
+    t+=.085*sin(uc*7.2-uTime*.55)+.035*sin(uc*16.-uTime*.9+1.3+r*3.);
+    col=ramp(t);
+    col=mix(col,vec3(.93,.48,.24),step(.955,r2)*(1.-smoothstep(.22,.34,t))*.7);                         // a rare stray orange strand
+    col=mix(col,vec3(1.,.93,.92),step(.90,r1)*smoothstep(.30,.42,t)*(1.-smoothstep(.56,.66,t))*.6);     // a stray pale one
+    col*=.975+.04*r2;
+    col*=1.-.045*step(row,px-.5);                   // a faint hairline between strands
+    float glow=smoothstep(.30,.43,t)*(1.-smoothstep(.50,.63,t));                                        // the pink band glows
+    col=mix(col,vec3(1.,.95,.93),.26*glow*(.55+.45*vn(p.x*.006+seed)));
+    col=mix(vec3(dot(col,vec3(.3,.59,.11))),col,1.08);
+    col=mix(col,vec3(1.),.62*(1.-smoothstep(1.5,3.,e))+.10*(1.-smoothstep(3.,14.,e)));   // lit left edge
+    col*=1.-.06*smoothstep(8.,0.,er);                                                      // shaded right edge
+    inked=true;
   }
+  if(inked) col+=(h2(floor(gl_FragCoord.xy))-.5)*.022;   // fine, still grain; never on the bare page
   gl_FragColor=vec4(col,1.);
 }
 </script>
@@ -187,45 +205,21 @@ void main(){
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);  // one big triangle
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const U = {};
-  for (const n of ['uRes', 'uDpr', 'uTime', 'uIntro', 'uN', 'uBar', 'uLines', 'uHover']) U[n] = gl.getUniformLocation(prog, n);
+  for (const n of ['uRes', 'uDpr', 'uTime', 'uIntro', 'uN', 'uBar', 'uHover']) U[n] = gl.getUniformLocation(prog, n);
 
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  const MAX = 40, LINES = 64, PHI = (1 + Math.sqrt(5)) / 2;
-  const STRAND = 3, PERIOD = 25 * STRAND;  // a hexagram and the gap above it, in CSS px (matches the shader)
-  let w = 0, h = 0, dpr = 1, H = 0, hover = -1, hoverHex = -1;
-  let bars = [];                           // {x, w, r, n, lines}: left edge, width, fixed random, hexagrams, line states
+  const MAX = 40, PHI = (1 + Math.sqrt(5)) / 2;
+  const LIFT = .058;                       // how far the step line stands above its bar (fraction of H)
+  let w = 0, h = 0, dpr = 1, H = 0, hover = -1;
+  let bars = [];                           // {x, w, r}: left edge, width, fixed random
   const packed = new Float32Array(MAX * 3);
-  const texels = new Uint8Array(LINES * MAX);
-  const tip = hero.querySelector('.tip');
+  const hint = hero.querySelector('.hint');
   const ss = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
   const mix = (a, b, t) => a + (b - a) * t;
-  const lineTex = gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D, lineTex);
-  for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
-  for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
-  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-
-  // The 64 hexagrams in the traditional (King Wen) order. KING_WEN[lower][upper] gives the number; trigrams are
-  // indexed heaven, thunder, water, mountain, earth, wind, fire, lake.
-  const KING_WEN = [[1, 34, 5, 26, 11, 9, 14, 43], [25, 51, 3, 27, 24, 42, 21, 17], [6, 40, 29, 4, 7, 59, 64, 47],
-    [33, 62, 39, 52, 15, 53, 56, 31], [12, 16, 8, 23, 2, 20, 35, 45], [44, 32, 48, 18, 46, 57, 50, 28],
-    [13, 55, 63, 22, 36, 37, 30, 49], [10, 54, 60, 41, 19, 61, 38, 58]];
-  // a trigram's three lines, bottom first (1 whole, 0 broken), to its index above
-  const TRIGRAM = { '111': 0, '100': 1, '010': 2, '001': 3, '000': 4, '011': 5, '101': 6, '110': 7 };
-  const NAMES = ['The Creative', 'The Receptive', 'Difficulty at the Beginning', 'Youthful Folly', 'Waiting', 'Conflict',
-    'The Army', 'Holding Together', 'Small Taming', 'Treading', 'Peace', 'Standstill', 'Fellowship', 'Great Possession',
-    'Modesty', 'Enthusiasm', 'Following', 'Work on the Decayed', 'Approach', 'Contemplation', 'Biting Through', 'Grace',
-    'Splitting Apart', 'Return', 'Innocence', 'Great Taming', 'Nourishment', 'Great Exceeding', 'The Abysmal',
-    'The Clinging', 'Influence', 'Duration', 'Retreat', 'Great Power', 'Progress', 'Darkening of the Light', 'The Family',
-    'Opposition', 'Obstruction', 'Deliverance', 'Decrease', 'Increase', 'Breakthrough', 'Coming to Meet',
-    'Gathering Together', 'Pushing Upward', 'Oppression', 'The Well', 'Revolution', 'The Cauldron', 'The Arousing',
-    'Keeping Still', 'Development', 'The Marrying Maiden', 'Abundance', 'The Wanderer', 'The Gentle', 'The Joyous',
-    'Dispersion', 'Limitation', 'Inner Truth', 'Small Exceeding', 'After Completion', 'Before Completion'];
 
   // The row of bars. Widths come from a golden-ratio scale: a unit of W/60 (never under 14px), times PHI^0..3,
   // so every bar is 1, 1.6, 2.6 or 4.2 units wide. Narrow ones are picked more often, and no two neighbours
-  // are the same size. Each bar is a whole number of hexagrams tall: a valley that is low behind the headline
-  // and higher on the right, plus the bar's own offset, rounded to the nearest hexagram.
+  // are the same size. That gives about 30 bars on a desktop and about 14 on a phone.
   function layout() {
     let seed = 7;
     const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
@@ -237,61 +231,61 @@ void main(){
       last = k;
       let bw = unit * PHI ** k;
       if (w - x - bw < unit || bars.length === MAX - 1) bw = w - x;     // the last bar takes what is left
-      const r = rnd(), u = (x + bw / 2) / w;
-      let v = u < .52 ? mix(.25, .45, ss(0, 1, (.52 - u) / .40)) : mix(.25, .54, ss(0, 1, (u - .52) / .33));
-      v += (r - .5) * .17;
-      v = Math.min(v, mix(.40, .56, ss(.12, .30, Math.abs(u - .5))));   // a ceiling that keeps the headline clear
-      const n = Math.max(1, Math.min(10, Math.round(v * H / PERIOD)));
-      // each line starts whole or broken at random; about one in six is a "changing line" that slowly turns over
-      const lines = Array.from({ length: n * 6 }, () => ({ yang: rnd() < .5, rate: rnd() < 1 / 6 ? .03 + .05 * rnd() : 0, phase: rnd() * 6.283 }));
-      bars.push({ x, w: bw, r, u, n, lines });
+      bars.push({ x, w: bw, r: rnd() });
       x += bw;
     }
   }
 
-  // How open each line's gap is now (0 whole, 1 broken), and how far each bar has grown in.
-  function step(time, intro) {
-    texels.fill(0);
+  // Each bar's resting height, as a fraction of H: a valley that is low behind the headline and higher on the
+  // right, the bar's own offset, and a ceiling near the text.
+  function rest(b) {
+    const u = (b.x + b.w / 2) / w;
+    let v = u < .52 ? mix(.25, .45, ss(0, 1, (.52 - u) / .40)) : mix(.25, .54, ss(0, 1, (u - .52) / .33));
+    v += (b.r - .5) * .17;
+    const cap = mix(.40, .56, ss(.12, .30, Math.abs(u - .5))), over = Math.max(v - (cap - .08), 0);
+    return Math.max(Math.min(v, cap - .08) + .08 * over / (over + .08), .06);
+  }
+
+  // Play. Every bar sits on a spring. It leans up towards the pointer, follows a drag to wherever you pull it,
+  // and is knocked by ripples spreading from a click; let go and it wobbles back to rest.
+  const ptr = { x: 0, y: 0, on: false, down: false };
+  let ripples = [];                        // {x, age}
+  function physics(dt, intro) {
+    ripples = ripples.filter(r => (r.age += dt) < 4);
+    const K = 150, C = 6.5, steps = 2, hh = dt / steps;
     bars.forEach((b, i) => {
-      const g = Math.max(0, Math.min(1, intro * 1.7 - (Math.min(Math.abs(b.u - .52) * 1.7, 1) * .8 + b.r * .2) * .7));
-      b.top = Math.round(b.n * PERIOD * (1 - (1 - g) ** 4));            // the intro spreads out from the middle
-      b.lines.forEach((l, j) => {
-        let open = l.yang ? 0 : 1;
-        if (l.rate && !still.matches) { const s = ss(.42, .58, .5 + .5 * Math.sin(time * l.rate + l.phase)); open = l.yang ? s : 1 - s; }
-        l.open = open;
-        texels[i * LINES + j] = Math.round(open * 255);
-      });
-      packed[i * 3] = b.x; packed[i * 3 + 1] = b.top; packed[i * 3 + 2] = b.r;
+      const xc = b.x + b.w / 2;
+      if (b.base === undefined) { b.base = rest(b); b.d = 0; b.vel = 0; b.hold = 0; }
+      if (ptr.down) {                      // dragging: the bars under the pointer take its height
+        const near = Math.exp(-(((xc - ptr.x) / (b.w / 2 + 45)) ** 2));
+        b.hold = mix(b.hold, ptr.y / H - b.base, Math.min(1, near * dt * 30));
+      } else b.hold *= Math.exp(-dt * .9);  // released: the shape you drew slowly lets go
+      let target = b.hold;
+      // hovering: nearby bars lean up, but only while the pointer is down among them, not up by the headline
+      if (ptr.on && !ptr.down) target += .065 * (1 - ss(.6, .85, ptr.y / H)) * Math.exp(-(((xc - ptr.x) / 120) ** 2));
+      for (const r of ripples) target += .085 * Math.exp(-r.age * .9) * Math.exp(-(((Math.abs(xc - r.x) - 800 * r.age) / 90) ** 2));
+      for (let s = 0; s < steps; s++) { b.vel += (K * (target - b.d) - C * b.vel) * hh; b.d += b.vel * hh; }
+      const g = Math.max(0, Math.min(1, intro * 1.7 - (Math.min(Math.abs(xc / w - .52) * 1.7, 1) * .8 + b.r * .2) * .7));
+      b.v = Math.max(.03, Math.min(.94 * h / H, b.base + (still.matches ? 0 : b.d))) * (1 - (1 - g) ** 4);
+      packed[i * 3] = b.x; packed[i * 3 + 1] = b.v; packed[i * 3 + 2] = b.r;
     });
   }
-  // The hexagram at position k (counted from the foot) of a bar, as it stands right now.
-  function reading(b, k) {
-    const bits = b.lines.slice(k * 6, k * 6 + 6).map(l => l.open < .5 ? '1' : '0').join('');
-    const n = KING_WEN[TRIGRAM[bits.slice(0, 3)]][TRIGRAM[bits.slice(3)]];
-    return n + ' · ' + NAMES[n - 1];
-  }
-  let t0 = performance.now(), raf = 0, onScreen = true;
+  let t0 = performance.now(), raf = 0, onScreen = true, lastNow = 0;
 
   function draw(now) {
     const t = (now - t0) / 1000;
-    const intro = still.matches ? 1 : Math.min(1, t / 2.8), time = still.matches ? 20 : t + 20;
-    step(time, intro);
+    const dt = Math.min(Math.max((now - lastNow) / 1000, 0), 1 / 30); lastNow = now;
+    const intro = still.matches ? 1 : Math.min(1, t / 2.8);
+    physics(dt, intro);
+    gl.uniform1f(U.uTime, still.matches ? 20 : t + 20);
     gl.uniform2f(U.uRes, w, h);
     gl.uniform1f(U.uDpr, dpr);
-    gl.uniform1f(U.uTime, time);
     gl.uniform1f(U.uIntro, intro);
     gl.uniform1f(U.uN, bars.length);
     gl.uniform3fv(U.uBar, packed);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, LINES, MAX, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, texels);
-    gl.uniform1i(U.uLines, 0);
-    gl.uniform2f(U.uHover, hover, hoverHex);
+    gl.uniform1f(U.uHover, hover);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    if (hover >= 0) {                        // name the hexagram under the pointer
-      const b = bars[hover], x = Math.max(70, Math.min(w - 70, b.x + b.w / 2));
-      tip.textContent = reading(b, hoverHex);
-      tip.style.transform = 'translate(' + x + 'px,' + -((hoverHex + 1) * PERIOD + 4) + 'px) translateX(-50%)';
-    }
-    canvas.dataset.hexagrams = bars.reduce((a, b) => a + b.n, 0);
+    canvas.dataset.energy = bars.reduce((a, b) => a + Math.abs(b.d), 0).toFixed(3);
   }
   function loop(now) { draw(now); raf = requestAnimationFrame(loop); }
   function play() {
@@ -302,7 +296,7 @@ void main(){
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     w = hero.clientWidth; h = hero.clientHeight;
-    H = Math.min(h, w * 1.3);              // keeps the bars clear of the text on tall phones
+    H = Math.min(h, w * 1.3);
     layout();
     canvas.dataset.bars = bars.length;
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
@@ -314,16 +308,28 @@ void main(){
   new IntersectionObserver(e => { onScreen = e[0].isIntersecting; play(); }).observe(hero);
   document.addEventListener('visibilitychange', play);
   still.addEventListener('change', play);
-  hero.addEventListener('pointermove', e => {
+  const place = e => {
     const r = hero.getBoundingClientRect();
-    const x = e.clientX - r.left, y = r.bottom - e.clientY;
-    const i = bars.findIndex(b => x < b.x + b.w), k = Math.floor(y / PERIOD);
-    const on = i >= 0 && k < bars[i].n && y < bars[i].top;
-    hover = on ? i : -1; hoverHex = on ? k : -1;
-    tip.classList.toggle('on', on);
-    if (still.matches) draw(performance.now());
+    ptr.x = e.clientX - r.left; ptr.y = r.bottom - e.clientY; ptr.on = true;
+    const i = bars.findIndex(b => ptr.x < b.x + b.w);
+    const over = i >= 0 && ptr.y < H * (bars[i].v + LIFT) + 24 && !e.target.closest('a');   // on the bars, not on a link
+    hover = over || ptr.down ? i : -1;
+    hero.classList.toggle('play', over && !ptr.down);
+    return over;
+  };
+  hero.addEventListener('pointermove', place);
+  hero.addEventListener('pointerdown', e => {
+    if (e.target.closest('a') || still.matches) return;
+    place(e);
+    ptr.down = true;
+    ripples.push({ x: ptr.x, age: 0 });
+    hero.setPointerCapture(e.pointerId);
+    hero.classList.add('drag'); hint.classList.add('off');
   });
-  hero.addEventListener('pointerleave', () => { hover = hoverHex = -1; tip.classList.remove('on'); if (still.matches) draw(performance.now()); });
+  const release = () => { ptr.down = false; hero.classList.remove('drag'); };
+  hero.addEventListener('pointerup', release);
+  hero.addEventListener('pointercancel', release);
+  hero.addEventListener('pointerleave', () => { if (!ptr.down) { ptr.on = false; hover = -1; hero.classList.remove('play'); } });
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(raf); });
   canvas.addEventListener('webglcontextrestored', () => location.reload());
   resize(); play();
