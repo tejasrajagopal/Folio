@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Skyline hero — prototype</title>
+<title>Sing anything — skyline prototype</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <style>
   @font-face{font-family:"Inter Tight";src:url(InterTight.woff2) format("woff2");font-weight:100 900;font-display:swap}
@@ -19,59 +19,34 @@
   .hero canvas,.hero .fallback{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:block}
   .hero .fallback{background:linear-gradient(#fff 55%,#cbc5e6 62%,#e8773a 70%,#ffb9bb 82%,#8f817a 94%,#6f6f3e)}
 
-  nav{display:flex;align-items:center;justify-content:space-between;padding:28px clamp(20px,3vw,44px)}
-  .logo{display:flex;align-items:center;gap:10px;font-size:clamp(26px,2.6vw,38px);font-weight:500;letter-spacing:-.03em;line-height:1}
-  .logo svg{width:1em;height:.72em}
-  .links{display:flex;align-items:center;gap:clamp(12px,1.4vw,20px);font-size:17px;letter-spacing:-.01em}
-  .links a:not(.btn){padding:8px 0}
-  .links a:not(.btn):hover{opacity:.6}
-
-  .btn{display:inline-flex;align-items:center;justify-content:center;height:52px;padding:0 29px;border-radius:5px;
-    font-size:17px;letter-spacing:-.01em;background:var(--btn);color:#fff;transition:transform .25s cubic-bezier(.2,.8,.2,1),background .2s}
-  .btn:hover{transform:translateY(-2px);background:#000}
-  .btn.soft{background:var(--soft);color:var(--soft-ink)}
-  .btn.soft:hover{background:#dcdcdc}
   :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 
-  .copy{text-align:center;padding:clamp(28px,5.5vh,56px) 20px 0}
+  .copy{text-align:center;padding:clamp(72px,15vh,150px) 20px 0}
   h1{font-size:clamp(38px,4.3vw,62px);font-weight:500;line-height:1;letter-spacing:-.045em;text-wrap:balance}
-  .copy p{margin:20px auto 0;max-width:23.5em;font-size:clamp(14px,1.1vw,16px);line-height:1.38;letter-spacing:-.01em;text-wrap:balance}
-  .cta{display:flex;justify-content:center;gap:8px;margin-top:22px}
+  .copy p{margin:20px auto 0;max-width:27em;font-size:clamp(14px,1.1vw,16px);line-height:1.38;letter-spacing:-.01em;text-wrap:balance}
 
-  /* a hint that the bars can be played with; it leaves on the first press */
-  .hint{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);pointer-events:none;padding:8px 12px;border-radius:999px;
-    background:rgba(20,20,20,.82);color:#fff;font-size:12px;line-height:1;letter-spacing:0;white-space:nowrap;transition:opacity .5s}
-  .hint.off{opacity:0}
+  /* the one control: turns the microphone on and off */
+  .mic{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;
+    padding:10px 14px;border:0;border-radius:999px;background:rgba(20,20,20,.86);color:#fff;font:inherit;font-size:13px;line-height:1;
+    white-space:nowrap;cursor:pointer;transition:background .2s}
+  .mic:hover{background:#000}
+  .mic i{width:8px;height:8px;border-radius:50%;background:#8b8b8b}
+  .mic.on i{background:#ff7a3d;animation:pulse 1.2s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  @media (prefers-reduced-motion:reduce){.mic.on i{animation:none}}
   .hero.play{cursor:grab}
   .hero.drag{cursor:grabbing;user-select:none;-webkit-user-select:none}
 
-  @media (max-width:640px){
-    .links a:not(.btn){display:none}
-    .btn{height:46px;padding:0 22px;font-size:16px}
-  }
 </style>
 </head>
 <body>
 <header class="hero">
   <canvas id="gl" aria-hidden="true"></canvas>
-  <nav>
-    <a class="logo" href="#" aria-label="timelaps">
-      <svg viewBox="0 0 50 36" fill="none" stroke="currentColor" stroke-width="7" aria-hidden="true">
-        <path d="M2 5.5h46M3 33C5 21 13 16.5 27 16.5h14M23 33c1-7 4-10 11-10"/>
-      </svg>
-      timelaps
-    </a>
-    <div class="links">
-      <a href="#">Solutions</a><a href="#">Resources</a><a href="#">About</a>
-      <a class="btn" href="#">Live Demo</a>
-    </div>
-  </nav>
   <div class="copy">
-    <h1>Brand Tracking for<br>Modern Marketers</h1>
-    <p>Continuous, research-grade brand tracking that tells you what's working, without the wait or the price tag.</p>
-    <div class="cta"><a class="btn" href="#">Live Demo</a><a class="btn soft" href="#">Book a Call</a></div>
+    <h1>Sing anything.<br>The skyline sings along.</h1>
+    <p>Low notes lift the left, high notes lift the right. Hum, whistle or belt it out and watch every bar move to your voice. Nothing is recorded and the sound never leaves your browser.</p>
   </div>
-  <div class="hint" aria-hidden="true">Drag the bars &nbsp;·&nbsp; click for a ripple</div>
+  <button class="mic" type="button" aria-pressed="false"><i></i><span>Turn on the mic</span></button>
 </header>
 
 <script id="frag" type="x-shader/x-fragment">
@@ -213,7 +188,7 @@ void main(){
   let w = 0, h = 0, dpr = 1, H = 0, hover = -1;
   let bars = [];                           // {x, w, r}: left edge, width, fixed random
   const packed = new Float32Array(MAX * 3);
-  const hint = hero.querySelector('.hint');
+  const micBtn = hero.querySelector('.mic'), micLabel = micBtn.querySelector('span');
   const ss = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
   const mix = (a, b, t) => a + (b - a) * t;
 
@@ -246,12 +221,52 @@ void main(){
     return Math.max(Math.min(v, cap - .08) + .08 * over / (over + .08), .06);
   }
 
+  // Voice. The microphone's spectrum is split into one band per bar on a log scale from 80 Hz to 5 kHz, left to right,
+  // so a low hum lifts the left of the row and a whistle lifts the right. The sound is only analysed here, never kept or sent.
+  let audio = null, analyser = null, stream = null, bins = null, peak = .25;
+  function voice() {
+    if (!analyser) return;
+    analyser.getByteFrequencyData(bins);
+    const hz = audio.sampleRate / analyser.fftSize, lo = Math.log(80), hi = Math.log(5000);
+    let top = 0;
+    bars.forEach(b => {
+      const i0 = Math.max(1, Math.floor(Math.exp(mix(lo, hi, b.x / w)) / hz));
+      const i1 = Math.max(i0 + 1, Math.ceil(Math.exp(mix(lo, hi, (b.x + b.w) / w)) / hz));
+      let m = 0; for (let i = i0; i < i1 && i < bins.length; i++) m = Math.max(m, bins[i]);
+      b.raw = Math.max(0, m / 255 - .22) / .78;            // ignore the room's hiss
+      top = Math.max(top, b.raw);
+    });
+    peak = Math.max(.25, top, peak * .995);                // a quiet voice still fills the row
+    bars.forEach(b => { b.level = b.raw / peak; });
+  }
+  async function mic() {
+    if (stream) {                                          // turn it off
+      stream.getTracks().forEach(t => t.stop()); stream = null; analyser = null; audio.close();
+      bars.forEach(b => { b.level = 0; });
+      micBtn.classList.remove('on'); micBtn.setAttribute('aria-pressed', 'false'); micLabel.textContent = 'Turn on the mic';
+      return;
+    }
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      audio = new (window.AudioContext || window.webkitAudioContext)();
+      analyser = audio.createAnalyser(); analyser.fftSize = 4096; analyser.smoothingTimeConstant = .55;
+      audio.createMediaStreamSource(stream).connect(analyser);
+      bins = new Uint8Array(analyser.frequencyBinCount);
+      micBtn.classList.add('on'); micBtn.setAttribute('aria-pressed', 'true'); micLabel.textContent = 'Listening. Sing!';
+    } catch (err) {
+      stream = null; micLabel.textContent = 'No microphone. Drag the bars instead';
+    }
+  }
+  micBtn.addEventListener('click', mic);
+  micBtn.addEventListener('pointerdown', e => e.stopPropagation());
+
   // Play. Every bar sits on a spring. It leans up towards the pointer, follows a drag to wherever you pull it,
   // and is knocked by ripples spreading from a click; let go and it wobbles back to rest.
   const ptr = { x: 0, y: 0, on: false, down: false };
   let ripples = [];                        // {x, age}
   function physics(dt, intro) {
     ripples = ripples.filter(r => (r.age += dt) < 4);
+    voice();
     const K = 150, C = 6.5, steps = 2, hh = dt / steps;
     bars.forEach((b, i) => {
       const xc = b.x + b.w / 2;
@@ -260,7 +275,7 @@ void main(){
         const near = Math.exp(-(((xc - ptr.x) / (b.w / 2 + 45)) ** 2));
         b.hold = mix(b.hold, ptr.y / H - b.base, Math.min(1, near * dt * 30));
       } else b.hold *= Math.exp(-dt * .9);  // released: the shape you drew slowly lets go
-      let target = b.hold;
+      let target = b.hold + .30 * (b.level || 0);
       // hovering: nearby bars lean up, but only while the pointer is down among them, not up by the headline
       if (ptr.on && !ptr.down) target += .065 * (1 - ss(.6, .85, ptr.y / H)) * Math.exp(-(((xc - ptr.x) / 120) ** 2));
       for (const r of ripples) target += .085 * Math.exp(-r.age * .9) * Math.exp(-(((Math.abs(xc - r.x) - 800 * r.age) / 90) ** 2));
@@ -312,19 +327,19 @@ void main(){
     const r = hero.getBoundingClientRect();
     ptr.x = e.clientX - r.left; ptr.y = r.bottom - e.clientY; ptr.on = true;
     const i = bars.findIndex(b => ptr.x < b.x + b.w);
-    const over = i >= 0 && ptr.y < H * (bars[i].v + LIFT) + 24 && !e.target.closest('a');   // on the bars, not on a link
+    const over = i >= 0 && ptr.y < H * (bars[i].v + LIFT) + 24 && !e.target.closest('button');
     hover = over || ptr.down ? i : -1;
     hero.classList.toggle('play', over && !ptr.down);
     return over;
   };
   hero.addEventListener('pointermove', place);
   hero.addEventListener('pointerdown', e => {
-    if (e.target.closest('a') || still.matches) return;
+    if (still.matches) return;
     place(e);
     ptr.down = true;
     ripples.push({ x: ptr.x, age: 0 });
     hero.setPointerCapture(e.pointerId);
-    hero.classList.add('drag'); hint.classList.add('off');
+    hero.classList.add('drag');
   });
   const release = () => { ptr.down = false; hero.classList.remove('drag'); };
   hero.addEventListener('pointerup', release);
