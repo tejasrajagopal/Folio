@@ -14,8 +14,7 @@
   body{font-family:"Inter Tight",system-ui,sans-serif}
   a{color:inherit;text-decoration:none}
 
-  .pin{height:240svh}                     /* scroll room: the hero stays put while the sand gathers */
-  .hero{position:sticky;top:0;height:100svh;overflow:hidden;isolation:isolate}
+  .hero{position:relative;min-height:100svh;overflow:hidden;isolation:isolate}
   /* no-WebGL fallback: a plain version of the same palette */
   .hero canvas,.hero .fallback{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:block}
   .hero .fallback{background:linear-gradient(#fff 55%,#cbc5e6 62%,#e8773a 70%,#ffb9bb 82%,#8f817a 94%,#6f6f3e)}
@@ -56,7 +55,6 @@
 </style>
 </head>
 <body>
-<div class="pin">
 <header class="hero">
   <canvas id="gl" aria-hidden="true"></canvas>
   <nav>
@@ -79,7 +77,6 @@
   <div class="axis" aria-hidden="true"></div>
   <div class="tip" aria-hidden="true"></div>
 </header>
-</div>
 
 <script id="frag" type="x-shader/x-fragment">
 precision highp float;
@@ -123,7 +120,7 @@ void main(){
   for(int j=1;j<=4;j++){
     float gy=floor(H*.62*float(j)/4.)+.5;
     float fade=gy>.40*H ? smoothstep(.20,.32,abs(p.x/uRes.x-.5)) : 1.;
-    if(abs(p.y-gy)<.5 && mod(p.x,8.)<4.){ col=mix(col,vec3(.85,.85,.82),fade); inked=inked||fade>.05; }
+    if(abs(p.y-gy)<.5 && mod(p.x,8.)<4.) col=mix(col,vec3(.85,.85,.82),fade);
   }
 
   // ---- which bar is this pixel in? One row of bars, side by side, none in front of another.
@@ -157,7 +154,7 @@ void main(){
   float inner=left?tr:tl;
   float m=min(13.*max(k,.8),x1-x0);
   float mx=left?x1-p.x:p.x-x0;
-  if(mx<m && gTop-p.y<m && gTop-p.y>-lw && gTop-inner>5. && uIntro>.999){
+  if(mx<m && gTop-p.y<m && gTop-p.y>-lw && gTop-inner>5. && id!=uHover && uIntro>.999){
     col=mix(orange,vec3(.97,.62,.40),h1(floor(p.y/3.)+id*7.)); inked=true;
   }
 
@@ -189,93 +186,17 @@ void main(){
     col*=1.-.06*smoothstep(8.,0.,er);                                                      // shaded right edge
     inked=true;
   }
-  if(inked) col+=(h2(floor(gl_FragCoord.xy))-.5)*.022;   // fine, still grain; never on the bare page
-  gl_FragColor=vec4(col,inked?1.:0.);     // clear where nothing is drawn, so only the chart turns to sand
-}
-</script>
-
-<!-- Particle scroll. Below a line the chart is loose sand; scrolling moves the line down and the grains fly home.
-     The chart is drawn to a texture first; these shaders then show it either as solid cells or as drifting points. -->
-<script id="sand-quad" type="x-shader/x-vertex">#version 300 es
-precision highp float;
-layout(location=0) in vec2 aPos;
-out vec2 vUv;
-void main(){ vUv=aPos*.5+.5; gl_Position=vec4(aPos,0.,1.); }
-</script>
-<script id="sand-base" type="x-shader/x-fragment">#version 300 es
-precision highp float;
-in vec2 vUv;
-out vec4 outColor;
-uniform sampler2D uContent;
-uniform sampler2D uRowTex;
-uniform vec2 uRes;
-uniform float uDensity, uRowCount, uStagger;
-float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123); }
-void main(){
-  vec2 px=vec2(vUv.x,1.-vUv.y)*uRes;                       // CSS px from the top-left
-  vec2 cell=floor(px/uDensity);
-  float d=hash(cell)*uStagger;
-  float p=texelFetch(uRowTex,ivec2(int(clamp(cell.y,0.,uRowCount-1.)),0),0).r;
-  float t=clamp((p-d)/max(1.-d,1e-3),0.,1.);
-  vec4 tex=texture(uContent,vUv);
-  outColor=vec4(mix(vec3(1.),tex.rgb,step(.9995,t)*tex.a),1.);   // a cell shows only once its grain has landed
-}
-</script>
-<script id="sand-point-v" type="x-shader/x-vertex">#version 300 es
-precision highp float;
-uniform sampler2D uRowTex;
-uniform vec2 uRes, uGrid;
-uniform float uDensity, uStagger, uSpread, uGravity, uDrift, uSwirl, uTime, uFade, uSize, uDpr, uLag;
-out vec2 vCenter;
-out float vSize, vAlpha, vLod, vMerge;
-float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123); }
-void main(){
-  float fid=float(gl_VertexID);
-  vec2 cell=vec2(mod(fid,uGrid.x),floor(fid/uGrid.x));     // one grain per cell of the grid
-  float h1=hash(cell), h2=hash(cell+vec2(1.7,9.1)), h3=hash(cell+vec2(5.5,2.9)), h4=hash(cell+vec2(8.4,4.2));
-  float d=h1*uStagger;
-  vec2 home=(cell+.5)*uDensity;
-  float p=texelFetch(uRowTex,ivec2(int(clamp(cell.y,0.,uGrid.y-1.)),0),0).r;
-  float t=clamp((p-d)/max(1.-d,1e-3),0.,1.);
-  float e=1.-pow(1.-t,3.);
-  if(t>=.9995 || home.y>uRes.y){                            // landed (the solid pass draws it) or off screen
-    gl_Position=vec4(2.,2.,2.,1.); gl_PointSize=0.;
-    vCenter=vec2(0.); vSize=0.; vAlpha=0.; vLod=0.; vMerge=0.;
-    return;
+  // ---- a frame around the bar under the pointer: an outline with a handle in each top corner
+  if(id==uHover && p.y<gTop+.8){
+    vec3 ink=vec3(.08);
+    float e=p.x-x0, er=x1-p.x, et=gTop-p.y;
+    if(min(min(e,er),et+.8)<1.5) col=ink;
+    float hx=min(e,er);
+    if(hx<7. && et<6.2){ col=(hx>1.5 && hx<5.5 && et>.7 && et<4.7) ? vec3(1.) : ink; }
+    inked=true;
   }
-  vec2 dir=normalize(vec2(h2-.5,h3-.5)+vec2(1e-4,0.));
-  vec2 off=dir*uSpread*(.08+.92*pow(h4,2.4));
-  off.y+=uGravity*uSpread*(.25+.75*h4);                     // the cloud sags, like sand settling
-  vec2 pos=mix(home+off,home,e);
-  pos+=vec2(-dir.y,dir.x)*(h2-.5)*2.*uSwirl*sin(e*3.14159); // a sideways arc on the way home
-  float tt=uTime*uDrift;
-  pos+=vec2(sin(tt*(4.+5.*h2)+h3*40.),cos(tt*(3.5+5.5*h3)+h2*40.))*(1.-e)*(uSpread*.05+2.5);   // idle float
-  pos.y+=uLag*(1.-e)*(.5+.5*h4);                            // loose grains trail behind a fast scroll
-  pos+=vec2(h4-.5,h1-.5)*uDensity*3.*(1.-smoothstep(.5,.85,t));
-  float sizeCss=mix(uSize,uDensity*1.3,smoothstep(.55,1.,e)); // grains grow to fill their cell as they land
-  vCenter=home; vSize=sizeCss;
-  vAlpha=mix(uFade,1.,e);
-  vLod=(1.-e)*1.5;
-  vMerge=smoothstep(.75,.97,t);
-  gl_Position=vec4(pos.x/uRes.x*2.-1.,1.-pos.y/uRes.y*2.,0.,1.);
-  gl_PointSize=max(sizeCss*uDpr,1.);
-}
-</script>
-<script id="sand-point-f" type="x-shader/x-fragment">#version 300 es
-precision highp float;
-uniform sampler2D uContent;
-uniform vec2 uRes;
-in vec2 vCenter;
-in float vSize, vAlpha, vLod, vMerge;
-out vec4 outColor;
-void main(){
-  vec2 o=gl_PointCoord-.5;
-  vec2 uv=clamp((vCenter+o*vSize)/uRes,0.,1.);
-  vec4 tex=textureLod(uContent,vec2(uv.x,1.-uv.y),vLod);   // each grain keeps the colour of the spot it came from
-  float mask=mix(1.-smoothstep(.25,.5,length(o)),1.,vMerge);
-  float a=vAlpha*mask*tex.a;
-  if(a<.01) discard;
-  outColor=vec4(tex.rgb,a);
+  if(inked) col+=(h2(floor(gl_FragCoord.xy))-.5)*.022;   // fine, still grain; never on the bare page
+  gl_FragColor=vec4(col,1.);
 }
 </script>
 
@@ -283,7 +204,7 @@ void main(){
 (() => {
   const hero = document.querySelector('.hero');
   const canvas = document.getElementById('gl');
-  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'low-power' });
+  const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
   const fail = () => { const d = document.createElement('div'); d.className = 'fallback'; canvas.replaceWith(d); };
   if (!gl) return fail();
 
@@ -293,51 +214,16 @@ void main(){
     if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(s)); return null; }
     return s;
   };
-  const link = (vsId, fsId, names) => {
-    const src = id => document.getElementById(id).textContent.trim();
-    const v = compile(gl.VERTEX_SHADER, src(vsId)), f = compile(gl.FRAGMENT_SHADER, src(fsId));
-    if (!v || !f) return null;
-    const pr = gl.createProgram();
-    gl.attachShader(pr, v); gl.attachShader(pr, f); gl.linkProgram(pr);
-    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(pr)); return null; }
-    const u = {};
-    for (const n of names) u[n] = gl.getUniformLocation(pr, n);
-    return { pr, u };
-  };
   const vs = compile(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}');
   const fs = compile(gl.FRAGMENT_SHADER, document.getElementById('frag').textContent);
   if (!vs || !fs) return fail();
   const prog = gl.createProgram();
-  gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.bindAttribLocation(prog, 0, 'a'); gl.linkProgram(prog);
+  gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return fail();
-  const base = link('sand-quad', 'sand-base', ['uContent', 'uRowTex', 'uRes', 'uDensity', 'uRowCount', 'uStagger']);
-  const pts = link('sand-point-v', 'sand-point-f', ['uContent', 'uRowTex', 'uRes', 'uGrid', 'uDensity', 'uStagger', 'uSpread',
-    'uGravity', 'uDrift', 'uSwirl', 'uTime', 'uFade', 'uSize', 'uDpr', 'uLag']);
-  if (!base || !pts) return fail();
-  const triVao = gl.createVertexArray(), pointVao = gl.createVertexArray();   // the points need no buffers at all
-  gl.bindVertexArray(triVao);
+  gl.useProgram(prog);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);  // one big triangle
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  // the chart is drawn here first, with mipmaps so far-flung grains can take a softened colour
-  const fbo = gl.createFramebuffer(), chartTex = gl.createTexture(), rowTex = gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D, chartTex);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.bindTexture(gl.TEXTURE_2D, rowTex);       // one number per row of grains: how far that row has come home
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-
-  // Particle scroll settings (the same names and values as the Canvas UI component's demo).
-  const SAND = { point: .68, band: 420, density: 2, size: 1.25, fade: .85, spread: 220, gravity: .35, drift: .7,
-    swirl: 60, stagger: .7, settle: 1.2, smoothing: .6 };
-  const pin = document.querySelector('.pin');
-  let rows = new Float32Array(0), scrollSmooth = 0, lastScroll = 0, lag = 0, lastNow = 0, held = 0;
-
   const U = {};
   for (const n of ['uRes', 'uDpr', 'uTime', 'uIntro', 'uN', 'uBar', 'uHover']) U[n] = gl.getUniformLocation(prog, n);
 
@@ -392,13 +278,6 @@ void main(){
     const intro = still.matches ? 1 : Math.min(1, t / 2.8);
     series(intro);
     gl.uniform1f(U.uTime, still.matches ? 20 : t + 20);
-    const dt = Math.min(Math.max((now - lastNow) / 1000, 0), 1 / 30); lastNow = now;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.disable(gl.BLEND);
-    gl.clearColor(1, 1, 1, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.useProgram(prog);
-    gl.bindVertexArray(triVao);
     gl.uniform2f(U.uRes, w, h);
     gl.uniform1f(U.uDpr, dpr);
     gl.uniform1f(U.uIntro, intro);
@@ -406,70 +285,11 @@ void main(){
     gl.uniform3fv(U.uBar, packed);
     gl.uniform1f(U.uHover, hover);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    sand(t, dt, intro);
     if (hover >= 0) {                        // the readout rides on its bar's step
       const b = bars[hover], x = Math.max(30, Math.min(w - 30, b.x + b.w / 2));
       tip.textContent = Math.round((b.v + LIFT) / TOP * 100);            // the step line's height on the scale
       tip.style.transform = 'translate(' + x + 'px,' + -(Math.round(H * b.v) + H * LIFT + 12) + 'px) translateX(-50%)';
     }
-  }
-  // How far each row of grains has come home (0 loose, 1 landed). Rows above the formation line are solid; below
-  // it they loosen over the band. Scrolling slides the line down the screen until everything has landed.
-  function sand(t, dt, intro) {
-    const density = Math.max(SAND.density, 1, Math.sqrt(w * h / 800000));
-    const gridX = Math.ceil(w / density), n = Math.ceil(h / density) + 2;
-    const range = Math.max(pin.offsetHeight - window.innerHeight, 1);
-    const y = Math.min(Math.max(-pin.getBoundingClientRect().top, 0), range);
-    lag = Math.min(Math.max((lag + y - lastScroll) * Math.exp(-dt / .22), -400), 400); lastScroll = y;
-    if (still.matches || Math.abs(lag) < .1) lag = 0;
-    const k = still.matches ? 1 : 1 - Math.exp(-dt / SAND.smoothing);
-    scrollSmooth += (y - scrollSmooth) * k;
-    if (Math.abs(y - scrollSmooth) < .5) scrollSmooth = y;
-    if (intro >= 1) held += dt;                // the chart stands whole for a second before it starts to crumble
-    const loose = !still.matches && held >= 1;
-    // on tall, narrow screens the chart is short, so the line and band follow the chart, not the screen
-    const rest = Math.max(SAND.point * h, h - .34 * H), band = Math.min(SAND.band, .45 * H);
-    const line = rest + (h + 8 - rest) * (scrollSmooth / range);   // reaches the foot as the scroll ends
-    if (rows.length !== n) { rows = new Float32Array(n).fill(1); }
-    let allHome = true;
-    for (let i = 0; i < n; i++) {
-      const target = loose ? Math.min(Math.max((line + band - (i + .5) * density) / band, 0), 1) : 1;
-      let p = rows[i];
-      if (p < target) p = Math.min(p + dt / SAND.settle, target);
-      else if (p > target) p = Math.max(p - dt / (SAND.settle * .6), target);
-      if (still.matches) p = target;
-      rows[i] = p;
-      if (p < .9995) allHome = false;
-    }
-    canvas.dataset.loose = allHome ? 0 : 1;
-
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, rowTex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, n, 1, 0, gl.RED, gl.FLOAT, rows);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, chartTex);
-    gl.generateMipmap(gl.TEXTURE_2D);
-
-    gl.useProgram(base.pr);                    // solid cells
-    gl.uniform1i(base.u.uContent, 0); gl.uniform1i(base.u.uRowTex, 1);
-    gl.uniform2f(base.u.uRes, w, h);
-    gl.uniform1f(base.u.uDensity, density); gl.uniform1f(base.u.uRowCount, n); gl.uniform1f(base.u.uStagger, SAND.stagger);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-    if (allHome) return;
-
-    gl.enable(gl.BLEND);                       // loose grains
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    gl.useProgram(pts.pr);
-    gl.bindVertexArray(pointVao);
-    gl.uniform1i(pts.u.uContent, 0); gl.uniform1i(pts.u.uRowTex, 1);
-    gl.uniform2f(pts.u.uRes, w, h); gl.uniform2f(pts.u.uGrid, gridX, n);
-    gl.uniform1f(pts.u.uDensity, density); gl.uniform1f(pts.u.uStagger, SAND.stagger);
-    gl.uniform1f(pts.u.uSpread, SAND.spread); gl.uniform1f(pts.u.uGravity, SAND.gravity);
-    gl.uniform1f(pts.u.uDrift, SAND.drift); gl.uniform1f(pts.u.uSwirl, SAND.swirl);
-    gl.uniform1f(pts.u.uTime, t); gl.uniform1f(pts.u.uFade, SAND.fade); gl.uniform1f(pts.u.uSize, SAND.size);
-    gl.uniform1f(pts.u.uDpr, dpr); gl.uniform1f(pts.u.uLag, lag);
-    gl.drawArrays(gl.POINTS, 0, gridX * n);
-    gl.disable(gl.BLEND);
   }
   function loop(now) { draw(now); raf = requestAnimationFrame(loop); }
   function play() {
@@ -487,17 +307,13 @@ void main(){
     for (let j = 1; j <= 4; j++) html += '<span class="y" style="bottom:' + (Math.floor(H * TOP * j / 4) + .5) + 'px">' + j * 25 + '</span>';
     axis.innerHTML = html;
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-    gl.bindTexture(gl.TEXTURE_2D, chartTex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, canvas.width, canvas.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, chartTex, 0);
+    gl.viewport(0, 0, canvas.width, canvas.height);
     draw(performance.now());
   }
 
   new ResizeObserver(resize).observe(hero);
   new IntersectionObserver(e => { onScreen = e[0].isIntersecting; play(); }).observe(hero);
   document.addEventListener('visibilitychange', play);
-  addEventListener('scroll', () => { if (still.matches) draw(performance.now()); }, { passive: true });
   still.addEventListener('change', play);
   hero.addEventListener('pointermove', e => {
     const r = hero.getBoundingClientRect();
