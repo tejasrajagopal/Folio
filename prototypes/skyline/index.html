@@ -121,14 +121,6 @@ float wave(float x,float f){
   return .050*sin(u*7.2-uTime*.75-f*.22)+.022*sin(u*16.-uTime*1.2+1.3-f*.35);
 }
 
-// Slope of the cloth's folds: long pleats that travel with the swell, plus smaller creases. Roughly -1..1.
-float folds(vec2 p,float f){
-  float a=p.x*.011+p.y*.0035-uTime*.75-f*.6;
-  float b=p.x*.034-p.y*.012-uTime*1.25+f*2.1;
-  float c=p.x*.085+p.y*.02+uTime*.6+f*4.;
-  return .6*cos(a)+.3*cos(b)+.1*cos(c);
-}
-
 // A layer's bar under x: (left, right, top, random).
 vec4 bar(float x,float f,float H,float k){
   float s=f*17.+3.;
@@ -149,65 +141,45 @@ void main(){
   vec3 col=vec3(1.);
   float lift=.058*H;                              // how far the dotted backing stands above its bar
 
-  // ---- the dotted backing: the same strips as the back layer, standing a little taller, so it moves with them
-  float gs=p.x+4.5*sin(p.y*.021-uTime*.9+8.5);         // hangs and sways like the cloth in front
-  vec4 g=bar(gs,5.,H,k);
-  bool backing=false;
+  // ---- the dotted backing: the same bars as the back layer, standing a little taller, so it moves with them
+  vec4 g=bar(p.x,5.,H,k);
   float gTop=g.z+lift*step(.001,g.z);
   if(p.y<gTop){
-    backing=true;
-    vec2 q=mod(floor(vec2(gs,p.y)),vec2(4.,3.));
+    vec2 q=mod(floor(p),vec2(4.,3.));
     float dash=step(q.x,1.5)*step(q.y,.5);
     col=mix(vec3(.972,.972,.962),vec3(.80,.80,.77),dash);
-    col*=1.+.035*folds(p,5.);
     bool left=.5*(g.x+g.y)<c0;
-    vec4 n=bar(left?g.y+1.:g.x-1.,5.,H,k);        // the next strip towards the middle
+    vec4 n=bar(left?g.y+1.:g.x-1.,5.,H,k);        // the next bar towards the middle
     float m=15.*max(k,.8);
-    float mx=left?g.y-gs:gs-g.x;
+    float mx=left?g.y-p.x:p.x-g.x;
     float show=smoothstep(4.,12.,g.z-n.z)*step(.999,uIntro);
-    if(mx<m && gTop-p.y<m) col=mix(col,mix(vec3(.93,.47,.22),vec3(.97,.62,.40),vn(p.y*.9+g.w*40.)),show);
+    if(mx<m && gTop-p.y<m) col=mix(col,mix(vec3(.93,.47,.22),vec3(.97,.62,.40),h1(floor(p.y/3.)+g.w*40.)),show);
   }
 
-  // ---- six layers of cloth strips, front (short, narrow) to back (tall, wide)
-  float shade=0.;
-  bool hit=false;
+  // ---- six layers of bars, front (short, narrow) to back (tall, wide).
+  // Each bar is a stack of separate strands: one flat colour each, a hairline apart, ends a little uneven.
+  float sh=3.;                                    // strand thickness, CSS px
   for(int L=0;L<6;L++){
     float f=float(L);
-    float sway=(2.+.5*f)*sin(p.y*.021-uTime*.9+f*1.7)+1.2*sin(p.y*.06+uTime*1.3+f);   // edges ripple as they hang
-    float x=p.x+sway;
-    vec4 b=bar(x,f,H,k);
+    vec4 b=bar(p.x,f,H,k);
+    if(p.y>=b.z) continue;
     float seed=b.w*90.+f*13.;
-    float top=b.z+1.6*sin(x*.11+seed)+.9*sin(x*.31-uTime*1.1+seed);                    // a soft, uneven hem
-    if(p.y<top){
-      float fl=folds(p,f);
-      float yy=p.y+3.*fl;                                                 // the print stretches over the folds
-      float span=.55*top+.12*H;
-      float t=(top-yy)/span+(b.w-.5)*.07;
-      t+=(vn(yy*.30+seed)-.5)*.025+(vn(yy*.06+seed)-.5)*.05;              // smeared bands
-      col=ramp(t);
-      col*=.95+.09*h2(vec2(floor(yy),b.x+f));                             // weft: hairline streaks
-      float hot=smoothstep(.86,.95,vn(yy*.55+seed*1.7))*(1.-smoothstep(.28,.45,t));
-      col=mix(col,vec3(.93,.48,.24),hot*.6);
-      float pale=smoothstep(.78,.95,vn(yy*.6+seed*2.3))*smoothstep(.30,.42,t)*(1.-smoothstep(.60,.72,t));
-      col=mix(col,vec3(1.,.93,.92),pale*.6);
-      vec2 w=gl_FragCoord.xy;                                             // warp: a fine thread grain
-      col*=.975+.05*h2(vec2(floor(w.x*.5),f))*(.5+.5*sin(w.y*1.6));
-      // light across the folds: lit on the rising side, shaded on the falling side, with a silky sheen
-      col*=1.+.17*fl;
-      col+=vec3(1.,.96,.93)*.10*pow(max(fl,0.),3.);
-      float e=x-b.x, er=b.y-x;                                            // rolled edges
-      col=mix(col,vec3(1.),.42*(1.-smoothstep(.8,3.2,e))+.10*(1.-smoothstep(3.,16.,e)));
-      col*=1.-.16*(1.-smoothstep(0.,12.,er));
-      col*=1.-.10*(1.-smoothstep(0.,7.,top-p.y));                         // the hem turns away from the light
-      col+=.05*(1.-smoothstep(0.,2.,top-p.y));
-      hit=true;
-      break;
-    }
-    // this strip is in front and ends just below: it drops a soft shadow on whatever is behind
-    float er=b.y-x, e=x-b.x;
-    shade+=.20*exp(-(p.y-top)/(9.+3.*f))*smoothstep(0.,6.,min(e,er)+4.);
+    float d=(b.z-p.y)/sh;                         // counted down from the bar's top, so strands travel with it
+    float si=floor(d), fy=fract(d);
+    float r1=h2(vec2(si,seed)), r2=h2(vec2(si,seed+31.));
+    float e=p.x-b.x, er=b.y-p.x;
+    if(e<3.*r1*r1 || er<7.*r2*r2) continue;       // this strand stops short here: see through to the bar behind
+    float span=.55*b.z+.12*H;
+    float t=(si+.5)*sh/span+(b.w-.5)*.07;
+    t+=(r1-.5)*.035+(vn(si*.22+seed)-.5)*.06;     // neighbours drift apart in colour
+    col=ramp(t);
+    col=mix(col,vec3(.93,.48,.24),step(.90,r2)*(1.-smoothstep(.28,.45,t))*.8);                          // a stray orange strand
+    col=mix(col,vec3(1.,.93,.92),step(.86,r1)*smoothstep(.30,.42,t)*(1.-smoothstep(.60,.72,t))*.7);     // a stray pale one
+    col*=.94+.10*r2;
+    col*=1.-.16*step(.66,fy);                     // the hairline between strands
+    col=mix(col,vec3(1.),.35*(1.-smoothstep(1.,2.5,e-3.*r1*r1)));   // each strand's lit tip
+    break;
   }
-  col*=1.-min(shade,.45)*(hit?1.:backing?.3:0.);   // never on the bare page
   gl_FragColor=vec4(col,1.);
 }
 </script>
