@@ -154,7 +154,7 @@ void main(){
   float inner=left?tr:tl;
   float m=min(13.*max(k,.8),x1-x0);
   float mx=left?x1-p.x:p.x-x0;
-  if(mx<m && gTop-p.y<m && gTop-p.y>-lw && gTop-inner>5. && id!=uHover && uIntro>.999){
+  if(mx<m && gTop-p.y<m && gTop-p.y>-lw && gTop-inner>5. && uIntro>.999){
     col=mix(orange,vec3(.97,.62,.40),h1(floor(p.y/3.)+id*7.)); inked=true;
   }
 
@@ -184,15 +184,6 @@ void main(){
     col=mix(vec3(dot(col,vec3(.3,.59,.11))),col,1.08);
     col=mix(col,vec3(1.),.62*(1.-smoothstep(1.5,3.,e))+.10*(1.-smoothstep(3.,14.,e)));   // lit left edge
     col*=1.-.06*smoothstep(8.,0.,er);                                                      // shaded right edge
-    inked=true;
-  }
-  // ---- a frame around the bar under the pointer: an outline with a handle in each top corner
-  if(id==uHover && p.y<gTop+.8){
-    vec3 ink=vec3(.08);
-    float e=p.x-x0, er=x1-p.x, et=gTop-p.y;
-    if(min(min(e,er),et+.8)<1.5) col=ink;
-    float hx=min(e,er);
-    if(hx<7. && et<6.2){ col=(hx>1.5 && hx<5.5 && et>.7 && et<4.7) ? vec3(1.) : ink; }
     inked=true;
   }
   if(inked) col+=(h2(floor(gl_FragCoord.xy))-.5)*.022;   // fine, still grain; never on the bare page
