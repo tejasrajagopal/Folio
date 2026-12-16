@@ -96,23 +96,22 @@ vec3 cell(float x,float w,float s){
   return vec3(b,(i+1.+.8*h2(vec2(i+1.,s)))*w,i);
 }
 
-// The streaked sunset, top (0) to bottom (1).
+// One soft sunset, top (0) to bottom (1): lavender, a single orange band, a wide glowing pink, then grey and olive.
 vec3 ramp(float t){
-  vec3 c=vec3(.79,.77,.91);                                         // lavender
-  c=mix(c,vec3(.91,.46,.22),smoothstep(.05,.09,t));                 // orange
-  c=mix(c,vec3(.80,.75,.87),smoothstep(.11,.15,t));                 // lavender again
-  c=mix(c,vec3(.92,.45,.21),smoothstep(.19,.25,t));                 // deep orange
-  c=mix(c,vec3(.96,.62,.50),smoothstep(.25,.32,t));                 // salmon
-  c=mix(c,vec3(1.,.71,.73),smoothstep(.32,.42,t));                  // pink
-  c=mix(c,vec3(1.,.83,.82),smoothstep(.44,.54,t));                  // pale pink
-  c=mix(c,vec3(.74,.61,.60),smoothstep(.58,.68,t));                 // mauve
-  c=mix(c,vec3(.55,.50,.47),smoothstep(.68,.80,t));                 // grey-brown
-  c=mix(c,vec3(.49,.48,.28),smoothstep(.82,.93,t));                 // olive
-  c=mix(c,vec3(.38,.40,.22),smoothstep(.93,1.05,t));
+  vec3 c=vec3(.80,.77,.92);                                         // lavender
+  c=mix(c,vec3(.92,.47,.23),smoothstep(.09,.15,t));                 // orange
+  c=mix(c,vec3(.97,.62,.50),smoothstep(.19,.27,t));                 // salmon
+  c=mix(c,vec3(1.,.72,.74),smoothstep(.26,.36,t));                  // pink
+  c=mix(c,vec3(1.,.86,.85),smoothstep(.38,.47,t));                  // pale pink, the brightest part
+  c=mix(c,vec3(.98,.75,.75),smoothstep(.51,.59,t));                 // pink again
+  c=mix(c,vec3(.74,.61,.60),smoothstep(.60,.70,t));                 // mauve
+  c=mix(c,vec3(.55,.50,.47),smoothstep(.70,.82,t));                 // grey-brown
+  c=mix(c,vec3(.49,.48,.28),smoothstep(.84,.94,t));                 // olive
+  c=mix(c,vec3(.38,.40,.22),smoothstep(.94,1.05,t));
   return c;
 }
 
-// How far a bar has grown in, with a per-bar delay.
+// How far a bar has grown in; r is its delay (0 first, 1 last).
 float grow(float r){
   float g=clamp(uIntro*1.7-r*.7,0.,1.);
   return 1.-pow(1.-g,4.);
@@ -121,7 +120,7 @@ float grow(float r){
 // One swell travelling left to right; everything rides it. Fraction of H.
 float wave(float x,float f){
   float u=x/uRes.x;
-  return .050*sin(u*7.2-uTime*.75-f*.22)+.022*sin(u*16.-uTime*1.2+1.3-f*.35);
+  return .050*sin(u*7.2-uTime*.42-f*.22)+.020*sin(u*16.-uTime*.66+1.3-f*.35);
 }
 
 // A layer's bar under x: (left, right, top, random).
@@ -134,7 +133,12 @@ vec4 bar(float x,float f,float H,float k){
   float h=env(xc/uRes.x)*mix(.46,.95,f/(uLayers-1.))+(r-.5)*.10+wave(xc,f);
   float d=(xc-uMouse.x)/170.;
   h+=.05*uMouse.y*exp(-d*d);                                  // lifts under the pointer
-  float top=H*max(h,.04)*grow(r);
+  // leave room for the headline: heights ease off as they near a ceiling that is lower behind the text
+  float cap=mix(.40,.56,smoothstep(.12,.30,abs(xc/uRes.x-.5)));
+  float over=max(h-(cap-.08),0.);
+  h=min(h,cap-.08)+.08*over/(over+.08);
+  // the intro starts in the middle and spreads outwards
+  float top=H*max(h,.04)*grow(min(abs(xc/uRes.x-.52)*1.7,1.)*.8+r*.2);
   return vec4(b.x,b.y,floor(top*uDpr+.5)/uDpr,r);   // tops sit on whole screen pixels, so edges never shimmer
 }
 
@@ -150,7 +154,9 @@ void main(){
   float back=uLayers-1.;
   vec4 g=bar(p.x,back,H,k);
   float gTop=g.z+lift*step(.001,g.z);
+  bool inked=false;
   if(p.y<gTop){
+    inked=true;
     vec2 q=mod(floor(p),vec2(4.,3.));
     float dash=step(q.x,1.5)*step(q.y,.5);
     col=mix(vec3(.972,.972,.962),vec3(.80,.80,.77),dash);
@@ -178,16 +184,25 @@ void main(){
     float e=p.x-b.x, er=b.y-p.x;
     float span=.55*b.z+.12*H;
     float t=(b.z-(si+.5)*3.)/span+(b.w-.5)*.07;
-    t+=(r1-.5)*.035+(vn(si*.22+seed)-.5)*.06;     // neighbours drift apart in colour
+    t+=(r1-.5)*.018+(vn(si*.15+seed)-.5)*.035;    // neighbours drift apart in colour, a little
     col=ramp(t);
-    col=mix(col,vec3(.93,.48,.24),step(.90,r2)*(1.-smoothstep(.28,.45,t))*.8);                          // a stray orange strand
-    col=mix(col,vec3(1.,.93,.92),step(.86,r1)*smoothstep(.30,.42,t)*(1.-smoothstep(.60,.72,t))*.7);     // a stray pale one
-    col*=.94+.10*r2;
-    col*=1.-.16*step(row,px-.5);                     // the hairline between strands
+    col=mix(col,vec3(.93,.48,.24),step(.955,r2)*(1.-smoothstep(.22,.34,t))*.7);                         // a rare stray orange strand
+    col=mix(col,vec3(1.,.93,.92),step(.90,r1)*smoothstep(.30,.42,t)*(1.-smoothstep(.56,.66,t))*.6);     // a stray pale one
+    col*=.975+.04*r2;
+    col*=1.-.045*step(row,px-.5);                    // a faint hairline between strands
+    // the pink band glows, a little unevenly along its length
+    float glow=smoothstep(.30,.43,t)*(1.-smoothstep(.50,.63,t));
+    col=mix(col,vec3(1.,.95,.93),.26*glow*(.55+.45*vn(p.x*.006+seed)));
+    // distance: back layers are paler and washed out, front layers richer
+    float q=f/back;
+    col=mix(col,vec3(1.,.975,.965),.20*q);
+    col=mix(vec3(dot(col,vec3(.3,.59,.11))),col,1.+.14*(1.-q));
     col=mix(col,vec3(1.),.62*(1.-smoothstep(1.5,3.,e))+.10*(1.-smoothstep(3.,14.,e)));   // the bar's lit left edge
     col*=1.-.06*smoothstep(8.,0.,er);                                                      // and shaded right edge
+    inked=true;
     break;
   }
+  if(inked) col+=(h2(floor(gl_FragCoord.xy))-.5)*.022;   // fine, still grain; never on the bare page
   gl_FragColor=vec4(col,1.);
 }
 </script>
@@ -232,7 +247,7 @@ void main(){
     gl.uniform1f(U.uDpr, dpr);
     gl.uniform1f(U.uLayers, layers);
     gl.uniform1f(U.uTime, still.matches ? 20 : t + 20);
-    gl.uniform1f(U.uIntro, still.matches ? 1 : Math.min(1, t / 2.2));
+    gl.uniform1f(U.uIntro, still.matches ? 1 : Math.min(1, t / 2.8));
     gl.uniform2f(U.uMouse, mx, still.matches ? 0 : mStrength);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
