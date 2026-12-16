@@ -73,6 +73,9 @@ uniform float uDpr;
 uniform float uTime;
 uniform float uIntro;  // 0 → 1 as the bars grow in
 uniform vec2  uMouse;  // x in CSS px, strength 0..1
+uniform float uLayers; // how many layers of bars (3 to 6), worked out from the width in the script below
+
+const float PHI=1.6180339887;
 
 float h1(float n){ return fract(sin(n*127.1)*43758.5453); }
 float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
@@ -124,10 +127,11 @@ float wave(float x,float f){
 // A layer's bar under x: (left, right, top, random).
 vec4 bar(float x,float f,float H,float k){
   float s=f*17.+3.;
-  vec3 b=cell(x,mix(38.,150.,f/5.)*k,s);
+  // Golden-ratio scale: the back layer's bars average W/PHI^4 wide, and each layer in front is PHI times narrower.
+  vec3 b=cell(x,uRes.x/pow(PHI,4.+uLayers-1.-f),s);
   float r=h2(vec2(b.z,s+7.));
   float xc=.5*(b.x+b.y);
-  float h=env(xc/uRes.x)*mix(.46,.95,f/5.)+(r-.5)*.10+wave(xc,f);
+  float h=env(xc/uRes.x)*mix(.46,.95,f/(uLayers-1.))+(r-.5)*.10+wave(xc,f);
   float d=(xc-uMouse.x)/170.;
   h+=.05*uMouse.y*exp(-d*d);                                  // lifts under the pointer
   float top=H*max(h,.04)*grow(r);
@@ -143,14 +147,15 @@ void main(){
   float lift=.058*H;                              // how far the dotted backing stands above its bar
 
   // ---- the dotted backing: the same bars as the back layer, standing a little taller, so it moves with them
-  vec4 g=bar(p.x,5.,H,k);
+  float back=uLayers-1.;
+  vec4 g=bar(p.x,back,H,k);
   float gTop=g.z+lift*step(.001,g.z);
   if(p.y<gTop){
     vec2 q=mod(floor(p),vec2(4.,3.));
     float dash=step(q.x,1.5)*step(q.y,.5);
     col=mix(vec3(.972,.972,.962),vec3(.80,.80,.77),dash);
     bool left=.5*(g.x+g.y)<c0;
-    vec4 n=bar(left?g.y+1.:g.x-1.,5.,H,k);        // the next bar towards the middle
+    vec4 n=bar(left?g.y+1.:g.x-1.,back,H,k);        // the next bar towards the middle
     float m=15.*max(k,.8);
     float mx=left?g.y-p.x:p.x-g.x;
     float show=smoothstep(4.,12.,g.z-n.z)*step(.999,uIntro);
@@ -163,6 +168,7 @@ void main(){
   float sh=3.*px;                                 // strand thickness, in screen pixels
   for(int L=0;L<6;L++){
     float f=float(L);
+    if(f>back) break;
     vec4 b=bar(p.x,f,H,k);
     if(p.y>=b.z) continue;
     float seed=b.w*90.+f*13.;
@@ -211,10 +217,10 @@ void main(){
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);  // one big triangle
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const U = {};
-  for (const n of ['uRes', 'uDpr', 'uTime', 'uIntro', 'uMouse']) U[n] = gl.getUniformLocation(prog, n);
+  for (const n of ['uRes', 'uDpr', 'uTime', 'uIntro', 'uMouse', 'uLayers']) U[n] = gl.getUniformLocation(prog, n);
 
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  let w = 0, h = 0, dpr = 1;
+  let w = 0, h = 0, dpr = 1, layers = 5;
   let t0 = performance.now(), raf = 0, onScreen = true;
   let mx = 0, mTarget = 0, mStrength = 0, mxTarget = 0;
 
@@ -224,6 +230,7 @@ void main(){
     mStrength += (mTarget - mStrength) * .06;
     gl.uniform2f(U.uRes, w, h);
     gl.uniform1f(U.uDpr, dpr);
+    gl.uniform1f(U.uLayers, layers);
     gl.uniform1f(U.uTime, still.matches ? 20 : t + 20);
     gl.uniform1f(U.uIntro, still.matches ? 1 : Math.min(1, t / 2.2));
     gl.uniform2f(U.uMouse, mx, still.matches ? 0 : mStrength);
@@ -238,6 +245,16 @@ void main(){
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     w = hero.clientWidth; h = hero.clientHeight;
+    // How many bars: a golden-ratio scale (PHI = 1.618).
+    //   back layer: bars average W / PHI^4 wide, so about PHI^4 = 7 of them span the screen at any width
+    //   each layer in front: bars PHI times narrower, so PHI times as many
+    //   layers n: keep adding layers until the next would average under MIN_BAR px (8 strands) wide,
+    //             n = 1 + floor(log_PHI(W / (PHI^4 * MIN_BAR))), held between 3 and 6
+    //   total bars: N = PHI^4 * (1 + PHI + ... + PHI^(n-1)) = PHI^5 * (PHI^n - 1)
+    const PHI = (1 + Math.sqrt(5)) / 2, MIN_BAR = 24;
+    layers = Math.max(3, Math.min(6, 1 + Math.floor(Math.log(w / (PHI ** 4 * MIN_BAR)) / Math.log(PHI))));
+    canvas.dataset.layers = layers;
+    canvas.dataset.bars = Math.round(PHI ** 5 * (PHI ** layers - 1));
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
     draw(performance.now());
