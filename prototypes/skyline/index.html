@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Skyline hero — prototype</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<style>
+  @font-face{font-family:"Inter Tight";src:url(InterTight.woff2) format("woff2");font-weight:100 900;font-display:swap}
+  :root{--bg:#fff;--ink:#141414;--btn:#1c1c1c;--soft:#e6e6e6;--soft-ink:#555}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+  body{font-family:"Inter Tight",system-ui,sans-serif}
+  a{color:inherit;text-decoration:none}
+
+  .hero{position:relative;min-height:100svh;overflow:hidden;isolation:isolate}
+  /* no-WebGL fallback: a plain version of the same palette */
+  .hero canvas,.hero .fallback{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:block}
+  .hero .fallback{background:linear-gradient(#fff 55%,#cbc5e6 62%,#e8773a 70%,#ffb9bb 82%,#8f817a 94%,#6f6f3e)}
+
+  nav{display:flex;align-items:center;justify-content:space-between;padding:28px clamp(20px,3vw,44px)}
+  .logo{display:flex;align-items:center;gap:10px;font-size:clamp(26px,2.6vw,38px);font-weight:500;letter-spacing:-.03em;line-height:1}
+  .logo svg{width:1em;height:.72em}
+  .links{display:flex;align-items:center;gap:clamp(12px,1.4vw,20px);font-size:17px;letter-spacing:-.01em}
+  .links a:not(.btn){padding:8px 0}
+  .links a:not(.btn):hover{opacity:.6}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;height:52px;padding:0 29px;border-radius:5px;
+    font-size:17px;letter-spacing:-.01em;background:var(--btn);color:#fff;transition:transform .25s cubic-bezier(.2,.8,.2,1),background .2s}
+  .btn:hover{transform:translateY(-2px);background:#000}
+  .btn.soft{background:var(--soft);color:var(--soft-ink)}
+  .btn.soft:hover{background:#dcdcdc}
+  :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+  .copy{text-align:center;padding:clamp(28px,5.5vh,56px) 20px 0}
+  h1{font-size:clamp(38px,4.3vw,62px);font-weight:500;line-height:1;letter-spacing:-.045em;text-wrap:balance}
+  .copy p{margin:20px auto 0;max-width:23.5em;font-size:clamp(14px,1.1vw,16px);line-height:1.38;letter-spacing:-.01em;text-wrap:balance}
+  .cta{display:flex;justify-content:center;gap:8px;margin-top:22px}
+
+  @media (max-width:640px){
+    .links a:not(.btn){display:none}
+    .btn{height:46px;padding:0 22px;font-size:16px}
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <nav>
+    <a class="logo" href="#" aria-label="timelaps">
+      <svg viewBox="0 0 50 36" fill="none" stroke="currentColor" stroke-width="7" aria-hidden="true">
+        <path d="M2 5.5h46M3 33C5 21 13 16.5 27 16.5h14M23 33c1-7 4-10 11-10"/>
+      </svg>
+      timelaps
+    </a>
+    <div class="links">
+      <a href="#">Solutions</a><a href="#">Resources</a><a href="#">About</a>
+      <a class="btn" href="#">Live Demo</a>
+    </div>
+  </nav>
+  <div class="copy">
+    <h1>Brand Tracking for<br>Modern Marketers</h1>
+    <p>Continuous, research-grade brand tracking that tells you what's working, without the wait or the price tag.</p>
+    <div class="cta"><a class="btn" href="#">Live Demo</a><a class="btn soft" href="#">Book a Call</a></div>
+  </div>
+</header>
+
+<script id="frag" type="x-shader/x-fragment">
+precision highp float;
+uniform vec2  uRes;    // canvas size, CSS px
+uniform float uDpr;
+uniform float uTime;
+uniform float uIntro;  // 0 → 1 as the bars grow in
+uniform vec2  uMouse;  // x in CSS px, strength 0..1
+
+float h1(float n){ return fract(sin(n*127.1)*43758.5453); }
+float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+float vn(float x){ float i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(h1(i),h1(i+1.),f); }
+
+// The valley: bar height (fraction of H) across the width. Low in the middle, higher on the right than the left.
+float env(float u){
+  float c=.52;
+  return u<c ? mix(.27,.47,smoothstep(0.,1.,(c-u)/.40))
+             : mix(.27,.56,smoothstep(0.,1.,(u-c)/.33));
+}
+
+// Uneven bars: each grid line is pushed sideways by a random amount. Returns (left, right, id).
+vec3 cell(float x,float w,float s){
+  float i=floor(x/w);
+  float b=(i+.8*h2(vec2(i,s)))*w;
+  if(x<b){ i-=1.; return vec3((i+.8*h2(vec2(i,s)))*w,b,i); }
+  return vec3(b,(i+1.+.8*h2(vec2(i+1.,s)))*w,i);
+}
+
+// The streaked sunset, top (0) to bottom (1).
+vec3 ramp(float t){
+  vec3 c=vec3(.79,.77,.91);                                         // lavender
+  c=mix(c,vec3(.91,.46,.22),smoothstep(.05,.09,t));                 // orange
+  c=mix(c,vec3(.80,.75,.87),smoothstep(.11,.15,t));                 // lavender again
+  c=mix(c,vec3(.92,.45,.21),smoothstep(.19,.25,t));                 // deep orange
+  c=mix(c,vec3(.96,.62,.50),smoothstep(.25,.32,t));                 // salmon
+  c=mix(c,vec3(1.,.71,.73),smoothstep(.32,.42,t));                  // pink
+  c=mix(c,vec3(1.,.83,.82),smoothstep(.44,.54,t));                  // pale pink
+  c=mix(c,vec3(.74,.61,.60),smoothstep(.58,.68,t));                 // mauve
+  c=mix(c,vec3(.55,.50,.47),smoothstep(.68,.80,t));                 // grey-brown
+  c=mix(c,vec3(.49,.48,.28),smoothstep(.82,.93,t));                 // olive
+  c=mix(c,vec3(.38,.40,.22),smoothstep(.93,1.05,t));
+  return c;
+}
+
+// How far a bar has grown in, with a per-bar delay.
+float grow(float r){
+  float g=clamp(uIntro*1.7-r*.7,0.,1.);
+  return 1.-pow(1.-g,4.);
+}
+
+void main(){
+  vec2 p=gl_FragCoord.xy/uDpr;                    // CSS px, origin bottom-left
+  float H=min(uRes.y,uRes.x*1.3);                 // keep the bars clear of the text on tall phones
+  float k=clamp(uRes.x/1300.,.55,1.25);           // bar widths follow the screen a little
+  float c0=.52*uRes.x;
+  vec3 col=vec3(1.);
+
+  // ---- ghost steps behind the bars: dotted fill, an orange marker on each step's inner corner
+  vec3 g=cell(p.x,74.*k,91.);
+  float gu=.5*(g.x+g.y)/uRes.x;
+  float gTop=H*(env(gu)+.065)*grow(h2(vec2(g.z,5.))*.5);
+  if(p.y<gTop){
+    vec2 q=mod(floor(p),vec2(4.,3.));
+    float dash=step(q.x,1.5)*step(q.y,.5);
+    col=mix(vec3(.972,.972,.962),vec3(.80,.80,.77),dash);
+    bool left=.5*(g.x+g.y)<c0;
+    vec3 n=cell(left?g.y+1.:g.x-1.,74.*k,91.);    // the next step towards the middle
+    float nTop=H*(env(.5*(n.x+n.y)/uRes.x)+.065);
+    float m=15.*max(k,.8);
+    float mx=left?g.y-p.x:p.x-g.x;
+    if(mx<m && gTop-p.y<m && gTop-nTop>5. && uIntro>.999){
+      col=mix(vec3(.93,.47,.22),vec3(.97,.62,.40),vn(p.y*.9+g.z*7.));
+    }
+  }
+
+  // ---- six layers of bars, front (short, narrow) to back (tall, wide)
+  for(int L=0;L<6;L++){
+    float f=float(L), s=f*17.+3.;
+    vec3 b=cell(p.x,mix(38.,150.,f/5.)*k,s);
+    float r=h2(vec2(b.z,s+7.));
+    float xc=.5*(b.x+b.y);
+    float h=env(xc/uRes.x)*mix(.46,.95,f/5.);
+    h+=(r-.5)*.11;                                             // each bar its own height
+    h+=(vn(uTime*.11+r*50.)-.5)*.07;                           // and its own slow rise and fall
+    float d=(xc-uMouse.x)/150.;
+    h+=.055*uMouse.y*exp(-d*d);                                // bars lift under the pointer
+    float top=H*max(h,.04)*grow(r);
+    if(p.y<top){
+      float span=.55*top+.12*H;
+      float seed=r*90.+f*13.;
+      float t=(top-p.y)/span+(r-.5)*.07;
+      t+=(vn(p.y*.30+seed+uTime*.05)-.5)*.025+(vn(p.y*.06+seed)-.5)*.05;   // smeared bands
+      col=ramp(t);
+      float y=floor(p.y);
+      float line=h2(vec2(y,b.z+s));                                       // hairline streaks
+      col*=.95+.09*line;
+      float hot=smoothstep(.86,.95,vn(p.y*.55+seed*1.7))*(1.-smoothstep(.28,.45,t));
+      col=mix(col,vec3(.93,.48,.24),hot*.6);                             // stray orange lines up top
+      float pale=smoothstep(.78,.95,vn(p.y*.6+seed*2.3))*smoothstep(.30,.42,t)*(1.-smoothstep(.60,.72,t));
+      col=mix(col,vec3(1.,.93,.92),pale*.6);                              // stray white lines in the pink
+      float e=p.x-b.x;                                                    // lit left edge
+      col=mix(col,vec3(1.),.62*(1.-smoothstep(1.5,3.,e))+.10*(1.-smoothstep(3.,14.,e)));
+      col*=1.-.06*smoothstep(8.,0.,b.y-p.x);                              // shaded right edge
+      break;
+    }
+  }
+  gl_FragColor=vec4(col,1.);
+}
+</script>
+
+<script>
+(() => {
+  const hero = document.querySelector('.hero');
+  const canvas = document.getElementById('gl');
+  const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
+  const fail = () => { const d = document.createElement('div'); d.className = 'fallback'; canvas.replaceWith(d); };
+  if (!gl) return fail();
+
+  const compile = (type, src) => {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(s)); return null; }
+    return s;
+  };
+  const vs = compile(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}');
+  const fs = compile(gl.FRAGMENT_SHADER, document.getElementById('frag').textContent);
+  if (!vs || !fs) return fail();
+  const prog = gl.createProgram();
+  gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return fail();
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);  // one big triangle
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const U = {};
+  for (const n of ['uRes', 'uDpr', 'uTime', 'uIntro', 'uMouse']) U[n] = gl.getUniformLocation(prog, n);
+
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let w = 0, h = 0, dpr = 1;
+  let t0 = performance.now(), raf = 0, onScreen = true;
+  let mx = 0, mTarget = 0, mStrength = 0, mxTarget = 0;
+
+  function draw(now) {
+    const t = (now - t0) / 1000;
+    mx += (mxTarget - mx) * .12;
+    mStrength += (mTarget - mStrength) * .06;
+    gl.uniform2f(U.uRes, w, h);
+    gl.uniform1f(U.uDpr, dpr);
+    gl.uniform1f(U.uTime, still.matches ? 20 : t + 20);
+    gl.uniform1f(U.uIntro, still.matches ? 1 : Math.min(1, t / 2.2));
+    gl.uniform2f(U.uMouse, mx, still.matches ? 0 : mStrength);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  function loop(now) { draw(now); raf = requestAnimationFrame(loop); }
+  function play() {
+    cancelAnimationFrame(raf); raf = 0;
+    if (still.matches) draw(performance.now());
+    else if (onScreen && !document.hidden) raf = requestAnimationFrame(loop);
+  }
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = hero.clientWidth; h = hero.clientHeight;
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    draw(performance.now());
+  }
+
+  new ResizeObserver(resize).observe(hero);
+  new IntersectionObserver(e => { onScreen = e[0].isIntersecting; play(); }).observe(hero);
+  document.addEventListener('visibilitychange', play);
+  still.addEventListener('change', play);
+  hero.addEventListener('pointermove', e => {
+    const r = hero.getBoundingClientRect();
+    mxTarget = e.clientX - r.left; mTarget = 1;
+    if (mStrength < .02) mx = mxTarget;      // don't sweep in from the last place the pointer left
+  });
+  hero.addEventListener('pointerleave', () => { mTarget = 0; });
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(raf); });
+  canvas.addEventListener('webglcontextrestored', () => location.reload());
+  resize(); play();
+})();
+</script>
+</body>
+</html>
