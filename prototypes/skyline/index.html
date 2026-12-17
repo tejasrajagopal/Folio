@@ -25,15 +25,24 @@
   h1{font-size:clamp(38px,4.3vw,62px);font-weight:500;line-height:1;letter-spacing:-.045em;text-wrap:balance}
   .copy p{margin:20px auto 0;max-width:27em;font-size:clamp(14px,1.1vw,16px);line-height:1.38;letter-spacing:-.01em;text-wrap:balance}
 
-  /* the one control: turns the microphone on and off */
-  .mic{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;
-    padding:10px 14px;border:0;border-radius:999px;background:rgba(20,20,20,.86);color:#fff;font:inherit;font-size:13px;line-height:1;
-    white-space:nowrap;cursor:pointer;transition:background .2s}
+  /* the controls: the microphone, or a song to play */
+  .dock{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
+    gap:8px;width:max-content;max-width:calc(100% - 24px);font-size:13px;line-height:1}
+  .mic,.song,.link button{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border:0;border-radius:999px;background:rgba(20,20,20,.86);
+    color:#fff;font:inherit;white-space:nowrap;cursor:pointer;transition:background .2s}
+  .song:hover,.link button:hover{background:#000}
+  .link{display:flex;align-items:center;gap:6px;padding:4px 4px 4px 14px;border-radius:999px;background:rgba(255,255,255,.94);box-shadow:0 0 0 1px rgba(20,20,20,.18)}
+  .link[hidden]{display:none}
+  .link input[type=url]{width:min(46vw,250px);border:0;background:none;font:inherit;color:var(--ink);outline:none}
+  .link label{color:#555;text-decoration:underline;cursor:pointer;white-space:nowrap;padding-right:6px}
+  .note{flex-basis:100%;text-align:center;margin:0;color:var(--ink);font-size:12px;line-height:1.35;text-wrap:balance}
+  .note span{background:rgba(255,255,255,.9);padding:3px 8px;border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+  .note:empty{display:none}
   .mic:hover{background:#000}
-  .mic i{width:8px;height:8px;border-radius:50%;background:#8b8b8b}
-  .mic.on i{background:#ff7a3d;animation:pulse 1.2s ease-in-out infinite}
+  .mic i,.song i{width:8px;height:8px;border-radius:50%;background:#8b8b8b}
+  .mic.on i,.song.on i{background:#ff7a3d;animation:pulse 1.2s ease-in-out infinite}
   @keyframes pulse{50%{opacity:.35}}
-  @media (prefers-reduced-motion:reduce){.mic.on i{animation:none}}
+  @media (prefers-reduced-motion:reduce){.mic.on i,.song.on i{animation:none}}
   .hero.play{cursor:grab}
   .hero.drag{cursor:grabbing;user-select:none;-webkit-user-select:none}
 
@@ -44,9 +53,18 @@
   <canvas id="gl" aria-hidden="true"></canvas>
   <div class="copy">
     <h1>Sing anything.<br>The skyline sings along.</h1>
-    <p>Hum, whistle or belt it out. Every bar jumps to your voice and falls back when you stop. Nothing is recorded and the sound never leaves your browser.</p>
+    <p>Hum, whistle or belt it out, or play a song. The whole skyline swells with the sound and settles when it stops. Nothing is recorded and the sound never leaves your browser.</p>
   </div>
-  <button class="mic" type="button" aria-pressed="false"><i></i><span>Turn on the mic</span></button>
+  <div class="dock">
+    <button class="mic" type="button" aria-pressed="false"><i></i><span>Turn on the mic</span></button>
+    <button class="song" type="button" aria-pressed="false"><i></i><span>Play a song</span></button>
+    <form class="link" hidden>
+      <input type="url" placeholder="Paste a song link" aria-label="Song link">
+      <label>or a file<input type="file" accept="audio/*" hidden></label>
+      <button type="submit">Play</button>
+    </form>
+    <p class="note" role="status"></p>
+  </div>
 </header>
 
 <script id="frag" type="x-shader/x-fragment">
@@ -183,7 +201,7 @@ void main(){
   for (const n of ['uRes', 'uDpr', 'uTime', 'uIntro', 'uN', 'uBar', 'uHover']) U[n] = gl.getUniformLocation(prog, n);
 
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  const calm = () => still.matches && !stream;   // reduced motion holds a still frame, until the mic is turned on
+  const calm = () => still.matches && !source;   // reduced motion holds a still frame, until sound is turned on
   const MAX = 40, PHI = (1 + Math.sqrt(5)) / 2;
   const LIFT = .058;                       // how far the step line stands above its bar (fraction of H)
   let w = 0, h = 0, dpr = 1, H = 0, hover = -1;
@@ -224,9 +242,9 @@ void main(){
 
   // Voice, drawn the way an audio visualiser draws it. About five octaves of the spectrum are mirrored about the middle
   // of the row: the low notes sit in the centre and the high ones fan out to both edges, so a voice moves the whole row
-  // rather than one side of it. Each bar jumps straight up to its band's level and then falls back at a steady rate,
-  // and the overall loudness lifts every bar a little. The sound is only analysed here, never kept or sent.
-  let audio = null, analyser = null, stream = null, bins = null, peak = .2, root = Math.log(110), quiet = 0;
+  // rather than one side of it. The shape is blurred along the row and eased over time, so it rolls rather than
+  // flickers, and the overall loudness lifts every bar a little. The sound is only analysed here, never kept or sent.
+  let audio = null, analyser = null, stream = null, source = '', player = null, bins = null, peak = .2, root = Math.log(110), quiet = 0;
   function voice(dt) {
     if (analyser) {
       analyser.getByteFrequencyData(bins);
@@ -237,9 +255,9 @@ void main(){
       for (let i = Math.floor(80 / hz); i < iEnd; i++) loudest = Math.max(loudest, bins[i]);
       // say so if nothing at all is coming in, rather than sitting there looking broken
       quiet = loudest > 70 ? 0 : quiet + dt;
-      if (stream) micLabel.textContent = audio.state !== 'running' ? 'Audio is paused. Click the page' : quiet > 4 ? 'I can\u2019t hear anything. Check your mic' : 'Listening. Sing!';
+      if (source === 'mic') micLabel.textContent = audio.state !== 'running' ? 'Audio is paused. Click the page' : quiet > 4 ? 'I can\u2019t hear anything. Check your mic' : 'Listening. Sing!';
       if (loudest > 95) for (let i = Math.floor(80 / hz); i < Math.ceil(1000 / hz); i++) if (bins[i] > loudest - 30) {
-        root = mix(root, Math.log(i * hz * .8), Math.min(1, dt * 2)); break;
+        root = mix(root, Math.log(i * hz * .8), Math.min(1, dt * .8)); break;
       }
       const lo = root, hi = root + Math.log(28);
       let top = 0, sum = 0;
@@ -252,53 +270,129 @@ void main(){
         b.raw = Math.max(0, m / 255 - .2) / .8;          // ignore the room's hiss
         top = Math.max(top, b.raw); sum += b.raw;
       });
-      peak = Math.max(.2, top, peak * .995);              // a quiet voice still fills the row
+      peak = Math.max(.2, top, peak * .998);              // a quiet voice still fills the row
       const loud = sum / bars.length / peak;
-      // sharpen the shape (the analyser's decibel scale flattens it), then let each band spill a little into its
-      // neighbours so a single pure note makes a small hill rather than one lone bar
-      const sharp = bars.map(b => (b.raw / peak) ** 1.7);
-      bars.forEach((b, i) => {
-        const near = Math.max(sharp[i - 1] || 0, sharp[i + 1] || 0), far = Math.max(sharp[i - 2] || 0, sharp[i + 2] || 0);
-        b.raw = Math.min(1, Math.max(sharp[i], .6 * near, .3 * far) * .85 + .25 * loud);
+      // sharpen the shape a little (the analyser's decibel scale flattens it), then blur it along the row so that
+      // neighbouring bars rise and fall together as one rolling outline, not as separate spikes
+      const sharp = bars.map(b => (b.raw / peak) ** 1.4), sig = Math.max(40, w * .045);
+      bars.forEach(b => {
+        const xc = b.x + b.w / 2; let acc = 0, wt = 0;
+        bars.forEach((o, j) => { const g = Math.exp(-(((o.x + o.w / 2 - xc) / sig) ** 2)) * o.w; acc += g * sharp[j]; wt += g; });
+        b.raw = Math.min(1, acc / wt * 1.05 + .22 * loud);
       });
     }
-    bars.forEach(b => {                                    // fast up, steady fall
-      const raw = b.raw || 0, lv = b.level || 0;
-      b.level = raw > lv ? mix(lv, raw, Math.min(1, dt * 40)) : Math.max(raw, lv - dt * 1.5);
+    // Each bar eases towards its level like a weight on a damped spring with no bounce: it gathers speed, then
+    // slows into place, a little quicker going up than coming down. Nothing ever jumps from one frame to the next.
+    bars.forEach(b => {
+      const raw = b.raw || 0, lv = b.level || 0, om = raw > lv ? 11 : 5.5;
+      b.lvel = (b.lvel || 0) + (om * om * (raw - lv) - 2 * om * (b.lvel || 0)) * dt;
+      b.level = Math.max(0, lv + b.lvel * dt);
     });
   }
-  const say = (text, on) => { micLabel.textContent = text; micBtn.classList.toggle('on', on); micBtn.setAttribute('aria-pressed', on); };
+  // Where the sound comes from: the microphone, a song (a link or a file, played here), or another tab's sound.
+  const dock = hero.querySelector('.dock'), songBtn = dock.querySelector('.song'), songLabel = songBtn.querySelector('span');
+  const form = dock.querySelector('.link'), linkIn = form.querySelector('input[type=url]'), fileIn = form.querySelector('input[type=file]');
+  const noteEl = dock.querySelector('.note');
+  const note = text => { noteEl.textContent = ''; if (text) { const sp = document.createElement('span'); sp.textContent = text; noteEl.append(sp); } };
+  const show = () => {
+    micLabel.textContent = source === 'mic' ? 'Listening. Sing!' : 'Turn on the mic';
+    songLabel.textContent = source === 'song' || source === 'tab' ? 'Stop the song' : 'Play a song';
+    micBtn.classList.toggle('on', source === 'mic'); micBtn.setAttribute('aria-pressed', source === 'mic');
+    songBtn.classList.toggle('on', source === 'song' || source === 'tab'); songBtn.setAttribute('aria-pressed', source === 'song' || source === 'tab');
+  };
+  function stop() {
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    if (player) { player.pause(); if (player.src.startsWith('blob:')) URL.revokeObjectURL(player.src); player.removeAttribute('src'); }
+    if (audio) audio.close();
+    stream = null; player = null; audio = null; analyser = null; source = '';
+    bars.forEach(b => { b.raw = 0; });
+    show(); play();
+  }
+  // The audio engine has to be made inside the click itself: Safari leaves one made later switched off.
+  function engine() {
+    audio = new (window.AudioContext || window.webkitAudioContext)();
+    analyser = audio.createAnalyser(); analyser.fftSize = 4096; analyser.smoothingTimeConstant = .6;
+    analyser.minDecibels = -95; analyser.maxDecibels = -25;
+    bins = new Uint8Array(analyser.frequencyBinCount);
+    return audio;
+  }
+  // heard: whether the analysed sound should also come out of the speakers (a song, yes; your own voice, no)
+  async function listen(node, kind, heard) {
+    if (audio.state !== 'running') await audio.resume();
+    node.connect(analyser);
+    const out = audio.createGain(); out.gain.value = heard ? 1 : 0;     // a path to the output keeps the graph running
+    analyser.connect(out); out.connect(audio.destination);
+    source = kind; quiet = 0; peak = .2; show(); play();
+  }
   async function mic() {
-    if (stream || audio) {                                 // turn it off
-      if (stream) stream.getTracks().forEach(t => t.stop());
-      stream = null; analyser = null; if (audio) audio.close(); audio = null;
-      bars.forEach(b => { b.raw = 0; });
-      say('Turn on the mic', false); play();
-      return;
-    }
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say('This browser has no microphone access', false); return; }
+    if (source === 'mic') { stop(); return; }
+    stop(); note('');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { note('This browser has no microphone access.'); return; }
+    const mine = engine();
     try {
-      // the audio engine has to be made inside the click itself: Safari leaves one made later switched off
-      audio = new (window.AudioContext || window.webkitAudioContext)();
-      say('Allow the microphone…', false);
+      micLabel.textContent = 'Allow the microphone…';
       const got = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
-      if (!audio) { got.getTracks().forEach(t => t.stop()); return; }   // turned off while the browser was asking
+      if (audio !== mine) { got.getTracks().forEach(t => t.stop()); return; }   // something else was chosen meanwhile
       stream = got;
-      if (audio.state !== 'running') await audio.resume();
-      analyser = audio.createAnalyser(); analyser.fftSize = 4096; analyser.smoothingTimeConstant = .3;
-      analyser.minDecibels = -95; analyser.maxDecibels = -25;
-      audio.createMediaStreamSource(stream).connect(analyser);
-      const mute = audio.createGain(); mute.gain.value = 0;             // a silent path to the output keeps the graph running
-      analyser.connect(mute); mute.connect(audio.destination);
-      bins = new Uint8Array(analyser.frequencyBinCount);
-      quiet = 0; say('Listening. Sing!', true); play();
+      await listen(audio.createMediaStreamSource(stream), 'mic', false);
     } catch (err) {
-      if (audio) audio.close(); audio = null; stream = null;
-      say(err && err.name === 'NotAllowedError' ? 'Microphone blocked. Allow it in the address bar' : 'No microphone found', false);
+      if (audio === mine) stop();
+      note(err && err.name === 'NotAllowedError' ? 'The microphone is blocked. Allow it in the address bar, then try again.' : 'No microphone found.');
     }
   }
+  // A song from a link or a file plays right here. The link has to point at the audio file itself, on a site that
+  // lets other pages read it; a file from your own computer always works.
+  async function song(src, isFile) {
+    stop(); note('');
+    const mine = engine();
+    const el = new Audio(); el.crossOrigin = 'anonymous'; el.src = src; player = el;
+    el.addEventListener('ended', () => { if (player === el) stop(); });
+    try {
+      await el.play();
+      if (audio !== mine) return;
+      await listen(audio.createMediaElementSource(el), 'song', true);
+      form.hidden = true;
+    } catch (err) {
+      if (audio === mine) stop();
+      note(isFile ? 'That file would not play. Try an mp3, wav or m4a.'
+        : 'That link would not play here. It has to point straight at an audio file (ending in .mp3, for example) on a site that allows it. Or choose a file instead.');
+    }
+  }
+  // Streaming sites never hand their sound to another page. In Chrome or Edge on a computer, the tab the song is
+  // playing in can be shared instead, sound included.
+  async function tab() {
+    stop();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+      note('YouTube, Spotify and other streaming sites do not let a page read their sound. Choose an audio file instead.'); return;
+    }
+    note('Streaming sites keep their sound to themselves. Play the song in another tab, then pick that tab here and tick “Also share tab audio”.');
+    const mine = engine();
+    try {
+      const got = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+      if (audio !== mine) { got.getTracks().forEach(t => t.stop()); return; }
+      if (!got.getAudioTracks().length) {
+        got.getTracks().forEach(t => t.stop()); stop();
+        note('No sound came with that. Pick a browser tab, not a window, and tick “Also share tab audio”. This works in Chrome and Edge on a computer.'); return;
+      }
+      stream = got;
+      got.getTracks().forEach(t => t.addEventListener('ended', () => { if (stream === got) stop(); }));
+      await listen(audio.createMediaStreamSource(new MediaStream(got.getAudioTracks())), 'tab', false);
+      form.hidden = true; note('');
+    } catch (err) { if (audio === mine) stop(); note('Nothing was shared. To use a streaming song, pick the tab it is playing in.'); }
+  }
   micBtn.addEventListener('click', mic);
-  micBtn.addEventListener('pointerdown', e => e.stopPropagation());
+  songBtn.addEventListener('click', () => {
+    if (source === 'song' || source === 'tab') { stop(); return; }
+    form.hidden = !form.hidden; note(''); if (!form.hidden) linkIn.focus();
+  });
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    let url; try { url = new URL(linkIn.value.trim()); } catch (err) { note('Paste a full link, starting with https://'); return; }
+    if (/(^|\.)(youtube\.com|youtu\.be|spotify\.com|soundcloud\.com|music\.apple\.com|deezer\.com|tidal\.com|jiosaavn\.com|gaana\.com)$/.test(url.hostname)) tab();
+    else song(url.href, false);
+  });
+  fileIn.addEventListener('change', () => { if (fileIn.files[0]) song(URL.createObjectURL(fileIn.files[0]), true); fileIn.value = ''; });
+  dock.addEventListener('pointerdown', e => e.stopPropagation());
 
   // Play. Every bar sits on a spring. It leans up towards the pointer, follows a drag to wherever you pull it,
   // and is knocked by ripples spreading from a click; let go and it wobbles back to rest.
@@ -320,7 +414,7 @@ void main(){
       for (const r of ripples) target += .085 * Math.exp(-r.age * .9) * Math.exp(-(((Math.abs(xc - r.x) - 800 * r.age) / 90) ** 2));
       for (let s = 0; s < steps; s++) { b.vel += (K * (target - b.d) - C * b.vel) * hh; b.d += b.vel * hh; }
       const g = Math.max(0, Math.min(1, intro * 1.7 - (Math.min(Math.abs(xc / w - .52) * 1.7, 1) * .8 + b.r * .2) * .7));
-      b.v = Math.max(.03, Math.min(.94 * h / H, b.base + (calm() ? 0 : b.d + .34 * (b.level || 0) * b.room))) * (1 - (1 - g) ** 4);
+      b.v = Math.max(.03, Math.min(.94 * h / H, b.base + (calm() ? 0 : b.d + .44 * (b.level || 0) * b.room))) * (1 - (1 - g) ** 4);
       packed[i * 3] = b.x; packed[i * 3 + 1] = b.v; packed[i * 3 + 2] = b.r;
     });
   }
@@ -363,7 +457,7 @@ void main(){
       for (const t of texts) if (b.x < t.r && b.x + b.w > t.l) b.roof = Math.min(b.roof, (t.y - 14) / H - LIFT);
       // a bar with text close above it rests a little lower, so there is always room for it to jump
       b.base = Math.max(.06, Math.min(rest(b), b.roof - .16));
-      b.room = Math.min(1, Math.max(0, b.roof - b.base) / .34);
+      b.room = Math.min(1, Math.max(0, b.roof - b.base) / .44);
       b.d = 0; b.vel = 0; b.hold = 0;
     });
     canvas.dataset.bars = bars.length;
@@ -380,7 +474,7 @@ void main(){
     const r = hero.getBoundingClientRect();
     ptr.x = e.clientX - r.left; ptr.y = r.bottom - e.clientY; ptr.on = true;
     const i = bars.findIndex(b => ptr.x < b.x + b.w);
-    const over = i >= 0 && ptr.y < H * (bars[i].v + LIFT) + 24 && !e.target.closest('button');
+    const over = i >= 0 && ptr.y < H * (bars[i].v + LIFT) + 24 && !e.target.closest('.dock');
     hover = over || ptr.down ? i : -1;
     hero.classList.toggle('play', over && !ptr.down);
     return over;
