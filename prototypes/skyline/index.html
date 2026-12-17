@@ -33,11 +33,14 @@
   .song:hover,.link button:hover{background:#000}
   .link{display:flex;align-items:center;gap:6px;padding:4px 4px 4px 14px;border-radius:999px;background:rgba(255,255,255,.94);box-shadow:0 0 0 1px rgba(20,20,20,.18)}
   .link[hidden]{display:none}
-  .link input[type=url]{width:min(46vw,250px);border:0;background:none;font:inherit;color:var(--ink);outline:none}
+  .link input[type=url]{width:min(46vw,270px);border:0;background:none;font:inherit;color:var(--ink);outline:none}
   .link label{color:#555;text-decoration:underline;cursor:pointer;white-space:nowrap;padding-right:6px}
   .note{flex-basis:100%;text-align:center;margin:0;color:var(--ink);font-size:12px;line-height:1.35;text-wrap:balance}
   .note span{background:rgba(255,255,255,.9);padding:3px 8px;border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
   .note:empty{display:none}
+  /* the YouTube player, shown while one of its songs is playing */
+  .yt{position:absolute;left:16px;bottom:16px;width:240px;height:200px;border:0;border-radius:10px;background:#000;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+  @media (max-width:760px){.yt{left:50%;bottom:112px;transform:translateX(-50%)}}
   .mic:hover{background:#000}
   .mic i,.song i{width:8px;height:8px;border-radius:50%;background:#8b8b8b}
   .mic.on i,.song.on i{background:#ff7a3d;animation:pulse 1.2s ease-in-out infinite}
@@ -59,7 +62,7 @@
     <button class="mic" type="button" aria-pressed="false"><i></i><span>Turn on the mic</span></button>
     <button class="song" type="button" aria-pressed="false"><i></i><span>Play a song</span></button>
     <form class="link" hidden>
-      <input type="url" placeholder="Paste a song link" aria-label="Song link">
+      <input type="url" placeholder="Paste a YouTube Music or audio link" aria-label="Song link">
       <label>or a file<input type="file" accept="audio/*" hidden></label>
       <button type="submit">Play</button>
     </form>
@@ -244,7 +247,7 @@ void main(){
   // of the row: the low notes sit in the centre and the high ones fan out to both edges, so a voice moves the whole row
   // rather than one side of it. The shape is blurred along the row and eased over time, so it rolls rather than
   // flickers, and the overall loudness lifts every bar a little. The sound is only analysed here, never kept or sent.
-  let audio = null, analyser = null, stream = null, source = '', player = null, bins = null, peak = .2, root = Math.log(110), quiet = 0;
+  let audio = null, analyser = null, stream = null, source = '', player = null, frame = null, bins = null, peak = .2, root = Math.log(110), quiet = 0;
   function voice(dt) {
     if (analyser) {
       analyser.getByteFrequencyData(bins);
@@ -303,8 +306,9 @@ void main(){
   function stop() {
     if (stream) stream.getTracks().forEach(t => t.stop());
     if (player) { player.pause(); if (player.src.startsWith('blob:')) URL.revokeObjectURL(player.src); player.removeAttribute('src'); }
+    if (frame) frame.remove();
     if (audio) audio.close();
-    stream = null; player = null; audio = null; analyser = null; source = '';
+    frame = null; stream = null; player = null; audio = null; analyser = null; source = '';
     bars.forEach(b => { b.raw = 0; });
     show(); play();
   }
@@ -380,6 +384,43 @@ void main(){
       form.hidden = true; note('');
     } catch (err) { if (audio === mine) stop(); note('Nothing was shared. To use a streaming song, pick the tab it is playing in.'); }
   }
+  // A YouTube or YouTube Music link. No page may read YouTube's sound directly, so the song plays in YouTube's own
+  // small player here, and the page asks to listen to this tab. That takes one "Allow", and works in Chrome and Edge
+  // on a computer; elsewhere the song still plays but the bars cannot hear it.
+  function youtubeEmbed(url) {
+    const list = url.searchParams.get('list'), okList = list && /^[\w-]+$/.test(list);
+    let id = url.hostname.endsWith('youtu.be') ? url.pathname.slice(1).split('/')[0] : url.searchParams.get('v');
+    const m = url.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]{6,})/); if (!id && m) id = m[1];
+    if (id && !/^[\w-]{6,}$/.test(id)) id = null;
+    if (!id && !okList) return null;
+    return 'https://www.youtube.com/embed/' + (id || 'videoseries') + '?autoplay=1&playsinline=1&rel=0' + (okList ? '&list=' + list : '');
+  }
+  async function youtube(src) {
+    stop();
+    const mine = engine();
+    const el = document.createElement('iframe'); el.className = 'yt'; el.title = 'YouTube player';
+    el.allow = 'autoplay; encrypted-media'; el.referrerPolicy = 'strict-origin-when-cross-origin'; el.src = src;
+    hero.append(el); frame = el;
+    source = 'tab'; show(); play(); form.hidden = true;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+      note('The song is playing, but this browser cannot let the page hear it, so the bars will not follow. Open this page in Chrome or Edge on a computer.'); return;
+    }
+    note('Choose “Allow” so the bars can hear this tab. If the song has not started, press play on it.');
+    try {
+      const got = await navigator.mediaDevices.getDisplayMedia({ video: { width: 16, height: 16, frameRate: 1 }, audio: true, preferCurrentTab: true, selfBrowserSurface: 'include', systemAudio: 'exclude' });
+      if (audio !== mine) { got.getTracks().forEach(t => t.stop()); return; }
+      if (!got.getAudioTracks().length) {
+        got.getTracks().forEach(t => t.stop());
+        note('No sound came with that. Stop the song, try again, pick “This tab” and keep “Also share tab audio” ticked.'); return;
+      }
+      stream = got;
+      got.getAudioTracks()[0].addEventListener('ended', () => { if (stream === got) stop(); });
+      await listen(audio.createMediaStreamSource(new MediaStream(got.getAudioTracks())), 'tab', false);
+      note('');
+    } catch (err) {
+      if (audio === mine) note('The song is playing, but the bars cannot hear it until you allow sharing this tab. Stop the song and try again.');
+    }
+  }
   micBtn.addEventListener('click', mic);
   songBtn.addEventListener('click', () => {
     if (source === 'song' || source === 'tab') { stop(); return; }
@@ -388,7 +429,9 @@ void main(){
   form.addEventListener('submit', e => {
     e.preventDefault();
     let url; try { url = new URL(linkIn.value.trim()); } catch (err) { note('Paste a full link, starting with https://'); return; }
-    if (/(^|\.)(youtube\.com|youtu\.be|spotify\.com|soundcloud\.com|music\.apple\.com|deezer\.com|tidal\.com|jiosaavn\.com|gaana\.com)$/.test(url.hostname)) tab();
+    const yt = /(^|\.)(youtube\.com|youtu\.be)$/.test(url.hostname) && youtubeEmbed(url);
+    if (yt) youtube(yt);
+    else if (/(^|\.)(youtube\.com|youtu\.be|spotify\.com|soundcloud\.com|music\.apple\.com|deezer\.com|tidal\.com|jiosaavn\.com|gaana\.com)$/.test(url.hostname)) tab();
     else song(url.href, false);
   });
   fileIn.addEventListener('change', () => { if (fileIn.files[0]) song(URL.createObjectURL(fileIn.files[0]), true); fileIn.value = ''; });
