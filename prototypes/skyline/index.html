@@ -28,10 +28,15 @@
   /* the controls: the microphone, or a song to play */
   .dock{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
     gap:8px;width:max-content;max-width:calc(100% - 24px);font-size:13px;line-height:1}
-  .mic,.song,.link button{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border:0;border-radius:999px;background:rgba(20,20,20,.86);
-    color:#fff;font:inherit;white-space:nowrap;cursor:pointer;transition:background .2s}
-  .song:hover,.link button:hover{background:#000}
-  .link{display:flex;align-items:center;gap:6px;padding:4px 4px 4px 14px;border-radius:999px;background:rgba(255,255,255,.94);box-shadow:0 0 0 1px rgba(20,20,20,.18)}
+  .mic,.song,.link button{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;padding:0 16px;border:0;border-radius:999px;
+    background:rgba(20,20,20,.88);color:#fff;font:inherit;font-weight:500;white-space:nowrap;cursor:pointer;transition:background .2s}
+  .mic:hover,.song:hover,.link button:hover{background:#000}
+  /* the small light in each button: grey when off, orange and pulsing while it is listening or playing */
+  .mic i,.song i{flex:none;width:8px;height:8px;border-radius:50%;background:#8b8b8b}
+  .mic.on i,.song.on i{background:#ff7a3d;animation:pulse 1.2s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  .link{display:flex;align-items:center;gap:6px;height:38px;padding:0 4px 0 16px;border-radius:999px;background:rgba(255,255,255,.96);box-shadow:0 0 0 1px rgba(20,20,20,.18)}
+  .link button{height:30px;padding:0 14px}
   .link[hidden]{display:none}
   .link input[type=url]{width:min(46vw,270px);border:0;background:none;font:inherit;color:var(--ink);outline:none}
   .link label{color:#555;text-decoration:underline;cursor:pointer;white-space:nowrap;padding-right:6px}
@@ -58,7 +63,9 @@
     .disc,.disc.yt{left:50%;bottom:118px;margin-left:-100px;width:200px;height:200px}
     .disc.yt{margin-left:-140px;width:280px;height:280px}
   }
-  @media (prefers-reduced-motion:reduce){.disc{animation:none}}
+  @media (prefers-reduced-motion:reduce){.disc{animation:none}.mic.on i,.song.on i{animation:none}}
+  .hero.play{cursor:grab}
+  .hero.drag{cursor:grabbing;user-select:none;-webkit-user-select:none}
 </style>
 </head>
 <body>
