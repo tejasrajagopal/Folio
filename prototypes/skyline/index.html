@@ -221,15 +221,23 @@ void main(){
     return Math.max(Math.min(v, cap - .08) + .08 * over / (over + .08), .06);
   }
 
-  // Voice, drawn the way an audio visualiser draws it. The spectrum from 90 Hz to 4 kHz is mirrored about the middle of
-  // the row: the low notes sit in the centre and the high ones fan out to both edges, so a voice moves the whole row
+  // Voice, drawn the way an audio visualiser draws it. About five octaves of the spectrum are mirrored about the middle
+  // of the row: the low notes sit in the centre and the high ones fan out to both edges, so a voice moves the whole row
   // rather than one side of it. Each bar jumps straight up to its band's level and then falls back at a steady rate,
   // and the overall loudness lifts every bar a little. The sound is only analysed here, never kept or sent.
-  let audio = null, analyser = null, stream = null, bins = null, peak = .25;
+  let audio = null, analyser = null, stream = null, bins = null, peak = .25, root = Math.log(110);
   function voice(dt) {
     if (analyser) {
       analyser.getByteFrequencyData(bins);
-      const hz = audio.sampleRate / analyser.fftSize, lo = Math.log(90), hi = Math.log(4000);
+      const hz = audio.sampleRate / analyser.fftSize;
+      // find the note being sung (the lowest strong partial) and slowly bring it to the middle of the row, so a deep
+      // voice and a high one both fill the centre and their overtones fan outwards from there
+      let loudest = 0; const iEnd = Math.min(bins.length, Math.ceil(4000 / hz));
+      for (let i = Math.floor(80 / hz); i < iEnd; i++) loudest = Math.max(loudest, bins[i]);
+      if (loudest > 95) for (let i = Math.floor(80 / hz); i < Math.ceil(1000 / hz); i++) if (bins[i] > loudest - 30) {
+        root = mix(root, Math.log(i * hz * .8), Math.min(1, dt * 2)); break;
+      }
+      const lo = root, hi = root + Math.log(28);
       let top = 0, sum = 0;
       bars.forEach(b => {
         const m0 = Math.abs(b.x / w - .5) * 2, m1 = Math.abs((b.x + b.w) / w - .5) * 2;   // 0 in the middle, 1 at an edge
@@ -242,7 +250,13 @@ void main(){
       });
       peak = Math.max(.25, top, peak * .995);              // a quiet voice still fills the row
       const loud = sum / bars.length / peak;
-      bars.forEach(b => { b.raw = Math.min(1, .8 * b.raw / peak + .45 * loud); });
+      // sharpen the shape (the analyser's decibel scale flattens it), then let each band spill a little into its
+      // neighbours so a single pure note makes a small hill rather than one lone bar
+      const sharp = bars.map(b => (b.raw / peak) ** 1.7);
+      bars.forEach((b, i) => {
+        const near = Math.max(sharp[i - 1] || 0, sharp[i + 1] || 0), far = Math.max(sharp[i - 2] || 0, sharp[i + 2] || 0);
+        b.raw = Math.min(1, Math.max(sharp[i], .6 * near, .3 * far) * .85 + .25 * loud);
+      });
     }
     bars.forEach(b => {                                    // fast up, steady fall
       const raw = b.raw || 0, lv = b.level || 0;
@@ -291,7 +305,7 @@ void main(){
       for (const r of ripples) target += .085 * Math.exp(-r.age * .9) * Math.exp(-(((Math.abs(xc - r.x) - 800 * r.age) / 90) ** 2));
       for (let s = 0; s < steps; s++) { b.vel += (K * (target - b.d) - C * b.vel) * hh; b.d += b.vel * hh; }
       const g = Math.max(0, Math.min(1, intro * 1.7 - (Math.min(Math.abs(xc / w - .52) * 1.7, 1) * .8 + b.r * .2) * .7));
-      b.v = Math.max(.03, Math.min(.94 * h / H, b.base + (still.matches ? 0 : b.d + .34 * (b.level || 0)))) * (1 - (1 - g) ** 4);
+      b.v = Math.max(.03, Math.min(.94 * h / H, b.base + (still.matches ? 0 : b.d + Math.min(.34 * (b.level || 0), Math.max(0, b.roof - b.base - b.d))))) * (1 - (1 - g) ** 4);
       packed[i * 3] = b.x; packed[i * 3 + 1] = b.v; packed[i * 3 + 2] = b.r;
     });
   }
@@ -323,6 +337,16 @@ void main(){
     w = hero.clientWidth; h = hero.clientHeight;
     H = Math.min(h, w * 1.3);
     layout();
+    // how high the voice may push each bar: up to just under any line of the headline or subheading above it
+    const hr = hero.getBoundingClientRect();
+    const texts = [...hero.querySelectorAll('.copy h1, .copy p')].map(el => {
+      const rg = document.createRange(); rg.selectNodeContents(el); const r = rg.getBoundingClientRect();
+      return { l: r.left - hr.left - 16, r: r.right - hr.left + 16, y: hr.bottom - r.bottom };
+    });
+    bars.forEach(b => {
+      b.roof = .94 * h / H;
+      for (const t of texts) if (b.x < t.r && b.x + b.w > t.l) b.roof = Math.min(b.roof, (t.y - 14) / H - LIFT);
+    });
     canvas.dataset.bars = bars.length;
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -358,6 +382,7 @@ void main(){
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(raf); });
   canvas.addEventListener('webglcontextrestored', () => location.reload());
   resize(); play();
+  if (document.fonts) document.fonts.ready.then(resize);   // the text moves once its font arrives
 })();
 </script>
 </body>
