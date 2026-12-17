@@ -88,7 +88,7 @@
   // ---------- built from the photo by tools/face-depth.py (it prints the three constants below) ----------
   // face.webp: the cut-out photo, alpha = person.  depth.webp (lossless): depth packed in R (high byte) and G (low byte), 1 = nearest.
   // DEPTH: the depth map's full range, in units of the image width.  PIVOT: head centre (u, v, depth 0–1), the point it turns around.
-  const ASPECT = 1680 / 1500, DEPTH = 0.3482, PIVOT = [0.498, 0.4186, 0.015];
+  const ASPECT = 1680 / 1500, DEPTH = 0.3460, PIVOT = [0.498, 0.4186, 0.008];
   const CHIN_V = 0.74, SHIRT_V = 0.86;   // below the chin the turn fades out, so the shoulders stay put
 
   // ---------- settings ----------

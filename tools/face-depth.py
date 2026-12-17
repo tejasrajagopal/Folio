@@ -120,8 +120,12 @@ z = nd.gaussian_filter(z, 2.5)
 
 # --- fine relief from the photo: curls, brows, lips (high-pass luminance)
 L = img@np.array([.299,.587,.114], np.float32)
-hp = L - nd.gaussian_filter(L, 7)
-z += hp*(hair*75 + face*16 + cloth*25)
+# high-pass taken within each region only, so the hair/skin edge itself (dark against light) leaves no ridge
+def hp_in(m, s=7):
+    m = (m > .5).astype(np.float32)
+    lo = nd.gaussian_filter(L*m, s) / np.maximum(nd.gaussian_filter(m, s), 1e-3)
+    return (L - lo) * nd.gaussian_filter(m, 4)
+z += hp_in(hair)*75 + hp_in(face)*16 + hp_in(cloth)*25
 z = nd.gaussian_filter(z, 1.0)
 
 # --- extend depth into the background (nearest foreground value) so the cut-out edge never tears
