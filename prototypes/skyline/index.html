@@ -44,7 +44,7 @@
   <canvas id="gl" aria-hidden="true"></canvas>
   <div class="copy">
     <h1>Sing anything.<br>The skyline sings along.</h1>
-    <p>Low notes lift the left, high notes lift the right. Hum, whistle or belt it out and watch every bar move to your voice. Nothing is recorded and the sound never leaves your browser.</p>
+    <p>Hum, whistle or belt it out. Every bar jumps to your voice and falls back when you stop. Nothing is recorded and the sound never leaves your browser.</p>
   </div>
   <button class="mic" type="button" aria-pressed="false"><i></i><span>Turn on the mic</span></button>
 </header>
@@ -221,35 +221,45 @@ void main(){
     return Math.max(Math.min(v, cap - .08) + .08 * over / (over + .08), .06);
   }
 
-  // Voice. The microphone's spectrum is split into one band per bar on a log scale from 80 Hz to 5 kHz, left to right,
-  // so a low hum lifts the left of the row and a whistle lifts the right. The sound is only analysed here, never kept or sent.
+  // Voice, drawn the way an audio visualiser draws it. The spectrum from 90 Hz to 4 kHz is mirrored about the middle of
+  // the row: the low notes sit in the centre and the high ones fan out to both edges, so a voice moves the whole row
+  // rather than one side of it. Each bar jumps straight up to its band's level and then falls back at a steady rate,
+  // and the overall loudness lifts every bar a little. The sound is only analysed here, never kept or sent.
   let audio = null, analyser = null, stream = null, bins = null, peak = .25;
-  function voice() {
-    if (!analyser) return;
-    analyser.getByteFrequencyData(bins);
-    const hz = audio.sampleRate / analyser.fftSize, lo = Math.log(80), hi = Math.log(5000);
-    let top = 0;
-    bars.forEach(b => {
-      const i0 = Math.max(1, Math.floor(Math.exp(mix(lo, hi, b.x / w)) / hz));
-      const i1 = Math.max(i0 + 1, Math.ceil(Math.exp(mix(lo, hi, (b.x + b.w) / w)) / hz));
-      let m = 0; for (let i = i0; i < i1 && i < bins.length; i++) m = Math.max(m, bins[i]);
-      b.raw = Math.max(0, m / 255 - .22) / .78;            // ignore the room's hiss
-      top = Math.max(top, b.raw);
+  function voice(dt) {
+    if (analyser) {
+      analyser.getByteFrequencyData(bins);
+      const hz = audio.sampleRate / analyser.fftSize, lo = Math.log(90), hi = Math.log(4000);
+      let top = 0, sum = 0;
+      bars.forEach(b => {
+        const m0 = Math.abs(b.x / w - .5) * 2, m1 = Math.abs((b.x + b.w) / w - .5) * 2;   // 0 in the middle, 1 at an edge
+        const a = Math.min(m0, m1), z = Math.max(m0, m1);
+        const i0 = Math.max(1, Math.floor(Math.exp(mix(lo, hi, a)) / hz));
+        const i1 = Math.max(i0 + 1, Math.ceil(Math.exp(mix(lo, hi, z)) / hz));
+        let m = 0; for (let i = i0; i < i1 && i < bins.length; i++) m = Math.max(m, bins[i]);
+        b.raw = Math.max(0, m / 255 - .22) / .78;          // ignore the room's hiss
+        top = Math.max(top, b.raw); sum += b.raw;
+      });
+      peak = Math.max(.25, top, peak * .995);              // a quiet voice still fills the row
+      const loud = sum / bars.length / peak;
+      bars.forEach(b => { b.raw = Math.min(1, .8 * b.raw / peak + .45 * loud); });
+    }
+    bars.forEach(b => {                                    // fast up, steady fall
+      const raw = b.raw || 0, lv = b.level || 0;
+      b.level = raw > lv ? mix(lv, raw, Math.min(1, dt * 40)) : Math.max(raw, lv - dt * 1.5);
     });
-    peak = Math.max(.25, top, peak * .995);                // a quiet voice still fills the row
-    bars.forEach(b => { b.level = b.raw / peak; });
   }
   async function mic() {
     if (stream) {                                          // turn it off
       stream.getTracks().forEach(t => t.stop()); stream = null; analyser = null; audio.close();
-      bars.forEach(b => { b.level = 0; });
+      bars.forEach(b => { b.raw = 0; });
       micBtn.classList.remove('on'); micBtn.setAttribute('aria-pressed', 'false'); micLabel.textContent = 'Turn on the mic';
       return;
     }
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
       audio = new (window.AudioContext || window.webkitAudioContext)();
-      analyser = audio.createAnalyser(); analyser.fftSize = 4096; analyser.smoothingTimeConstant = .55;
+      analyser = audio.createAnalyser(); analyser.fftSize = 4096; analyser.smoothingTimeConstant = .3;
       audio.createMediaStreamSource(stream).connect(analyser);
       bins = new Uint8Array(analyser.frequencyBinCount);
       micBtn.classList.add('on'); micBtn.setAttribute('aria-pressed', 'true'); micLabel.textContent = 'Listening. Sing!';
@@ -266,7 +276,7 @@ void main(){
   let ripples = [];                        // {x, age}
   function physics(dt, intro) {
     ripples = ripples.filter(r => (r.age += dt) < 4);
-    voice();
+    voice(dt);
     const K = 150, C = 6.5, steps = 2, hh = dt / steps;
     bars.forEach((b, i) => {
       const xc = b.x + b.w / 2;
@@ -275,13 +285,13 @@ void main(){
         const near = Math.exp(-(((xc - ptr.x) / (b.w / 2 + 45)) ** 2));
         b.hold = mix(b.hold, ptr.y / H - b.base, Math.min(1, near * dt * 30));
       } else b.hold *= Math.exp(-dt * .9);  // released: the shape you drew slowly lets go
-      let target = b.hold + .30 * (b.level || 0);
+      let target = b.hold;
       // hovering: nearby bars lean up, but only while the pointer is down among them, not up by the headline
       if (ptr.on && !ptr.down) target += .065 * (1 - ss(.6, .85, ptr.y / H)) * Math.exp(-(((xc - ptr.x) / 120) ** 2));
       for (const r of ripples) target += .085 * Math.exp(-r.age * .9) * Math.exp(-(((Math.abs(xc - r.x) - 800 * r.age) / 90) ** 2));
       for (let s = 0; s < steps; s++) { b.vel += (K * (target - b.d) - C * b.vel) * hh; b.d += b.vel * hh; }
       const g = Math.max(0, Math.min(1, intro * 1.7 - (Math.min(Math.abs(xc / w - .52) * 1.7, 1) * .8 + b.r * .2) * .7));
-      b.v = Math.max(.03, Math.min(.94 * h / H, b.base + (still.matches ? 0 : b.d))) * (1 - (1 - g) ** 4);
+      b.v = Math.max(.03, Math.min(.94 * h / H, b.base + (still.matches ? 0 : b.d + .34 * (b.level || 0)))) * (1 - (1 - g) ** 4);
       packed[i * 3] = b.x; packed[i * 3 + 1] = b.v; packed[i * 3 + 2] = b.r;
     });
   }
@@ -300,7 +310,7 @@ void main(){
     gl.uniform3fv(U.uBar, packed);
     gl.uniform1f(U.uHover, hover);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    canvas.dataset.energy = bars.reduce((a, b) => a + Math.abs(b.d), 0).toFixed(3);
+    canvas.dataset.energy = bars.reduce((a, b) => a + Math.abs(b.d) + (b.level || 0), 0).toFixed(3);
   }
   function loop(now) { draw(now); raf = requestAnimationFrame(loop); }
   function play() {
