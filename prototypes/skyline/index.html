@@ -66,7 +66,7 @@
   <canvas id="gl" aria-hidden="true"></canvas>
   <div class="copy">
     <h1>Sing anything.<br>The skyline sings along.</h1>
-    <p>Hum, whistle or belt it out, or play a song. The whole skyline swells with the sound and settles when it stops. Nothing is recorded and the sound never leaves your browser.</p>
+    <p>Hum, whistle or belt it out, or play a song. The whole skyline swells with the sound, takes on the song’s colours, and settles when it stops. Nothing is recorded and the sound never leaves your browser.</p>
   </div>
   <div class="dock">
     <button class="mic" type="button" aria-pressed="false"><i></i><span>Turn on the mic</span></button>
@@ -96,17 +96,18 @@ float vn(float x){ float i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(h1(i
 float snap(float y){ return floor(y*uDpr+.5)/uDpr; }   // whole screen pixels, so edges never shimmer
 
 // One soft sunset, top (0) to bottom (1): lavender, a single orange band, a wide glowing pink, then grey and olive.
+uniform vec3  uPal[10];  // the ten colours of the ramp: the sunset, or colours taken from the song's picture
 vec3 ramp(float t){
-  vec3 c=vec3(.80,.77,.92);                                         // lavender
-  c=mix(c,vec3(.92,.47,.23),smoothstep(.09,.15,t));                 // orange
-  c=mix(c,vec3(.97,.62,.50),smoothstep(.19,.27,t));                 // salmon
-  c=mix(c,vec3(1.,.72,.74),smoothstep(.26,.36,t));                  // pink
-  c=mix(c,vec3(1.,.86,.85),smoothstep(.38,.47,t));                  // pale pink, the brightest part
-  c=mix(c,vec3(.98,.75,.75),smoothstep(.51,.59,t));                 // pink again
-  c=mix(c,vec3(.74,.61,.60),smoothstep(.60,.70,t));                 // mauve
-  c=mix(c,vec3(.55,.50,.47),smoothstep(.70,.82,t));                 // grey-brown
-  c=mix(c,vec3(.49,.48,.28),smoothstep(.84,.94,t));                 // olive
-  c=mix(c,vec3(.38,.40,.22),smoothstep(.94,1.05,t));
+  vec3 c=uPal[0];                                                   // (sunset: lavender)
+  c=mix(c,uPal[1],smoothstep(.09,.15,t));                           // the one vivid band (orange)
+  c=mix(c,uPal[2],smoothstep(.19,.27,t));                           // (salmon)
+  c=mix(c,uPal[3],smoothstep(.26,.36,t));                           // (pink)
+  c=mix(c,uPal[4],smoothstep(.38,.47,t));                           // the brightest part (pale pink)
+  c=mix(c,uPal[5],smoothstep(.51,.59,t));                           // (pink again)
+  c=mix(c,uPal[6],smoothstep(.60,.70,t));                           // (mauve)
+  c=mix(c,uPal[7],smoothstep(.70,.82,t));                           // (grey-brown)
+  c=mix(c,uPal[8],smoothstep(.84,.94,t));                           // (olive)
+  c=mix(c,uPal[9],smoothstep(.94,1.05,t));
   return c;
 }
 
@@ -131,7 +132,7 @@ void main(){
   float gTop=top+lift;
   float tl=vl<0. ? gTop : snap(H*vl)+lift;        // the steps on either side
   float tr=vr<0. ? gTop : snap(H*vr)+lift;
-  vec3 orange=vec3(.93,.47,.22);
+  vec3 orange=uPal[1];
 
   // ---- the step chart behind: dotted fill, an orange step line, a point where a step drops towards the middle
   if(p.y<gTop){
@@ -150,7 +151,7 @@ void main(){
   float m=min(13.*max(k,.8),x1-x0);
   float mx=left?x1-p.x:p.x-x0;
   if(mx<m && gTop-p.y<m && gTop-p.y>-lw && uIntro>.999){
-    col=mix(col,mix(orange,vec3(.97,.62,.40),h1(floor(p.y/3.)+id*7.)),smoothstep(3.,10.,gTop-inner)); inked=true;
+    col=mix(col,mix(orange,uPal[2],h1(floor(p.y/3.)+id*7.)),smoothstep(3.,10.,gTop-inner)); inked=true;
   }
 
   // ---- the bar itself: a stack of separate strands, one flat colour each, cut square to its rectangle
@@ -170,12 +171,12 @@ void main(){
     float uc=.5*(x0+x1)/uRes.x;
     t+=.085*sin(uc*7.2-uTime*.55)+.035*sin(uc*16.-uTime*.9+1.3+r*3.);
     col=ramp(t);
-    col=mix(col,vec3(.93,.48,.24),step(.955,r2)*(1.-smoothstep(.22,.34,t))*.7);                         // a rare stray orange strand
-    col=mix(col,vec3(1.,.93,.92),step(.90,r1)*smoothstep(.30,.42,t)*(1.-smoothstep(.56,.66,t))*.6);     // a stray pale one
+    col=mix(col,uPal[1],step(.955,r2)*(1.-smoothstep(.22,.34,t))*.7);                         // a rare stray orange strand
+    col=mix(col,mix(uPal[4],vec3(1.),.5),step(.90,r1)*smoothstep(.30,.42,t)*(1.-smoothstep(.56,.66,t))*.6);     // a stray pale one
     col*=.975+.04*r2;
     col*=1.-.045*step(row,px-.5);                   // a faint hairline between strands
     float glow=smoothstep(.30,.43,t)*(1.-smoothstep(.50,.63,t));                                        // the pink band glows
-    col=mix(col,vec3(1.,.95,.93),.26*glow*(.55+.45*vn(p.x*.006+seed)));
+    col=mix(col,mix(uPal[4],vec3(1.),.65),.26*glow*(.55+.45*vn(p.x*.006+seed)));
     col=mix(vec3(dot(col,vec3(.3,.59,.11))),col,1.08);
     col=mix(col,vec3(1.),.62*(1.-smoothstep(1.5,3.,e))+.10*(1.-smoothstep(3.,14.,e)));   // lit left edge
     col*=1.-.06*smoothstep(8.,0.,er);                                                      // shaded right edge
@@ -211,7 +212,7 @@ void main(){
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);  // one big triangle
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const U = {};
-  for (const n of ['uRes', 'uDpr', 'uTime', 'uIntro', 'uN', 'uBar', 'uHover']) U[n] = gl.getUniformLocation(prog, n);
+  for (const n of ['uRes', 'uDpr', 'uTime', 'uIntro', 'uN', 'uBar', 'uHover', 'uPal']) U[n] = gl.getUniformLocation(prog, n);
 
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const calm = () => still.matches && !source;   // reduced motion holds a still frame, until sound is turned on
@@ -302,6 +303,52 @@ void main(){
       b.level = Math.max(0, lv + b.lvel * dt);
     });
   }
+  // Colour. The ramp is ten colours. They start as the sunset; a song with a picture (a YouTube song's cover) lends its
+  // own: the three strongest hues in the picture are found and laid into the same light-to-dark pattern as the sunset,
+  // so the bars keep their look whatever the song.
+  const SUNSET = [.80,.77,.92, .92,.47,.23, .97,.62,.50, 1,.72,.74, 1,.86,.85, .98,.75,.75, .74,.61,.60, .55,.50,.47, .49,.48,.28, .38,.40,.22];
+  const pal = new Float32Array(SUNSET); let palTo = SUNSET;
+  const hsl = (h, s2, l) => { const f = n => { const k = (n + h * 12) % 12; return l - s2 * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)); }; return [f(0), f(8), f(4)]; };
+  function paletteFrom(pic, sx, sy, sw, sh) {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 32;
+    const cx = cv.getContext('2d', { willReadFrequently: true });
+    if (sw) cx.drawImage(pic, sx, sy, sw, sh, 0, 0, 32, 32); else cx.drawImage(pic, 0, 0, 32, 32);
+    const d = cx.getImageData(0, 0, 32, 32).data;          // throws if the picture's site does not allow reading it
+    const B = Array.from({ length: 12 }, () => ({ w: 0, x: 0, y: 0, s: 0 })); let seen = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, c = mx - mn;
+      if (l < .08 || l > .96 || c < .08) continue;          // black bars, white, and greys have no hue to lend
+      const h = (mx === r ? ((g - b) / c + 6) % 6 : mx === g ? (b - r) / c + 2 : (r - g) / c + 4) / 6, sat = c / (1 - Math.abs(2 * l - 1));
+      const k = B[Math.floor(h * 12) % 12], wt = c * c; k.w += wt; k.x += Math.cos(h * 6.2832) * wt; k.y += Math.sin(h * 6.2832) * wt; k.s += sat * wt; seen++;
+    }
+    if (seen < 40) return null;                             // a black-and-white picture: keep the sunset
+    const hues = B.map((k, i) => ({ i, w: k.w, h: (Math.atan2(k.y, k.x) / 6.2832 + 1) % 1, s: k.w ? k.s / k.w : 0 })).sort((a, b) => b.w - a.w);
+    const far = (a, b) => Math.min(Math.abs(a.i - b.i), 12 - Math.abs(a.i - b.i)) >= 2;
+    const A = hues[0];
+    const Bh = hues.find(k => k.w > A.w * .06 && far(k, A)) || { h: (A.h + .08) % 1, s: A.s * .8 };
+    const C = hues.find(k => k.w > A.w * .04 && far(k, A) && (Bh.i === undefined || far(k, Bh))) || { h: (A.h + .94) % 1, s: A.s * .7 };
+    const as = Math.max(.55, Math.min(.95, A.s));
+    return [hsl(Bh.h, Math.min(Bh.s, .6) * .8, .86), hsl(A.h, as, .52), hsl(A.h, as * .85, .68), hsl(C.h, Math.min(C.s, .8) * .8, .80),
+      hsl(C.h, C.s * .5, .91), hsl(C.h, Math.min(C.s, .8) * .75, .80), hsl(Bh.h, Bh.s * .45, .60), hsl(Bh.h, Bh.s * .35, .46),
+      hsl(A.h, as * .45, .33), hsl(A.h, as * .45, .25)].flat();
+  }
+  function colourFromCover(id, mine) {
+    const img = new Image(); img.crossOrigin = 'anonymous';
+    img.onload = () => { if (audio !== mine) return; try { const c = paletteFrom(img); if (c) { palTo = c; canvas.dataset.pal = 'cover'; } } catch (err) { /* not readable: the sunset stays */ } };
+    img.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
+  }
+  // If the cover could not be read, take the colours from the video itself, as seen in the shared picture of this tab.
+  function colourFromTab(got, mine) {
+    const v = document.createElement('video'); v.muted = true; v.srcObject = new MediaStream(got.getVideoTracks());
+    v.play().catch(() => {});
+    setTimeout(() => {
+      if (audio !== mine || palTo !== SUNSET || !frame || !v.videoWidth) return;
+      const r = frame.querySelector('.label').getBoundingClientRect(), k = v.videoWidth / window.innerWidth;
+      try { const c = paletteFrom(v, (r.left + r.width * .15) * k, (r.top + r.height * .15) * k, r.width * .7 * k, r.height * .7 * k); if (c) { palTo = c; canvas.dataset.pal = 'tab'; } } catch (err) {}
+      v.srcObject = null;
+    }, 3500);
+  }
+
   // Where the sound comes from: the microphone, a song (a link or a file, played here), or another tab's sound.
   const dock = hero.querySelector('.dock'), songBtn = dock.querySelector('.song'), songLabel = songBtn.querySelector('span');
   const form = dock.querySelector('.link'), linkIn = form.querySelector('input[type=url]'), fileIn = form.querySelector('input[type=file]');
@@ -318,7 +365,7 @@ void main(){
     if (player) { player.pause(); if (player.src.startsWith('blob:')) URL.revokeObjectURL(player.src); player.removeAttribute('src'); }
     if (frame) frame.remove();
     if (audio) audio.close();
-    frame = null; stream = null; player = null; audio = null; analyser = null; source = '';
+    frame = null; stream = null; palTo = SUNSET; canvas.dataset.pal = 'sunset'; player = null; audio = null; analyser = null; source = '';
     bars.forEach(b => { b.raw = 0; });
     show(); play();
   }
@@ -415,12 +462,13 @@ void main(){
     label.append(el); disc.append(label); hero.append(disc); frame = disc;
     disc.addEventListener('pointerdown', e => e.stopPropagation());
     source = 'tab'; show(); play(); form.hidden = true;
+    const vid = src.match(/\/embed\/([\w-]+)/); if (vid && vid[1] !== 'videoseries') colourFromCover(vid[1], mine);
     if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
       note('The song is playing, but this browser cannot let the page hear it, so the bars will not follow. Open this page in Chrome or Edge on a computer.'); return;
     }
     note('Choose “Allow” so the bars can hear this tab. If the song has not started, press play on it.');
     try {
-      const got = await navigator.mediaDevices.getDisplayMedia({ video: { width: 16, height: 16, frameRate: 1 }, audio: true, preferCurrentTab: true, selfBrowserSurface: 'include', systemAudio: 'exclude' });
+      const got = await navigator.mediaDevices.getDisplayMedia({ video: { width: 640, frameRate: 1 }, audio: true, preferCurrentTab: true, selfBrowserSurface: 'include', systemAudio: 'exclude' });
       if (audio !== mine) { got.getTracks().forEach(t => t.stop()); return; }
       if (!got.getAudioTracks().length) {
         got.getTracks().forEach(t => t.stop());
@@ -429,7 +477,7 @@ void main(){
       stream = got;
       got.getAudioTracks()[0].addEventListener('ended', () => { if (stream === got) stop(); });
       await listen(audio.createMediaStreamSource(new MediaStream(got.getAudioTracks())), 'tab', false);
-      note('');
+      note(''); colourFromTab(got, mine);
     } catch (err) {
       if (audio === mine) note('The song is playing, but the bars cannot hear it until you allow sharing this tab. Stop the song and try again.');
     }
@@ -488,6 +536,8 @@ void main(){
     gl.uniform1f(U.uN, bars.length);
     gl.uniform3fv(U.uBar, packed);
     gl.uniform1f(U.uHover, hover);
+    for (let i = 0; i < 30; i++) pal[i] += (palTo[i] - pal[i]) * Math.min(1, dt * 1.6);   // colours cross-fade
+    gl.uniform3fv(U.uPal, pal);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     canvas.dataset.energy = bars.reduce((a, b) => a + Math.abs(b.d) + (b.level || 0), 0).toFixed(3);
   }
