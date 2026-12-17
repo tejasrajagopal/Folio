@@ -183,6 +183,7 @@ void main(){
   for (const n of ['uRes', 'uDpr', 'uTime', 'uIntro', 'uN', 'uBar', 'uHover']) U[n] = gl.getUniformLocation(prog, n);
 
   const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const calm = () => still.matches && !stream;   // reduced motion holds a still frame, until the mic is turned on
   const MAX = 40, PHI = (1 + Math.sqrt(5)) / 2;
   const LIFT = .058;                       // how far the step line stands above its bar (fraction of H)
   let w = 0, h = 0, dpr = 1, H = 0, hover = -1;
@@ -225,7 +226,7 @@ void main(){
   // of the row: the low notes sit in the centre and the high ones fan out to both edges, so a voice moves the whole row
   // rather than one side of it. Each bar jumps straight up to its band's level and then falls back at a steady rate,
   // and the overall loudness lifts every bar a little. The sound is only analysed here, never kept or sent.
-  let audio = null, analyser = null, stream = null, bins = null, peak = .25, root = Math.log(110);
+  let audio = null, analyser = null, stream = null, bins = null, peak = .2, root = Math.log(110), quiet = 0;
   function voice(dt) {
     if (analyser) {
       analyser.getByteFrequencyData(bins);
@@ -234,6 +235,9 @@ void main(){
       // voice and a high one both fill the centre and their overtones fan outwards from there
       let loudest = 0; const iEnd = Math.min(bins.length, Math.ceil(4000 / hz));
       for (let i = Math.floor(80 / hz); i < iEnd; i++) loudest = Math.max(loudest, bins[i]);
+      // say so if nothing at all is coming in, rather than sitting there looking broken
+      quiet = loudest > 70 ? 0 : quiet + dt;
+      if (stream) micLabel.textContent = audio.state !== 'running' ? 'Audio is paused. Click the page' : quiet > 4 ? 'I can\u2019t hear anything. Check your mic' : 'Listening. Sing!';
       if (loudest > 95) for (let i = Math.floor(80 / hz); i < Math.ceil(1000 / hz); i++) if (bins[i] > loudest - 30) {
         root = mix(root, Math.log(i * hz * .8), Math.min(1, dt * 2)); break;
       }
@@ -245,10 +249,10 @@ void main(){
         const i0 = Math.max(1, Math.floor(Math.exp(mix(lo, hi, a)) / hz));
         const i1 = Math.max(i0 + 1, Math.ceil(Math.exp(mix(lo, hi, z)) / hz));
         let m = 0; for (let i = i0; i < i1 && i < bins.length; i++) m = Math.max(m, bins[i]);
-        b.raw = Math.max(0, m / 255 - .22) / .78;          // ignore the room's hiss
+        b.raw = Math.max(0, m / 255 - .2) / .8;          // ignore the room's hiss
         top = Math.max(top, b.raw); sum += b.raw;
       });
-      peak = Math.max(.25, top, peak * .995);              // a quiet voice still fills the row
+      peak = Math.max(.2, top, peak * .995);              // a quiet voice still fills the row
       const loud = sum / bars.length / peak;
       // sharpen the shape (the analyser's decibel scale flattens it), then let each band spill a little into its
       // neighbours so a single pure note makes a small hill rather than one lone bar
@@ -263,22 +267,34 @@ void main(){
       b.level = raw > lv ? mix(lv, raw, Math.min(1, dt * 40)) : Math.max(raw, lv - dt * 1.5);
     });
   }
+  const say = (text, on) => { micLabel.textContent = text; micBtn.classList.toggle('on', on); micBtn.setAttribute('aria-pressed', on); };
   async function mic() {
-    if (stream) {                                          // turn it off
-      stream.getTracks().forEach(t => t.stop()); stream = null; analyser = null; audio.close();
+    if (stream || audio) {                                 // turn it off
+      if (stream) stream.getTracks().forEach(t => t.stop());
+      stream = null; analyser = null; if (audio) audio.close(); audio = null;
       bars.forEach(b => { b.raw = 0; });
-      micBtn.classList.remove('on'); micBtn.setAttribute('aria-pressed', 'false'); micLabel.textContent = 'Turn on the mic';
+      say('Turn on the mic', false); play();
       return;
     }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say('This browser has no microphone access', false); return; }
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      // the audio engine has to be made inside the click itself: Safari leaves one made later switched off
       audio = new (window.AudioContext || window.webkitAudioContext)();
+      say('Allow the microphone…', false);
+      const got = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
+      if (!audio) { got.getTracks().forEach(t => t.stop()); return; }   // turned off while the browser was asking
+      stream = got;
+      if (audio.state !== 'running') await audio.resume();
       analyser = audio.createAnalyser(); analyser.fftSize = 4096; analyser.smoothingTimeConstant = .3;
+      analyser.minDecibels = -95; analyser.maxDecibels = -25;
       audio.createMediaStreamSource(stream).connect(analyser);
+      const mute = audio.createGain(); mute.gain.value = 0;             // a silent path to the output keeps the graph running
+      analyser.connect(mute); mute.connect(audio.destination);
       bins = new Uint8Array(analyser.frequencyBinCount);
-      micBtn.classList.add('on'); micBtn.setAttribute('aria-pressed', 'true'); micLabel.textContent = 'Listening. Sing!';
+      quiet = 0; say('Listening. Sing!', true); play();
     } catch (err) {
-      stream = null; micLabel.textContent = 'No microphone. Drag the bars instead';
+      if (audio) audio.close(); audio = null; stream = null;
+      say(err && err.name === 'NotAllowedError' ? 'Microphone blocked. Allow it in the address bar' : 'No microphone found', false);
     }
   }
   micBtn.addEventListener('click', mic);
@@ -294,7 +310,6 @@ void main(){
     const K = 150, C = 6.5, steps = 2, hh = dt / steps;
     bars.forEach((b, i) => {
       const xc = b.x + b.w / 2;
-      if (b.base === undefined) { b.base = rest(b); b.d = 0; b.vel = 0; b.hold = 0; }
       if (ptr.down) {                      // dragging: the bars under the pointer take its height
         const near = Math.exp(-(((xc - ptr.x) / (b.w / 2 + 45)) ** 2));
         b.hold = mix(b.hold, ptr.y / H - b.base, Math.min(1, near * dt * 30));
@@ -305,7 +320,7 @@ void main(){
       for (const r of ripples) target += .085 * Math.exp(-r.age * .9) * Math.exp(-(((Math.abs(xc - r.x) - 800 * r.age) / 90) ** 2));
       for (let s = 0; s < steps; s++) { b.vel += (K * (target - b.d) - C * b.vel) * hh; b.d += b.vel * hh; }
       const g = Math.max(0, Math.min(1, intro * 1.7 - (Math.min(Math.abs(xc / w - .52) * 1.7, 1) * .8 + b.r * .2) * .7));
-      b.v = Math.max(.03, Math.min(.94 * h / H, b.base + (still.matches ? 0 : b.d + Math.min(.34 * (b.level || 0), Math.max(0, b.roof - b.base - b.d))))) * (1 - (1 - g) ** 4);
+      b.v = Math.max(.03, Math.min(.94 * h / H, b.base + (calm() ? 0 : b.d + .34 * (b.level || 0) * b.room))) * (1 - (1 - g) ** 4);
       packed[i * 3] = b.x; packed[i * 3 + 1] = b.v; packed[i * 3 + 2] = b.r;
     });
   }
@@ -314,9 +329,9 @@ void main(){
   function draw(now) {
     const t = (now - t0) / 1000;
     const dt = Math.min(Math.max((now - lastNow) / 1000, 0), 1 / 30); lastNow = now;
-    const intro = still.matches ? 1 : Math.min(1, t / 2.8);
+    const intro = calm() ? 1 : Math.min(1, t / 2.8);
     physics(dt, intro);
-    gl.uniform1f(U.uTime, still.matches ? 20 : t + 20);
+    gl.uniform1f(U.uTime, calm() ? 20 : t + 20);
     gl.uniform2f(U.uRes, w, h);
     gl.uniform1f(U.uDpr, dpr);
     gl.uniform1f(U.uIntro, intro);
@@ -329,7 +344,7 @@ void main(){
   function loop(now) { draw(now); raf = requestAnimationFrame(loop); }
   function play() {
     cancelAnimationFrame(raf); raf = 0;
-    if (still.matches) draw(performance.now());
+    if (calm()) draw(performance.now());
     else if (onScreen && !document.hidden) raf = requestAnimationFrame(loop);
   }
   function resize() {
@@ -346,6 +361,10 @@ void main(){
     bars.forEach(b => {
       b.roof = .94 * h / H;
       for (const t of texts) if (b.x < t.r && b.x + b.w > t.l) b.roof = Math.min(b.roof, (t.y - 14) / H - LIFT);
+      // a bar with text close above it rests a little lower, so there is always room for it to jump
+      b.base = Math.max(.06, Math.min(rest(b), b.roof - .16));
+      b.room = Math.min(1, Math.max(0, b.roof - b.base) / .34);
+      b.d = 0; b.vel = 0; b.hold = 0;
     });
     canvas.dataset.bars = bars.length;
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
