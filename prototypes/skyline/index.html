@@ -38,17 +38,27 @@
   .note{flex-basis:100%;text-align:center;margin:0;color:var(--ink);font-size:12px;line-height:1.35;text-wrap:balance}
   .note span{background:rgba(255,255,255,.9);padding:3px 8px;border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
   .note:empty{display:none}
-  /* the YouTube player, shown while one of its songs is playing */
-  .yt{position:absolute;left:16px;bottom:16px;width:240px;height:200px;border:0;border-radius:10px;background:#000;box-shadow:0 6px 24px rgba(0,0,0,.25)}
-  @media (max-width:760px){.yt{left:50%;bottom:112px;transform:translateX(-50%)}}
-  .mic:hover{background:#000}
-  .mic i,.song i{width:8px;height:8px;border-radius:50%;background:#8b8b8b}
-  .mic.on i,.song.on i{background:#ff7a3d;animation:pulse 1.2s ease-in-out infinite}
-  @keyframes pulse{50%{opacity:.35}}
-  @media (prefers-reduced-motion:reduce){.mic.on i,.song.on i{animation:none}}
-  .hero.play{cursor:grab}
-  .hero.drag{cursor:grabbing;user-select:none;-webkit-user-select:none}
-
+  /* the song, shown as a record turning: grooves around a label. For a YouTube song the label is YouTube's own
+     player; hover to hold the record still and use its controls */
+  .disc{position:absolute;left:22px;bottom:22px;width:200px;height:200px;border-radius:50%;
+    background:repeating-radial-gradient(circle,#161616 0 1.5px,#242424 1.5px 3px);box-shadow:0 8px 28px rgba(0,0,0,.3),inset 0 0 0 2px #0c0c0c;
+    animation:spin 5s linear infinite}
+  .disc.yt{width:290px;height:290px}
+  .disc:hover{animation-play-state:paused}
+  .disc::before{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+    background:conic-gradient(from 20deg,rgba(255,255,255,0) 0 8%,rgba(255,255,255,.13) 14%,rgba(255,255,255,0) 20% 58%,rgba(255,255,255,.1) 64%,rgba(255,255,255,0) 70%)}
+  .disc::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;pointer-events:none;
+    background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.55)}
+  .disc .label{position:absolute;inset:30%;border-radius:50%;overflow:hidden;
+    background:linear-gradient(#cbc5e6,#e8773a 30%,#ffb9bb 62%,#8f817a 86%,#6f6f3e)}
+  .disc.yt .label{inset:13%;background:#000}
+  .disc iframe{position:absolute;top:0;left:50%;height:100%;aspect-ratio:16/9;transform:translateX(-50%);border:0}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (max-width:760px){
+    .disc,.disc.yt{left:50%;bottom:118px;margin-left:-100px;width:200px;height:200px}
+    .disc.yt{margin-left:-140px;width:280px;height:280px}
+  }
+  @media (prefers-reduced-motion:reduce){.disc{animation:none}}
 </style>
 </head>
 <body>
@@ -355,6 +365,7 @@ void main(){
       await el.play();
       if (audio !== mine) return;
       await listen(audio.createMediaElementSource(el), 'song', true);
+      frame = document.createElement('div'); frame.className = 'disc'; frame.innerHTML = '<div class="label"></div>'; hero.append(frame);
       form.hidden = true;
     } catch (err) {
       if (audio === mine) stop();
@@ -398,9 +409,11 @@ void main(){
   async function youtube(src) {
     stop();
     const mine = engine();
-    const el = document.createElement('iframe'); el.className = 'yt'; el.title = 'YouTube player';
+    const disc = document.createElement('div'), label = document.createElement('div'); disc.className = 'disc yt'; label.className = 'label';
+    const el = document.createElement('iframe'); el.title = 'YouTube player';
     el.allow = 'autoplay; encrypted-media'; el.referrerPolicy = 'strict-origin-when-cross-origin'; el.src = src;
-    hero.append(el); frame = el;
+    label.append(el); disc.append(label); hero.append(disc); frame = disc;
+    disc.addEventListener('pointerdown', e => e.stopPropagation());
     source = 'tab'; show(); play(); form.hidden = true;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
       note('The song is playing, but this browser cannot let the page hear it, so the bars will not follow. Open this page in Chrome or Edge on a computer.'); return;
