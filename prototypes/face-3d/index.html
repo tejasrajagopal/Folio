@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Face 3D — prototype</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<style>
+  @font-face{font-family:"Geist Mono";src:url(../../fonts/GeistMono-Light.woff2) format("woff2");font-weight:300;font-display:swap}
+  @font-face{font-family:"Geist Mono";src:url(../../fonts/GeistMono-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+  @font-face{font-family:"Geist Mono";src:url(../../fonts/GeistMono-Medium.woff2) format("woff2");font-weight:500;font-display:swap}
+  :root{--bg:#ffffff;--ink:#141414;--ease:cubic-bezier(.19,1,.22,1)}
+  :root.dark{--bg:#05070d;--ink:#ecebe8}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;transition:background .5s ease,color .5s ease}
+  body{font-family:"Geist Mono",monospace;overflow:hidden}
+
+  .stage{position:fixed;inset:0;touch-action:none;cursor:grab}
+  .stage.drag{cursor:grabbing}
+  /* the bust is cut off at the chest: let it dissolve into the page */
+  .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1s var(--ease);
+    -webkit-mask-image:linear-gradient(to bottom,#000 var(--f0,66%),transparent var(--f1,90%));mask-image:linear-gradient(to bottom,#000 var(--f0,66%),transparent var(--f1,90%))}
+  .ready .stage canvas{opacity:1}
+  .stage img{position:absolute;left:50%;top:50%;height:86%;transform:translate(-50%,-50%);display:none}
+  .nogl .stage img{display:block}
+  .load{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-size:12px;text-transform:uppercase;letter-spacing:.02em;color:color-mix(in srgb,var(--ink) 55%,transparent);pointer-events:none;transition:opacity .4s}
+  .ready .load,.nogl .load{opacity:0}
+
+  .label{position:fixed;left:24px;top:22px;font-size:12px;text-transform:uppercase;letter-spacing:.02em;color:color-mix(in srgb,var(--ink) 55%,transparent);pointer-events:none}
+  .label b{font-weight:400;color:var(--ink)}
+
+  .bar{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;z-index:5}
+  .seg{display:flex;padding:3px;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  .seg button{font:inherit;font-size:12px;text-transform:uppercase;letter-spacing:.02em;border:0;background:none;color:color-mix(in srgb,var(--ink) 55%,transparent);padding:8px 14px;border-radius:999px;cursor:pointer;transition:background .3s var(--ease),color .3s var(--ease)}
+  .seg button[aria-pressed="true"]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .seg button:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
+
+  /* ---- controls (same panel as the other prototypes) */
+  .panel{position:fixed;top:12px;right:12px;z-index:50;width:300px;max-height:calc(100vh - 24px);overflow:auto;
+    background:rgba(20,20,22,.88);color:#eee;border-radius:12px;font-size:11px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    box-shadow:0 8px 30px rgba(0,0,0,.25)}
+  .panel header{position:sticky;top:0;display:flex;align-items:center;gap:8px;padding:10px 12px;background:rgba(20,20,22,.96);border-bottom:1px solid rgba(255,255,255,.08);cursor:pointer;user-select:none}
+  .panel header b{font-weight:500;text-transform:uppercase;letter-spacing:.04em;flex:1}
+  .panel.closed .body{display:none}
+  .panel .body{padding:6px 12px 12px}
+  .panel h3{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:#8a8a8a;margin:12px 0 6px}
+  .row{display:grid;grid-template-columns:96px 1fr 44px;align-items:center;gap:8px;min-height:26px}
+  .row label{color:#cfcfcf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row output{text-align:right;font-variant-numeric:tabular-nums;color:#9a9a9a}
+  .row input[type=range]{width:100%;accent-color:#F58E3F}
+  .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .btns button{flex:1 1 auto;background:#2a2a2d;color:#eee;border:0;border-radius:6px;padding:7px 8px;font:inherit;cursor:pointer}
+  .btns button:hover{background:#38383c}
+  .hint{margin-top:10px;color:#7a7a7a;line-height:1.5}
+  @media (max-width:700px){
+    .panel{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:55vh}
+    .bar{bottom:auto;top:16px}
+    .label{display:none}
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "../../vendor/three/three.module.min.js",
+  "three/addons/": "../../vendor/three/addons/"
+} }
+</script>
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <canvas id="cv" role="img" aria-label="3D model of Tejas Rajagopal's head and shoulders. Drag to turn it."></canvas>
+  <img src="../face/face.webp" alt="Portrait of Tejas Rajagopal">
+</div>
+<p class="load" id="load">Loading model</p>
+<p class="label"><b>Face 3D</b> — drag to turn it</p>
+
+<div class="bar">
+  <div class="seg" role="group" aria-label="Look">
+    <button type="button" data-look="photo" aria-pressed="true">Photo</button>
+    <button type="button" data-look="clay" aria-pressed="false">Clay</button>
+  </div>
+  <div class="seg" role="group" aria-label="Theme">
+    <button type="button" data-theme="light" aria-pressed="true">Light</button>
+    <button type="button" data-theme="dark" aria-pressed="false">Dark</button>
+  </div>
+  <div class="seg"><button type="button" id="front">Front</button></div>
+</div>
+
+<aside class="panel closed" id="panel">
+  <header id="panelHead"><b>Face 3D</b><span>▾</span></header>
+  <div class="body" id="controls"></div>
+</aside>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+
+// head.glb: the Tripo model, smoothed in Blender, retextured at 4K from the four photos (see tools/face-3d/).
+// bump.jpg: fine relief (curls, pores, stubble) taken from that texture, in the same UV layout.
+
+// ---------- settings ----------
+const DEFAULTS = {
+  exposure: 1.0,
+  env: 0.5,         // soft room light from all around (the photos already carry their own studio light)
+  key: 1.0,         // main light, front-left and above: the shading that changes as it turns
+  rim: 0.9,         // light from behind, picks out the outline
+  sheen: 0.12,      // soft velvet highlight on skin
+  bump: 1.0,        // fine relief
+  follow: 22,       // degrees it turns toward the cursor
+  nod: 10,          // degrees it nods toward the cursor
+  spin: 0,          // slow turn when left alone, degrees a second
+};
+const KEY = 'face3d-proto-v2';
+let S = Object.assign({}, DEFAULTS);
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+const root = document.documentElement, stage = document.getElementById('stage'), cv = document.getElementById('cv');
+const loadEl = document.getElementById('load');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); }
+catch (e) { root.classList.add('nogl'); throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NeutralToneMapping;      // keeps the photo's own colour; ACES greys the dark hair and shirt
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(24, 1, 0.05, 20);
+const keyL = new THREE.DirectionalLight(0xfff3e8, 1); keyL.position.set(-1.6, 1.8, 2.4); scene.add(keyL);
+const rimL = new THREE.DirectionalLight(0xe8f0ff, 1); rimL.position.set(1.8, 1.4, -2.2); scene.add(rimL);
+
+const turn = new THREE.Group(); scene.add(turn);      // spins about the head's own vertical axis
+const nod = new THREE.Group(); turn.add(nod);
+let mats = null, mesh = null;
+
+new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('head.glb', gltf => {
+  const model = gltf.scene;
+  model.traverse(o => { if (o.isMesh) mesh = o; });
+  model.rotation.y = -Math.PI / 2;                      // the model faces +x; turn it to face the camera
+  model.updateMatrixWorld(true);
+  // centre on the head (not the bust): average of the points in its top half
+  const pos = mesh.geometry.attributes.position, v = new THREE.Vector3(), c = new THREE.Vector3(); let n = 0, ymax = -1e9, ymin = 1e9;
+  for (let i = 0; i < pos.count; i++){ v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld); ymax = Math.max(ymax, v.y); ymin = Math.min(ymin, v.y); }
+  for (let i = 0; i < pos.count; i++){ v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld); if (v.y > ymin + (ymax - ymin) * 0.55){ c.add(v); n++; } }
+  c.divideScalar(n);
+  model.position.set(-c.x, -c.y, -c.z);
+  nod.add(model);
+  frame.headY = c.y; frame.bottom = ymin; frame.top = ymax;
+
+  const photo = mesh.material;
+  const bump = new THREE.TextureLoader().load('bump.jpg', t => { t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.needsUpdate = true; });
+  bump.flipY = false;
+  mats = {
+    photo: new THREE.MeshPhysicalMaterial({ map: photo.map, roughness: 0.72, metalness: 0, specularIntensity: 0.35, bumpMap: bump,
+      sheen: 1, sheenRoughness: 0.55, sheenColor: new THREE.Color(0xffe2d0), sheenColorMap: photo.map }),   // sheen follows the texture: skin glows, black hair and shirt stay black
+    clay: new THREE.MeshStandardMaterial({ color: 0xd9d4cd, roughness: 0.72, metalness: 0, bumpMap: bump }),
+  };
+  photo.dispose();
+  setLook(look);
+  resize();
+  root.classList.add('ready');
+}, e => {
+  if (e.total) loadEl.textContent = `Loading model ${(e.loaded / 1048576).toFixed(1)} / ${(e.total / 1048576).toFixed(1)} MB`;
+}, err => { console.error(err); root.classList.add('nogl'); });
+
+// ---------- framing ----------
+const frame = { headY: 0, bottom: -0.5, top: 0.5 };
+function resize(){
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h;
+  // fit the bust's height (and its width on narrow screens) with some air
+  const tall = frame.top - frame.bottom, wide = 0.72;
+  const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const d = Math.max(tall * 0.56 / half, wide * 0.62 / (half * camera.aspect));
+  const midY = (frame.top + frame.bottom) / 2 - frame.headY + 0.04;
+  camera.position.set(0, midY, d); camera.lookAt(0, midY, 0);
+  camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+  // fade the cut at the chest: from a quarter of the bust above its bottom edge to just above it
+  const yOf = y => (1 - new THREE.Vector3(0, y, 0).project(camera).y) / 2 * h;
+  const b = yOf(frame.bottom - frame.headY + 0.03), tTop = yOf(frame.top - frame.headY);
+  cv.style.setProperty('--f0', (b - (b - tTop) * 0.24) + 'px'); cv.style.setProperty('--f1', b + 'px');
+}
+addEventListener('resize', resize);
+
+// ---------- input ----------
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+let yaw = 0, yawT = 0, yawV = 0, dragging = false, lastX = 0, lastT = 0, lastInput = -1e9;
+let mx = 0, my = 0, fx = 0, fy = 0, fvx = 0, fvy = 0, cursorIn = false;
+stage.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; lastT = performance.now(); yawV = 0; stage.classList.add('drag'); stage.setPointerCapture(e.pointerId); lastInput = lastT; });
+stage.addEventListener('pointermove', e => {
+  if (e.pointerType === 'mouse'){ mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; cursorIn = true; lastInput = performance.now(); }
+  if (!dragging) return;
+  const now = performance.now(), dx = e.clientX - lastX;
+  const d = dx * 0.0085; yawT += d; yaw = yawT;
+  yawV = d / Math.max((now - lastT) / 1000, 1 / 120);
+  lastX = e.clientX; lastT = now; lastInput = now;
+});
+const end = () => { dragging = false; stage.classList.remove('drag'); };
+stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
+document.addEventListener('pointerleave', () => { cursorIn = false; });
+addEventListener('keydown', e => {
+  if (e.target.closest('input,button')) return;
+  if (e.key === 'ArrowLeft'){ yawT -= Math.PI / 6; lastInput = performance.now(); }
+  if (e.key === 'ArrowRight'){ yawT += Math.PI / 6; lastInput = performance.now(); }
+  if (e.key === 'h' || e.key === 'H') panel.hidden = !panel.hidden;
+});
+document.getElementById('front').addEventListener('click', () => { yawT = Math.round(yaw / (Math.PI * 2)) * Math.PI * 2; yawV = 0; });
+
+// ---------- frame loop ----------
+let last = performance.now(), t = 0, intro = 0;
+function tick(now){
+  const dt = Math.min((now - last) / 1000, 1 / 20); last = now; t += dt;
+  if (mats){
+    intro = Math.min(1, intro + dt / 1.6);
+    // spin: inertia after a drag, then ease to the target
+    if (!dragging){
+      if (Math.abs(yawV) > 0.01){ yawT += yawV * dt; yawV *= Math.exp(-dt * 3.2); }
+      if (S.spin && now - lastInput > 3000 && !reduce) yawT += THREE.MathUtils.degToRad(S.spin) * dt;
+      yaw += (yawT - yaw) * (1 - Math.exp(-dt * (reduce ? 60 : 7)));
+    }
+    // look toward the cursor (or drift on touch screens / when the cursor is away)
+    let gx, gy;
+    if (fine && cursorIn && !dragging){ gx = mx; gy = my; }
+    else if (dragging){ gx = fx / Math.max(THREE.MathUtils.degToRad(S.follow), 1e-3); gy = 0; }
+    else { const a = reduce ? 0 : 0.5; gx = Math.sin(t * 0.33) * 0.6 * a; gy = Math.sin(t * 0.27 + 0.8) * 0.5 * a; }
+    const tx = gx * THREE.MathUtils.degToRad(S.follow), ty = gy * THREE.MathUtils.degToRad(S.nod);
+    const k = 40, c = 2 * Math.sqrt(k) * 0.85;
+    fvx += (k * (tx - fx) - c * fvx) * dt; fx += fvx * dt;
+    fvy += (k * (ty - fy) - c * fvy) * dt; fy += fvy * dt;
+    // first appearance: turns in from the side
+    const e = 1 - Math.pow(1 - intro, 3);
+    turn.rotation.y = yaw + fx + (1 - e) * -0.9;
+    nod.rotation.x = fy;
+    // keep the lights fixed to the camera, scaled by the panel
+    renderer.toneMappingExposure = S.exposure;
+    scene.environmentIntensity = S.env;
+    keyL.intensity = S.key; rimL.intensity = S.rim;
+    mats.photo.sheen = S.sheen; mats.photo.bumpScale = S.bump; mats.clay.bumpScale = S.bump * 1.4;
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+cv.addEventListener('webglcontextlost', e => { e.preventDefault(); root.classList.add('nogl'); });
+
+// ---------- look + theme ----------
+let look = 'photo';
+const lookBtns = document.querySelectorAll('[data-look]'), themeBtns = document.querySelectorAll('[data-theme]');
+function setLook(v){ look = v; if (mats && mesh) mesh.material = mats[v]; lookBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.look === v))); }
+function setTheme(v){ root.classList.toggle('dark', v === 'dark'); themeBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.theme === v))); }
+lookBtns.forEach(b => b.addEventListener('click', () => setLook(b.dataset.look)));
+themeBtns.forEach(b => b.addEventListener('click', () => setTheme(b.dataset.theme)));
+const q = new URLSearchParams(location.search);
+if (q.get('look') === 'clay') setLook('clay');
+if (q.get('theme') === 'dark') setTheme('dark');
+if (q.get('yaw')) { yaw = yawT = THREE.MathUtils.degToRad(+q.get('yaw')); }
+if (q.has('still')) { intro = 1; }
+
+// ---------- panel ----------
+const C = document.getElementById('controls');
+const defs = [
+  ['h', 'Light'],
+  ['exposure', 'Exposure', 0.4, 2, 0.01], ['env', 'Room light', 0, 2, 0.01], ['key', 'Key light', 0, 4, 0.01], ['rim', 'Rim light', 0, 4, 0.01],
+  ['h', 'Surface'],
+  ['sheen', 'Skin sheen', 0, 1, 0.01], ['bump', 'Fine relief', 0, 3, 0.01],
+  ['h', 'Motion'],
+  ['follow', 'Follow turn', 0, 45, 1, '°'], ['nod', 'Follow nod', 0, 30, 1, '°'], ['spin', 'Idle spin', 0, 40, 1, '°/s'],
+];
+const inputs = {};
+const fmt = (v, step, unit) => (step >= 1 ? Math.round(v) : (+v).toFixed(2)) + (unit || '');
+for (const d of defs){
+  if (d[0] === 'h'){ const h = document.createElement('h3'); h.textContent = d[1]; C.appendChild(h); continue; }
+  const [key, label, min, max, step, unit] = d, row = document.createElement('div'); row.className = 'row';
+  const lab = document.createElement('label'); lab.textContent = label;
+  const el = document.createElement('input'); Object.assign(el, { type: 'range', min, max, step });
+  const out = document.createElement('output'); row.append(lab, el, out);
+  el.addEventListener('input', () => { S[key] = +el.value; out.textContent = fmt(S[key], step, unit); save(); });
+  el._sync = () => { el.value = S[key]; out.textContent = fmt(S[key], step, unit); };
+  inputs[key] = el; C.appendChild(row);
+}
+const btns = document.createElement('div'); btns.className = 'btns';
+const mk = (txt, f) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.addEventListener('click', f); btns.appendChild(b); return b; };
+const copyBtn = mk('Copy settings', async () => { const txt = JSON.stringify(S, null, 2);
+  try { await navigator.clipboard.writeText(txt); copyBtn.textContent = 'Copied ✓'; } catch (e) { copyBtn.textContent = 'Copy failed'; } setTimeout(() => copyBtn.textContent = 'Copy settings', 1400); });
+mk('Reset', () => { S = Object.assign({}, DEFAULTS); save(); syncAll(); });
+C.appendChild(btns);
+const hint = document.createElement('p'); hint.className = 'hint'; hint.innerHTML = 'Drag to turn it all the way round, ← → step 30°. It looks toward the cursor. <b>H</b> hides this panel.'; C.appendChild(hint);
+const syncAll = () => { for (const k in inputs) inputs[k]._sync(); };
+syncAll();
+const panel = document.getElementById('panel');
+document.getElementById('panelHead').addEventListener('click', () => panel.classList.toggle('closed'));
+</script>
+</body>
+</html>
