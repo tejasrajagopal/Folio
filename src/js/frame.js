@@ -148,7 +148,6 @@
 
     const exiting = mph > 0.01;
     if (GL.ok) GL.sync(V);
-    const lining = LINES.begin(V);
     if (stage._ex !== exiting){ stage._ex = exiting; stage.classList.toggle('exiting', exiting); }
     const ringGone = mph >= 1 && exId === -1;          // all cards have left: skip their per-frame work entirely
     put(ring, 'visibility', ringGone ? 'hidden' : '');
@@ -250,7 +249,6 @@
       if (o.ci === frontCi) frontPose = { sx, sy, w: c.w*sc, h: c.h*sc, z, lbl: c.lbl.textContent, e };
       if (mode !== 'never') fo = Math.max(fo, g >= 0.98 ? 1 : 0, o.ci===exId && exP>0.98 ? 1 : 0);
       if (e < 1) fo = 0;
-      if (lining) LINES.add(pi, sx, sy, c.w*sc/2, c.h*sc/2, e < 1 ? 0 : op, t, o.a);
       if (GL.on){ GL.add(c, o.ci, sx, sy, sc, op, z, reduce ? 0 : bl + gb, gr, fo, V.Cards.shadow*t*(1-g)); continue; }
       // DOM fallback
       el.style.transform = `translate3d(${sx.toFixed(1)}px,${sy.toFixed(1)}px,0) scale(${sc.toFixed(4)})`;
@@ -275,8 +273,6 @@
     }
 
     if (GL.on) GL.draw(V, exiting, dt, ringGone);
-    // guy lines: start drawing as the last cards land; the case view pushes them back with the other cards
-    if (lining && !ringGone) LINES.draw(V, it, tSettled - flight*0.2, exId !== -1 ? 1 - clamp(exP*2.5) : 1, now); else LINES.clear();
 
     // selection overlay (front-only mode): sized in real pixels, not scaled → crisp lines, no shimmer
     const showSel = F.show === 'front only' && frontPose && frontPose.e >= 1 && heroAway < 0.4 && exId === -1 && !(cards[frontCi] && cards[frontCi].clr > 0.3);

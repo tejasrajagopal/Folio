@@ -52,7 +52,7 @@ The head carries the description, canonical URL (`https://tejasrajagopal.com/`),
 - `src/index.html` — the page; lines like `@@include css/base.css@@` pull in the files below
 - `src/css/` — `base.css` (shared), `desktop.css`, `phone.css`
 - `src/js/` — `config` (settings), `state`, `favicon`, `cards`, `theme`, `apply`, `input`, `sections`, `case-view`,
-  `orbit-gl` (the WebGL orbit), `lines` (the guy lines), `frame` (the per-frame loop), `band` (the gradient band), `boot`.
+  `orbit-gl` (the WebGL orbit), `frame` (the per-frame loop), `band` (the gradient band), `boot`.
   They are joined into one script in that order and share one scope.
 
 After any change:
