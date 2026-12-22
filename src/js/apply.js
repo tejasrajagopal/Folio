@@ -1,11 +1,11 @@
   // ---- hero variations (preview: window.FOLIO_HERO = 'ring' | 'arc'; desktop only). Both put the hero in a hairline frame with
   // a strip along the bottom (years label, logos, scroll note), a two-line headline and a solid button. 'ring' keeps the full
   // orbit round the text; 'arc' sets the text at the top over a shallow curve of separate cards that shift with the pointer by depth.
-  let heroDY = () => 0, heroArc = false;
+  let heroDY = () => 0, heroArc = false, heroMode = '';
   const HERO_TEXT = { name: 'The Creative Designer for Ambitious founders', subtitle: 'Tejas is a multidisciplinary Designer Working Across Brand & Product with ambitious leaders' };
   function heroVariant(v){
-    const hv = !isMobile(v) && (window.FOLIO_HERO === 'ring' || window.FOLIO_HERO === 'arc') ? window.FOLIO_HERO : '';
-    const de = document.documentElement; de.classList.toggle('hero-x', !!hv); de.classList.toggle('hero-arc', hv === 'arc');
+    const hv = !isMobile(v) && ['ring', 'arc', 'strip'].includes(window.FOLIO_HERO) ? window.FOLIO_HERO : '';
+    const de = document.documentElement; de.classList.toggle('hero-x', !!hv); de.classList.toggle('hero-arc', hv === 'arc' || hv === 'strip'); heroMode = hv;
     const win = document.querySelector('.logos-win'), slot = document.getElementById('hfLogos'), home = document.getElementById('logos');
     if (win && slot && home && win.parentNode !== (hv ? slot : home)) (hv ? slot : home).appendChild(win);
     heroArc = hv === 'arc';
@@ -14,6 +14,7 @@
     const arc = () => { const span = Math.min(innerWidth, innerHeight*1.6), rk = v.Responsive.scaleWithScreen ? clamp(span / v.Responsive.referenceWidth, v.Responsive.minScale, 1) : 1;
       return { radius: 2*ARC.radius*innerWidth/span, width: ARC.cardWidth*innerWidth/rk }; };
     heroDY = hv === 'ring' ? () => -38 : () => 0;      // ring: the strip takes 76px off the bottom (the arc places itself in frame.js)
+    if (hv === 'strip') return { ...v, Text: { ...v.Text, ...HERO_TEXT }, 'Size by position': { ...v['Size by position'], front: 1, sides: 1, back: 1 } };
     if (hv !== 'arc') return hv ? { ...v, Text: { ...v.Text, ...HERO_TEXT } } : v;
     return { ...v, Text: { ...v.Text, ...HERO_TEXT }, Layout: { ...v.Layout, radius: arc().radius, tilt: ARC.tilt }, Cards: { ...v.Cards, width: arc().width },
       'Size by position': { ...v['Size by position'], front: 1, sides: ARC.endScale, back: ARC.endScale } };

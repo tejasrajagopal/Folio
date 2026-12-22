@@ -3,7 +3,16 @@
   if (previewOn){
     const sel = (options, def) => ({ type: 'select', options, default: def });
     const pk = DialKit.createDialKit('Preview', {
-      Hero: { version: sel([{ value: 'ring', label: 'Ring' }, { value: 'arc', label: 'Arc' }, { value: 'current', label: 'Current site' }], window.FOLIO_HERO || 'arc') },
+      Hero: { version: sel([{ value: 'ring', label: 'Ring' }, { value: 'strip', label: 'Strip' }, { value: 'arc', label: 'Arc' }, { value: 'current', label: 'Current site' }], 'strip') },
+      Strip: {
+        cardWidth: [STRIP.cardWidth, 0.1, 0.5, 0.005],     // width of the card at the focus point, share of the window width
+        minScale: [STRIP.minScale, 0.1, 1, 0.01],          // how small cards get away from the focus (1 = all the same size)
+        spread: [STRIP.spread, 0.05, 0.8, 0.01],           // how wide the swollen zone is, share of the window width
+        gap: [STRIP.gap, 0, 48, 1],                        // space between cards, px (0 = edge to edge)
+        bottomGap: [STRIP.bottomGap, 0, 320, 2],           // space under the largest card, px
+        pointerFocus: [STRIP.pointerFocus, 0, 0.5, 0.01],  // how far the focus point follows the pointer
+      },
+      Ring: { pointerTilt: [RINGP.pointerTilt, 0, 30, 1], pointerRoll: [RINGP.pointerRoll, 0, 30, 1] },
       Arc: {
         radius: [ARC.radius, 0.3, 1.4, 0.01],            // orbit radius, share of the window width: larger = flatter and wider apart
         cardWidth: [ARC.cardWidth, 0.08, 0.4, 0.005],    // nearest card's width, share of the window width
@@ -20,12 +29,12 @@
         replayDrawing: { type: 'action' },
         phoneView: { type: 'action' },
       },
-    }, { id: 'folio-preview-v1', persist: true, onAction: path => {
+    }, { id: 'folio-preview-v2', persist: true, onAction: path => {
       if (String(path).includes('replay')){ const w = $('works'); scrollTo({ top: w.offsetTop, behavior: 'instant' }); setTimeout(() => window.FOLIO_GRID_REPLAY && window.FOLIO_GRID_REPLAY(), 250); }
       if (String(path).includes('phone')) window.FOLIO_PHONE_VIEW && window.FOLIO_PHONE_VIEW();
     } });
     pk.subscribe(p => {
-      window.FOLIO_HERO = p.Hero.version; Object.assign(ARC, p.Arc); window.FOLIO_WORKS = p.Work.layout;
+      window.FOLIO_HERO = p.Hero.version; Object.assign(ARC, p.Arc); Object.assign(STRIP, p.Strip); Object.assign(RINGP, p.Ring); window.FOLIO_WORKS = p.Work.layout;
       window.FOLIO_HOVER = p.Work.hover; window.FOLIO_HOVER_SET && window.FOLIO_HOVER_SET(p.Work.hover);
       try { localStorage.setItem('heroVar', p.Hero.version); localStorage.setItem('workLayout2', p.Work.layout); localStorage.setItem('workHover2', p.Work.hover); } catch(e){}
       if (V) applyStatic(V);
