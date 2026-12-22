@@ -45,6 +45,7 @@
     --color-text-muted:color-mix(in srgb,var(--color-text) 70%,transparent);   /* secondary text (≥ 6.8:1 on the page) */
     --color-text-subtle:var(--neutral-500);      /* hints and captions (4.5:1) */
     --color-border:var(--neutral-200);           /* tile edges, image edges, control outlines */
+    --color-hairline:rgba(0,0,0,.14);            /* section frames (hero, statement, work): pure black, or pure white on dark, at low opacity, so they sit on pictures and glass */
     --color-border-subtle:var(--neutral-100);    /* quiet dividers */
     --color-border-strong:var(--color-text);     /* tags, focus rings */
     --color-grid-line:color-mix(in srgb,var(--color-text) 16%,transparent);
@@ -64,6 +65,7 @@
   /* -- semantic (dark): only this layer changes */
   html[data-theme="dark"],[data-theme="dark"]{
     --color-bg:var(--neutral-950); --color-surface:var(--neutral-850); --color-text:var(--paper); --color-text-subtle:var(--paper-500);
+    --color-hairline:rgba(255,255,255,.14);
     --color-border:var(--neutral-800); --color-border-subtle:var(--neutral-850);
     --color-grid-line:color-mix(in srgb,var(--color-text) 14%,transparent);
     --color-action:var(--paper); --color-on-action:var(--neutral-950);      /* the main button inverts so it stays visible on dark bars */
@@ -222,6 +224,7 @@
   .hint{position:absolute;left:var(--s-4);bottom:var(--s-4);z-index:200;font-family:var(--font-ui);font-size:var(--text-xs);color:var(--mute);letter-spacing:.02em}
   .intro-mark{position:absolute;left:50%;top:50%;width:97.55px;overflow:visible;z-index:80;pointer-events:none;transform-origin:50% 50%;will-change:transform,opacity}
   .intro-mark path{fill:var(--ink);stroke:none}
+  .intro-mark.drawn > path{mask:none}
   /* Tide: centre-line pens inside masks write the mark (oval: two pens meet on the right; wave, then the curl peels off the crest) */
   .intro-mark .pen{fill:none;stroke:#fff;stroke-width:5;stroke-linejoin:round;stroke-dasharray:1 1;stroke-dashoffset:1}
   .intro-mark #penTop,.intro-mark #penBot{stroke-width:7}
@@ -482,21 +485,21 @@
      edge with a strip along its bottom: years label, the logos, the scroll note. The frame's wide shadow masks the cards
      outside it. Headline on two lines, a short line under it, a solid button. */
   .hero-frame{display:none}
-  .hero-x .hero-frame{display:block;position:absolute;inset:var(--s-4);z-index:45;border:1px solid var(--color-border);border-radius:var(--radius-lg);
+  .hero-x .hero-frame{display:block;position:absolute;inset:var(--s-4);z-index:45;border:1px solid var(--color-hairline);border-radius:var(--radius-lg);
     box-shadow:0 0 0 48px var(--bg);pointer-events:none;transition:opacity .4s ease;
-    background:radial-gradient(circle,var(--color-border) 2.1px,transparent 2.6px) 12px 10px/4.2px 4.2px no-repeat,
-               radial-gradient(circle,var(--color-border) 2.1px,transparent 2.6px) calc(100% - 12px) 10px/4.2px 4.2px no-repeat}
+    background:radial-gradient(circle,var(--color-hairline) 2.1px,transparent 2.6px) 12px 10px/4.2px 4.2px no-repeat,
+               radial-gradient(circle,var(--color-hairline) 2.1px,transparent 2.6px) calc(100% - 12px) 10px/4.2px 4.2px no-repeat}
   /* the frame stays through the statement; only the strip along its bottom leaves with the hero */
   .hf-strip{transition:opacity .4s ease}
   .hero-x .stage.exiting .hf-strip{opacity:0;transition:opacity .2s ease-out}
   .hf-strip{position:absolute;left:0;right:0;bottom:0;height:76px;display:grid;grid-template-columns:222px minmax(0,1fr) 229px;
-    border-top:1px solid var(--color-border);border-radius:0 0 11px 11px;background:var(--bg);pointer-events:auto}
+    border-top:1px solid var(--color-hairline);border-radius:0 0 11px 11px;background:var(--bg);pointer-events:auto}
   .hf-cell{display:flex;align-items:center;justify-content:center;min-width:0;
-    background:radial-gradient(circle,var(--color-border) 2.1px,transparent 2.6px) 12px 10px/4.2px 4.2px no-repeat,
-               radial-gradient(circle,var(--color-border) 2.1px,transparent 2.6px) calc(100% - 12px) 10px/4.2px 4.2px no-repeat,
-               radial-gradient(circle,var(--color-border) 2.1px,transparent 2.6px) 12px calc(100% - 10px)/4.2px 4.2px no-repeat,
-               radial-gradient(circle,var(--color-border) 2.1px,transparent 2.6px) calc(100% - 12px) calc(100% - 10px)/4.2px 4.2px no-repeat}
-  .hf-cell + .hf-cell{border-left:1px solid var(--color-border)}
+    background:radial-gradient(circle,var(--color-hairline) 2.1px,transparent 2.6px) 12px 10px/4.2px 4.2px no-repeat,
+               radial-gradient(circle,var(--color-hairline) 2.1px,transparent 2.6px) calc(100% - 12px) 10px/4.2px 4.2px no-repeat,
+               radial-gradient(circle,var(--color-hairline) 2.1px,transparent 2.6px) 12px calc(100% - 10px)/4.2px 4.2px no-repeat,
+               radial-gradient(circle,var(--color-hairline) 2.1px,transparent 2.6px) calc(100% - 12px) calc(100% - 10px)/4.2px 4.2px no-repeat}
+  .hf-cell + .hf-cell{border-left:1px solid var(--color-hairline)}
   .hf-cell small{font-family:var(--font-ui);font-size:var(--text-sm);letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;color:color-mix(in srgb,var(--ink) 70%,transparent)}
   .hf-m{padding:0 var(--s-7)} .hf-m .logos-win{width:100%}
   .hero-x .hero-cue,.hero-x .centre .years{display:none}
@@ -510,7 +513,7 @@
 
   /* work grid: the same outer frame as the hero (1px line, large radius). The frame draws the outer line, so the tiles'
      own outer borders are pushed 1px under its clipped edge. */
-  html:not(.m-list) .wg.wg-masonry{margin:0 var(--grid-margin);padding:0;border:1px solid var(--color-border);border-radius:var(--radius-lg);overflow:hidden;background:var(--bg)}
+  html:not(.m-list) .wg.wg-masonry{margin:0 var(--grid-margin);padding:0;border:1px solid var(--color-hairline);border-radius:var(--radius-lg);overflow:hidden;background:var(--bg)}
   html:not(.m-list) .wg-masonry > .wg-band,html:not(.m-list) .wg-masonry > .wg-stack{margin-left:-1px;margin-right:-1px}
   html:not(.m-list) .wg-masonry > :first-child{margin-top:-1px}
 
@@ -519,8 +522,8 @@
   .rv-stack.hero-x .hero-frame{border-color:transparent;background-size:0 0;transition:opacity .4s ease,background-size .3s ease-out}
   .rv-stack.rv-frame.hero-x .hero-frame{background-size:4.2px 4.2px}
   .rv-stack .hf-line{display:block;position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);overflow:visible}
-  .rv-stack .hf-line rect{x:.5px;y:.5px;width:calc(100% - 1px);height:calc(100% - 1px);rx:calc(var(--radius-lg) - .5px);fill:none;stroke:var(--color-border);stroke-width:1px;
-    stroke-dasharray:.501 1;stroke-dashoffset:.502}
+  .rv-stack .hf-line rect{x:.5px;y:.5px;width:calc(100% - 1px);height:calc(100% - 1px);rx:calc(var(--radius-lg) - .5px);fill:none;stroke:var(--color-hairline);stroke-width:1px;
+    stroke-dasharray:.5 1;stroke-dashoffset:.502}
   .rv-stack .hf-line rect + rect{transform:rotate(180deg);transform-box:fill-box;transform-origin:center}
   .rv-stack.rv-frame .hf-line rect{stroke-dashoffset:0;transition:stroke-dashoffset .8s cubic-bezier(.65,0,.35,1)}
   .rv-stack .hf-strip{clip-path:inset(100% 0 0 0)}

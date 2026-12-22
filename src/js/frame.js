@@ -350,9 +350,11 @@
     const glide = stackRv ? ease(clamp((it - LD + 0.1) / 0.5)) : ease(clamp((it - tReveal - 0.1) / glideDur));         // lands just before the text rises
     const tx = lerp(0, markRect.cx, glide), ty = lerp(0, markRect.cy, glide);
     const msc = lerp(I.logoScale*settle, (markRect.w/97.55) || 1, glide);
+    introMark.classList.toggle('drawn', appear >= 1);   // fully drawn: the masks come off, so what holds on screen is the clean vector
+    const mk = Math.max(I.logoScale, markRect.w/97.55, 1); put(introMark, 'width', (97.55*mk).toFixed(2) + 'px');   // laid out at its largest size and only ever scaled down: scaling up stretched a small picture and looked pixelated
     let mOp = I.logoStays ? 1 : 1 - ease(clamp((it - tReveal) / 0.4));
     if (glide >= 1 || reduce) mOp = 0;
-    introMark.style.transform = `translate(calc(-50% + ${tx.toFixed(1)}px), calc(-50% + ${ty.toFixed(1)}px)) scale(${msc.toFixed(3)})`;
+    introMark.style.transform = `translate(calc(-50% + ${tx.toFixed(1)}px), calc(-50% + ${ty.toFixed(1)}px)) scale(${(msc/mk).toFixed(4)})`;
     put(introMark, 'opacity', mOp.toFixed(3));
     put(centreMark, 'opacity', (glide >= 1 || reduce) ? '1' : '0');
 

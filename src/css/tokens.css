@@ -34,6 +34,7 @@
     --color-text-muted:color-mix(in srgb,var(--color-text) 70%,transparent);   /* secondary text (≥ 6.8:1 on the page) */
     --color-text-subtle:var(--neutral-500);      /* hints and captions (4.5:1) */
     --color-border:var(--neutral-200);           /* tile edges, image edges, control outlines */
+    --color-hairline:rgba(0,0,0,.14);            /* section frames (hero, statement, work): pure black, or pure white on dark, at low opacity, so they sit on pictures and glass */
     --color-border-subtle:var(--neutral-100);    /* quiet dividers */
     --color-border-strong:var(--color-text);     /* tags, focus rings */
     --color-grid-line:color-mix(in srgb,var(--color-text) 16%,transparent);
@@ -53,6 +54,7 @@
   /* -- semantic (dark): only this layer changes */
   html[data-theme="dark"],[data-theme="dark"]{
     --color-bg:var(--neutral-950); --color-surface:var(--neutral-850); --color-text:var(--paper); --color-text-subtle:var(--paper-500);
+    --color-hairline:rgba(255,255,255,.14);
     --color-border:var(--neutral-800); --color-border-subtle:var(--neutral-850);
     --color-grid-line:color-mix(in srgb,var(--color-text) 14%,transparent);
     --color-action:var(--paper); --color-on-action:var(--neutral-950);      /* the main button inverts so it stays visible on dark bars */
