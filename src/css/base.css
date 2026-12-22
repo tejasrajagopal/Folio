@@ -247,5 +247,5 @@
   .pixel-wrap.on{opacity:1}
   .dock-right{display:contents} .dock-about,.dock-theme,.dock-works{display:none}
   /* links that aren't ready yet look and behave disabled */
-  a[aria-disabled="true"]{opacity:.45;cursor:default}
+  a[aria-disabled="true"]:not(.btn){opacity:.45;cursor:default}
 

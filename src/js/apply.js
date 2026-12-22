@@ -5,7 +5,8 @@
   const HERO_TEXT = { name: 'The Creative Designer for Ambitious founders', subtitle: 'Tejas is a multidisciplinary Designer Working Across Brand & Product with ambitious leaders' };
   function heroVariant(v){
     const hv = !isMobile(v) && window.FOLIO_HERO === 'ring' ? 'ring' : '';
-    const de = document.documentElement; de.classList.toggle('hero-x', !!hv);
+    const de = document.documentElement; de.classList.toggle('hero-x', !!hv); document.getElementById('cta').classList.toggle('btn', !!hv);   // framed hero: a solid button; otherwise a text link
+   
     const win = document.querySelector('.logos-win'), slot = document.getElementById('hfLogos'), home = document.getElementById('logos');
     if (win && slot && home && win.parentNode !== (hv ? slot : home)) (hv ? slot : home).appendChild(win);
     heroDY = hv === 'ring' ? () => RING.offsetY : () => 0;      // ring: the strip takes 76px off the bottom
@@ -53,7 +54,7 @@
     centre.style.zIndex = v.Text.textAboveCards ? 150 : 50;
     flightRank = null;
     requestAnimationFrame(measureMark);
-    $('cta').textContent = v.Text.ctaLabel; $('cta').href = v.Text.ctaLink || '#'; $('cta').hidden = !v.Text.showCta;
+    $('cta').firstElementChild.textContent = v.Text.ctaLabel; $('cta').href = v.Text.ctaLink || '#'; $('cta').hidden = !v.Text.showCta;
     $('hint').hidden = !v.Text.showHint;
 
     const ar = ASPECT[v.Cards.aspect] || 9/16;

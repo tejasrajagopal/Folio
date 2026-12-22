@@ -44,6 +44,7 @@
 @@include css/desktop.css@@
 @@include css/phone.css@@
 @@include css/project.css@@
+@@include css/button.css@@
 </style>
 </head>
 <body>
@@ -93,7 +94,7 @@
           </div>
         </div>
       </div>
-      <a class="cta rise" id="cta" href="#" style="--d:.24s;--y:8px;--dur:.8s">Get in touch</a>
+      <a class="cta rise" id="cta" href="#" style="--d:.24s;--y:8px;--dur:.8s"><span class="btn-l">Get in touch</span></a>
     </div>
     <div class="hero-frame" id="heroFrame"><svg class="hf-line" aria-hidden="true"><rect pathLength="1"/><rect pathLength="1"/></svg><div class="hf-strip"><div class="hf-cell hf-l"><small>5+ Years working at</small></div><div class="hf-cell hf-m" id="hfLogos"></div><div class="hf-cell hf-r" aria-hidden="true"><small>Scroll down for work</small></div></div></div>
     <span class="hero-cue" id="heroCue" aria-hidden="true"><span class="line"><i></i></span></span>
@@ -119,7 +120,7 @@
     <a class="dock-about" id="dockAbout" href="#">About me</a>
     <a class="dock-more" href="#" aria-disabled="true">Process</a>
     <a class="dock-more" href="https://www.enframe.studio/" target="_blank" rel="noopener">Studio</a>
-    <a class="dock-cta" id="dockCta" href="#"><span>Get in touch</span></a>
+    <a class="dock-cta btn" id="dockCta" href="#"><span class="btn-l">Get in touch</span></a>
     <button class="dock-menu" id="dockMenu" type="button" aria-expanded="false" aria-controls="dockPanel" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="l1" d="M4 9h16"/><path class="l2" d="M4 15h16"/></svg></button>
   </div>
 </nav>
@@ -151,6 +152,7 @@
 @@include js/reveal.js@@
 @@include js/grid-build.js@@
 @@include js/work-hover.js@@
+@@include js/button.js@@
 @@include js/boot.js@@
 })();
 </script>

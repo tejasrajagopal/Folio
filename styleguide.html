@@ -326,7 +326,7 @@
   .pixel-wrap.on{opacity:1}
   .dock-right{display:contents} .dock-about,.dock-theme,.dock-works{display:none}
   /* links that aren't ready yet look and behave disabled */
-  a[aria-disabled="true"]{opacity:.45;cursor:default}
+  a[aria-disabled="true"]:not(.btn){opacity:.45;cursor:default}
 
   /* ---- desktop (Figma "Section 1"): no top bar. The navigation floats at the bottom of the screen once the work is on
      screen: Works / About / Process / Studio and a black Get in touch, in a white bar with a thin orange edge */
@@ -343,9 +343,7 @@
     html:not(.m-list) .dock-more:nth-last-child(3){padding-right:var(--s-5)}
     html:not(.m-list) .dock-more[aria-disabled="true"]{cursor:default}
     @media (hover:hover) and (pointer:fine){ html:not(.m-list) .dock-works:hover,html:not(.m-list) .dock-about:hover,html:not(.m-list) .dock-more:not([aria-disabled]):hover{color:var(--ink)} }
-    html:not(.m-list) .dock-cta{width:160px;height:46px;margin:0 0 0 auto;padding:0;justify-content:center;border:.5px solid var(--color-accent);border-radius:var(--radius-md);background:var(--color-action);color:var(--color-on-action);
-      font-family:var(--font-ui);font-size:var(--text-md);letter-spacing:-.03em;text-transform:uppercase}
-    html:not(.m-list) .dock-cta:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
+    html:not(.m-list) .dock-cta{margin:0 0 0 auto}
 
     /* the work: two columns of bordered tiles inside an 18.5px margin; a grey dot near each corner; the image with a hairline
        edge, the title under it; hovering draws a thin frame round the image */
@@ -506,14 +504,6 @@
   .hero-x .c-top,.hero-x .c-name{gap:33px} .hero-x .c-text,.hero-x .c-name{width:100%}
   .hero-x .mark{width:110px}
   .hero-x h1{white-space:normal;text-transform:none;text-wrap:balance}
-  /* the solid button: hero and desktop menu bar share it */
-  .hero-x .centre > .cta,html:not(.m-list) .dock .dock-cta{margin-top:0;align-self:center;border:0;display:flex;align-items:center;justify-content:center;width:160px;height:45px;border-radius:var(--radius-md);
-    font-weight:400;letter-spacing:.02em;text-decoration:none;color:var(--color-on-action);--cl:color-mix(in srgb,var(--color-on-action) 16%,transparent);--cd:color-mix(in srgb,var(--color-on-action) 55%,transparent);
-    background:radial-gradient(circle,var(--cd) 1.5px,transparent 2px) 6px 6px/5px 5px no-repeat,radial-gradient(circle,var(--cd) 1.5px,transparent 2px) calc(100% - 6px) 6px/5px 5px no-repeat,
-      radial-gradient(circle,var(--cd) 1.5px,transparent 2px) 6px calc(100% - 6px)/5px 5px no-repeat,radial-gradient(circle,var(--cd) 1.5px,transparent 2px) calc(100% - 6px) calc(100% - 6px)/5px 5px no-repeat,
-      linear-gradient(var(--cl),var(--cl)) 0 8px/100% 1px no-repeat,linear-gradient(var(--cl),var(--cl)) 0 calc(100% - 8px)/100% 1px no-repeat,
-      linear-gradient(var(--cl),var(--cl)) 8px 0/1px 100% no-repeat,linear-gradient(var(--cl),var(--cl)) calc(100% - 8px) 0/1px 100% no-repeat,var(--color-action)}
-  @media (hover:hover) and (pointer:fine){ .hero-x .centre > .cta:hover{color:var(--color-on-action)} }
   .hero-x .hint{display:none}
   html.hero-x:not(.m-list) .sub{width:400px;max-width:none;text-transform:none}
   .hero-x .theme-toggle{top:calc(var(--s-4) + var(--s-5));right:calc(var(--s-4) + var(--s-5))}   /* inside the frame, clear of its corner dot */
@@ -605,8 +595,7 @@
   .m-list .dock-theme,.m-list .dock-works,.m-list .dock-about,.m-list .dock-more{display:none}
   .m-list .dock-logo{display:flex;grid-row:2;grid-column:1;padding:0 0 0 var(--s-2);min-height:46px} .m-list .dock-logo svg{width:63px}
   .m-list .dock-right{display:flex;grid-row:2;grid-column:2;justify-content:flex-end;align-items:center;gap:var(--s-2)}
-  .m-list .dock-cta{flex:none;width:160px;height:46px;justify-content:center;margin:0;padding:0;border-radius:var(--radius-md);background:var(--color-action);color:var(--color-on-action);border:.5px solid var(--color-accent);
-    font-family:var(--font-ui);font-size:var(--text-md);letter-spacing:-.03em;text-transform:uppercase}
+  .m-list .dock-cta{margin:0}
   .dock-menu{display:none}
   .m-list .dock-menu{display:grid;place-items:center;width:60px;height:46px;padding:0;background:var(--color-surface);color:var(--ink);cursor:pointer;
     border:.5px solid var(--color-border);border-radius:var(--radius-md);box-shadow:var(--shadow-control);transition:transform .15s var(--ease-out-quad)}
@@ -662,7 +651,6 @@
   /* standard (1×) screens draw a .5px line as a full pixel: the bar's hairlines are lightened there so they weigh the same as on retina */
   @media (max-resolution:1.5dppx){
     .dock{border-color:color-mix(in srgb,var(--color-border-subtle) 55%,var(--color-surface)) !important}
-    .dock .dock-cta{border-color:color-mix(in srgb,var(--color-accent) 60%,var(--color-action)) !important}
     .dock .dock-menu,.dock-panel-links{border-color:color-mix(in srgb,var(--color-border) 55%,var(--color-surface)) !important}
   }
   html[data-theme="dark"] .dock-menu,html[data-theme="dark"] .dock-panel-links{border-color:var(--neutral-700)}   /* visible on the lighter dark surface */
@@ -718,6 +706,51 @@
     .pv-half,.pv-row.mix .pv-col .pv-half{aspect-ratio:3/2;flex:none}
   }
   @media (prefers-reduced-motion: reduce){ .pv-t{transform:none;transition:opacity .3s ease} }
+  /* ---- main button (Get in touch). Figma "CTA": rest, hover and disabled, each on light and dark.
+     167×51, radius 12, a faint inner frame, pairs of rails crossing near the corners with a dot on each crossing.
+     Hover: the statement's colour wave runs through the letters and round the inner frame (src/js/button.js moves it).
+     Used by the framed hero and the menu bar; the line drawing (.btn-fx) is added by the script. */
+  :root{--btn-bg:linear-gradient(181.33deg,#000 28.35%,#666 176.87%);--btn-ink:#fff;--btn-line:rgba(255,255,255,.2);--btn-dot:rgba(217,217,217,.5);
+    --btn-core:#5A7BF3;--btn-angle:130deg;--btn-r:57px}
+  html[data-theme="dark"],[data-theme="dark"]{--btn-bg:#fff;--btn-ink:#000;--btn-line:rgba(0,0,0,.09);--btn-dot:rgba(0,0,0,.5);
+    --btn-core:var(--blue-500);--btn-angle:126.5deg;--btn-r:39px}
+  .btn-fx{display:none}
+  .btn.cta,.btn.dock-cta{position:relative;isolation:isolate;display:flex;flex:none;align-items:center;justify-content:center;align-self:center;width:167px;height:51px;margin-top:0;padding:0;
+    border:0;border-radius:var(--radius-lg);background:var(--btn-bg);color:var(--btn-ink);text-decoration:none;
+    font-family:"Geist Mono",var(--font-ui);font-weight:400;font-size:16px;line-height:1.18;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
+  .btn[hidden]{display:none !important}
+  .btn.dock-cta{transition:scale .2s var(--ease-out-quad)} .btn.cta{transition:opacity var(--dur,.7s) var(--ease-out-expo) var(--d,0s),transform var(--dur,.7s) var(--ease-out-expo) var(--d,0s),scale .2s var(--ease-out-quad)}
+  .btn:not(:disabled,[aria-disabled="true"]):active{transform:none;scale:.97}
+  .m-list .btn.dock-cta{width:160px;height:46px;border-radius:var(--radius-md)}
+  .btn > .btn-l{position:relative;color:var(--btn-ink);translate:var(--lx,0) var(--ly,0)}
+  /* the wave: blue core, out through purple, pink and red, back to the label's own colour. --w is where it is, --m its width */
+  .btn.live > .btn-l{--e:calc(var(--btn-r)*var(--m,1));color:transparent;-webkit-background-clip:text;background-clip:text;
+    background-image:linear-gradient(var(--btn-angle),var(--btn-ink) calc(var(--w) - var(--e)),var(--red-500) calc(var(--w) - var(--e)*.782),var(--pink-500) calc(var(--w) - var(--e)*.659),
+      var(--purple-500) calc(var(--w) - var(--e)*.456),var(--btn-core) var(--w),var(--purple-500) calc(var(--w) + var(--e)*.456),
+      var(--pink-500) calc(var(--w) + var(--e)*.659),var(--red-500) calc(var(--w) + var(--e)*.782),var(--btn-ink) calc(var(--w) + var(--e)))}
+
+  .btn > .btn-fx{display:block;position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;overflow:hidden;pointer-events:none;fill:none}
+  .btn-fx .rail,.btn-fx .frame{stroke:var(--btn-line);stroke-width:.5}
+  .btn-fx .dot{fill:var(--btn-dot);}
+  .btn-fx .glow{stroke-width:.75;opacity:0;transition:opacity .35s ease}
+  .btn-fx .pulse{stroke-width:1;stroke-dasharray:.22 2;stroke-dashoffset:.22;opacity:0}
+  .btn.on .glow{opacity:1;transition-duration:.18s}
+  .btn.on .frame{stroke:transparent}
+  /* a light runs once along each rail as the pointer arrives, from the side it came in */
+  .btn.on .pulse{animation:btn-pulse .75s cubic-bezier(.3,.6,.3,1) both}
+  .btn.on .pulse:nth-of-type(even){animation-delay:.09s}
+  .btn.from-r .pulse{animation-direction:reverse}
+  @keyframes btn-pulse{0%{stroke-dashoffset:.22;opacity:0}15%{opacity:1}75%{opacity:1}100%{stroke-dashoffset:-1;opacity:0}}
+  .btn:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
+
+  /* disabled: same body, the label at 40%; it doesn't react to the pointer, and a press gets a small "no" */
+  .btn:is(:disabled,[aria-disabled="true"]){cursor:not-allowed}
+  .btn:is(:disabled,[aria-disabled="true"]):active{transform:none}
+  .btn:is(:disabled,[aria-disabled="true"]) > .btn-l{color:color-mix(in srgb,var(--btn-ink) 40%,transparent)}
+  .btn.no > .btn-l{animation:btn-no .32s cubic-bezier(.36,.07,.19,.97)}
+  @keyframes btn-no{20%{transform:translateX(-3px)}45%{transform:translateX(2.5px)}70%{transform:translateX(-1.5px)}100%{transform:none}}
+  @media (prefers-reduced-motion: reduce){ .btn.on .pulse,.btn.no > .btn-l{animation:none} }
+  @media (forced-colors: active){ .btn.live > .btn-l{color:LinkText;background:none} .btn.cta,.btn.dock-cta{border:1px solid} }
   /* ---- the styleguide page itself */
   html,body{overflow:auto;height:auto} body{background:var(--color-bg);color:var(--color-text);font-family:var(--font-body);margin:0}
   .sg{max-width:1200px;margin:0 auto;padding:var(--s-8) var(--s-6) var(--s-9)}
@@ -802,7 +835,8 @@
   <p class="note">Each in its states. "Hover", "Pressed" and "Focus" are forced for display.</p>
 
   <h3>Primary button — Get in touch</h3>
-  <div class="sg-row"><div class="sg-cell"><div class="dock show" style="position:relative;left:auto;bottom:auto;transform:none;opacity:1;padding:0;border:0;box-shadow:none;background:none"><a class="dock-cta " href="#"><span>Get in touch</span></a></div><span class="sg-cap">default</span></div><div class="sg-cell"><div class="dock show" style="position:relative;left:auto;bottom:auto;transform:none;opacity:1;padding:0;border:0;box-shadow:none;background:none"><a class="dock-cta sg-hover" href="#"><span>Get in touch</span></a></div><span class="sg-cap">hover</span></div><div class="sg-cell"><div class="dock show" style="position:relative;left:auto;bottom:auto;transform:none;opacity:1;padding:0;border:0;box-shadow:none;background:none"><a class="dock-cta sg-active" href="#"><span>Get in touch</span></a></div><span class="sg-cap">pressed</span></div><div class="sg-cell"><div class="dock show" style="position:relative;left:auto;bottom:auto;transform:none;opacity:1;padding:0;border:0;box-shadow:none;background:none"><a class="dock-cta sg-focus" href="#"><span>Get in touch</span></a></div><span class="sg-cap">focus</span></div></div>
+  <div class="sg-row"><div class="sg-cell"><a class="dock-cta btn" href="#" style="margin:0"><span class="btn-l">Get in touch</span></a><span class="sg-cap">default · hover it</span></div><div class="sg-cell"><a class="dock-cta btn" href="#" data-lit style="margin:0"><span class="btn-l">Get in touch</span></a><span class="sg-cap">hover</span></div><div class="sg-cell"><a class="dock-cta btn" href="#" aria-disabled="true" style="margin:0"><span class="btn-l">Get in touch</span></a><span class="sg-cap">disabled</span></div><div class="sg-cell"><a class="dock-cta btn sg-focus" href="#" style="margin:0"><span class="btn-l">Get in touch</span></a><span class="sg-cap">focus</span></div></div>
+  <div class="sg-row" data-theme="dark" style="background:#000;padding:32px;margin-top:32px;border-radius:12px"><div class="sg-cell"><a class="dock-cta btn" href="#" style="margin:0"><span class="btn-l">Get in touch</span></a><span class="sg-cap">default · hover it</span></div><div class="sg-cell"><a class="dock-cta btn" href="#" data-lit style="margin:0"><span class="btn-l">Get in touch</span></a><span class="sg-cap">hover</span></div><div class="sg-cell"><a class="dock-cta btn" href="#" aria-disabled="true" style="margin:0"><span class="btn-l">Get in touch</span></a><span class="sg-cap">disabled</span></div><div class="sg-cell"><a class="dock-cta btn sg-focus" href="#" style="margin:0"><span class="btn-l">Get in touch</span></a><span class="sg-cap">focus</span></div></div>
   <h3>Text link — hero Get in touch</h3>
   <div class="sg-row"><div class="sg-cell"><a class="cta " href="#" style="opacity:1;transform:none">Get in touch</a><span class="sg-cap">default</span></div><div class="sg-cell"><a class="cta sg-hover" href="#" style="opacity:1;transform:none">Get in touch</a><span class="sg-cap">hover</span></div><div class="sg-cell"><a class="cta sg-active" href="#" style="opacity:1;transform:none">Get in touch</a><span class="sg-cap">pressed</span></div><div class="sg-cell"><a class="cta sg-focus" href="#" style="opacity:1;transform:none">Get in touch</a><span class="sg-cap">focus</span></div></div>
   <h3>Nav links (bar)</h3>
@@ -812,7 +846,7 @@
   <h3>Tag</h3>
   <div class="sg-row"><div class="sg-cell"><span class="pv-tag">AI / Marketing</span><span class="sg-cap">default</span></div></div>
   <h3>Bottom bar — desktop</h3>
-  <div class="sg-stage"><nav class="dock show" aria-label="Example"><a class="dock-logo" href="#"><svg  viewBox="0 0 98 50" aria-hidden="true"><path d="M48.7745 49.9311C75.7119 49.9311 97.549 38.7537 97.549 24.9656C97.549 11.1775 75.7119 0 48.7745 0C21.8371 0 0 11.1775 0 24.9656C0 38.7537 21.8371 49.9311 48.7745 49.9311ZM92.2885 24.9656C92.2885 37.2405 72.8066 47.1912 48.7745 47.1912C24.7423 47.1912 5.2604 37.2405 5.2604 24.9656C5.2604 12.6908 24.7423 2.74006 48.7745 2.74006C72.8066 2.74006 92.2885 12.6908 92.2885 24.9656Z" fill-rule="evenodd"/><path d="M40.8355 13.3674C43.5762 12.2306 46.607 12.0072 49.4449 12.5072C51.8654 12.9333 53.9115 14.0935 55.7284 15.1236C56.2202 15.4025 56.6953 15.6719 57.1564 15.9146C60.5467 17.699 63.9082 19.4594 67.3627 20.805L68.4664 21.2192C69.0416 21.4266 69.6189 21.6215 70.1997 21.8017C75.0103 23.2928 80.1317 24.0744 85.2039 24.0744H86.5268L85.3926 27.3478H85.2039C80.2659 27.3478 74.2616 26.3279 69.4239 24.9638C69.0475 24.8576 68.6409 25.0183 68.4284 25.3579C65.5685 29.9276 61.0172 33.5165 56.1492 35.4778C52.1044 37.1069 47.4914 38.1057 42.9436 37.494C38.3368 36.8738 34.0659 34.7961 30.5075 32.1312C29.9773 31.7344 29.47 31.3452 28.9776 30.9675C26.3824 28.9766 24.2011 27.3032 21.2587 26.4941L20.9165 26.4046C18.1737 25.727 15.2581 25.6691 12.335 25.9822L10.5199 26.1767L11.7983 22.7476L11.9862 22.7278C15.1661 22.3873 18.485 22.4327 21.7016 23.2273C25.5402 24.176 28.3909 26.3753 31.0766 28.4473C31.5444 28.8082 32.0073 29.1653 32.4694 29.5113L32.7736 29.736C35.9332 32.0399 39.5783 33.7383 43.3803 34.2502C47.1897 34.7625 51.2122 33.9377 54.9259 32.442C58.9977 30.8015 62.6786 28.0243 65.1279 24.4484C65.4034 24.0462 65.2275 23.4777 64.7412 23.2727C61.5841 21.9415 58.5476 20.3455 55.6319 18.8108C54.9929 18.4745 54.4038 18.1423 53.8478 17.8287L53.7994 17.8014C53.2273 17.4787 52.6901 17.1764 52.1586 16.9039C51.0981 16.3602 50.071 15.9406 48.8775 15.7305C46.5017 15.312 44.0316 15.534 41.8868 16.4768L41.7229 16.5505C41.3557 16.7208 41.0043 16.9164 40.6747 17.136L40.6491 17.1538C38.2349 18.7724 37.3532 21.7317 38.7503 24.0865C39.2717 24.965 40.1502 25.4885 41.3183 25.7066C42.5092 25.929 43.8807 25.8011 45.076 25.461C46.9713 24.921 48.5958 23.8064 49.1089 22.3806L49.1724 22.2027L49.36 22.1807L52.8065 21.7711L52.1885 23.4881L52.1873 23.492C51.1077 26.2673 48.2887 27.9494 45.9727 28.6091C44.41 29.0539 42.5152 29.2596 40.7173 28.9238C38.9546 28.5946 37.1784 27.7156 36.0427 25.931L36.0404 25.9275L35.9381 25.7609L35.9354 25.7566C33.4851 21.6268 35.2563 16.8283 38.8258 14.435C39.3815 14.0617 39.9684 13.7444 40.5712 13.4802L40.8355 13.3674Z"/></svg></a><div class="dock-right"><a class="dock-works" href="#">Works</a><a class="dock-about" href="#">About</a><a class="dock-more" href="#" aria-disabled="true">Process</a><a class="dock-more" href="#" aria-disabled="true">Studio</a><a class="dock-cta" href="#"><span>Get in touch</span></a></div></nav></div>
+  <div class="sg-stage"><nav class="dock show" aria-label="Example"><a class="dock-logo" href="#"><svg  viewBox="0 0 98 50" aria-hidden="true"><path d="M48.7745 49.9311C75.7119 49.9311 97.549 38.7537 97.549 24.9656C97.549 11.1775 75.7119 0 48.7745 0C21.8371 0 0 11.1775 0 24.9656C0 38.7537 21.8371 49.9311 48.7745 49.9311ZM92.2885 24.9656C92.2885 37.2405 72.8066 47.1912 48.7745 47.1912C24.7423 47.1912 5.2604 37.2405 5.2604 24.9656C5.2604 12.6908 24.7423 2.74006 48.7745 2.74006C72.8066 2.74006 92.2885 12.6908 92.2885 24.9656Z" fill-rule="evenodd"/><path d="M40.8355 13.3674C43.5762 12.2306 46.607 12.0072 49.4449 12.5072C51.8654 12.9333 53.9115 14.0935 55.7284 15.1236C56.2202 15.4025 56.6953 15.6719 57.1564 15.9146C60.5467 17.699 63.9082 19.4594 67.3627 20.805L68.4664 21.2192C69.0416 21.4266 69.6189 21.6215 70.1997 21.8017C75.0103 23.2928 80.1317 24.0744 85.2039 24.0744H86.5268L85.3926 27.3478H85.2039C80.2659 27.3478 74.2616 26.3279 69.4239 24.9638C69.0475 24.8576 68.6409 25.0183 68.4284 25.3579C65.5685 29.9276 61.0172 33.5165 56.1492 35.4778C52.1044 37.1069 47.4914 38.1057 42.9436 37.494C38.3368 36.8738 34.0659 34.7961 30.5075 32.1312C29.9773 31.7344 29.47 31.3452 28.9776 30.9675C26.3824 28.9766 24.2011 27.3032 21.2587 26.4941L20.9165 26.4046C18.1737 25.727 15.2581 25.6691 12.335 25.9822L10.5199 26.1767L11.7983 22.7476L11.9862 22.7278C15.1661 22.3873 18.485 22.4327 21.7016 23.2273C25.5402 24.176 28.3909 26.3753 31.0766 28.4473C31.5444 28.8082 32.0073 29.1653 32.4694 29.5113L32.7736 29.736C35.9332 32.0399 39.5783 33.7383 43.3803 34.2502C47.1897 34.7625 51.2122 33.9377 54.9259 32.442C58.9977 30.8015 62.6786 28.0243 65.1279 24.4484C65.4034 24.0462 65.2275 23.4777 64.7412 23.2727C61.5841 21.9415 58.5476 20.3455 55.6319 18.8108C54.9929 18.4745 54.4038 18.1423 53.8478 17.8287L53.7994 17.8014C53.2273 17.4787 52.6901 17.1764 52.1586 16.9039C51.0981 16.3602 50.071 15.9406 48.8775 15.7305C46.5017 15.312 44.0316 15.534 41.8868 16.4768L41.7229 16.5505C41.3557 16.7208 41.0043 16.9164 40.6747 17.136L40.6491 17.1538C38.2349 18.7724 37.3532 21.7317 38.7503 24.0865C39.2717 24.965 40.1502 25.4885 41.3183 25.7066C42.5092 25.929 43.8807 25.8011 45.076 25.461C46.9713 24.921 48.5958 23.8064 49.1089 22.3806L49.1724 22.2027L49.36 22.1807L52.8065 21.7711L52.1885 23.4881L52.1873 23.492C51.1077 26.2673 48.2887 27.9494 45.9727 28.6091C44.41 29.0539 42.5152 29.2596 40.7173 28.9238C38.9546 28.5946 37.1784 27.7156 36.0427 25.931L36.0404 25.9275L35.9381 25.7609L35.9354 25.7566C33.4851 21.6268 35.2563 16.8283 38.8258 14.435C39.3815 14.0617 39.9684 13.7444 40.5712 13.4802L40.8355 13.3674Z"/></svg></a><div class="dock-right"><a class="dock-works" href="#">Works</a><a class="dock-about" href="#">About</a><a class="dock-more" href="#" aria-disabled="true">Process</a><a class="dock-more" href="#" aria-disabled="true">Studio</a><a class="dock-cta btn" href="#"><span class="btn-l">Get in touch</span></a></div></nav></div>
   <h3>Work tile — default · hover · cursor near (construction lines)</h3>
   <div class="sg-row"><div class="sg-cell" style="width:min(520px,100%);align-items:stretch"><div class="wg " style="width:100%"><article class="wcell "><div class="wframe" style="--k:1"><div class="wimg"><img src="works/avant-1.webp" alt="" width="1280" height="720"></div></div><h3 class="wtitle"><a href="#">Avant</a></h3></article></div><span class="sg-cap">default</span></div><div class="sg-cell" style="width:min(520px,100%);align-items:stretch"><div class="wg " style="width:100%"><article class="wcell sg-hover"><div class="wframe" style="--k:1"><div class="wimg"><img src="works/avant-1.webp" alt="" width="1280" height="720"></div></div><h3 class="wtitle"><a href="#">Avant</a></h3></article></div><span class="sg-cap">hover — dashed frame, underlined title</span></div><div class="sg-cell" style="width:min(520px,100%);align-items:stretch"><div class="wg wh-lines" style="width:100%"><article class="wcell "><div class="wframe" style="--k:1"><div class="wimg"><img src="works/avant-1.webp" alt="" width="1280" height="720"></div><b class="cl h t"></b><b class="cl h b"></b><b class="cl v l"></b><b class="cl v r"></b><b class="cl-snap" data-c="lt"></b></div><h3 class="wtitle"><a href="#">Avant</a></h3></article></div><span class="sg-cap">cursor near — construction lines (+ snap at the nearest corner)</span></div></div>
 
@@ -824,12 +858,102 @@
       <div class="sg-cell"><div class="sg-phone"><iframe data-src="styleguide.html?phone&amp;part=menu" title="Phone menu"></iframe></div><span class="sg-cap">bar · menu open</span></div>
     </div>
     <div class="sg-phone-parts">
-      <div data-part="bar" class="sg-stage" style="margin-top:300px"><nav class="dock show" aria-label="Example"><div class="dock-panel"><div class="dock-panel-in"><div class="dock-panel-links"><a href="#" aria-current="true">Works</a><a href="#">About</a><a href="#" aria-disabled="true">Process</a><a href="#" aria-disabled="true">Studio</a></div></div></div><a class="dock-logo" href="#"><svg  viewBox="0 0 98 50" aria-hidden="true"><path d="M48.7745 49.9311C75.7119 49.9311 97.549 38.7537 97.549 24.9656C97.549 11.1775 75.7119 0 48.7745 0C21.8371 0 0 11.1775 0 24.9656C0 38.7537 21.8371 49.9311 48.7745 49.9311ZM92.2885 24.9656C92.2885 37.2405 72.8066 47.1912 48.7745 47.1912C24.7423 47.1912 5.2604 37.2405 5.2604 24.9656C5.2604 12.6908 24.7423 2.74006 48.7745 2.74006C72.8066 2.74006 92.2885 12.6908 92.2885 24.9656Z" fill-rule="evenodd"/><path d="M40.8355 13.3674C43.5762 12.2306 46.607 12.0072 49.4449 12.5072C51.8654 12.9333 53.9115 14.0935 55.7284 15.1236C56.2202 15.4025 56.6953 15.6719 57.1564 15.9146C60.5467 17.699 63.9082 19.4594 67.3627 20.805L68.4664 21.2192C69.0416 21.4266 69.6189 21.6215 70.1997 21.8017C75.0103 23.2928 80.1317 24.0744 85.2039 24.0744H86.5268L85.3926 27.3478H85.2039C80.2659 27.3478 74.2616 26.3279 69.4239 24.9638C69.0475 24.8576 68.6409 25.0183 68.4284 25.3579C65.5685 29.9276 61.0172 33.5165 56.1492 35.4778C52.1044 37.1069 47.4914 38.1057 42.9436 37.494C38.3368 36.8738 34.0659 34.7961 30.5075 32.1312C29.9773 31.7344 29.47 31.3452 28.9776 30.9675C26.3824 28.9766 24.2011 27.3032 21.2587 26.4941L20.9165 26.4046C18.1737 25.727 15.2581 25.6691 12.335 25.9822L10.5199 26.1767L11.7983 22.7476L11.9862 22.7278C15.1661 22.3873 18.485 22.4327 21.7016 23.2273C25.5402 24.176 28.3909 26.3753 31.0766 28.4473C31.5444 28.8082 32.0073 29.1653 32.4694 29.5113L32.7736 29.736C35.9332 32.0399 39.5783 33.7383 43.3803 34.2502C47.1897 34.7625 51.2122 33.9377 54.9259 32.442C58.9977 30.8015 62.6786 28.0243 65.1279 24.4484C65.4034 24.0462 65.2275 23.4777 64.7412 23.2727C61.5841 21.9415 58.5476 20.3455 55.6319 18.8108C54.9929 18.4745 54.4038 18.1423 53.8478 17.8287L53.7994 17.8014C53.2273 17.4787 52.6901 17.1764 52.1586 16.9039C51.0981 16.3602 50.071 15.9406 48.8775 15.7305C46.5017 15.312 44.0316 15.534 41.8868 16.4768L41.7229 16.5505C41.3557 16.7208 41.0043 16.9164 40.6747 17.136L40.6491 17.1538C38.2349 18.7724 37.3532 21.7317 38.7503 24.0865C39.2717 24.965 40.1502 25.4885 41.3183 25.7066C42.5092 25.929 43.8807 25.8011 45.076 25.461C46.9713 24.921 48.5958 23.8064 49.1089 22.3806L49.1724 22.2027L49.36 22.1807L52.8065 21.7711L52.1885 23.4881L52.1873 23.492C51.1077 26.2673 48.2887 27.9494 45.9727 28.6091C44.41 29.0539 42.5152 29.2596 40.7173 28.9238C38.9546 28.5946 37.1784 27.7156 36.0427 25.931L36.0404 25.9275L35.9381 25.7609L35.9354 25.7566C33.4851 21.6268 35.2563 16.8283 38.8258 14.435C39.3815 14.0617 39.9684 13.7444 40.5712 13.4802L40.8355 13.3674Z"/></svg></a><div class="dock-right"><a class="dock-cta" href="#"><span>Get in touch</span></a><button class="dock-menu" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="l1" d="M4 9h16"/><path class="l2" d="M4 15h16"/></svg></button></div></nav></div>
-      <div data-part="menu" class="sg-stage" style="margin-top:60px"><nav class="dock show menu-open" aria-label="Example"><div class="dock-panel"><div class="dock-panel-in"><div class="dock-panel-links"><a href="#" aria-current="true">Works</a><a href="#">About</a><a href="#" aria-disabled="true">Process</a><a href="#" aria-disabled="true">Studio</a></div></div></div><a class="dock-logo" href="#"><svg  viewBox="0 0 98 50" aria-hidden="true"><path d="M48.7745 49.9311C75.7119 49.9311 97.549 38.7537 97.549 24.9656C97.549 11.1775 75.7119 0 48.7745 0C21.8371 0 0 11.1775 0 24.9656C0 38.7537 21.8371 49.9311 48.7745 49.9311ZM92.2885 24.9656C92.2885 37.2405 72.8066 47.1912 48.7745 47.1912C24.7423 47.1912 5.2604 37.2405 5.2604 24.9656C5.2604 12.6908 24.7423 2.74006 48.7745 2.74006C72.8066 2.74006 92.2885 12.6908 92.2885 24.9656Z" fill-rule="evenodd"/><path d="M40.8355 13.3674C43.5762 12.2306 46.607 12.0072 49.4449 12.5072C51.8654 12.9333 53.9115 14.0935 55.7284 15.1236C56.2202 15.4025 56.6953 15.6719 57.1564 15.9146C60.5467 17.699 63.9082 19.4594 67.3627 20.805L68.4664 21.2192C69.0416 21.4266 69.6189 21.6215 70.1997 21.8017C75.0103 23.2928 80.1317 24.0744 85.2039 24.0744H86.5268L85.3926 27.3478H85.2039C80.2659 27.3478 74.2616 26.3279 69.4239 24.9638C69.0475 24.8576 68.6409 25.0183 68.4284 25.3579C65.5685 29.9276 61.0172 33.5165 56.1492 35.4778C52.1044 37.1069 47.4914 38.1057 42.9436 37.494C38.3368 36.8738 34.0659 34.7961 30.5075 32.1312C29.9773 31.7344 29.47 31.3452 28.9776 30.9675C26.3824 28.9766 24.2011 27.3032 21.2587 26.4941L20.9165 26.4046C18.1737 25.727 15.2581 25.6691 12.335 25.9822L10.5199 26.1767L11.7983 22.7476L11.9862 22.7278C15.1661 22.3873 18.485 22.4327 21.7016 23.2273C25.5402 24.176 28.3909 26.3753 31.0766 28.4473C31.5444 28.8082 32.0073 29.1653 32.4694 29.5113L32.7736 29.736C35.9332 32.0399 39.5783 33.7383 43.3803 34.2502C47.1897 34.7625 51.2122 33.9377 54.9259 32.442C58.9977 30.8015 62.6786 28.0243 65.1279 24.4484C65.4034 24.0462 65.2275 23.4777 64.7412 23.2727C61.5841 21.9415 58.5476 20.3455 55.6319 18.8108C54.9929 18.4745 54.4038 18.1423 53.8478 17.8287L53.7994 17.8014C53.2273 17.4787 52.6901 17.1764 52.1586 16.9039C51.0981 16.3602 50.071 15.9406 48.8775 15.7305C46.5017 15.312 44.0316 15.534 41.8868 16.4768L41.7229 16.5505C41.3557 16.7208 41.0043 16.9164 40.6747 17.136L40.6491 17.1538C38.2349 18.7724 37.3532 21.7317 38.7503 24.0865C39.2717 24.965 40.1502 25.4885 41.3183 25.7066C42.5092 25.929 43.8807 25.8011 45.076 25.461C46.9713 24.921 48.5958 23.8064 49.1089 22.3806L49.1724 22.2027L49.36 22.1807L52.8065 21.7711L52.1885 23.4881L52.1873 23.492C51.1077 26.2673 48.2887 27.9494 45.9727 28.6091C44.41 29.0539 42.5152 29.2596 40.7173 28.9238C38.9546 28.5946 37.1784 27.7156 36.0427 25.931L36.0404 25.9275L35.9381 25.7609L35.9354 25.7566C33.4851 21.6268 35.2563 16.8283 38.8258 14.435C39.3815 14.0617 39.9684 13.7444 40.5712 13.4802L40.8355 13.3674Z"/></svg></a><div class="dock-right"><a class="dock-cta" href="#"><span>Get in touch</span></a><button class="dock-menu" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="l1" d="M4 9h16"/><path class="l2" d="M4 15h16"/></svg></button></div></nav></div>
+      <div data-part="bar" class="sg-stage" style="margin-top:300px"><nav class="dock show" aria-label="Example"><div class="dock-panel"><div class="dock-panel-in"><div class="dock-panel-links"><a href="#" aria-current="true">Works</a><a href="#">About</a><a href="#" aria-disabled="true">Process</a><a href="#" aria-disabled="true">Studio</a></div></div></div><a class="dock-logo" href="#"><svg  viewBox="0 0 98 50" aria-hidden="true"><path d="M48.7745 49.9311C75.7119 49.9311 97.549 38.7537 97.549 24.9656C97.549 11.1775 75.7119 0 48.7745 0C21.8371 0 0 11.1775 0 24.9656C0 38.7537 21.8371 49.9311 48.7745 49.9311ZM92.2885 24.9656C92.2885 37.2405 72.8066 47.1912 48.7745 47.1912C24.7423 47.1912 5.2604 37.2405 5.2604 24.9656C5.2604 12.6908 24.7423 2.74006 48.7745 2.74006C72.8066 2.74006 92.2885 12.6908 92.2885 24.9656Z" fill-rule="evenodd"/><path d="M40.8355 13.3674C43.5762 12.2306 46.607 12.0072 49.4449 12.5072C51.8654 12.9333 53.9115 14.0935 55.7284 15.1236C56.2202 15.4025 56.6953 15.6719 57.1564 15.9146C60.5467 17.699 63.9082 19.4594 67.3627 20.805L68.4664 21.2192C69.0416 21.4266 69.6189 21.6215 70.1997 21.8017C75.0103 23.2928 80.1317 24.0744 85.2039 24.0744H86.5268L85.3926 27.3478H85.2039C80.2659 27.3478 74.2616 26.3279 69.4239 24.9638C69.0475 24.8576 68.6409 25.0183 68.4284 25.3579C65.5685 29.9276 61.0172 33.5165 56.1492 35.4778C52.1044 37.1069 47.4914 38.1057 42.9436 37.494C38.3368 36.8738 34.0659 34.7961 30.5075 32.1312C29.9773 31.7344 29.47 31.3452 28.9776 30.9675C26.3824 28.9766 24.2011 27.3032 21.2587 26.4941L20.9165 26.4046C18.1737 25.727 15.2581 25.6691 12.335 25.9822L10.5199 26.1767L11.7983 22.7476L11.9862 22.7278C15.1661 22.3873 18.485 22.4327 21.7016 23.2273C25.5402 24.176 28.3909 26.3753 31.0766 28.4473C31.5444 28.8082 32.0073 29.1653 32.4694 29.5113L32.7736 29.736C35.9332 32.0399 39.5783 33.7383 43.3803 34.2502C47.1897 34.7625 51.2122 33.9377 54.9259 32.442C58.9977 30.8015 62.6786 28.0243 65.1279 24.4484C65.4034 24.0462 65.2275 23.4777 64.7412 23.2727C61.5841 21.9415 58.5476 20.3455 55.6319 18.8108C54.9929 18.4745 54.4038 18.1423 53.8478 17.8287L53.7994 17.8014C53.2273 17.4787 52.6901 17.1764 52.1586 16.9039C51.0981 16.3602 50.071 15.9406 48.8775 15.7305C46.5017 15.312 44.0316 15.534 41.8868 16.4768L41.7229 16.5505C41.3557 16.7208 41.0043 16.9164 40.6747 17.136L40.6491 17.1538C38.2349 18.7724 37.3532 21.7317 38.7503 24.0865C39.2717 24.965 40.1502 25.4885 41.3183 25.7066C42.5092 25.929 43.8807 25.8011 45.076 25.461C46.9713 24.921 48.5958 23.8064 49.1089 22.3806L49.1724 22.2027L49.36 22.1807L52.8065 21.7711L52.1885 23.4881L52.1873 23.492C51.1077 26.2673 48.2887 27.9494 45.9727 28.6091C44.41 29.0539 42.5152 29.2596 40.7173 28.9238C38.9546 28.5946 37.1784 27.7156 36.0427 25.931L36.0404 25.9275L35.9381 25.7609L35.9354 25.7566C33.4851 21.6268 35.2563 16.8283 38.8258 14.435C39.3815 14.0617 39.9684 13.7444 40.5712 13.4802L40.8355 13.3674Z"/></svg></a><div class="dock-right"><a class="dock-cta btn" href="#"><span class="btn-l">Get in touch</span></a><button class="dock-menu" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="l1" d="M4 9h16"/><path class="l2" d="M4 15h16"/></svg></button></div></nav></div>
+      <div data-part="menu" class="sg-stage" style="margin-top:60px"><nav class="dock show menu-open" aria-label="Example"><div class="dock-panel"><div class="dock-panel-in"><div class="dock-panel-links"><a href="#" aria-current="true">Works</a><a href="#">About</a><a href="#" aria-disabled="true">Process</a><a href="#" aria-disabled="true">Studio</a></div></div></div><a class="dock-logo" href="#"><svg  viewBox="0 0 98 50" aria-hidden="true"><path d="M48.7745 49.9311C75.7119 49.9311 97.549 38.7537 97.549 24.9656C97.549 11.1775 75.7119 0 48.7745 0C21.8371 0 0 11.1775 0 24.9656C0 38.7537 21.8371 49.9311 48.7745 49.9311ZM92.2885 24.9656C92.2885 37.2405 72.8066 47.1912 48.7745 47.1912C24.7423 47.1912 5.2604 37.2405 5.2604 24.9656C5.2604 12.6908 24.7423 2.74006 48.7745 2.74006C72.8066 2.74006 92.2885 12.6908 92.2885 24.9656Z" fill-rule="evenodd"/><path d="M40.8355 13.3674C43.5762 12.2306 46.607 12.0072 49.4449 12.5072C51.8654 12.9333 53.9115 14.0935 55.7284 15.1236C56.2202 15.4025 56.6953 15.6719 57.1564 15.9146C60.5467 17.699 63.9082 19.4594 67.3627 20.805L68.4664 21.2192C69.0416 21.4266 69.6189 21.6215 70.1997 21.8017C75.0103 23.2928 80.1317 24.0744 85.2039 24.0744H86.5268L85.3926 27.3478H85.2039C80.2659 27.3478 74.2616 26.3279 69.4239 24.9638C69.0475 24.8576 68.6409 25.0183 68.4284 25.3579C65.5685 29.9276 61.0172 33.5165 56.1492 35.4778C52.1044 37.1069 47.4914 38.1057 42.9436 37.494C38.3368 36.8738 34.0659 34.7961 30.5075 32.1312C29.9773 31.7344 29.47 31.3452 28.9776 30.9675C26.3824 28.9766 24.2011 27.3032 21.2587 26.4941L20.9165 26.4046C18.1737 25.727 15.2581 25.6691 12.335 25.9822L10.5199 26.1767L11.7983 22.7476L11.9862 22.7278C15.1661 22.3873 18.485 22.4327 21.7016 23.2273C25.5402 24.176 28.3909 26.3753 31.0766 28.4473C31.5444 28.8082 32.0073 29.1653 32.4694 29.5113L32.7736 29.736C35.9332 32.0399 39.5783 33.7383 43.3803 34.2502C47.1897 34.7625 51.2122 33.9377 54.9259 32.442C58.9977 30.8015 62.6786 28.0243 65.1279 24.4484C65.4034 24.0462 65.2275 23.4777 64.7412 23.2727C61.5841 21.9415 58.5476 20.3455 55.6319 18.8108C54.9929 18.4745 54.4038 18.1423 53.8478 17.8287L53.7994 17.8014C53.2273 17.4787 52.6901 17.1764 52.1586 16.9039C51.0981 16.3602 50.071 15.9406 48.8775 15.7305C46.5017 15.312 44.0316 15.534 41.8868 16.4768L41.7229 16.5505C41.3557 16.7208 41.0043 16.9164 40.6747 17.136L40.6491 17.1538C38.2349 18.7724 37.3532 21.7317 38.7503 24.0865C39.2717 24.965 40.1502 25.4885 41.3183 25.7066C42.5092 25.929 43.8807 25.8011 45.076 25.461C46.9713 24.921 48.5958 23.8064 49.1089 22.3806L49.1724 22.2027L49.36 22.1807L52.8065 21.7711L52.1885 23.4881L52.1873 23.492C51.1077 26.2673 48.2887 27.9494 45.9727 28.6091C44.41 29.0539 42.5152 29.2596 40.7173 28.9238C38.9546 28.5946 37.1784 27.7156 36.0427 25.931L36.0404 25.9275L35.9381 25.7609L35.9354 25.7566C33.4851 21.6268 35.2563 16.8283 38.8258 14.435C39.3815 14.0617 39.9684 13.7444 40.5712 13.4802L40.8355 13.3674Z"/></svg></a><div class="dock-right"><a class="dock-cta btn" href="#"><span class="btn-l">Get in touch</span></a><button class="dock-menu" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="l1" d="M4 9h16"/><path class="l2" d="M4 15h16"/></svg></button></div></nav></div>
     </div>
   </section>
 </main>
 <script>
+  // ---- main button (.btn): draws the rails, dots and inner frame, and runs the hover. Styles and states: src/css/button.css.
+  // The colour wave follows the pointer: it runs in from the side the pointer enters, sits under it, and leaves by the side it exits.
+  // Everything is worked out from the button's size, and the loop only runs while a button is lit.
+  function ctaButton(el){
+    const label = el.querySelector('.btn-l'); if (!label || el._btn) return; el._btn = true;
+    const NS = 'http://www.w3.org/2000/svg', id = 'btnG' + (ctaButton.n = (ctaButton.n || 0) + 1);
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const mk = (tag, cls, attrs, to) => { const n = document.createElementNS(NS, tag); if (cls) n.setAttribute('class', cls); for (const k in attrs) n.setAttribute(k, attrs[k]); to.appendChild(n); return n; };
+    const svg = mk('svg', 'btn-fx', { 'aria-hidden': 'true', focusable: 'false' }, el), defs = mk('defs', '', {}, svg);
+    // inner frame's gradient, mirrored about its centre: red · pink · purple · blue · purple · pink · red
+    const grad = mk('linearGradient', '', { id, gradientUnits: 'userSpaceOnUse' }, defs);
+    [['0', 'red'], ['.109', 'red'], ['.17', 'pink'], ['.272', 'purple'], ['.5', 'blue'], ['.728', 'purple'], ['.83', 'pink'], ['.891', 'red'], ['1', 'red']]
+      .forEach(([offset, c]) => { mk('stop', '', { offset }, grad).style.stopColor = `var(--${c}-500)`; });
+    const rails = mk('path', 'rail', {}, svg), frame = mk('rect', 'frame', {}, svg), glow = mk('rect', 'glow', { stroke: `url(#${id})` }, svg);
+    const pulses = [0,1,2,3].map(() => mk('path', 'pulse', { stroke: `url(#${id})`, pathLength: 1 }, svg));
+    const dots = [0,1,2,3].map(() => mk('circle', 'dot', { r: 1.5 }, svg));
+    const A = 7.78, B = 11.34, C = 9.56, IN = 3.16;            // rail pair, the dot between them, inner frame inset (Figma)
+    let W = 0, H = 0, at = [];
+    function layout(){
+      const w = el.offsetWidth, h = el.offsetHeight; if (!w || (w === W && h === H)) return; W = w; H = h;
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      rails.setAttribute('d', [A, B, H - B, H - A].map(y => `M0 ${y}H${W}`).join('') + [A, B, W - B, W - A].map(x => `M${x} 0V${H}`).join(''));
+      const rx = Math.max(2, parseFloat(getComputedStyle(el).borderTopLeftRadius) - IN - .5);
+      [frame, glow].forEach(r => { for (const [k, v] of Object.entries({ x: IN, y: IN, width: W - 2*IN, height: H - 2*IN, rx })) r.setAttribute(k, v); });
+      [`M0 ${C}H${W}`, `M${W} ${H - C}H0`, `M${C} ${H}V0`, `M${W - C} 0V${H}`].forEach((d, i) => pulses[i].setAttribute('d', d));
+      at = [[C, C], [W - C, C], [C, H - C], [W - C, H - C]];
+      dots.forEach((d, i) => { d.setAttribute('cx', at[i][0]); d.setAttribute('cy', at[i][1]); });
+    }
+    new ResizeObserver(layout).observe(el); layout();
+
+    // the wave runs along the gradient's direction, so positions in the label are projected onto it (nx, ny)
+    const NX = .77, NY = .64, PAD = 64;
+    const rest = () => parseFloat(getComputedStyle(el).getPropertyValue('--btn-r')) < 50 ? 25 : 15;        // where the design's hover has it (light, dark)
+    const s = { w: 0, vw: 0, wT: 0, m: 1, cx: 0, cy: 0, spin: 0, r0: 15, px: 0, py: 0, hot: 0, inside: false, key: false, t: 0, raf: 0 };
+    const off = () => el.disabled || el.getAttribute('aria-disabled') === 'true' || !el.classList.contains('btn');
+    const span = () => label.offsetWidth*NX + label.offsetHeight*NY;
+    const lbl = () => (s.px - label.offsetLeft)*NX + (s.py - label.offsetTop)*NY;
+    function paint(){
+      label.style.setProperty('--w', s.w.toFixed(2) + 'px'); label.style.setProperty('--m', s.m.toFixed(3));
+      const a = 1.061 + s.spin, dx = Math.cos(a)*34.7, dy = Math.sin(a)*34.7;      // 1.061 rad: the design's angle
+      grad.setAttribute('x1', (s.cx - dx).toFixed(2)); grad.setAttribute('y1', (s.cy - dy).toFixed(2)); grad.setAttribute('x2', (s.cx + dx).toFixed(2)); grad.setAttribute('y2', (s.cy + dy).toFixed(2));
+      dots.forEach((d, i) => { const near = s.key ? 0 : Math.max(0, 1 - Math.hypot(s.px - at[i][0], s.py - at[i][1])/60); d.setAttribute('r', (1.5 + 1.3*near*s.hot).toFixed(2)); });
+      label.style.setProperty('--lx', (s.key ? 0 : (s.px/W - .5)*3*s.hot).toFixed(2) + 'px'); label.style.setProperty('--ly', (s.key ? 0 : (s.py/H - .5)*2*s.hot).toFixed(2) + 'px');
+    }
+    function tick(now){
+      const dt = Math.min(.04, (now - s.t)/1000 || .016); s.t = now;
+      const lit = s.inside || s.key, k = 1 - Math.exp(-dt/.12);
+      if (lit) s.wT = s.key && !s.inside ? s.r0 + 5*Math.sin(now/900) : lbl() + 4*Math.sin(now/700);
+      s.vw += ((s.wT - s.w)*70 - s.vw*15)*dt; s.w += s.vw*dt;                      // spring, settles in about half a second
+      s.m += (1 - s.m)*(1 - Math.exp(-dt/.22));
+      s.hot += ((lit ? 1 : 0) - s.hot)*k;
+      const gx = s.key ? W*.48 : s.px, gy = s.key ? H*.3 : s.py;
+      s.cx += (gx - s.cx)*k; s.cy += (gy - s.cy)*k; s.spin += dt*.7;
+      paint();
+      if (!lit && (s.w < -PAD + 4 || s.w > span() + PAD - 4) && s.hot < .02){ el.classList.remove('live'); s.raf = 0; return; }
+      s.raf = requestAnimationFrame(tick);
+    }
+    function point(e){ const r = el.getBoundingClientRect(); s.px = (e.clientX - r.left)*W/(r.width || 1); s.py = (e.clientY - r.top)*H/(r.height || 1); }
+    function light(fromRight){
+      layout(); s.r0 = rest();
+      if (!el.classList.contains('live')){ s.w = fromRight ? span() + PAD : -PAD; s.vw = 0; s.hot = 0; s.cx = s.px; s.cy = s.py; s.spin = 0; }
+      el.classList.toggle('from-r', fromRight); el.classList.add('live', 'on');
+      if (still.matches){ s.w = s.r0; s.cx = W*.48; s.cy = H*.3; s.hot = 0; s.m = 1; paint(); return; }        // no movement: the design's own hover
+      if (!s.raf){ s.t = performance.now(); s.raf = requestAnimationFrame(tick); }
+    }
+    function dim(toRight){
+      el.classList.remove('on');
+      if (still.matches){ el.classList.remove('live'); return; }
+      s.wT = toRight ? span() + PAD + 12 : -PAD - 12;
+    }
+    el.addEventListener('pointerenter', e => { if (off() || e.pointerType === 'touch') return; point(e); s.inside = true; light(s.px > W/2); });
+    el.addEventListener('pointermove', e => { if (s.inside) point(e); });
+    el.addEventListener('pointerleave', e => { if (!s.inside) return; point(e); s.inside = false; if (!s.key) dim(s.px > W/2); });
+    el.addEventListener('focus', () => { if (!off() && el.matches(':focus-visible')){ s.key = true; light(false); } });
+    el.addEventListener('blur', () => { if (s.key){ s.key = false; if (!s.inside) dim(true); } });
+    el.addEventListener('pointerdown', e => {
+      if (off()) return;
+      s.m = 1.7;                                                                   // press: the wave swells, then settles
+      if (e.pointerType === 'touch' && !still.matches){ point(e); light(false); setTimeout(() => dim(true), 220); }   // touch has no hover: one pass through
+    });
+    el.addEventListener('click', e => {
+      if (!(el.disabled || el.getAttribute('aria-disabled') === 'true')) return;
+      e.preventDefault(); e.stopPropagation(); el.classList.remove('no'); void el.offsetWidth; el.classList.add('no');
+    }, true);
+    el.addEventListener('animationend', e => { if (e.animationName === 'btn-no') el.classList.remove('no'); });
+    if ('lit' in el.dataset){ s.w = rest(); s.cx = W*.48; s.cy = H*.3; s.key = true; el.classList.add('live', 'on'); paint(); s.key = false; }   // held lit, for the style guide
+    // switched off while lit
+    new MutationObserver(() => { if (off() && (s.inside || s.key)){ s.inside = s.key = false; dim(true); } }).observe(el, { attributes: true, attributeFilter: ['aria-disabled', 'disabled'] });
+  }
+  document.querySelectorAll('.cta,.dock-cta').forEach(ctaButton);
   // theme switch for the page
   const tb = document.getElementById('sgTheme');
   tb.addEventListener('click', () => { const d = document.documentElement.dataset.theme === 'dark'; document.documentElement.dataset.theme = d ? 'light' : 'dark'; tb.textContent = d ? 'Switch to dark' : 'Switch to light'; });

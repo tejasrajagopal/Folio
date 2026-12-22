@@ -13,9 +13,7 @@
     html:not(.m-list) .dock-more:nth-last-child(3){padding-right:var(--s-5)}
     html:not(.m-list) .dock-more[aria-disabled="true"]{cursor:default}
     @media (hover:hover) and (pointer:fine){ html:not(.m-list) .dock-works:hover,html:not(.m-list) .dock-about:hover,html:not(.m-list) .dock-more:not([aria-disabled]):hover{color:var(--ink)} }
-    html:not(.m-list) .dock-cta{width:160px;height:46px;margin:0 0 0 auto;padding:0;justify-content:center;border:.5px solid var(--color-accent);border-radius:var(--radius-md);background:var(--color-action);color:var(--color-on-action);
-      font-family:var(--font-ui);font-size:var(--text-md);letter-spacing:-.03em;text-transform:uppercase}
-    html:not(.m-list) .dock-cta:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
+    html:not(.m-list) .dock-cta{margin:0 0 0 auto}
 
     /* the work: two columns of bordered tiles inside an 18.5px margin; a grey dot near each corner; the image with a hairline
        edge, the title under it; hovering draws a thin frame round the image */
@@ -176,14 +174,6 @@
   .hero-x .c-top,.hero-x .c-name{gap:33px} .hero-x .c-text,.hero-x .c-name{width:100%}
   .hero-x .mark{width:110px}
   .hero-x h1{white-space:normal;text-transform:none;text-wrap:balance}
-  /* the solid button: hero and desktop menu bar share it */
-  .hero-x .centre > .cta,html:not(.m-list) .dock .dock-cta{margin-top:0;align-self:center;border:0;display:flex;align-items:center;justify-content:center;width:160px;height:45px;border-radius:var(--radius-md);
-    font-weight:400;letter-spacing:.02em;text-decoration:none;color:var(--color-on-action);--cl:color-mix(in srgb,var(--color-on-action) 16%,transparent);--cd:color-mix(in srgb,var(--color-on-action) 55%,transparent);
-    background:radial-gradient(circle,var(--cd) 1.5px,transparent 2px) 6px 6px/5px 5px no-repeat,radial-gradient(circle,var(--cd) 1.5px,transparent 2px) calc(100% - 6px) 6px/5px 5px no-repeat,
-      radial-gradient(circle,var(--cd) 1.5px,transparent 2px) 6px calc(100% - 6px)/5px 5px no-repeat,radial-gradient(circle,var(--cd) 1.5px,transparent 2px) calc(100% - 6px) calc(100% - 6px)/5px 5px no-repeat,
-      linear-gradient(var(--cl),var(--cl)) 0 8px/100% 1px no-repeat,linear-gradient(var(--cl),var(--cl)) 0 calc(100% - 8px)/100% 1px no-repeat,
-      linear-gradient(var(--cl),var(--cl)) 8px 0/1px 100% no-repeat,linear-gradient(var(--cl),var(--cl)) calc(100% - 8px) 0/1px 100% no-repeat,var(--color-action)}
-  @media (hover:hover) and (pointer:fine){ .hero-x .centre > .cta:hover{color:var(--color-on-action)} }
   .hero-x .hint{display:none}
   html.hero-x:not(.m-list) .sub{width:400px;max-width:none;text-transform:none}
   .hero-x .theme-toggle{top:calc(var(--s-4) + var(--s-5));right:calc(var(--s-4) + var(--s-5))}   /* inside the frame, clear of its corner dot */
