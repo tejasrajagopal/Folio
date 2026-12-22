@@ -3,7 +3,7 @@
   if (previewOn){
     const sel = (options, def) => ({ type: 'select', options, default: def });
     const pk = DialKit.createDialKit('Preview', {
-      Hero: { version: sel([{ value: 'ring', label: 'Ring' }, { value: 'strip', label: 'Strip' }, { value: 'arc', label: 'Arc' }, { value: 'current', label: 'Current site' }], 'strip') },
+      Hero: { version: sel([{ value: 'ring', label: 'Ring' }, { value: 'strip', label: 'Strip' }, { value: 'arc', label: 'Arc' }, { value: 'current', label: 'Current site' }], 'arc') },
       Strip: {
         cardWidth: [STRIP.cardWidth, 0.1, 0.5, 0.005],     // width of the card at the focus point, share of the window width
         minScale: [STRIP.minScale, 0.1, 1, 0.01],          // how small cards get away from the focus (1 = all the same size)
@@ -21,6 +21,8 @@
         bottomGap: [ARC.bottomGap, 0, 320, 2],           // space between the nearest card and the strip, px
         parallaxX: [ARC.parallaxX, 0, 240, 1],           // pointer travel, px
         parallaxY: [ARC.parallaxY, 0, 160, 1],
+        fold: [ARC.fold, 0, 88, 1],                      // how far the side cards are turned, degrees (0 = all face front)
+        foldDepth: [ARC.foldDepth, 300, 3000, 50],       // perspective of the turn: lower = more dramatic
       },
       Work: {
         layout: sel([{ value: 'rows', label: 'Rows' }, { value: 'masonry', label: 'Masonry' }, { value: 'grid', label: 'Grid' }], window.FOLIO_WORKS || 'rows'),
@@ -28,14 +30,14 @@
         replayDrawing: { type: 'action' },
         phoneView: { type: 'action' },
       },
-    }, { id: 'folio-preview-v2', persist: true, onAction: path => {
+    }, { id: 'folio-preview-v3', persist: true, onAction: path => {
       if (String(path).includes('replay')){ const w = $('works'); scrollTo({ top: w.offsetTop, behavior: 'instant' }); setTimeout(() => window.FOLIO_GRID_REPLAY && window.FOLIO_GRID_REPLAY(), 250); }
       if (String(path).includes('phone')) window.FOLIO_PHONE_VIEW && window.FOLIO_PHONE_VIEW();
     } });
     pk.subscribe(p => {
       window.FOLIO_HERO = p.Hero.version; Object.assign(ARC, p.Arc); Object.assign(STRIP, p.Strip); window.FOLIO_WORKS = p.Work.layout;
       window.FOLIO_HOVER = p.Work.hover; window.FOLIO_HOVER_SET && window.FOLIO_HOVER_SET(p.Work.hover);
-      try { localStorage.setItem('heroVar', p.Hero.version); localStorage.setItem('workLayout2', p.Work.layout); localStorage.setItem('workHover2', p.Work.hover); } catch(e){}
+      try { localStorage.setItem('heroVar3', p.Hero.version); localStorage.setItem('workLayout2', p.Work.layout); localStorage.setItem('workHover2', p.Work.hover); } catch(e){}
       if (V) applyStatic(V);
     });
   }

@@ -267,7 +267,9 @@
       if (o.ci === frontCi) frontPose = { sx, sy, w: c.w*sc, h: c.h*sc, z, lbl: c.lbl.textContent, e };
       if (mode !== 'never') fo = Math.max(fo, g >= 0.98 ? 1 : 0, o.ci===exId && exP>0.98 ? 1 : 0);
       if (e < 1) fo = 0;
-      if (GL.on){ GL.add(c, o.ci, sx, sy, sc, op, z, reduce ? 0 : bl + gb, gr, fo, V.Cards.shadow*t*(1-g)); continue; }
+      let rot = 0;
+      if (heroArc && ARC.fold && !exiting){ const q = clamp((Math.abs(o.a)/step - 0.12)/0.76), e = q*q*(3 - 2*q); rot = -Math.sign(o.a) * e * ARC.fold*Math.PI/180; }   // arc hero: only the middle card faces front
+      if (GL.on){ GL.add(c, o.ci, sx, sy, sc, op, z, reduce ? 0 : bl + gb, gr, fo, V.Cards.shadow*t*(1-g), rot); continue; }
       // DOM fallback
       el.style.transform = `translate3d(${sx.toFixed(1)}px,${sy.toFixed(1)}px,0) scale(${sc.toFixed(4)})`;
       put(el, 'opacity', q(op, 0.005).toFixed(3));

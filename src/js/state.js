@@ -32,7 +32,8 @@
   // the preview (tools/preview.cjs and the published preview set window.FOLIO_PREVIEW) gets its own small DialKit panel: see boot.js
   const previewOn = !!window.FOLIO_PREVIEW && typeof DialKit !== 'undefined';
   // arc hero (preview): sizes as shares of the window width; the preview panel edits these live
-  const ARC = { radius: 0.6, cardWidth: 0.185, tilt: 22, endScale: 0.35, showFrom: 0.4, bottomGap: 64, parallaxX: 70, parallaxY: 36 };
+  // fold: every card but the one in the middle is turned on its vertical axis, like pages standing on end (degrees; 0 = off)
+  const ARC = { radius: 0.46, cardWidth: 0.22, tilt: 22, endScale: 0.45, showFrom: 0.4, bottomGap: 64, parallaxX: 70, parallaxY: 36, fold: 68, foldDepth: 900 };
   // strip hero (preview): a flat row of cards that butt up against each other and swell as they pass a focus point
   const STRIP = { cardWidth: 0.26, minScale: 0.3, spread: 0.26, gap: 0, bottomGap: 56, pointerFocus: 0.25 };
   if (tuneOn || previewOn) DialKit.createDialRoot({ position:"top-right", theme:"light", defaultOpen: innerWidth > 800 });

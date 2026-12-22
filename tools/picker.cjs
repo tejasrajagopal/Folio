@@ -1,7 +1,7 @@
 // The preview panel shown by the local preview and the artifact preview. Never part of index.html.
 // HEAD marks the page as a preview (window.FOLIO_PREVIEW), which turns on the site's DialKit preview panel (src/js/boot.js),
 // and restores the last choices. UI holds only the phone view the panel opens.
-const HEAD = `<script>(function(){window.FOLIO_PREVIEW=!window.FOLIO_PHONE&&!/phone\\.html$/.test(location.pathname);try{window.FOLIO_HOVER=localStorage.getItem('workHover2')||'lines';window.FOLIO_WORKS=localStorage.getItem('workLayout2')||'rows';window.FOLIO_HERO=localStorage.getItem('heroVar')||'strip'}catch(e){window.FOLIO_HERO='strip';window.FOLIO_HOVER='lines';window.FOLIO_WORKS='rows'}})();</script>`;
+const HEAD = `<script>(function(){window.FOLIO_PREVIEW=!window.FOLIO_PHONE&&!/phone\\.html$/.test(location.pathname);try{window.FOLIO_HOVER=localStorage.getItem('workHover2')||'lines';window.FOLIO_WORKS=localStorage.getItem('workLayout2')||'rows';window.FOLIO_HERO=localStorage.getItem('heroVar3')||'arc'}catch(e){window.FOLIO_HERO='arc';window.FOLIO_HOVER='lines';window.FOLIO_WORKS='rows'}})();</script>`;
 const UI = `
 <style>
   #bp{position:fixed;left:12px;top:50%;transform:translateY(-50%);z-index:5000;font:11px/1.35 ui-monospace,Menlo,monospace;color:#eee;

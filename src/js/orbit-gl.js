@@ -15,13 +15,15 @@
 
     const VS = `#version 300 es
       in vec2 a_pos;
-      uniform vec2 u_view, u_center, u_half; uniform float u_margin;
+      uniform vec2 u_view, u_center, u_half; uniform float u_margin, u_rot, u_persp;
       out vec2 v_local;
       void main(){
         vec2 local = a_pos * (u_half + u_margin);
         v_local = local;
-        vec2 p = (u_center + local) / u_view * 2.0 - 1.0;
-        gl_Position = vec4(p.x, -p.y, 0.0, 1.0);
+        // turn about the card's vertical axis (u_rot), seen in perspective; w carries the depth so the picture stays undistorted
+        float w = 1.0 - local.x * sin(u_rot) / u_persp;
+        vec2 p = (u_center + vec2(local.x * cos(u_rot), local.y) / w) / u_view * 2.0 - 1.0;
+        gl_Position = vec4(p.x * w, -p.y * w, 0.0, w);
       }`;
     const FS = `#version 300 es
       precision highp float;
@@ -91,7 +93,7 @@
         gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
         gl.useProgram(prog);
         ['u_view','u_center','u_half','u_margin','u_radius','u_dpr','u_tex','u_hasTex','u_fill','u_uvScale','u_lod','u_blur','u_grey','u_op',
-         'u_fo','u_hs','u_ho','u_bw','u_fc','u_sh','u_shScale'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
+         'u_fo','u_hs','u_ho','u_bw','u_fc','u_sh','u_shScale','u_rot','u_persp'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
         vao = gl.createVertexArray(); gl.bindVertexArray(vao);
         const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
@@ -146,9 +148,9 @@
       items.length = 0; uploads = 0;
     };
     // one card's final pose for this frame (same numbers the DOM path would have written)
-    api.add = (c, idx, sx, sy, sc, op, z, blur, grey, fo, sh) => {
+    api.add = (c, idx, sx, sy, sc, op, z, blur, grey, fo, sh, rot = 0) => {
       if (op < 0.004) return;
-      items.push({ c, idx, sx, sy, sc, op, z, blur, grey, fo, sh });
+      items.push({ c, idx, sx, sy, sc, op, z, blur, grey, fo, sh, rot });
     };
     api.draw = (v, exiting, dt, hidden) => {
       // frames fade together when the exit starts (200ms), like the CSS version
@@ -173,6 +175,7 @@
         const margin = Math.max(fo > 0.001 ? hsPx * Math.max(ho, 0.5) + 2 : 2, shA > 0.001 ? (30 + 60) * it.sc : 0);
         const tex = texFor(c);
         gl.uniform2f(U.u_center, W/2 + it.sx, H/2 + it.sy); gl.uniform2f(U.u_half, hw, hh); gl.uniform1f(U.u_margin, margin);
+        gl.uniform1f(U.u_rot, it.rot || 0); gl.uniform1f(U.u_persp, Math.max(200, ARC.foldDepth));
         gl.uniform1f(U.u_radius, Math.min(v.Cards.cornerRadius * it.sc, hw, hh));
         gl.uniform1f(U.u_op, it.op); gl.uniform1f(U.u_grey, it.grey); gl.uniform1f(U.u_fo, fo); gl.uniform1f(U.u_hs, hsPx);
         gl.uniform1f(U.u_sh, shA); gl.uniform1f(U.u_shScale, it.sc);
