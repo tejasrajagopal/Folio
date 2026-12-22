@@ -14,17 +14,35 @@
         back: [V0['Size by position'].back, 0.1, 2, 0.01],
         offsetY: [RING.offsetY, -200, 200, 1],             // moves the ring up or down, px
       },
+      Reveal: {
+        style: sel([{ value: 'stack', label: 'Stack to ring' }, { value: 'fly', label: 'Fly in (current)' }], window.FOLIO_REVEAL || 'stack'),
+        logoDraw: [RV.logoDraw, 0.3, 2, 0.05],            // the logo draws itself, seconds
+        hold: [RV.hold, 0, 1.5, 0.05],                    // how long the stack is seen before it opens
+        spread: [RV.spread, 0, 1.5, 0.05],                // time between the first and the last card leaving
+        open: [RV.open, 0.3, 2.5, 0.05],                  // each card's travel time
+        stackWidth: [RV.stackWidth, 0.05, 0.4, 0.005],    // card width in the stack, share of the window width
+        fan: [RV.fan, 0, 120, 1],                         // how far the cards behind stick out above the top one, px
+        swirl: [RV.swirl, -90, 90, 1],                    // how much the cards curve on their way out, degrees
+        textAt: [RV.textAt, 0, 1, 0.05],                  // when the headline comes in: lower = sooner
+        playAgain: { type: 'action' },
+      },
       Work: {
         layout: sel([{ value: 'rows', label: 'Rows' }, { value: 'masonry', label: 'Masonry' }, { value: 'grid', label: 'Grid' }], window.FOLIO_WORKS || 'rows'),
         hover: sel([{ value: 'lines', label: 'Lines' }, { value: 'scrub', label: 'Scrub' }, { value: 'both', label: 'Both' }, { value: 'off', label: 'Off' }], window.FOLIO_HOVER || 'lines'),
         replayDrawing: { type: 'action' },
         phoneView: { type: 'action' },
       },
-    }, { id: 'folio-preview-v5', persist: true, onAction: path => {
+    }, { id: 'folio-preview-v6', persist: true, onAction: path => {
+      if (String(path).includes('playAgain')) startIntro();
       if (String(path).includes('replay')){ const w = $('works'); scrollTo({ top: w.offsetTop, behavior: 'instant' }); setTimeout(() => window.FOLIO_GRID_REPLAY && window.FOLIO_GRID_REPLAY(), 250); }
       if (String(path).includes('phone')) window.FOLIO_PHONE_VIEW && window.FOLIO_PHONE_VIEW();
     } });
+    let rvKey = '', rvT = 0;
     pk.subscribe(p => {
+      { const { playAgain, style, ...n } = p.Reveal, key = JSON.stringify([style, n]); window.FOLIO_REVEAL = style; Object.assign(RV, n);
+        try { localStorage.setItem('heroReveal', style); } catch(e){}
+        if (rvKey && rvKey !== key){ clearTimeout(rvT); rvT = setTimeout(startIntro, 350); }     // a changed setting plays the reveal again
+        rvKey = key; }
       window.FOLIO_HERO = p.Hero.version; Object.assign(RING, p.Ring); window.FOLIO_WORKS = p.Work.layout;
       window.FOLIO_HOVER = p.Work.hover; window.FOLIO_HOVER_SET && window.FOLIO_HOVER_SET(p.Work.hover);
       try { localStorage.setItem('heroVar5', p.Hero.version); localStorage.setItem('workLayout2', p.Work.layout); localStorage.setItem('workHover2', p.Work.hover); } catch(e){}

@@ -522,6 +522,18 @@
   html:not(.m-list) .wg.wg-masonry{margin:0 var(--grid-margin);padding:0;border:1px solid var(--color-border);border-radius:var(--radius-lg);overflow:hidden;background:var(--bg)}
   html:not(.m-list) .wg-masonry > .wg-band,html:not(.m-list) .wg-masonry > .wg-stack{margin-left:-1px;margin-right:-1px}
   html:not(.m-list) .wg-masonry > :first-child{margin-top:-1px}
+
+  /* stack reveal: the frame's line is drawn by two pens from opposite corners, its dots pop in, then the strip rises */
+  .hf-line{display:none}
+  .rv-stack.hero-x .hero-frame{border-color:transparent;background-size:0 0;transition:opacity .4s ease,background-size .3s ease-out}
+  .rv-stack.rv-frame.hero-x .hero-frame{background-size:4.2px 4.2px}
+  .rv-stack .hf-line{display:block;position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);overflow:visible}
+  .rv-stack .hf-line rect{x:.5px;y:.5px;width:calc(100% - 1px);height:calc(100% - 1px);rx:calc(var(--radius-lg) - .5px);fill:none;stroke:var(--color-border);stroke-width:1px;
+    stroke-dasharray:.501 1;stroke-dashoffset:.502}
+  .rv-stack .hf-line rect + rect{transform:rotate(180deg);transform-box:fill-box;transform-origin:center}
+  .rv-stack.rv-frame .hf-line rect{stroke-dashoffset:0;transition:stroke-dashoffset .8s cubic-bezier(.65,0,.35,1)}
+  .rv-stack .hf-strip{clip-path:inset(100% 0 0 0)}
+  .rv-stack.rv-frame .hf-strip{clip-path:inset(0);transition:clip-path .5s cubic-bezier(.22,1,.36,1) .35s,opacity .4s ease}
   /* ---- phones */
   @media (max-width:699px){
     /* iPhone 16 frames: logo → 47 → [name/sub → 35 → years → 35 → cta] */

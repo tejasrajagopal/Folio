@@ -37,7 +37,7 @@
   });
   document.getElementById('dockHome').addEventListener('click', e => { e.preventDefault(); lenis ? lenis.scrollTo(0, { duration: 1.2 }) : scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
 
-  function startIntro(){ introStart = performance.now(); introDone = false; lenis ? lenis.scrollTo(0, { immediate:true, force:true }) : scrollTo(0,0); flightRank = null; stage.classList.remove('ready'); centre.classList.remove('in'); stage.classList.remove('in'); }
+  function startIntro(){ introStart = performance.now(); introDone = false; introSkipped = false; lenis ? lenis.scrollTo(0, { immediate:true, force:true }) : scrollTo(0,0); flightRank = null; stage.classList.remove('ready'); centre.classList.remove('in'); stage.classList.remove('in'); document.documentElement.classList.remove('rv-frame'); }
   let scrollLocked = false;
   const blockScroll = e => { if (scrollLocked && e.cancelable) e.preventDefault(); };
   if (!lenis){ addEventListener('wheel', blockScroll, { passive:false }); addEventListener('touchmove', blockScroll, { passive:false }); }   // Lenis blocks these itself when stopped

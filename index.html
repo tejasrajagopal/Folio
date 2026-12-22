@@ -552,6 +552,18 @@
   html:not(.m-list) .wg.wg-masonry{margin:0 var(--grid-margin);padding:0;border:1px solid var(--color-border);border-radius:var(--radius-lg);overflow:hidden;background:var(--bg)}
   html:not(.m-list) .wg-masonry > .wg-band,html:not(.m-list) .wg-masonry > .wg-stack{margin-left:-1px;margin-right:-1px}
   html:not(.m-list) .wg-masonry > :first-child{margin-top:-1px}
+
+  /* stack reveal: the frame's line is drawn by two pens from opposite corners, its dots pop in, then the strip rises */
+  .hf-line{display:none}
+  .rv-stack.hero-x .hero-frame{border-color:transparent;background-size:0 0;transition:opacity .4s ease,background-size .3s ease-out}
+  .rv-stack.rv-frame.hero-x .hero-frame{background-size:4.2px 4.2px}
+  .rv-stack .hf-line{display:block;position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);overflow:visible}
+  .rv-stack .hf-line rect{x:.5px;y:.5px;width:calc(100% - 1px);height:calc(100% - 1px);rx:calc(var(--radius-lg) - .5px);fill:none;stroke:var(--color-border);stroke-width:1px;
+    stroke-dasharray:.501 1;stroke-dashoffset:.502}
+  .rv-stack .hf-line rect + rect{transform:rotate(180deg);transform-box:fill-box;transform-origin:center}
+  .rv-stack.rv-frame .hf-line rect{stroke-dashoffset:0;transition:stroke-dashoffset .8s cubic-bezier(.65,0,.35,1)}
+  .rv-stack .hf-strip{clip-path:inset(100% 0 0 0)}
+  .rv-stack.rv-frame .hf-strip{clip-path:inset(0);transition:clip-path .5s cubic-bezier(.22,1,.36,1) .35s,opacity .4s ease}
   /* ---- phones */
   @media (max-width:699px){
     /* iPhone 16 frames: logo → 47 → [name/sub → 35 → years → 35 → cta] */
@@ -759,7 +771,7 @@
       </div>
       <a class="cta rise" id="cta" href="#" style="--d:.24s;--y:8px;--dur:.8s">Get in touch</a>
     </div>
-    <div class="hero-frame" id="heroFrame"><div class="hf-strip"><div class="hf-cell hf-l"><small>5+ Years working at</small></div><div class="hf-cell hf-m" id="hfLogos"></div><div class="hf-cell hf-r" aria-hidden="true"><small>Scroll down for work</small></div></div></div>
+    <div class="hero-frame" id="heroFrame"><svg class="hf-line" aria-hidden="true"><rect pathLength="1"/><rect pathLength="1"/></svg><div class="hf-strip"><div class="hf-cell hf-l"><small>5+ Years working at</small></div><div class="hf-cell hf-m" id="hfLogos"></div><div class="hf-cell hf-r" aria-hidden="true"><small>Scroll down for work</small></div></div></div>
     <span class="hero-cue" id="heroCue" aria-hidden="true"><span class="line"><i></i></span></span>
     <div class="ring" id="ring"></div>
     <div class="caption chrome" id="caption"><span class="fig" id="fig">Fig. 01</span><span>—</span><span class="name" id="cname"></span></div>
@@ -1033,6 +1045,8 @@
   const previewOn = !!window.FOLIO_PREVIEW && typeof DialKit !== 'undefined';
   // ring hero (preview): the ring's own sizes; null = use the site's value
   const RING = { radius: null, tilt: null, cardWidth: null, front: null, sides: null, back: null, offsetY: -38 };
+  // stack reveal (ring hero, preview): the logo draws, the cards gather as a small stack under it, then open out into the ring
+  const RV = { logoDraw: 0.7, hold: 0.3, spread: 0.4, open: 0.9, stackWidth: 0.17, fan: 44, swirl: 18, textAt: 0.5 };
   if (tuneOn || previewOn) DialKit.createDialRoot({ position:"top-right", theme:"light", defaultOpen: innerWidth > 800 });
   const kit = tuneOn
     ? DialKit.createDialKit("Orbit", cfg, { id:"orbit-hero-v34", persist:true,
@@ -1549,7 +1563,7 @@
   });
   document.getElementById('dockHome').addEventListener('click', e => { e.preventDefault(); lenis ? lenis.scrollTo(0, { duration: 1.2 }) : scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
 
-  function startIntro(){ introStart = performance.now(); introDone = false; lenis ? lenis.scrollTo(0, { immediate:true, force:true }) : scrollTo(0,0); flightRank = null; stage.classList.remove('ready'); centre.classList.remove('in'); stage.classList.remove('in'); }
+  function startIntro(){ introStart = performance.now(); introDone = false; introSkipped = false; lenis ? lenis.scrollTo(0, { immediate:true, force:true }) : scrollTo(0,0); flightRank = null; stage.classList.remove('ready'); centre.classList.remove('in'); stage.classList.remove('in'); document.documentElement.classList.remove('rv-frame'); }
   let scrollLocked = false;
   const blockScroll = e => { if (scrollLocked && e.cancelable) e.preventDefault(); };
   if (!lenis){ addEventListener('wheel', blockScroll, { passive:false }); addEventListener('touchmove', blockScroll, { passive:false }); }   // Lenis blocks these itself when stopped
@@ -1855,6 +1869,8 @@
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       c.tex = t; c.texW = w; c.texH = h; return t;
     }
+    // upload pictures ahead of being drawn (still ≤2 a frame); true once every loaded picture is ready
+    api.warm = () => { if (!api.on) return true; cards.forEach(texFor); return !cards.some(c => !c.tex && c.img && c.img.complete && c.img.naturalWidth); };
     const hexRGB = h => hex(h).map(x => x/255);
 
     // called once per frame before the card loop: decides GL vs DOM for the current settings
@@ -1928,6 +1944,7 @@
     return api;
   })();
 
+  const clrMark = { l:0, r:0, t:0, b:0, a:1, wt:1.6 }, clrMarkL = [clrMark];
   function frame(now){
     requestAnimationFrame(frame);
     if (!V) return;
@@ -1941,17 +1958,20 @@
     // ---- intro timeline: logo draws → works fly in from the camera, front first → text
     let it = I.play ? Math.max(0,(now - introStart)/1000) : 1e6;
     // reduced motion: same order, opacity only — no drawing, flying, blurring or gliding
-    const LD = reduce ? 0.0001 : I.logoDraw, LH = reduce ? 0 : I.logoHold;
+    const stackRv = window.FOLIO_REVEAL === 'stack' && window.FOLIO_HERO === 'ring' && I.play && !reduce && !isMob;
+    if (stage._rv !== stackRv){ stage._rv = stackRv; document.documentElement.classList.toggle('rv-stack', stackRv); }
+    const LD = reduce ? 0.0001 : stackRv ? RV.logoDraw : I.logoDraw, LH = reduce ? 0 : stackRv ? RV.hold : I.logoHold;
     const listMode = isList(V);                                   // phones: no orbit on screen, so no card stagger to wait for
-    const flight = reduce || listMode ? 0.5 : I.flight, stag = reduce || listMode ? 0 : I.stagger/1000;
+    const flight = reduce || listMode ? 0.5 : stackRv ? RV.open : I.flight, stag = reduce || listMode ? 0 : stackRv ? RV.spread/Math.max(1, N-1) : I.stagger/1000;
     const tReveal = LD + LH;
     const stagSpan = Math.max(0,N-1)*stag;
     const flyDelay = r => N > 1 ? stagSpan * easeOutQuad(r/(N-1)) : 0;   // shrinking gaps: first cards clearly one by one
-    if (!imagesReady && !introSkipped && I.play && it > tReveal && introStart > 0){ introStart += (it - tReveal) * 1000; }   // hold on the logo
-    const doRipple = !reduce && !listMode && I.settleScale > 1.001;
+    const tHold = stackRv ? LD : tReveal;                        // the stack shows the pictures, so it waits for them too
+    if ((!imagesReady || (stackRv && !stage._warm)) && !introSkipped && I.play && it > tHold && introStart > 0){ introStart += (it - tHold) * 1000; }   // hold on the logo
+    const doRipple = !reduce && !listMode && !stackRv && I.settleScale > 1.001;
     const tR0 = tReveal + stagSpan + flight*0.8;                 // ripple starts as the last cards land
     const tSettled = doRipple ? tR0 + I.rippleSpread + I.rippleDur : tReveal + stagSpan + flight;
-    const tText = doRipple ? tR0 + 0.1 : tReveal + stagSpan + flight*0.55;      // text rises as the cards ripple down
+    const tText = doRipple ? tR0 + 0.1 : tReveal + stagSpan + flight*(stackRv ? RV.textAt : 0.55);      // text rises as the cards ripple down
     const tEnd = Math.max(tSettled, tText + I.textIn);
     if (introSkipped && !introDone){                     // skipped: play the rest faster (ramping 1× → 3×) instead of cutting to the end
       skipIt += dt * lerp(1, 3, easeInOutCubic(clamp((now - skipAt) / 350)));
@@ -2078,6 +2098,7 @@
 
     const exiting = mph > 0.01;
     if (GL.ok) GL.sync(V);
+    if (stackRv && imagesReady && !stage._warm) stage._warm = !GL.ok || GL.warm();   // stack reveal: no grey cards, the logo holds until the pictures are uploaded
     if (stage._ex !== exiting){ stage._ex = exiting; stage.classList.toggle('exiting', exiting); }
     const ringGone = mph >= 1 && exId === -1;          // all cards have left: skip their per-frame work entirely
     put(ring, 'visibility', ringGone ? 'hidden' : '');
@@ -2095,6 +2116,15 @@
       const e = clamp((it - tReveal - flyDelay(flightRank.rank[o.ci])) / flight);
       if (e < 1){
         if (reduce){ op *= e; }
+        else if (stackRv){
+          // waiting: a neat deck under the logo, each card further back a little higher and smaller; opening: each card travels out along a slight curve to its (moving) place
+          const ez = easeInOutCubic(e), rk01 = N > 1 ? flightRank.rank[o.ci]/(N-1) : 0, pin = easeOut(clamp((it - LD - 0.12) / 0.3));
+          const ra = -(1 - ez)*RV.swirl*Math.PI/180, cr = Math.cos(ra), sr = Math.sin(ra);
+          const px = o.sx*ez, py = o.sy*ez;
+          sx = px*cr - py*sr; sy = px*sr + py*cr - rk01*RV.fan*pin*(1 - ez);
+          sc = lerp(RV.stackWidth*innerWidth/c.w * lerp(0.7, 1, pin) * (1 - 0.22*rk01), os*rk, ez);
+          op = lerp(1, op, ez)*pin; bl *= ez; gr *= ez;
+        }
         else {
           // depth z eases from near the camera to the ring; scale = 1/z, and position scales with it
           // around the vanishing point (the logo), so size and travel always agree — no sliding
@@ -2152,14 +2182,17 @@
       }
 
       // keep the text readable: a card covering it fades (and softens) away, smoothed so it never flickers
-      if (txtClear){
+      // stack reveal: the stack sits where the text will be, so until the text comes in only the logo is kept clear
+      const early = stackRv && it < tText;
+      if (txtClear && !(early && e <= 0)){
         const hw = c.w*sc/2, hh = c.h*sc/2; let cov = 0;
-        for (const T of txtClear.list){
+        if (early){ const mw = markRect.w/2 + 6, mh = mw*0.55; clrMark.l = markRect.cx - mw; clrMark.r = markRect.cx + mw; clrMark.t = markRect.cy - mh; clrMark.b = markRect.cy + mh; clrMark.a = 4*mw*mh; }
+        for (const T of early ? clrMarkL : txtClear.list){
           const ix = Math.min(sx + hw, T.r) - Math.max(sx - hw, T.l), iy = Math.min(sy + hh, T.b) - Math.max(sy - hh, T.t);
           if (ix > 0 && iy > 0) cov = Math.max(cov, (ix*iy) / Math.min(4*hw*hh, T.a) * T.wt);
         }
         const fz = clamp((cov - RS.tolerance) / RS.fadeRange), tgt = fz*fz*(3 - 2*fz);   // smoothstep: decisive, no half-ghosts
-        c.clr = (c.clr || 0) + (tgt - (c.clr || 0)) * (1 - Math.exp(-dt / 0.18));
+        c.clr = (c.clr || 0) + (tgt - (c.clr || 0)) * (1 - Math.exp(-dt / (early ? 0.05 : 0.18)));
         if (c.clr > 0.002) op *= 1 - easeInOutCubic(c.clr);          // opacity only: a blur here toggled filters and re-rasterised cards
       } else c.clr = 0;
 
@@ -2231,6 +2264,7 @@
     // ---- text + chrome
     if (it >= tText && !centre.classList.contains('in')){ centre.classList.add('in'); stage.classList.add('in');
       setTimeout(() => document.documentElement.classList.add('ui-in'), reduce ? 0 : 650); }   // the switch follows the hero text in
+    if (stackRv && !stage._rf !== !(it >= tReveal + stagSpan)){ stage._rf = it >= tReveal + stagSpan; document.documentElement.classList.toggle('rv-frame', stage._rf); }   // hero frame draws as the last cards leave the stack
     const away = clamp(g*2.5) , exAway = clamp(exP*2.5);
     if (isList(V)){
       put(centre, 'opacity', '1'); put(centre, 'filter', 'none'); put(centre, 'pointerEvents', '');
@@ -2259,7 +2293,7 @@
     pen(penTop, 0.05, 1.0, easeDraw); pen(penBot, 0.05, 1.0, easeDraw);
     pen(penWave, 0.14, 0.9, easeDraw); pen(penCurl, T_FORK, 0.64, easeCurl);
     const glideDur = Math.max(0.5, tText - tReveal - 0.15);
-    const glide = ease(clamp((it - tReveal - 0.1) / glideDur));         // lands just before the text rises
+    const glide = stackRv ? ease(clamp((it - LD + 0.1) / 0.5)) : ease(clamp((it - tReveal - 0.1) / glideDur));         // lands just before the text rises
     const tx = lerp(0, markRect.cx, glide), ty = lerp(0, markRect.cy, glide);
     const msc = lerp(I.logoScale*settle, (markRect.w/97.55) || 1, glide);
     let mOp = I.logoStays ? 1 : 1 - ease(clamp((it - tReveal) / 0.4));
@@ -2487,17 +2521,35 @@
         back: [V0['Size by position'].back, 0.1, 2, 0.01],
         offsetY: [RING.offsetY, -200, 200, 1],             // moves the ring up or down, px
       },
+      Reveal: {
+        style: sel([{ value: 'stack', label: 'Stack to ring' }, { value: 'fly', label: 'Fly in (current)' }], window.FOLIO_REVEAL || 'stack'),
+        logoDraw: [RV.logoDraw, 0.3, 2, 0.05],            // the logo draws itself, seconds
+        hold: [RV.hold, 0, 1.5, 0.05],                    // how long the stack is seen before it opens
+        spread: [RV.spread, 0, 1.5, 0.05],                // time between the first and the last card leaving
+        open: [RV.open, 0.3, 2.5, 0.05],                  // each card's travel time
+        stackWidth: [RV.stackWidth, 0.05, 0.4, 0.005],    // card width in the stack, share of the window width
+        fan: [RV.fan, 0, 120, 1],                         // how far the cards behind stick out above the top one, px
+        swirl: [RV.swirl, -90, 90, 1],                    // how much the cards curve on their way out, degrees
+        textAt: [RV.textAt, 0, 1, 0.05],                  // when the headline comes in: lower = sooner
+        playAgain: { type: 'action' },
+      },
       Work: {
         layout: sel([{ value: 'rows', label: 'Rows' }, { value: 'masonry', label: 'Masonry' }, { value: 'grid', label: 'Grid' }], window.FOLIO_WORKS || 'rows'),
         hover: sel([{ value: 'lines', label: 'Lines' }, { value: 'scrub', label: 'Scrub' }, { value: 'both', label: 'Both' }, { value: 'off', label: 'Off' }], window.FOLIO_HOVER || 'lines'),
         replayDrawing: { type: 'action' },
         phoneView: { type: 'action' },
       },
-    }, { id: 'folio-preview-v5', persist: true, onAction: path => {
+    }, { id: 'folio-preview-v6', persist: true, onAction: path => {
+      if (String(path).includes('playAgain')) startIntro();
       if (String(path).includes('replay')){ const w = $('works'); scrollTo({ top: w.offsetTop, behavior: 'instant' }); setTimeout(() => window.FOLIO_GRID_REPLAY && window.FOLIO_GRID_REPLAY(), 250); }
       if (String(path).includes('phone')) window.FOLIO_PHONE_VIEW && window.FOLIO_PHONE_VIEW();
     } });
+    let rvKey = '', rvT = 0;
     pk.subscribe(p => {
+      { const { playAgain, style, ...n } = p.Reveal, key = JSON.stringify([style, n]); window.FOLIO_REVEAL = style; Object.assign(RV, n);
+        try { localStorage.setItem('heroReveal', style); } catch(e){}
+        if (rvKey && rvKey !== key){ clearTimeout(rvT); rvT = setTimeout(startIntro, 350); }     // a changed setting plays the reveal again
+        rvKey = key; }
       window.FOLIO_HERO = p.Hero.version; Object.assign(RING, p.Ring); window.FOLIO_WORKS = p.Work.layout;
       window.FOLIO_HOVER = p.Work.hover; window.FOLIO_HOVER_SET && window.FOLIO_HOVER_SET(p.Work.hover);
       try { localStorage.setItem('heroVar5', p.Hero.version); localStorage.setItem('workLayout2', p.Work.layout); localStorage.setItem('workHover2', p.Work.hover); } catch(e){}

@@ -1,3 +1,4 @@
+  const clrMark = { l:0, r:0, t:0, b:0, a:1, wt:1.6 }, clrMarkL = [clrMark];
   function frame(now){
     requestAnimationFrame(frame);
     if (!V) return;
@@ -11,17 +12,20 @@
     // ---- intro timeline: logo draws → works fly in from the camera, front first → text
     let it = I.play ? Math.max(0,(now - introStart)/1000) : 1e6;
     // reduced motion: same order, opacity only — no drawing, flying, blurring or gliding
-    const LD = reduce ? 0.0001 : I.logoDraw, LH = reduce ? 0 : I.logoHold;
+    const stackRv = window.FOLIO_REVEAL === 'stack' && window.FOLIO_HERO === 'ring' && I.play && !reduce && !isMob;
+    if (stage._rv !== stackRv){ stage._rv = stackRv; document.documentElement.classList.toggle('rv-stack', stackRv); }
+    const LD = reduce ? 0.0001 : stackRv ? RV.logoDraw : I.logoDraw, LH = reduce ? 0 : stackRv ? RV.hold : I.logoHold;
     const listMode = isList(V);                                   // phones: no orbit on screen, so no card stagger to wait for
-    const flight = reduce || listMode ? 0.5 : I.flight, stag = reduce || listMode ? 0 : I.stagger/1000;
+    const flight = reduce || listMode ? 0.5 : stackRv ? RV.open : I.flight, stag = reduce || listMode ? 0 : stackRv ? RV.spread/Math.max(1, N-1) : I.stagger/1000;
     const tReveal = LD + LH;
     const stagSpan = Math.max(0,N-1)*stag;
     const flyDelay = r => N > 1 ? stagSpan * easeOutQuad(r/(N-1)) : 0;   // shrinking gaps: first cards clearly one by one
-    if (!imagesReady && !introSkipped && I.play && it > tReveal && introStart > 0){ introStart += (it - tReveal) * 1000; }   // hold on the logo
-    const doRipple = !reduce && !listMode && I.settleScale > 1.001;
+    const tHold = stackRv ? LD : tReveal;                        // the stack shows the pictures, so it waits for them too
+    if ((!imagesReady || (stackRv && !stage._warm)) && !introSkipped && I.play && it > tHold && introStart > 0){ introStart += (it - tHold) * 1000; }   // hold on the logo
+    const doRipple = !reduce && !listMode && !stackRv && I.settleScale > 1.001;
     const tR0 = tReveal + stagSpan + flight*0.8;                 // ripple starts as the last cards land
     const tSettled = doRipple ? tR0 + I.rippleSpread + I.rippleDur : tReveal + stagSpan + flight;
-    const tText = doRipple ? tR0 + 0.1 : tReveal + stagSpan + flight*0.55;      // text rises as the cards ripple down
+    const tText = doRipple ? tR0 + 0.1 : tReveal + stagSpan + flight*(stackRv ? RV.textAt : 0.55);      // text rises as the cards ripple down
     const tEnd = Math.max(tSettled, tText + I.textIn);
     if (introSkipped && !introDone){                     // skipped: play the rest faster (ramping 1× → 3×) instead of cutting to the end
       skipIt += dt * lerp(1, 3, easeInOutCubic(clamp((now - skipAt) / 350)));
@@ -148,6 +152,7 @@
 
     const exiting = mph > 0.01;
     if (GL.ok) GL.sync(V);
+    if (stackRv && imagesReady && !stage._warm) stage._warm = !GL.ok || GL.warm();   // stack reveal: no grey cards, the logo holds until the pictures are uploaded
     if (stage._ex !== exiting){ stage._ex = exiting; stage.classList.toggle('exiting', exiting); }
     const ringGone = mph >= 1 && exId === -1;          // all cards have left: skip their per-frame work entirely
     put(ring, 'visibility', ringGone ? 'hidden' : '');
@@ -165,6 +170,15 @@
       const e = clamp((it - tReveal - flyDelay(flightRank.rank[o.ci])) / flight);
       if (e < 1){
         if (reduce){ op *= e; }
+        else if (stackRv){
+          // waiting: a neat deck under the logo, each card further back a little higher and smaller; opening: each card travels out along a slight curve to its (moving) place
+          const ez = easeInOutCubic(e), rk01 = N > 1 ? flightRank.rank[o.ci]/(N-1) : 0, pin = easeOut(clamp((it - LD - 0.12) / 0.3));
+          const ra = -(1 - ez)*RV.swirl*Math.PI/180, cr = Math.cos(ra), sr = Math.sin(ra);
+          const px = o.sx*ez, py = o.sy*ez;
+          sx = px*cr - py*sr; sy = px*sr + py*cr - rk01*RV.fan*pin*(1 - ez);
+          sc = lerp(RV.stackWidth*innerWidth/c.w * lerp(0.7, 1, pin) * (1 - 0.22*rk01), os*rk, ez);
+          op = lerp(1, op, ez)*pin; bl *= ez; gr *= ez;
+        }
         else {
           // depth z eases from near the camera to the ring; scale = 1/z, and position scales with it
           // around the vanishing point (the logo), so size and travel always agree — no sliding
@@ -222,14 +236,17 @@
       }
 
       // keep the text readable: a card covering it fades (and softens) away, smoothed so it never flickers
-      if (txtClear){
+      // stack reveal: the stack sits where the text will be, so until the text comes in only the logo is kept clear
+      const early = stackRv && it < tText;
+      if (txtClear && !(early && e <= 0)){
         const hw = c.w*sc/2, hh = c.h*sc/2; let cov = 0;
-        for (const T of txtClear.list){
+        if (early){ const mw = markRect.w/2 + 6, mh = mw*0.55; clrMark.l = markRect.cx - mw; clrMark.r = markRect.cx + mw; clrMark.t = markRect.cy - mh; clrMark.b = markRect.cy + mh; clrMark.a = 4*mw*mh; }
+        for (const T of early ? clrMarkL : txtClear.list){
           const ix = Math.min(sx + hw, T.r) - Math.max(sx - hw, T.l), iy = Math.min(sy + hh, T.b) - Math.max(sy - hh, T.t);
           if (ix > 0 && iy > 0) cov = Math.max(cov, (ix*iy) / Math.min(4*hw*hh, T.a) * T.wt);
         }
         const fz = clamp((cov - RS.tolerance) / RS.fadeRange), tgt = fz*fz*(3 - 2*fz);   // smoothstep: decisive, no half-ghosts
-        c.clr = (c.clr || 0) + (tgt - (c.clr || 0)) * (1 - Math.exp(-dt / 0.18));
+        c.clr = (c.clr || 0) + (tgt - (c.clr || 0)) * (1 - Math.exp(-dt / (early ? 0.05 : 0.18)));
         if (c.clr > 0.002) op *= 1 - easeInOutCubic(c.clr);          // opacity only: a blur here toggled filters and re-rasterised cards
       } else c.clr = 0;
 
@@ -301,6 +318,7 @@
     // ---- text + chrome
     if (it >= tText && !centre.classList.contains('in')){ centre.classList.add('in'); stage.classList.add('in');
       setTimeout(() => document.documentElement.classList.add('ui-in'), reduce ? 0 : 650); }   // the switch follows the hero text in
+    if (stackRv && !stage._rf !== !(it >= tReveal + stagSpan)){ stage._rf = it >= tReveal + stagSpan; document.documentElement.classList.toggle('rv-frame', stage._rf); }   // hero frame draws as the last cards leave the stack
     const away = clamp(g*2.5) , exAway = clamp(exP*2.5);
     if (isList(V)){
       put(centre, 'opacity', '1'); put(centre, 'filter', 'none'); put(centre, 'pointerEvents', '');
@@ -329,7 +347,7 @@
     pen(penTop, 0.05, 1.0, easeDraw); pen(penBot, 0.05, 1.0, easeDraw);
     pen(penWave, 0.14, 0.9, easeDraw); pen(penCurl, T_FORK, 0.64, easeCurl);
     const glideDur = Math.max(0.5, tText - tReveal - 0.15);
-    const glide = ease(clamp((it - tReveal - 0.1) / glideDur));         // lands just before the text rises
+    const glide = stackRv ? ease(clamp((it - LD + 0.1) / 0.5)) : ease(clamp((it - tReveal - 0.1) / glideDur));         // lands just before the text rises
     const tx = lerp(0, markRect.cx, glide), ty = lerp(0, markRect.cy, glide);
     const msc = lerp(I.logoScale*settle, (markRect.w/97.55) || 1, glide);
     let mOp = I.logoStays ? 1 : 1 - ease(clamp((it - tReveal) / 0.4));

@@ -134,6 +134,8 @@
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       c.tex = t; c.texW = w; c.texH = h; return t;
     }
+    // upload pictures ahead of being drawn (still ≤2 a frame); true once every loaded picture is ready
+    api.warm = () => { if (!api.on) return true; cards.forEach(texFor); return !cards.some(c => !c.tex && c.img && c.img.complete && c.img.naturalWidth); };
     const hexRGB = h => hex(h).map(x => x/255);
 
     // called once per frame before the card loop: decides GL vs DOM for the current settings

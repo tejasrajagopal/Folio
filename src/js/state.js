@@ -33,6 +33,8 @@
   const previewOn = !!window.FOLIO_PREVIEW && typeof DialKit !== 'undefined';
   // ring hero (preview): the ring's own sizes; null = use the site's value
   const RING = { radius: null, tilt: null, cardWidth: null, front: null, sides: null, back: null, offsetY: -38 };
+  // stack reveal (ring hero, preview): the logo draws, the cards gather as a small stack under it, then open out into the ring
+  const RV = { logoDraw: 0.7, hold: 0.3, spread: 0.4, open: 0.9, stackWidth: 0.17, fan: 44, swirl: 18, textAt: 0.5 };
   if (tuneOn || previewOn) DialKit.createDialRoot({ position:"top-right", theme:"light", defaultOpen: innerWidth > 800 });
   const kit = tuneOn
     ? DialKit.createDialKit("Orbit", cfg, { id:"orbit-hero-v34", persist:true,
