@@ -53,8 +53,9 @@
     --color-on-action:var(--neutral-0);
     --color-focus:var(--color-text);
     --gradient-brand:linear-gradient(100deg,var(--orange-500) 0%,var(--red-500) 29%,var(--pink-500) 51%,var(--purple-500) 63%,var(--blue-500) 100%);
-    --shadow-bar:0 4px 2px rgba(0,0,0,.09);
-    --shadow-control:0 1px 6.9px rgba(0,0,0,.16);
+    /* one light for every floating thing: a tight contact shadow + a wide soft lift (blur ≥ 2× the drop) */
+    --shadow-bar:0 1px 2px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.08);
+    --shadow-control:0 1px 2px rgba(0,0,0,.07);  /* a control inside a bar: the contact shadow only, lighter than its bar */
 
     /* -- legacy aliases */
     --bg:var(--color-bg); --ink:var(--color-text); --mute:var(--color-text-subtle); --line:var(--color-border-subtle);
@@ -62,11 +63,12 @@
   }
   /* -- semantic (dark): only this layer changes */
   html[data-theme="dark"],[data-theme="dark"]{
-    --color-bg:var(--neutral-950); --color-surface:var(--neutral-900); --color-text:var(--paper); --color-text-subtle:var(--paper-500);
+    --color-bg:var(--neutral-950); --color-surface:var(--neutral-850); --color-text:var(--paper); --color-text-subtle:var(--paper-500);
     --color-border:var(--neutral-800); --color-border-subtle:var(--neutral-850);
     --color-grid-line:color-mix(in srgb,var(--color-text) 14%,transparent);
     --color-action:var(--paper); --color-on-action:var(--neutral-950);      /* the main button inverts so it stays visible on dark bars */
-    --shadow-bar:0 4px 2px rgba(0,0,0,.4); --shadow-control:0 1px 6.9px rgba(0,0,0,.5);
+    /* dark: a shadow can't show on black, so bars sit on a lighter surface with a faint light edge */
+    --shadow-bar:0 1px 2px rgba(0,0,0,.5), 0 8px 24px rgba(0,0,0,.5), inset 0 0 0 .5px rgba(255,255,255,.07); --shadow-control:0 1px 2px rgba(0,0,0,.4);
   }
   @media (max-width:1023px){ :root{--grid-columns:8} }
   @media (max-width:699px){ :root{--grid-columns:4} }
@@ -329,18 +331,19 @@
   /* ---- desktop (Figma "Section 1"): no top bar. The navigation floats at the bottom of the screen once the work is on
      screen: Works / About / Process / Studio and a black Get in touch, in a white bar with a thin orange edge */
   @media (min-width:700px){
-    html:not(.m-list) .dock{left:50%;bottom:var(--s-5);height:auto;align-items:center;gap:var(--s-1);padding:var(--s-1);background:var(--bg);border:.5px solid var(--color-border-subtle);border-radius:var(--radius-lg);
+    html:not(.m-list) .dock{left:50%;bottom:var(--s-5);height:auto;align-items:center;gap:var(--s-1);padding:var(--s-1);background:var(--color-surface);border:.5px solid var(--color-border-subtle);border-radius:var(--radius-lg);
       box-shadow:var(--shadow-bar)}
     html:not(.m-list) .dock-logo,html:not(.m-list) .dock-theme{display:none}
-    html:not(.m-list) .dock-right{display:flex;align-items:center;gap:var(--s-1)}
-    html:not(.m-list) .dock-works,html:not(.m-list) .dock-about,html:not(.m-list) .dock-more{display:flex;align-items:center;min-height:45px;
+    html:not(.m-list) .dock-right{display:flex;flex:1;align-items:center;gap:var(--s-1)}
+    html:not(.m-list) .dock-works,html:not(.m-list) .dock-about,html:not(.m-list) .dock-more{display:flex;align-items:center;min-height:46px;padding:0 var(--s-3);
       font-family:var(--font-ui);font-size:var(--text-md);line-height:1.38;letter-spacing:-.03em;text-transform:uppercase;text-decoration:none;
       color:color-mix(in srgb,var(--ink) 70%,transparent);transition:color .15s ease}
-    html:not(.m-list) .dock-works{padding-left:var(--s-5);margin-right:var(--s-5);text-decoration:underline;text-underline-offset:3px}
-    html:not(.m-list) .dock-about,html:not(.m-list) .dock-more{margin-right:var(--s-5)}
+    html:not(.m-list) .dock-works{padding-left:var(--s-5);text-decoration:underline;text-underline-offset:3px}
+    /* the 28px between labels is padding (12 + 4 + 12), so the whole run is clickable; 28 before the button too */
+    html:not(.m-list) .dock-more:nth-last-child(3){padding-right:var(--s-5)}
     html:not(.m-list) .dock-more[aria-disabled="true"]{cursor:default}
     @media (hover:hover) and (pointer:fine){ html:not(.m-list) .dock-works:hover,html:not(.m-list) .dock-about:hover,html:not(.m-list) .dock-more:not([aria-disabled]):hover{color:var(--ink)} }
-    html:not(.m-list) .dock-cta{width:160px;height:46px;margin:0;padding:0;justify-content:center;border:.5px solid var(--color-accent);border-radius:var(--radius-md);background:var(--color-action);color:var(--color-on-action);
+    html:not(.m-list) .dock-cta{width:160px;height:46px;margin:0 0 0 auto;padding:0;justify-content:center;border:.5px solid var(--color-accent);border-radius:var(--radius-md);background:var(--color-action);color:var(--color-on-action);
       font-family:var(--font-ui);font-size:var(--text-md);letter-spacing:-.03em;text-transform:uppercase}
     html:not(.m-list) .dock-cta:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
 
@@ -488,14 +491,14 @@
      grows the bar upward into a panel of links (Works, About, Process, Studio) while the page behind blurs. */
   .m-list .dock{bottom:calc(var(--s-5) + env(safe-area-inset-bottom,0px));width:min(343px,calc(100vw - 2*var(--s-5)));max-width:none;height:auto;
     display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:center;padding:var(--s-1);
-    background:var(--bg);border:.5px solid var(--color-border-subtle);border-radius:var(--radius-lg);box-shadow:var(--shadow-bar)}   /* opaque: no backdrop blur (it cost every scroll frame) */
+    background:var(--color-surface);border:.5px solid var(--color-border-subtle);border-radius:var(--radius-lg);box-shadow:var(--shadow-bar)}   /* opaque: no backdrop blur (it cost every scroll frame) */
   .m-list .dock-theme,.m-list .dock-works,.m-list .dock-about,.m-list .dock-more{display:none}
-  .m-list .dock-logo{display:flex;grid-row:2;grid-column:1;padding:0 0 0 6px;min-height:46px} .m-list .dock-logo svg{width:63px}
+  .m-list .dock-logo{display:flex;grid-row:2;grid-column:1;padding:0 0 0 var(--s-2);min-height:46px} .m-list .dock-logo svg{width:63px}
   .m-list .dock-right{display:flex;grid-row:2;grid-column:2;justify-content:flex-end;align-items:center;gap:var(--s-2)}
   .m-list .dock-cta{flex:none;width:160px;height:46px;justify-content:center;margin:0;padding:0;border-radius:var(--radius-md);background:var(--color-action);color:var(--color-on-action);border:.5px solid var(--color-accent);
     font-family:var(--font-ui);font-size:var(--text-md);letter-spacing:-.03em;text-transform:uppercase}
   .dock-menu{display:none}
-  .m-list .dock-menu{display:grid;place-items:center;width:59px;height:46px;padding:0;background:var(--bg);color:var(--ink);cursor:pointer;
+  .m-list .dock-menu{display:grid;place-items:center;width:60px;height:46px;padding:0;background:var(--color-surface);color:var(--ink);cursor:pointer;
     border:.5px solid var(--color-border);border-radius:var(--radius-md);box-shadow:var(--shadow-control);transition:transform .15s var(--ease-out-quad)}
   .m-list .dock-menu:active{transform:scale(.97)}
   .dock-menu svg{width:24px;height:24px;display:block;overflow:visible} .dock-menu path{stroke:currentColor;stroke-width:1.5;stroke-linecap:round;fill:none}
@@ -545,6 +548,14 @@
   .m-list .centre::before{inset:-16px -20px -48px}
   html.m-list,html.m-list body{overflow-x:hidden;overflow-x:clip}
   .m-list .m-intro,.m-list .stage{overflow-x:clip}
+
+  /* standard (1×) screens draw a .5px line as a full pixel: the bar's hairlines are lightened there so they weigh the same as on retina */
+  @media (max-resolution:1.5dppx){
+    .dock{border-color:color-mix(in srgb,var(--color-border-subtle) 55%,var(--color-surface)) !important}
+    .dock .dock-cta{border-color:color-mix(in srgb,var(--color-accent) 60%,var(--color-action)) !important}
+    .dock .dock-menu,.dock-panel-links{border-color:color-mix(in srgb,var(--color-border) 55%,var(--color-surface)) !important}
+  }
+  html[data-theme="dark"] .dock-menu,html[data-theme="dark"] .dock-panel-links{border-color:var(--neutral-700)}   /* visible on the lighter dark surface */
   /* ---- project view (Figma "Desktop – 19", "desktop", "mobile"): opens over the page when a project is clicked.
      The bar stays; left, the name and a line about it at the top and the industry + disciplines at the bottom, pinned
      while the gallery on the right scrolls. Gallery rhythm: wide · tall+two stacked · wide · tall+tall · wide · 2+2 · wide. */
