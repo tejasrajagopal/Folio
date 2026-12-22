@@ -48,14 +48,6 @@
   }
   // ---- phone menu: the bar grows upward into a panel of links; the page behind blurs. Tap the button, the blur, a link,
   // or press Esc to close. Focus moves into the panel on open and back to the button on close.
-  // the desktop bar is as wide as its labels (a fraction of a pixel) and centred: snap its width up to an even whole number,
-  // so its edges and text sit on whole pixels
-  { const d = document.getElementById('dock'); let raf = 0;
-    const snap = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { d.style.width = '';
-      if (document.documentElement.classList.contains('m-list')) return;
-      const w = Math.ceil(d.getBoundingClientRect().width - 0.01); d.style.width = (w + (w % 2)) + 'px'; }); };
-    snap(); addEventListener('resize', snap); document.fonts && document.fonts.ready.then(snap);
-    new MutationObserver(snap).observe(document.documentElement, { attributes:true, attributeFilter:['class'] }); }
   { const dockEl = document.getElementById('dock'), btn = document.getElementById('dockMenu'), scrim = document.getElementById('dockScrim'),
           panel = document.getElementById('dockPanel');
     const setMenu = open => { if (dockEl.classList.contains('menu-open') === open) return;

@@ -34,6 +34,7 @@
   .sg-type div{display:grid;grid-template-columns:150px 1fr;align-items:baseline;gap:var(--s-5);padding:var(--s-3) 0;border-bottom:.5px solid var(--color-border-subtle)}
   .sg-bar{height:16px;background:var(--orange-500);border-radius:2px}
   .sg-stage{position:relative;padding:var(--s-6);border:.5px dashed var(--color-border);border-radius:var(--radius-lg);background:var(--color-bg)}
+  html:not(.sg-phone-page) .sg-stage > nav.dock{left:0 !important;right:auto;width:100% !important;transform:none !important}   /* the desktop strip, full width */
   html body .sg .dock{position:relative;left:auto;bottom:auto;transform:none;opacity:1;pointer-events:auto;margin:0 auto;width:max-content}
   html.m-list body .sg .dock{width:min(343px,100%)}
   html body .sg .wg{padding:0;grid-template-columns:1fr;width:100%} .sg .wcell{width:100%}

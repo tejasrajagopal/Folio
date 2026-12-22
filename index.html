@@ -361,22 +361,34 @@
   /* links that aren't ready yet look and behave disabled */
   a[aria-disabled="true"]:not(.btn){opacity:.45;cursor:default}
 
-  /* ---- desktop (Figma "Section 1"): no top bar. The navigation floats at the bottom of the screen once the work is on
-     screen: Works / About / Process / Studio and a black Get in touch, in a white bar with a thin orange edge */
+  /* ---- desktop: no top bar. Once the work is on screen, the navigation takes the place of the hero's logo strip: the same
+     flat strip, attached to the bottom edge and lined up with the section frames. One cell per link, a dot in each corner,
+     and the only thing that looks like a button is Get in touch */
+  :root{--cell-dots:radial-gradient(circle,var(--color-hairline) 2.1px,transparent 2.6px) 12px 10px/4.2px 4.2px no-repeat,
+      radial-gradient(circle,var(--color-hairline) 2.1px,transparent 2.6px) calc(100% - 12px) 10px/4.2px 4.2px no-repeat,
+      radial-gradient(circle,var(--color-hairline) 2.1px,transparent 2.6px) 12px calc(100% - 10px)/4.2px 4.2px no-repeat,
+      radial-gradient(circle,var(--color-hairline) 2.1px,transparent 2.6px) calc(100% - 12px) calc(100% - 10px)/4.2px 4.2px no-repeat}
+  html[data-theme="dark"]{--cell-dots:radial-gradient(circle,var(--color-hairline) 2.1px,transparent 2.6px) 12px 10px/4.2px 4.2px no-repeat,
+      radial-gradient(circle,var(--color-hairline) 2.1px,transparent 2.6px) calc(100% - 12px) 10px/4.2px 4.2px no-repeat,
+      radial-gradient(circle,var(--color-hairline) 2.1px,transparent 2.6px) 12px calc(100% - 10px)/4.2px 4.2px no-repeat,
+      radial-gradient(circle,var(--color-hairline) 2.1px,transparent 2.6px) calc(100% - 12px) calc(100% - 10px)/4.2px 4.2px no-repeat}
   @media (min-width:700px){
-    html:not(.m-list) .dock{left:50%;bottom:var(--s-5);height:auto;align-items:center;gap:var(--s-1);padding:var(--s-1);background:var(--color-surface);border:.5px solid var(--color-border-subtle);border-radius:var(--radius-lg);
-      box-shadow:var(--shadow-bar)}
+    html:not(.m-list) .dock{left:var(--grid-margin);right:var(--grid-margin);bottom:0;height:76px;padding:0;background:var(--bg);
+      border:1px solid var(--color-hairline) !important;border-bottom:0 !important;border-radius:0;transform:translateY(100%)}
+    html:not(.m-list) .dock.show{transform:none}
     html:not(.m-list) .dock-logo,html:not(.m-list) .dock-theme{display:none}
-    html:not(.m-list) .dock-right{display:flex;flex:1;align-items:center;gap:var(--s-1)}
-    html:not(.m-list) .dock-works,html:not(.m-list) .dock-about,html:not(.m-list) .dock-more{display:flex;align-items:center;min-height:46px;padding:0 var(--s-3);
-      font-family:var(--font-ui);font-size:var(--text-md);line-height:1.38;letter-spacing:-.03em;text-transform:uppercase;text-decoration:none;
+    html:not(.m-list) .dock-right{display:grid;flex:1;grid-template-columns:repeat(4,minmax(0,1fr)) 229px}
+    /* the whole cell is the link */
+    html:not(.m-list) .dock-works,html:not(.m-list) .dock-about,html:not(.m-list) .dock-more{display:flex;align-items:center;justify-content:center;background:var(--cell-dots);
+      font-family:var(--font-ui);font-size:var(--text-sm);letter-spacing:.02em;text-transform:uppercase;text-decoration:none;
       color:color-mix(in srgb,var(--ink) 70%,transparent);transition:color .15s ease}
-    html:not(.m-list) .dock-works{padding-left:var(--s-5);text-decoration:underline;text-underline-offset:3px}
-    /* the 28px between labels is padding (12 + 4 + 12), so the whole run is clickable; 28 before the button too */
-    html:not(.m-list) .dock-more:nth-last-child(3){padding-right:var(--s-5)}
-    html:not(.m-list) .dock-more[aria-disabled="true"]{cursor:default}
+    html:not(.m-list) .dock-right > a:not(.btn) + a:not(.btn){border-left:1px solid var(--color-hairline)}
+    html:not(.m-list) .dock-right::after{content:"";grid-column:5;grid-row:1;border-left:1px solid var(--color-hairline);background:var(--cell-dots);pointer-events:none}
+    html:not(.m-list) .dock-cta{grid-column:5;grid-row:1;justify-self:center}
+    html:not(.m-list) .dock-works{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+    html:not(.m-list) .dock-right > a:not(.btn):focus-visible{outline-offset:-6px}
+    html:not(.m-list) .dock-more[aria-disabled="true"]{cursor:default;opacity:1;color:color-mix(in srgb,var(--ink) 32%,transparent)}   /* only the word fades, not its cell */
     @media (hover:hover) and (pointer:fine){ html:not(.m-list) .dock-works:hover,html:not(.m-list) .dock-about:hover,html:not(.m-list) .dock-more:not([aria-disabled]):hover{color:var(--ink)} }
-    html:not(.m-list) .dock-cta{margin:0 0 0 auto}
 
     /* the work: two columns of bordered tiles inside an 18.5px margin; a grey dot near each corner; the image with a hairline
        edge, the title under it; hovering draws a thin frame round the image */
@@ -525,10 +537,7 @@
   .hf-strip{position:absolute;left:0;right:0;bottom:0;height:76px;display:grid;grid-template-columns:222px minmax(0,1fr) 229px;
     border-top:1px solid var(--color-hairline);border-radius:0 0 11px 11px;background:var(--bg);pointer-events:auto}
   .hf-cell{display:flex;align-items:center;justify-content:center;min-width:0;
-    background:radial-gradient(circle,var(--color-hairline) 2.1px,transparent 2.6px) 12px 10px/4.2px 4.2px no-repeat,
-               radial-gradient(circle,var(--color-hairline) 2.1px,transparent 2.6px) calc(100% - 12px) 10px/4.2px 4.2px no-repeat,
-               radial-gradient(circle,var(--color-hairline) 2.1px,transparent 2.6px) 12px calc(100% - 10px)/4.2px 4.2px no-repeat,
-               radial-gradient(circle,var(--color-hairline) 2.1px,transparent 2.6px) calc(100% - 12px) calc(100% - 10px)/4.2px 4.2px no-repeat}
+    background:var(--cell-dots)}
   .hf-cell + .hf-cell{border-left:1px solid var(--color-hairline)}
   .hf-cell small{font-family:var(--font-ui);font-size:var(--text-sm);letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;color:color-mix(in srgb,var(--ink) 70%,transparent)}
   .hf-m{padding:0 var(--s-7)} .hf-m .logos-win{width:100%}
@@ -572,10 +581,10 @@
   /* menu bar (desktop): the same frosted glass. Phones keep the solid bar: a live blur cost every scroll frame there. */
   @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
     @media not (prefers-reduced-transparency: reduce){
-      html:not(.m-list) .dock{background:color-mix(in srgb,var(--color-surface) var(--glass-bar,74%),transparent);
+      html:not(.m-list) .dock{background:color-mix(in srgb,var(--bg) var(--glass-bar,74%),transparent);
         -webkit-backdrop-filter:blur(var(--glass-blur,18px)) saturate(1.8);backdrop-filter:blur(var(--glass-blur,18px)) saturate(1.8);
-        box-shadow:var(--shadow-bar),inset 0 1px 0 color-mix(in srgb,#fff 45%,transparent)}
-      html[data-theme="dark"]:not(.m-list) .dock{box-shadow:var(--shadow-bar),inset 0 1px 0 color-mix(in srgb,#fff 7%,transparent)}
+        box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 45%,transparent)}
+      html[data-theme="dark"]:not(.m-list) .dock{box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 7%,transparent)}
       html:not(.m-list) .dock :is(.dock-works,.dock-about,.dock-more:not([aria-disabled])){color:color-mix(in srgb,var(--ink) 88%,transparent)}   /* a little stronger: pictures pass behind now */
     }
   }
@@ -1646,14 +1655,6 @@
   }
   // ---- phone menu: the bar grows upward into a panel of links; the page behind blurs. Tap the button, the blur, a link,
   // or press Esc to close. Focus moves into the panel on open and back to the button on close.
-  // the desktop bar is as wide as its labels (a fraction of a pixel) and centred: snap its width up to an even whole number,
-  // so its edges and text sit on whole pixels
-  { const d = document.getElementById('dock'); let raf = 0;
-    const snap = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { d.style.width = '';
-      if (document.documentElement.classList.contains('m-list')) return;
-      const w = Math.ceil(d.getBoundingClientRect().width - 0.01); d.style.width = (w + (w % 2)) + 'px'; }); };
-    snap(); addEventListener('resize', snap); document.fonts && document.fonts.ready.then(snap);
-    new MutationObserver(snap).observe(document.documentElement, { attributes:true, attributeFilter:['class'] }); }
   { const dockEl = document.getElementById('dock'), btn = document.getElementById('dockMenu'), scrim = document.getElementById('dockScrim'),
           panel = document.getElementById('dockPanel');
     const setMenu = open => { if (dockEl.classList.contains('menu-open') === open) return;
