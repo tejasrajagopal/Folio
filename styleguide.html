@@ -452,13 +452,21 @@
      own hairline, the title under it, the dashed frame and construction lines on hover. */
   .wg.wg-masonry{display:flex;align-items:flex-start;padding:0 var(--grid-margin)}
   .wg-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
-  .wg-masonry .wcell{aspect-ratio:auto !important;margin:0 -1px -1px 0 !important;padding:var(--s-6) 0 var(--s-5) !important;gap:var(--s-4);
+  /* one inset (--wp) on all four sides of the picture-and-title block, so the tile reads as an even frame around it; each
+     corner dot sits in the middle of that inset's corner square, so dots line up along shared edges and across columns */
+  .wg-masonry .wcell{--wp:var(--s-6);aspect-ratio:auto !important;margin:0 -1px -1px 0 !important;padding:var(--wp) !important;gap:var(--s-4);
     justify-content:flex-start;border:1px solid var(--color-border);border-radius:0 !important}
-  .wg-masonry .wframe{aspect-ratio:var(--ar,16/9)}
+  html:not(.m-list) .wg-masonry .wcell{
+    background:radial-gradient(circle,var(--color-border) 2.1px,transparent 2.6px) calc(var(--wp)/2 - 2.6px) calc(var(--wp)/2 - 2.6px)/4.2px 4.2px no-repeat,
+               radial-gradient(circle,var(--color-border) 2.1px,transparent 2.6px) calc(100% - var(--wp)/2 + 2.6px) calc(var(--wp)/2 - 2.6px)/4.2px 4.2px no-repeat,
+               radial-gradient(circle,var(--color-border) 2.1px,transparent 2.6px) calc(var(--wp)/2 - 2.6px) calc(100% - var(--wp)/2 + 2.6px)/4.2px 4.2px no-repeat,
+               radial-gradient(circle,var(--color-border) 2.1px,transparent 2.6px) calc(100% - var(--wp)/2 + 2.6px) calc(100% - var(--wp)/2 + 2.6px)/4.2px 4.2px no-repeat}
+  .wg-masonry .wframe{aspect-ratio:var(--ar,16/9);width:100% !important}
+  .wg-masonry .wtitle{line-height:1.2}
   .wg-masonry .wtitle span{color:var(--color-text-subtle)}
   .m-list .wg.wg-masonry{padding:0}
-  .m-list .wg-masonry .wcell{border-width:.5px;margin:0 -.5px -.5px 0 !important;padding:var(--s-4) 0 var(--s-3) !important;gap:var(--s-2)}
-  .m-list .wg-masonry .wtitle{font-size:var(--text-xs);text-align:center;padding:0 var(--s-2)} .m-list .wg-masonry .wtitle span{display:none}
+  .m-list .wg-masonry .wcell{--wp:var(--s-3);border-width:.5px;margin:0 -.5px -.5px 0 !important;gap:var(--s-2)}
+  .m-list .wg-masonry .wtitle{font-size:var(--text-xs);text-align:center} .m-list .wg-masonry .wtitle span{display:none}
   @media (min-width:700px){ .m-list .wg-masonry .wtitle{font-size:var(--text-sm)} }
   /* ---- phones */
   @media (max-width:699px){
