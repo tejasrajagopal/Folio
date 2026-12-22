@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Sing anything — skyline prototype</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<style>
+  @font-face{font-family:"Inter Tight";src:url(InterTight.woff2) format("woff2");font-weight:100 900;font-display:swap}
+  :root{--bg:#fff;--ink:#141414;--btn:#1c1c1c;--soft:#e6e6e6;--soft-ink:#555}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+  body{font-family:"Inter Tight",system-ui,sans-serif}
+  a{color:inherit;text-decoration:none}
+
+  .hero{position:relative;min-height:100svh;overflow:hidden;isolation:isolate}
+  /* no-WebGL fallback: a plain version of the same palette */
+  .hero canvas,.hero .fallback{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:block}
+  .hero .fallback{background:linear-gradient(#fff 55%,#cbc5e6 62%,#e8773a 70%,#ffb9bb 82%,#8f817a 94%,#6f6f3e)}
+
+  :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+  .copy{text-align:center;padding:clamp(72px,15vh,150px) 20px 0}
+  h1{font-size:clamp(38px,4.3vw,62px);font-weight:500;line-height:1;letter-spacing:-.045em;text-wrap:balance}
+  .copy p{margin:20px auto 0;max-width:27em;font-size:clamp(14px,1.1vw,16px);line-height:1.38;letter-spacing:-.01em;text-wrap:balance}
+
+  /* the controls: the microphone, or a song to play */
+  .dock{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
+    gap:8px;width:max-content;max-width:calc(100% - 24px);font-size:13px;line-height:1}
+  .mic,.song,.link button{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;padding:0 16px;border:0;border-radius:999px;
+    background:rgba(20,20,20,.88);color:#fff;font:inherit;font-weight:500;white-space:nowrap;cursor:pointer;transition:background .2s}
+  .mic:hover,.song:hover,.link button:hover{background:#000}
+  /* the small light in each button: grey when off, orange and pulsing while it is listening or playing */
+  .mic i,.song i{flex:none;width:8px;height:8px;border-radius:50%;background:#8b8b8b}
+  .mic.on i,.song.on i{background:#ff7a3d;animation:pulse 1.2s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  .link{display:flex;align-items:center;gap:6px;height:38px;padding:0 4px 0 16px;border-radius:999px;background:rgba(255,255,255,.96);box-shadow:0 0 0 1px rgba(20,20,20,.18)}
+  .link button{height:30px;padding:0 14px}
+  .link[hidden]{display:none}
+  .link input[type=url]{width:min(46vw,270px);border:0;background:none;font:inherit;color:var(--ink);outline:none}
+  .link label{color:#555;text-decoration:underline;cursor:pointer;white-space:nowrap;padding-right:6px}
+  .note{flex-basis:100%;text-align:center;margin:0;color:var(--ink);font-size:12px;line-height:1.35;text-wrap:balance}
+  .note span{background:rgba(255,255,255,.9);padding:3px 8px;border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+  .note:empty{display:none}
+  /* the song, shown as a record turning: grooves around a label. For a YouTube song the label is YouTube's own
+     player; hover to hold the record still and use its controls */
+  .disc{position:absolute;left:22px;bottom:22px;width:200px;height:200px;border-radius:50%;
+    background:repeating-radial-gradient(circle,#161616 0 1.5px,#242424 1.5px 3px);box-shadow:0 8px 28px rgba(0,0,0,.3),inset 0 0 0 2px #0c0c0c;
+    animation:spin 5s linear infinite}
+  .disc.yt{width:290px;height:290px}
+  .disc:hover{animation-play-state:paused}
+  .disc::before{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+    background:conic-gradient(from 20deg,rgba(255,255,255,0) 0 8%,rgba(255,255,255,.13) 14%,rgba(255,255,255,0) 20% 58%,rgba(255,255,255,.1) 64%,rgba(255,255,255,0) 70%)}
+  .disc::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;pointer-events:none;
+    background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.55)}
+  .disc .label{position:absolute;inset:30%;border-radius:50%;overflow:hidden;
+    background:linear-gradient(#cbc5e6,#e8773a 30%,#ffb9bb 62%,#8f817a 86%,#6f6f3e)}
+  .disc.yt .label{inset:13%;background:#000}
+  .disc iframe{position:absolute;top:0;left:50%;height:100%;aspect-ratio:16/9;transform:translateX(-50%);border:0}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (max-width:760px){
+    .disc,.disc.yt{left:50%;bottom:118px;margin-left:-100px;width:200px;height:200px}
+    .disc.yt{margin-left:-140px;width:280px;height:280px}
+  }
+  @media (prefers-reduced-motion:reduce){.disc{animation:none}.mic.on i,.song.on i{animation:none}}
+  .hero.play{cursor:grab}
+  .hero.drag{cursor:grabbing;user-select:none;-webkit-user-select:none}
+</style>
+</head>
+<body>
+<header class="hero">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="copy">
+    <h1>Sing anything.<br>The skyline sings along.</h1>
+    <p>Hum, whistle or belt it out, or play a song. The whole skyline swells with the sound, takes on the song’s colours, and settles when it stops. Nothing is recorded and the sound never leaves your browser.</p>
+  </div>
+  <div class="dock">
+    <button class="mic" type="button" aria-pressed="false"><i></i><span>Turn on the mic</span></button>
+    <button class="song" type="button" aria-pressed="false"><i></i><span>Play a song</span></button>
+    <form class="link" hidden>
+      <input type="url" placeholder="Paste a YouTube Music or audio link" aria-label="Song link">
+      <label>or a file<input type="file" accept="audio/*" hidden></label>
+      <button type="submit">Play</button>
+    </form>
+    <p class="note" role="status"></p>
+  </div>
+</header>
+
+<script id="frag" type="x-shader/x-fragment">
+precision highp float;
+uniform vec2  uRes;      // canvas size, CSS px
+uniform float uDpr;
+uniform float uTime;
+uniform float uIntro;    // 0 → 1 as the bars grow in
+uniform float uN;        // how many bars
+uniform vec3  uBar[40];  // each bar: left edge (CSS px), height (fraction of H), a fixed random
+uniform float uHover;    // the bar under the pointer, or -1
+uniform float uBeat;     // 0 → 1 on a bass hit, fading away
+
+float h1(float n){ return fract(sin(n*127.1)*43758.5453); }
+float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+float vn(float x){ float i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(h1(i),h1(i+1.),f); }
+float snap(float y){ return floor(y*uDpr+.5)/uDpr; }   // whole screen pixels, so edges never shimmer
+
+// One soft sunset, top (0) to bottom (1): lavender, a single orange band, a wide glowing pink, then grey and olive.
+uniform vec3  uPal[10];  // the ten colours of the ramp: the sunset, or colours taken from the song's picture
+vec3 ramp(float t){
+  vec3 c=uPal[0];                                                   // (sunset: lavender)
+  c=mix(c,uPal[1],smoothstep(.09,.15,t));                           // the one vivid band (orange)
+  c=mix(c,uPal[2],smoothstep(.19,.27,t));                           // (salmon)
+  c=mix(c,uPal[3],smoothstep(.26,.36,t));                           // (pink)
+  c=mix(c,uPal[4],smoothstep(.38,.47,t));                           // the brightest part (pale pink)
+  c=mix(c,uPal[5],smoothstep(.51,.59,t));                           // (pink again)
+  c=mix(c,uPal[6],smoothstep(.60,.70,t));                           // (mauve)
+  c=mix(c,uPal[7],smoothstep(.70,.82,t));                           // (grey-brown)
+  c=mix(c,uPal[8],smoothstep(.84,.94,t));                           // (olive)
+  c=mix(c,uPal[9],smoothstep(.94,1.05,t));
+  return c;
+}
+
+void main(){
+  vec2 p=gl_FragCoord.xy/uDpr;                    // CSS px, origin bottom-left
+  float H=min(uRes.y,uRes.x*1.3);                 // keep the bars clear of the text on tall phones
+  float k=clamp(uRes.x/1300.,.55,1.25);
+  vec3 col=vec3(1.);
+  bool inked=false;
+  float lift=.058*H;                              // how far the step line stands above each bar
+
+  // ---- which bar is this pixel in? One row of bars, side by side, none in front of another.
+  float id=0., x0=0., x1=uRes.x, v=0., vl=-1., vr=-1., r=0.;
+  bool past=false;
+  for(int j=0;j<40;j++){
+    if(float(j)>=uN) break;
+    vec3 b=uBar[j];
+    if(b.x<=p.x){ vl=id==0.&&j==0?-1.:v; id=float(j); x0=b.x; v=b.y; r=b.z; }
+    else if(!past){ x1=b.x; vr=b.y; past=true; }
+  }
+  float top=snap(H*v);
+  float gTop=top+lift;
+  float tl=vl<0. ? gTop : snap(H*vl)+lift;        // the steps on either side
+  float tr=vr<0. ? gTop : snap(H*vr)+lift;
+  vec3 orange=uPal[1];
+
+  // ---- the step chart behind: dotted fill, an orange step line, a point where a step drops towards the middle
+  if(p.y<gTop){
+    inked=true;
+    vec2 q=mod(floor(p),vec2(4.,3.));
+    float dash=step(q.x,1.5)*step(q.y,.5);
+    col=mix(vec3(.972,.972,.962),vec3(.80,.80,.77),dash);
+    if(id==uHover) col=mix(col,orange,.10+.25*dash);            // the bar under the pointer
+  }
+  float lw=.8;
+  if(abs(p.y-gTop)<lw
+     || (p.x-x0<lw && p.y>min(gTop,tl)-lw && p.y<max(gTop,tl)+lw)
+     || (x1-p.x<lw && p.y>min(gTop,tr)-lw && p.y<max(gTop,tr)+lw)){ col=orange; inked=true; }
+  bool left=.5*(x0+x1)<.52*uRes.x;
+  float inner=left?tr:tl;
+  float m=min(13.*max(k,.8),x1-x0);
+  float mx=left?x1-p.x:p.x-x0;
+  if(mx<m && gTop-p.y<m && gTop-p.y>-lw && uIntro>.999){
+    col=mix(col,mix(orange,uPal[2],h1(floor(p.y/3.)+id*7.)),smoothstep(3.,10.,gTop-inner)); inked=true;
+  }
+
+  // ---- the bar itself: a stack of separate strands, one flat colour each, cut square to its rectangle
+  if(p.y<top){
+    float px=max(1.,floor(uDpr+.5));                // whole screen pixels per CSS px
+    float sh=3.*px;                                 // strand thickness, in screen pixels
+    float seed=r*90.+id*3.;
+    float dy=floor(gl_FragCoord.y);                 // counted up from the bottom, so strands stay put as bars move
+    float si=floor(dy/sh), row=dy-si*sh;
+    float r1=h2(vec2(si,seed)), r2=h2(vec2(si,seed+31.));
+    float e=p.x-x0, er=x1-p.x;
+    float span=.90*top+.10*H;                       // tall bars reach olive at the foot, short ones stop at pink or grey
+    float t=(top-(si+.5)*3.)/span+(r-.5)*.07;
+    t+=(r1-.5)*.018+(vn(si*.15+seed-uTime*.22)-.5)*.045;   // neighbours drift apart in colour, and the pattern creeps down
+    // the bars stand still; the colour moves. A swell passes from bar to bar, sliding each one's bands up and down
+    // through its fixed strands.
+    float uc=.5*(x0+x1)/uRes.x;
+    t+=.085*sin(uc*7.2-uTime*.55)+.035*sin(uc*16.-uTime*.9+1.3+r*3.);
+    col=ramp(t);
+    col=mix(col,uPal[1],step(.955,r2)*(1.-smoothstep(.22,.34,t))*.7);                         // a rare stray orange strand
+    col=mix(col,mix(uPal[4],vec3(1.),.5),step(.90,r1)*smoothstep(.30,.42,t)*(1.-smoothstep(.56,.66,t))*.6);     // a stray pale one
+    col*=.975+.04*r2;
+    col*=1.-.045*step(row,px-.5);                   // a faint hairline between strands
+    float glow=smoothstep(.30,.43,t)*(1.-smoothstep(.50,.63,t));                                        // the pink band glows
+    col=mix(col,mix(uPal[4],vec3(1.),.65),.26*glow*(.55+.45*vn(p.x*.006+seed)));
+    col=mix(vec3(dot(col,vec3(.3,.59,.11))),col,1.08+.38*uBeat);   // colours flare on the beat
+    col=mix(col,uPal[1],.10*uBeat*(1.-smoothstep(.0,.45,t)));
+    col=mix(col,vec3(1.),.62*(1.-smoothstep(1.5,3.,e))+.10*(1.-smoothstep(3.,14.,e)));   // lit left edge
+    col*=1.-.06*smoothstep(8.,0.,er);                                                      // shaded right edge
+    inked=true;
+  }
+  if(inked) col+=(h2(floor(gl_FragCoord.xy))-.5)*.022;   // fine, still grain; never on the bare page
+  gl_FragColor=vec4(col,1.);
+}
+</script>
+
+<script>
+(() => {
+  const hero = document.querySelector('.hero');
+  const canvas = document.getElementById('gl');
+  const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
+  const fail = () => { const d = document.createElement('div'); d.className = 'fallback'; canvas.replaceWith(d); };
+  if (!gl) return fail();
+
+  const compile = (type, src) => {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(s)); return null; }
+    return s;
+  };
+  const vs = compile(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}');
+  const fs = compile(gl.FRAGMENT_SHADER, document.getElementById('frag').textContent);
+  if (!vs || !fs) return fail();
+  const prog = gl.createProgram();
+  gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return fail();
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);  // one big triangle
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const U = {};
+  for (const n of ['uRes', 'uDpr', 'uTime', 'uIntro', 'uN', 'uBar', 'uHover', 'uPal', 'uBeat']) U[n] = gl.getUniformLocation(prog, n);
+
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const calm = () => still.matches && !source;   // reduced motion holds a still frame, until sound is turned on
+  const MAX = 40, PHI = (1 + Math.sqrt(5)) / 2;
+  const LIFT = .058;                       // how far the step line stands above its bar (fraction of H)
+  let w = 0, h = 0, dpr = 1, H = 0, hover = -1;
+  let bars = [];                           // {x, w, r}: left edge, width, fixed random
+  const packed = new Float32Array(MAX * 3);
+  const micBtn = hero.querySelector('.mic'), micLabel = micBtn.querySelector('span');
+  const ss = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+  const mix = (a, b, t) => a + (b - a) * t;
+
+  // The row of bars. Widths come from a golden-ratio scale: a unit of W/60 (never under 14px), times PHI^0..3,
+  // so every bar is 1, 1.6, 2.6 or 4.2 units wide. Narrow ones are picked more often, and no two neighbours
+  // are the same size. That gives about 30 bars on a desktop and about 14 on a phone.
+  function layout() {
+    let seed = 7;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    const unit = Math.max(14, w / 60), odds = [.34, .64, .87, 1];
+    bars = [];
+    let x = 0, last = -1;
+    while (x < w - 1 && bars.length < MAX) {
+      let k; do { const q = rnd(); k = odds.findIndex(o => q < o); } while (k === last);
+      last = k;
+      let bw = unit * PHI ** k;
+      if (w - x - bw < unit || bars.length === MAX - 1) bw = w - x;     // the last bar takes what is left
+      bars.push({ x, w: bw, r: rnd() });
+      x += bw;
+    }
+  }
+
+  // Each bar's resting height, as a fraction of H: a valley that is low behind the headline and higher on the
+  // right, the bar's own offset, and a ceiling near the text.
+  function rest(b) {
+    const u = (b.x + b.w / 2) / w;
+    let v = u < .52 ? mix(.25, .45, ss(0, 1, (.52 - u) / .40)) : mix(.25, .54, ss(0, 1, (u - .52) / .33));
+    v += (b.r - .5) * .17;
+    const cap = mix(.40, .56, ss(.12, .30, Math.abs(u - .5))), over = Math.max(v - (cap - .08), 0);
+    return Math.max(Math.min(v, cap - .08) + .08 * over / (over + .08), .06);
+  }
+
+  // Voice, drawn the way an audio visualiser draws it. About five octaves of the spectrum are mirrored about the middle
+  // of the row: the low notes sit in the centre and the high ones fan out to both edges, so a voice moves the whole row
+  // rather than one side of it. The shape is blurred along the row and eased over time, so it rolls rather than
+  // flickers, and the overall loudness lifts every bar a little. The sound is only analysed here, never kept or sent.
+  let audio = null, analyser = null, stream = null, source = '', player = null, frame = null, bins = null, peak = .2, root = Math.log(110), quiet = 0, beat = 0, flare = 0, bassAvg = 0, since = 9, energy = 0;
+  function voice(dt) {
+    if (analyser) {
+      analyser.getByteFrequencyData(bins);
+      const hz = audio.sampleRate / analyser.fftSize;
+      // find the note being sung (the lowest strong partial) and slowly bring it to the middle of the row, so a deep
+      // voice and a high one both fill the centre and their overtones fan outwards from there
+      let loudest = 0; const iEnd = Math.min(bins.length, Math.ceil(4000 / hz));
+      for (let i = Math.floor(80 / hz); i < iEnd; i++) loudest = Math.max(loudest, bins[i]);
+      // say so if nothing at all is coming in, rather than sitting there looking broken
+      quiet = loudest > 70 ? 0 : quiet + dt;
+      if (source === 'mic') micLabel.textContent = audio.state !== 'running' ? 'Audio is paused. Click the page' : quiet > 4 ? 'I can\u2019t hear anything. Check your mic' : 'Listening. Sing!';
+      if (loudest > 95) for (let i = Math.floor(80 / hz); i < Math.ceil(1000 / hz); i++) if (bins[i] > loudest - 30) {
+        root = mix(root, Math.log(i * hz * .8), Math.min(1, dt * .8)); break;
+      }
+      // A voice is centred on its own note. A song gets the whole range, bass in the middle out to treble at the edges.
+      const music = source !== 'mic';
+      const lo = music ? Math.log(40) : root, hi = music ? Math.log(11000) : root + Math.log(28);
+      // The beat: a sudden rise in the bass against its own recent average. It gives the middle of the row a kick
+      // and makes the colours flare, then dies away.
+      let bass = 0, nb = 0; for (let i = Math.max(1, Math.floor(40 / hz)); i <= Math.ceil(150 / hz); i++) { bass += bins[i]; nb++; }
+      bass /= nb * 255; since += dt;
+      if (music && bass > .45 && bass > bassAvg * 1.18 + .03 && since > .22) { beat = 1; since = 0; }
+      bassAvg = mix(bassAvg, bass, Math.min(1, dt * 2.5));
+      let top = 0, sum = 0;
+      bars.forEach(b => {
+        const m0 = Math.abs(b.x / w - .5) * 2, m1 = Math.abs((b.x + b.w) / w - .5) * 2;   // 0 in the middle, 1 at an edge
+        const a = Math.min(m0, m1), z = Math.max(m0, m1);
+        const i0 = Math.max(1, Math.floor(Math.exp(mix(lo, hi, a)) / hz));
+        const i1 = Math.max(i0 + 1, Math.ceil(Math.exp(mix(lo, hi, z)) / hz));
+        let m = 0; for (let i = i0; i < i1 && i < bins.length; i++) m = Math.max(m, bins[i]);
+        b.raw = Math.max(0, m / 255 - .2) / .8;          // ignore the room's hiss
+        top = Math.max(top, b.raw); sum += b.raw;
+      });
+      peak = Math.max(.2, top, peak * .998);              // a quiet voice still fills the row
+      const loud = sum / bars.length / peak;
+      energy = mix(energy, loud, Math.min(1, dt * 1.5));
+      // Sharpen the shape a little (the analyser's decibel scale flattens it), then blur it along the row. Bass is
+      // blurred widely, so the middle swells as one heavy mass; treble hardly at all, so the edges keep their spikes.
+      const sharp = bars.map(b => (b.raw / peak) ** 1.4), sig0 = Math.max(40, w * .045);
+      bars.forEach(b => {
+        const xc = b.x + b.w / 2; b.m = Math.abs(xc / w - .5) * 2;                        // 0 = bass, 1 = treble
+        const sig = sig0 * mix(1.7, .5, b.m); let acc = 0, wt = 0;
+        bars.forEach((o, j) => { const g = Math.exp(-(((o.x + o.w / 2 - xc) / sig) ** 2)) * o.w; acc += g * sharp[j]; wt += g; });
+        b.raw = Math.min(1, acc / wt * mix(1.15, .95, b.m) + .22 * loud);
+      });
+    } else energy *= Math.exp(-dt * 2);
+    beat *= Math.exp(-dt * 6);
+    flare = mix(flare, beat, Math.min(1, dt * 22));        // eased in over a few frames, so the flare never pops
+    // Each bar eases towards its level like a weight on a damped spring with no bounce. How quick it is depends on
+    // what it shows: bass moves slow and heavy, treble sharp and fast; and everything slows down in a quiet passage.
+    const lively = .65 + .7 * Math.min(1, energy * 1.6);
+    bars.forEach(b => {
+      const raw = b.raw || 0, lv = b.level || 0, m = b.m || 0;
+      const om = (raw > lv ? mix(8, 20, m) : mix(3.6, 10, m)) * lively;
+      b.lvel = (b.lvel || 0) + (om * om * (raw - lv) - 2 * om * (b.lvel || 0)) * dt;
+      b.level = Math.max(0, lv + b.lvel * dt);
+      b.kick = .07 * flare * (1 - .7 * m);                 // the beat lands hardest in the bass
+    });
+  }
+
+  // Colour. The ramp is ten colours. They start as the sunset; a song with a picture (a YouTube song's cover) lends its
+  // own: the three strongest hues in the picture are found and laid into the same light-to-dark pattern as the sunset,
+  // so the bars keep their look whatever the song.
+  const SUNSET = [.80,.77,.92, .92,.47,.23, .97,.62,.50, 1,.72,.74, 1,.86,.85, .98,.75,.75, .74,.61,.60, .55,.50,.47, .49,.48,.28, .38,.40,.22];
+  const pal = new Float32Array(SUNSET); let palTo = SUNSET;
+  const hsl = (h, s2, l) => { const f = n => { const k = (n + h * 12) % 12; return l - s2 * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)); }; return [f(0), f(8), f(4)]; };
+  function paletteFrom(pic, sx, sy, sw, sh) {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 32;
+    const cx = cv.getContext('2d', { willReadFrequently: true });
+    if (sw) cx.drawImage(pic, sx, sy, sw, sh, 0, 0, 32, 32); else cx.drawImage(pic, 0, 0, 32, 32);
+    const d = cx.getImageData(0, 0, 32, 32).data;          // throws if the picture's site does not allow reading it
+    const B = Array.from({ length: 12 }, () => ({ w: 0, x: 0, y: 0, s: 0 })); let seen = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, c = mx - mn;
+      if (l < .08 || l > .96 || c < .08) continue;          // black bars, white, and greys have no hue to lend
+      const h = (mx === r ? ((g - b) / c + 6) % 6 : mx === g ? (b - r) / c + 2 : (r - g) / c + 4) / 6, sat = c / (1 - Math.abs(2 * l - 1));
+      const k = B[Math.floor(h * 12) % 12], wt = c * c; k.w += wt; k.x += Math.cos(h * 6.2832) * wt; k.y += Math.sin(h * 6.2832) * wt; k.s += sat * wt; seen++;
+    }
+    if (seen < 40) return null;                             // a black-and-white picture: keep the sunset
+    const hues = B.map((k, i) => ({ i, w: k.w, h: (Math.atan2(k.y, k.x) / 6.2832 + 1) % 1, s: k.w ? k.s / k.w : 0 })).sort((a, b) => b.w - a.w);
+    const far = (a, b) => Math.min(Math.abs(a.i - b.i), 12 - Math.abs(a.i - b.i)) >= 2;
+    const A = hues[0];
+    const Bh = hues.find(k => k.w > A.w * .06 && far(k, A)) || { h: (A.h + .08) % 1, s: A.s * .8 };
+    const C = hues.find(k => k.w > A.w * .04 && far(k, A) && (Bh.i === undefined || far(k, Bh))) || { h: (A.h + .94) % 1, s: A.s * .7 };
+    const as = Math.max(.55, Math.min(.95, A.s));
+    return [hsl(Bh.h, Math.min(Bh.s, .6) * .8, .86), hsl(A.h, as, .52), hsl(A.h, as * .85, .68), hsl(C.h, Math.min(C.s, .8) * .8, .80),
+      hsl(C.h, C.s * .5, .91), hsl(C.h, Math.min(C.s, .8) * .75, .80), hsl(Bh.h, Bh.s * .45, .60), hsl(Bh.h, Bh.s * .35, .46),
+      hsl(A.h, as * .45, .33), hsl(A.h, as * .45, .25)].flat();
+  }
+  function colourFromCover(id, mine) {
+    const img = new Image(); img.crossOrigin = 'anonymous';
+    img.onload = () => { if (audio !== mine) return; try { const c = paletteFrom(img); if (c) { palTo = c; canvas.dataset.pal = 'cover'; } } catch (err) { /* not readable: the sunset stays */ } };
+    img.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
+  }
+  // If the cover could not be read, take the colours from the video itself, as seen in the shared picture of this tab.
+  function colourFromTab(got, mine) {
+    const v = document.createElement('video'); v.muted = true; v.srcObject = new MediaStream(got.getVideoTracks());
+    v.play().catch(() => {});
+    setTimeout(() => {
+      if (audio !== mine || palTo !== SUNSET || !frame || !v.videoWidth) return;
+      const r = frame.querySelector('.label').getBoundingClientRect(), k = v.videoWidth / window.innerWidth;
+      try { const c = paletteFrom(v, (r.left + r.width * .15) * k, (r.top + r.height * .15) * k, r.width * .7 * k, r.height * .7 * k); if (c) { palTo = c; canvas.dataset.pal = 'tab'; } } catch (err) {}
+      v.srcObject = null;
+    }, 3500);
+  }
+
+  // Where the sound comes from: the microphone, a song (a link or a file, played here), or another tab's sound.
+  const dock = hero.querySelector('.dock'), songBtn = dock.querySelector('.song'), songLabel = songBtn.querySelector('span');
+  const form = dock.querySelector('.link'), linkIn = form.querySelector('input[type=url]'), fileIn = form.querySelector('input[type=file]');
+  const noteEl = dock.querySelector('.note');
+  const note = text => { noteEl.textContent = ''; if (text) { const sp = document.createElement('span'); sp.textContent = text; noteEl.append(sp); } };
+  const show = () => {
+    micLabel.textContent = source === 'mic' ? 'Listening. Sing!' : 'Turn on the mic';
+    songLabel.textContent = source === 'song' || source === 'tab' ? 'Stop the song' : 'Play a song';
+    micBtn.classList.toggle('on', source === 'mic'); micBtn.setAttribute('aria-pressed', source === 'mic');
+    songBtn.classList.toggle('on', source === 'song' || source === 'tab'); songBtn.setAttribute('aria-pressed', source === 'song' || source === 'tab');
+  };
+  function stop() {
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    if (player) { player.pause(); if (player.src.startsWith('blob:')) URL.revokeObjectURL(player.src); player.removeAttribute('src'); }
+    if (frame) frame.remove();
+    if (audio) audio.close();
+    frame = null; stream = null; palTo = SUNSET; canvas.dataset.pal = 'sunset'; player = null; audio = null; analyser = null; source = '';
+    bars.forEach(b => { b.raw = 0; }); beat = 0;
+    show(); play();
+  }
+  // The audio engine has to be made inside the click itself: Safari leaves one made later switched off.
+  function engine() {
+    audio = new (window.AudioContext || window.webkitAudioContext)();
+    analyser = audio.createAnalyser(); analyser.fftSize = 4096; analyser.smoothingTimeConstant = .6;
+    analyser.minDecibels = -95; analyser.maxDecibels = -25;
+    bins = new Uint8Array(analyser.frequencyBinCount);
+    return audio;
+  }
+  // heard: whether the analysed sound should also come out of the speakers (a song, yes; your own voice, no)
+  async function listen(node, kind, heard) {
+    if (audio.state !== 'running') await audio.resume();
+    node.connect(analyser);
+    const out = audio.createGain(); out.gain.value = heard ? 1 : 0;     // a path to the output keeps the graph running
+    analyser.connect(out); out.connect(audio.destination);
+    source = kind; quiet = 0; peak = .2; show(); play();
+  }
+  async function mic() {
+    if (source === 'mic') { stop(); return; }
+    stop(); note('');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { note('This browser has no microphone access.'); return; }
+    const mine = engine();
+    try {
+      micLabel.textContent = 'Allow the microphone…';
+      const got = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
+      if (audio !== mine) { got.getTracks().forEach(t => t.stop()); return; }   // something else was chosen meanwhile
+      stream = got;
+      await listen(audio.createMediaStreamSource(stream), 'mic', false);
+    } catch (err) {
+      if (audio === mine) stop();
+      note(err && err.name === 'NotAllowedError' ? 'The microphone is blocked. Allow it in the address bar, then try again.' : 'No microphone found.');
+    }
+  }
+  // A song from a link or a file plays right here. The link has to point at the audio file itself, on a site that
+  // lets other pages read it; a file from your own computer always works.
+  async function song(src, isFile) {
+    stop(); note('');
+    const mine = engine();
+    const el = new Audio(); el.crossOrigin = 'anonymous'; el.src = src; player = el;
+    el.addEventListener('ended', () => { if (player === el) stop(); });
+    try {
+      await el.play();
+      if (audio !== mine) return;
+      await listen(audio.createMediaElementSource(el), 'song', true);
+      frame = document.createElement('div'); frame.className = 'disc'; frame.innerHTML = '<div class="label"></div>'; hero.append(frame);
+      form.hidden = true;
+    } catch (err) {
+      if (audio === mine) stop();
+      note(isFile ? 'That file would not play. Try an mp3, wav or m4a.'
+        : 'That link would not play here. It has to point straight at an audio file (ending in .mp3, for example) on a site that allows it. Or choose a file instead.');
+    }
+  }
+  // Streaming sites never hand their sound to another page. In Chrome or Edge on a computer, the tab the song is
+  // playing in can be shared instead, sound included.
+  async function tab() {
+    stop();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+      note('YouTube, Spotify and other streaming sites do not let a page read their sound. Choose an audio file instead.'); return;
+    }
+    note('Streaming sites keep their sound to themselves. Play the song in another tab, then pick that tab here and tick “Also share tab audio”.');
+    const mine = engine();
+    try {
+      const got = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+      if (audio !== mine) { got.getTracks().forEach(t => t.stop()); return; }
+      if (!got.getAudioTracks().length) {
+        got.getTracks().forEach(t => t.stop()); stop();
+        note('No sound came with that. Pick a browser tab, not a window, and tick “Also share tab audio”. This works in Chrome and Edge on a computer.'); return;
+      }
+      stream = got;
+      got.getTracks().forEach(t => t.addEventListener('ended', () => { if (stream === got) stop(); }));
+      await listen(audio.createMediaStreamSource(new MediaStream(got.getAudioTracks())), 'tab', false);
+      form.hidden = true; note('');
+    } catch (err) { if (audio === mine) stop(); note('Nothing was shared. To use a streaming song, pick the tab it is playing in.'); }
+  }
+  // A YouTube or YouTube Music link. No page may read YouTube's sound directly, so the song plays in YouTube's own
+  // small player here, and the page asks to listen to this tab. That takes one "Allow", and works in Chrome and Edge
+  // on a computer; elsewhere the song still plays but the bars cannot hear it.
+  function youtubeEmbed(url) {
+    const list = url.searchParams.get('list'), okList = list && /^[\w-]+$/.test(list);
+    let id = url.hostname.endsWith('youtu.be') ? url.pathname.slice(1).split('/')[0] : url.searchParams.get('v');
+    const m = url.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]{6,})/); if (!id && m) id = m[1];
+    if (id && !/^[\w-]{6,}$/.test(id)) id = null;
+    if (!id && !okList) return null;
+    return 'https://www.youtube.com/embed/' + (id || 'videoseries') + '?autoplay=1&playsinline=1&rel=0' + (okList ? '&list=' + list : '');
+  }
+  async function youtube(src) {
+    stop();
+    const mine = engine();
+    const disc = document.createElement('div'), label = document.createElement('div'); disc.className = 'disc yt'; label.className = 'label';
+    const el = document.createElement('iframe'); el.title = 'YouTube player';
+    el.allow = 'autoplay; encrypted-media'; el.referrerPolicy = 'strict-origin-when-cross-origin'; el.src = src;
+    label.append(el); disc.append(label); hero.append(disc); frame = disc;
+    disc.addEventListener('pointerdown', e => e.stopPropagation());
+    source = 'tab'; show(); play(); form.hidden = true;
+    const vid = src.match(/\/embed\/([\w-]+)/); if (vid && vid[1] !== 'videoseries') colourFromCover(vid[1], mine);
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+      note('The song is playing, but this browser cannot let the page hear it, so the bars will not follow. Open this page in Chrome or Edge on a computer.'); return;
+    }
+    note('Choose “Allow” so the bars can hear this tab. If the song has not started, press play on it.');
+    try {
+      const got = await navigator.mediaDevices.getDisplayMedia({ video: { width: 640, frameRate: 1 }, audio: true, preferCurrentTab: true, selfBrowserSurface: 'include', systemAudio: 'exclude' });
+      if (audio !== mine) { got.getTracks().forEach(t => t.stop()); return; }
+      if (!got.getAudioTracks().length) {
+        got.getTracks().forEach(t => t.stop());
+        note('No sound came with that. Stop the song, try again, pick “This tab” and keep “Also share tab audio” ticked.'); return;
+      }
+      stream = got;
+      got.getAudioTracks()[0].addEventListener('ended', () => { if (stream === got) stop(); });
+      await listen(audio.createMediaStreamSource(new MediaStream(got.getAudioTracks())), 'tab', false);
+      note(''); colourFromTab(got, mine);
+    } catch (err) {
+      if (audio === mine) note('The song is playing, but the bars cannot hear it until you allow sharing this tab. Stop the song and try again.');
+    }
+  }
+  micBtn.addEventListener('click', mic);
+  songBtn.addEventListener('click', () => {
+    if (source === 'song' || source === 'tab') { stop(); return; }
+    form.hidden = !form.hidden; note(''); if (!form.hidden) linkIn.focus();
+  });
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    let url; try { url = new URL(linkIn.value.trim()); } catch (err) { note('Paste a full link, starting with https://'); return; }
+    const yt = /(^|\.)(youtube\.com|youtu\.be)$/.test(url.hostname) && youtubeEmbed(url);
+    if (yt) youtube(yt);
+    else if (/(^|\.)(youtube\.com|youtu\.be|spotify\.com|soundcloud\.com|music\.apple\.com|deezer\.com|tidal\.com|jiosaavn\.com|gaana\.com)$/.test(url.hostname)) tab();
+    else song(url.href, false);
+  });
+  fileIn.addEventListener('change', () => { if (fileIn.files[0]) song(URL.createObjectURL(fileIn.files[0]), true); fileIn.value = ''; });
+  dock.addEventListener('pointerdown', e => e.stopPropagation());
+
+  // Play. Every bar sits on a spring. It leans up towards the pointer, follows a drag to wherever you pull it,
+  // and is knocked by ripples spreading from a click; let go and it wobbles back to rest.
+  const ptr = { x: 0, y: 0, on: false, down: false };
+  let ripples = [];                        // {x, age}
+  function physics(dt, intro) {
+    ripples = ripples.filter(r => (r.age += dt) < 4);
+    voice(dt);
+    const K = 150, C = 6.5, steps = 2, hh = dt / steps;
+    bars.forEach((b, i) => {
+      const xc = b.x + b.w / 2;
+      if (ptr.down) {                      // dragging: the bars under the pointer take its height
+        const near = Math.exp(-(((xc - ptr.x) / (b.w / 2 + 45)) ** 2));
+        b.hold = mix(b.hold, ptr.y / H - b.base, Math.min(1, near * dt * 30));
+      } else b.hold *= Math.exp(-dt * .9);  // released: the shape you drew slowly lets go
+      let target = b.hold;
+      // hovering: nearby bars lean up, but only while the pointer is down among them, not up by the headline
+      if (ptr.on && !ptr.down) target += .065 * (1 - ss(.6, .85, ptr.y / H)) * Math.exp(-(((xc - ptr.x) / 120) ** 2));
+      for (const r of ripples) target += .085 * Math.exp(-r.age * .9) * Math.exp(-(((Math.abs(xc - r.x) - 800 * r.age) / 90) ** 2));
+      for (let s = 0; s < steps; s++) { b.vel += (K * (target - b.d) - C * b.vel) * hh; b.d += b.vel * hh; }
+      const g = Math.max(0, Math.min(1, intro * 1.7 - (Math.min(Math.abs(xc / w - .52) * 1.7, 1) * .8 + b.r * .2) * .7));
+      b.v = Math.max(.03, Math.min(.94 * h / H, b.base + (calm() ? 0 : b.d + (.44 * (b.level || 0) + (b.kick || 0)) * b.room))) * (1 - (1 - g) ** 4);
+      packed[i * 3] = b.x; packed[i * 3 + 1] = b.v; packed[i * 3 + 2] = b.r;
+    });
+  }
+  let t0 = performance.now(), raf = 0, onScreen = true, lastNow = 0;
+
+  function draw(now) {
+    const t = (now - t0) / 1000;
+    const dt = Math.min(Math.max((now - lastNow) / 1000, 0), 1 / 30); lastNow = now;
+    const intro = calm() ? 1 : Math.min(1, t / 2.8);
+    physics(dt, intro);
+    gl.uniform1f(U.uTime, calm() ? 20 : t + 20);
+    gl.uniform2f(U.uRes, w, h);
+    gl.uniform1f(U.uDpr, dpr);
+    gl.uniform1f(U.uIntro, intro);
+    gl.uniform1f(U.uN, bars.length);
+    gl.uniform3fv(U.uBar, packed);
+    gl.uniform1f(U.uHover, hover);
+    gl.uniform1f(U.uBeat, calm() ? 0 : flare);
+    for (let i = 0; i < 30; i++) pal[i] += (palTo[i] - pal[i]) * Math.min(1, dt * 1.6);   // colours cross-fade
+    gl.uniform3fv(U.uPal, pal);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    canvas.dataset.energy = bars.reduce((a, b) => a + Math.abs(b.d) + (b.level || 0), 0).toFixed(3);
+  }
+  function loop(now) { draw(now); raf = requestAnimationFrame(loop); }
+  function play() {
+    cancelAnimationFrame(raf); raf = 0;
+    if (calm()) draw(performance.now());
+    else if (onScreen && !document.hidden) raf = requestAnimationFrame(loop);
+  }
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = hero.clientWidth; h = hero.clientHeight;
+    H = Math.min(h, w * 1.3);
+    layout();
+    // how high the voice may push each bar: up to just under any line of the headline or subheading above it
+    const hr = hero.getBoundingClientRect();
+    const texts = [...hero.querySelectorAll('.copy h1, .copy p')].map(el => {
+      const rg = document.createRange(); rg.selectNodeContents(el); const r = rg.getBoundingClientRect();
+      return { l: r.left - hr.left - 16, r: r.right - hr.left + 16, y: hr.bottom - r.bottom };
+    });
+    bars.forEach(b => {
+      b.roof = .94 * h / H;
+      for (const t of texts) if (b.x < t.r && b.x + b.w > t.l) b.roof = Math.min(b.roof, (t.y - 14) / H - LIFT);
+      // a bar with text close above it rests a little lower, so there is always room for it to jump
+      b.base = Math.max(.06, Math.min(rest(b), b.roof - .16));
+      b.room = Math.min(1, Math.max(0, b.roof - b.base) / .44);
+      b.d = 0; b.vel = 0; b.hold = 0;
+    });
+    canvas.dataset.bars = bars.length;
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    draw(performance.now());
+  }
+
+  new ResizeObserver(resize).observe(hero);
+  new IntersectionObserver(e => { onScreen = e[0].isIntersecting; play(); }).observe(hero);
+  document.addEventListener('visibilitychange', play);
+  still.addEventListener('change', play);
+  const place = e => {
+    const r = hero.getBoundingClientRect();
+    ptr.x = e.clientX - r.left; ptr.y = r.bottom - e.clientY; ptr.on = true;
+    const i = bars.findIndex(b => ptr.x < b.x + b.w);
+    const over = i >= 0 && ptr.y < H * (bars[i].v + LIFT) + 24 && !e.target.closest('.dock');
+    hover = over || ptr.down ? i : -1;
+    hero.classList.toggle('play', over && !ptr.down);
+    return over;
+  };
+  hero.addEventListener('pointermove', place);
+  hero.addEventListener('pointerdown', e => {
+    if (still.matches) return;
+    place(e);
+    ptr.down = true;
+    ripples.push({ x: ptr.x, age: 0 });
+    hero.setPointerCapture(e.pointerId);
+    hero.classList.add('drag');
+  });
+  const release = () => { ptr.down = false; hero.classList.remove('drag'); };
+  hero.addEventListener('pointerup', release);
+  hero.addEventListener('pointercancel', release);
+  hero.addEventListener('pointerleave', () => { if (!ptr.down) { ptr.on = false; hover = -1; hero.classList.remove('play'); } });
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(raf); });
+  canvas.addEventListener('webglcontextrestored', () => location.reload());
+  resize(); play();
+  if (document.fonts) document.fonts.ready.then(resize);   // the text moves once its font arrives
+})();
+</script>
+</body>
+</html>
