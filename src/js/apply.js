@@ -1,26 +1,18 @@
   // ---- hero variations (preview: window.FOLIO_HERO = 'ring' | 'arc'; desktop only). Both put the hero in a hairline frame with
   // a strip along the bottom (years label, logos, scroll note), a two-line headline and a solid button. 'ring' keeps the full
   // orbit round the text; 'arc' sets the text at the top over a shallow curve of separate cards that shift with the pointer by depth.
-  let heroDY = () => 0, heroArc = false, heroMode = '';
+  let heroDY = () => 0;
   const HERO_TEXT = { name: 'The Creative Designer for Ambitious founders', subtitle: 'Tejas is a multidisciplinary Designer Working Across Brand & Product with ambitious leaders' };
   function heroVariant(v){
-    const hv = !isMobile(v) && ['ring', 'arc', 'strip'].includes(window.FOLIO_HERO) ? window.FOLIO_HERO : '';
-    const de = document.documentElement; de.classList.toggle('hero-x', !!hv); de.classList.toggle('hero-arc', hv === 'arc' || hv === 'strip'); heroMode = hv;
+    const hv = !isMobile(v) && window.FOLIO_HERO === 'ring' ? 'ring' : '';
+    const de = document.documentElement; de.classList.toggle('hero-x', !!hv);
     const win = document.querySelector('.logos-win'), slot = document.getElementById('hfLogos'), home = document.getElementById('logos');
     if (win && slot && home && win.parentNode !== (hv ? slot : home)) (hv ? slot : home).appendChild(win);
-    heroArc = hv === 'arc';
-    // arc: a shallow curve of cards under the text. The orbit is wider than the screen and lies almost flat, so only its
-    // near stretch is in view; cards shrink towards the ends (they are further away), which also keeps them from touching.
-    const arc = () => { const span = Math.min(innerWidth, innerHeight*1.6), rk = v.Responsive.scaleWithScreen ? clamp(span / v.Responsive.referenceWidth, v.Responsive.minScale, 1) : 1;
-      return { radius: 2*ARC.radius*innerWidth/span, width: ARC.cardWidth*innerWidth/rk }; };
-    heroDY = hv === 'ring' ? () => RING.offsetY : () => 0;      // ring: the strip takes 76px off the bottom (the arc places itself in frame.js)
-    if (hv === 'strip') return { ...v, Text: { ...v.Text, ...HERO_TEXT }, 'Size by position': { ...v['Size by position'], front: 1, sides: 1, back: 1 } };
-    if (hv === 'ring'){ const z = v['Size by position'], n = (a, b) => a == null ? b : a;
+    heroDY = hv === 'ring' ? () => RING.offsetY : () => 0;      // ring: the strip takes 76px off the bottom
+    if (!hv) return v;
+    { const z = v['Size by position'], n = (a, b) => a == null ? b : a;
       return { ...v, Text: { ...v.Text, ...HERO_TEXT }, Layout: { ...v.Layout, radius: n(RING.radius, v.Layout.radius), tilt: n(RING.tilt, v.Layout.tilt) },
         Cards: { ...v.Cards, width: n(RING.cardWidth, v.Cards.width) }, 'Size by position': { ...z, front: n(RING.front, z.front), sides: n(RING.sides, z.sides), back: n(RING.back, z.back) } }; }
-    if (hv !== 'arc') return hv ? { ...v, Text: { ...v.Text, ...HERO_TEXT } } : v;
-    return { ...v, Text: { ...v.Text, ...HERO_TEXT }, Layout: { ...v.Layout, radius: arc().radius, tilt: ARC.tilt }, Cards: { ...v.Cards, width: arc().width },
-      'Size by position': { ...v['Size by position'], front: 1, sides: ARC.endScale, back: ARC.endScale } };
   }
   function applyStatic(v){
     { const raw = v._raw || v; v = heroVariant(raw); if (v !== raw) v._raw = raw; }

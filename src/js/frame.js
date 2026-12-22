@@ -53,7 +53,6 @@
     const mph = clamp((u - CH.mStart) / C.exit);              // the orbit flies out right after the hero, before the statement
     const exO = easeInOutCubic(mph);
     const dir = S.direction === 'clockwise' ? 1 : -1;
-    { const k = 1 - Math.exp(-dt/0.22); mxS += (mx*2 - mxS)*k; myS += (my*2 - myS)*k; }   // eased pointer position, -1…1 (drives the hero parallax)
     baseRot = spin + mxS*0.35*par + L.startAngle*Math.PI/180;
     const tilt = (L.tilt + myS*6*par) * Math.PI/180;
     const sT=Math.sin(tilt), cT=Math.cos(tilt);
@@ -97,7 +96,6 @@
       const psB = persp/Math.max(120, persp + R*cT), psF = persp/Math.max(120, persp - R*cT);
       const top = -R*sT*psB - hC*Z.back, bot = R*sT*psF + hC*Z.front;
       ringCY = -(top + bot)/2 + L.centreY*rk + heroDY();
-      if (heroArc) ringCY = innerHeight/2 - 92 - ARC.bottomGap - hC*Z.front - R*sT*psF;   // arc hero: the nearest card sits this far above the strip
     }
     if (cueDirty && cueTopPx !== null && !isMob){
       cueDirty = false;
@@ -117,19 +115,6 @@
       let a = (th - Math.PI/2) % TAU; if (a > Math.PI) a -= TAU; if (a <= -Math.PI) a += TAU;   // angle from the front
       o.ci = order[k]; o.k = k; o.a = a; o.sn = Math.sin(th); o.sx = x*ps + L.centreX*rk; o.sy = z*sT*ps + ringCY; o.ps = ps;
       if (o.sn > best){ best = o.sn; frontCi = o.ci; }
-    }
-    if (heroMode === 'strip' && !isMob){
-      // strip hero: a flat row. Each card's width depends on where it is (widest at the focus point, which follows the pointer),
-      // and its edges are found by walking outwards from the focus, so neighbours always meet edge to edge (plus the gap).
-      const iw = innerWidth, W0 = STRIP.cardWidth*iw, sg = Math.max(40, STRIP.spread*iw), fx = reduce ? 0 : mxS*STRIP.pointerFocus*iw;
-      const wAt = x => W0*(STRIP.minScale + (1 - STRIP.minScale)*Math.exp(-((x - fx)/sg)*((x - fx)/sg)));
-      const edge = p => { let x = fx; const n = Math.max(1, Math.ceil(Math.abs(p)/0.1)), h = p/n; for (let i = 0; i < n; i++) x += h*wAt(x + h*wAt(x)/2); return x; };   // midpoint steps
-      const u = baseRot/TAU*N, cy = innerHeight/2 - 92 - STRIP.bottomGap - W0*(ASPECT[V.Cards.aspect] || 9/16)/2;
-      best = -2;
-      for (let k = 0; k < poses.length; k++){ const o = poses[k]; let p = ((k - u) % N + N) % N; if (p > N/2) p -= N;
-        const l = edge(p - 0.5), r = edge(p + 0.5), w = Math.max(1, r - l - STRIP.gap);
-        o.sx = (l + r)/2; o.sy = cy; o.ps = 1; o.sw = w; o.sn = clamp(w/W0); o.out = l > iw/2 + 8 || r < -iw/2 - 8;
-        if (o.sn > best){ best = o.sn; frontCi = o.ci; } }
     }
     // flight order is fixed at the intro's start so cards don't reshuffle mid-flight
     if (!flightRank || flightRank.n !== N || flightRank.mode !== I.order){
@@ -174,10 +159,7 @@
       if (Z.perspectiveSize) os *= o.ps;
       const f = Math.pow(1-t, D.falloff);
       let sx = o.sx, sy = o.sy, sc = os * rk;
-      if (heroMode === 'strip' && !isMob) sc = o.sw / c.w;
-      if (heroArc && !reduce){ const d = sn - 0.7; sx -= mxS*ARC.parallaxX*d; sy -= myS*ARC.parallaxY*d; }   // parallax: nearer cards travel further with the pointer
-      o.hide = heroArc ? clamp((sn - ARC.showFrom)/0.1) : (heroMode === 'strip' && !isMob && o.out) ? 0 : 1;                       // arc hero: only the near stretch of the orbit is shown
-      let op = lerp(1, D.backOpacity, f) * o.hide, bl = D.backBlur*bK*f*f, gr = f*D.backGreyscale, gb = 0;   // gb: extra blur only the WebGL path draws
+      let op = lerp(1, D.backOpacity, f), bl = D.backBlur*bK*f*f, gr = f*D.backGreyscale, gb = 0;   // gb: extra blur only the WebGL path draws
 
       // intro: fly in from the camera — strong ease-out, big → settled, blur clears, fade in early
       const e = clamp((it - tReveal - flyDelay(flightRank.rank[o.ci])) / flight);
@@ -267,9 +249,7 @@
       if (o.ci === frontCi) frontPose = { sx, sy, w: c.w*sc, h: c.h*sc, z, lbl: c.lbl.textContent, e };
       if (mode !== 'never') fo = Math.max(fo, g >= 0.98 ? 1 : 0, o.ci===exId && exP>0.98 ? 1 : 0);
       if (e < 1) fo = 0;
-      let rot = 0;
-      if (heroArc && ARC.fold && !exiting){ const q = clamp((Math.abs(o.a)/step - 0.12)/0.76), e = q*q*(3 - 2*q); rot = -Math.sign(o.a) * e * ARC.fold*Math.PI/180; }   // arc hero: only the middle card faces front
-      if (GL.on){ GL.add(c, o.ci, sx, sy, sc, op, z, reduce ? 0 : bl + gb, gr, fo, V.Cards.shadow*t*(1-g), rot); continue; }
+      if (GL.on){ GL.add(c, o.ci, sx, sy, sc, op, z, reduce ? 0 : bl + gb, gr, fo, V.Cards.shadow*t*(1-g)); continue; }
       // DOM fallback
       el.style.transform = `translate3d(${sx.toFixed(1)}px,${sy.toFixed(1)}px,0) scale(${sc.toFixed(4)})`;
       put(el, 'opacity', q(op, 0.005).toFixed(3));

@@ -531,7 +531,6 @@
   .hf-m{padding:0 var(--s-7)} .hf-m .logos-win{width:100%}
   .hero-x .hero-cue,.hero-x .centre .years{display:none}
   .hero-x .centre{top:calc(50% - 38px - 1.4vh);width:min(92vw,470px);gap:37px}
-  .hero-arc .centre{top:calc(8.9vh + 172px)}
   .hero-x .c-top,.hero-x .c-name{gap:33px} .hero-x .c-text,.hero-x .c-name{width:100%}
   .hero-x .mark{width:110px}
   .hero-x h1{white-space:normal;text-transform:none;text-wrap:balance}
@@ -1024,11 +1023,6 @@
   };
   // the preview (tools/preview.cjs and the published preview set window.FOLIO_PREVIEW) gets its own small DialKit panel: see boot.js
   const previewOn = !!window.FOLIO_PREVIEW && typeof DialKit !== 'undefined';
-  // arc hero (preview): sizes as shares of the window width; the preview panel edits these live
-  // fold: every card but the one in the middle is turned on its vertical axis, like pages standing on end (degrees; 0 = off)
-  const ARC = { radius: 0.46, cardWidth: 0.22, tilt: 22, endScale: 0.45, showFrom: 0.4, bottomGap: 64, parallaxX: 70, parallaxY: 36, fold: 68, foldDepth: 900 };
-  // strip hero (preview): a flat row of cards that butt up against each other and swell as they pass a focus point
-  const STRIP = { cardWidth: 0.26, minScale: 0.3, spread: 0.26, gap: 0, bottomGap: 56, pointerFocus: 0.25 };
   // ring hero (preview): the ring's own sizes; null = use the site's value
   const RING = { radius: null, tilt: null, cardWidth: null, front: null, sides: null, back: null, offsetY: -38 };
   if (tuneOn || previewOn) DialKit.createDialRoot({ position:"top-right", theme:"light", defaultOpen: innerWidth > 800 });
@@ -1259,7 +1253,6 @@
   const isMobile = v => innerWidth < (v ? v.Mobile.breakpoint : 1024);
   let wasMobile = null;
   addEventListener('resize', () => { if (V && isMobile(V) !== wasMobile){ applyStatic(V); } });
-  { let t = 0; addEventListener('resize', () => { if (V && heroArc){ clearTimeout(t); t = setTimeout(() => applyStatic(V), 150); } }); }   // arc hero: its radius is worked out from the window
   addEventListener('resize', () => { const g = document.getElementById('worksGrid'); if (V && g && g.dataset.cols && +g.dataset.cols !== (innerWidth < 700 ? 2 : 3)) applyStatic(V); });   // masonry: repack when the column count changes
 
   // ---- theme: panel sets the default; the on-page toggle overrides it for this visitor
@@ -1297,26 +1290,18 @@
   // ---- hero variations (preview: window.FOLIO_HERO = 'ring' | 'arc'; desktop only). Both put the hero in a hairline frame with
   // a strip along the bottom (years label, logos, scroll note), a two-line headline and a solid button. 'ring' keeps the full
   // orbit round the text; 'arc' sets the text at the top over a shallow curve of separate cards that shift with the pointer by depth.
-  let heroDY = () => 0, heroArc = false, heroMode = '';
+  let heroDY = () => 0;
   const HERO_TEXT = { name: 'The Creative Designer for Ambitious founders', subtitle: 'Tejas is a multidisciplinary Designer Working Across Brand & Product with ambitious leaders' };
   function heroVariant(v){
-    const hv = !isMobile(v) && ['ring', 'arc', 'strip'].includes(window.FOLIO_HERO) ? window.FOLIO_HERO : '';
-    const de = document.documentElement; de.classList.toggle('hero-x', !!hv); de.classList.toggle('hero-arc', hv === 'arc' || hv === 'strip'); heroMode = hv;
+    const hv = !isMobile(v) && window.FOLIO_HERO === 'ring' ? 'ring' : '';
+    const de = document.documentElement; de.classList.toggle('hero-x', !!hv);
     const win = document.querySelector('.logos-win'), slot = document.getElementById('hfLogos'), home = document.getElementById('logos');
     if (win && slot && home && win.parentNode !== (hv ? slot : home)) (hv ? slot : home).appendChild(win);
-    heroArc = hv === 'arc';
-    // arc: a shallow curve of cards under the text. The orbit is wider than the screen and lies almost flat, so only its
-    // near stretch is in view; cards shrink towards the ends (they are further away), which also keeps them from touching.
-    const arc = () => { const span = Math.min(innerWidth, innerHeight*1.6), rk = v.Responsive.scaleWithScreen ? clamp(span / v.Responsive.referenceWidth, v.Responsive.minScale, 1) : 1;
-      return { radius: 2*ARC.radius*innerWidth/span, width: ARC.cardWidth*innerWidth/rk }; };
-    heroDY = hv === 'ring' ? () => RING.offsetY : () => 0;      // ring: the strip takes 76px off the bottom (the arc places itself in frame.js)
-    if (hv === 'strip') return { ...v, Text: { ...v.Text, ...HERO_TEXT }, 'Size by position': { ...v['Size by position'], front: 1, sides: 1, back: 1 } };
-    if (hv === 'ring'){ const z = v['Size by position'], n = (a, b) => a == null ? b : a;
+    heroDY = hv === 'ring' ? () => RING.offsetY : () => 0;      // ring: the strip takes 76px off the bottom
+    if (!hv) return v;
+    { const z = v['Size by position'], n = (a, b) => a == null ? b : a;
       return { ...v, Text: { ...v.Text, ...HERO_TEXT }, Layout: { ...v.Layout, radius: n(RING.radius, v.Layout.radius), tilt: n(RING.tilt, v.Layout.tilt) },
         Cards: { ...v.Cards, width: n(RING.cardWidth, v.Cards.width) }, 'Size by position': { ...z, front: n(RING.front, z.front), sides: n(RING.sides, z.sides), back: n(RING.back, z.back) } }; }
-    if (hv !== 'arc') return hv ? { ...v, Text: { ...v.Text, ...HERO_TEXT } } : v;
-    return { ...v, Text: { ...v.Text, ...HERO_TEXT }, Layout: { ...v.Layout, radius: arc().radius, tilt: ARC.tilt }, Cards: { ...v.Cards, width: arc().width },
-      'Size by position': { ...v['Size by position'], front: 1, sides: ARC.endScale, back: ARC.endScale } };
   }
   function applyStatic(v){
     { const raw = v._raw || v; v = heroVariant(raw); if (v !== raw) v._raw = raw; }
@@ -1743,15 +1728,13 @@
 
     const VS = `#version 300 es
       in vec2 a_pos;
-      uniform vec2 u_view, u_center, u_half; uniform float u_margin, u_rot, u_persp;
+      uniform vec2 u_view, u_center, u_half; uniform float u_margin;
       out vec2 v_local;
       void main(){
         vec2 local = a_pos * (u_half + u_margin);
         v_local = local;
-        // turn about the card's vertical axis (u_rot), seen in perspective; w carries the depth so the picture stays undistorted
-        float w = 1.0 - local.x * sin(u_rot) / u_persp;
-        vec2 p = (u_center + vec2(local.x * cos(u_rot), local.y) / w) / u_view * 2.0 - 1.0;
-        gl_Position = vec4(p.x * w, -p.y * w, 0.0, w);
+        vec2 p = (u_center + local) / u_view * 2.0 - 1.0;
+        gl_Position = vec4(p.x, -p.y, 0.0, 1.0);
       }`;
     const FS = `#version 300 es
       precision highp float;
@@ -1821,7 +1804,7 @@
         gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
         gl.useProgram(prog);
         ['u_view','u_center','u_half','u_margin','u_radius','u_dpr','u_tex','u_hasTex','u_fill','u_uvScale','u_lod','u_blur','u_grey','u_op',
-         'u_fo','u_hs','u_ho','u_bw','u_fc','u_sh','u_shScale','u_rot','u_persp'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
+         'u_fo','u_hs','u_ho','u_bw','u_fc','u_sh','u_shScale'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
         vao = gl.createVertexArray(); gl.bindVertexArray(vao);
         const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
@@ -1876,9 +1859,9 @@
       items.length = 0; uploads = 0;
     };
     // one card's final pose for this frame (same numbers the DOM path would have written)
-    api.add = (c, idx, sx, sy, sc, op, z, blur, grey, fo, sh, rot = 0) => {
+    api.add = (c, idx, sx, sy, sc, op, z, blur, grey, fo, sh) => {
       if (op < 0.004) return;
-      items.push({ c, idx, sx, sy, sc, op, z, blur, grey, fo, sh, rot });
+      items.push({ c, idx, sx, sy, sc, op, z, blur, grey, fo, sh });
     };
     api.draw = (v, exiting, dt, hidden) => {
       // frames fade together when the exit starts (200ms), like the CSS version
@@ -1903,7 +1886,6 @@
         const margin = Math.max(fo > 0.001 ? hsPx * Math.max(ho, 0.5) + 2 : 2, shA > 0.001 ? (30 + 60) * it.sc : 0);
         const tex = texFor(c);
         gl.uniform2f(U.u_center, W/2 + it.sx, H/2 + it.sy); gl.uniform2f(U.u_half, hw, hh); gl.uniform1f(U.u_margin, margin);
-        gl.uniform1f(U.u_rot, it.rot || 0); gl.uniform1f(U.u_persp, Math.max(200, ARC.foldDepth));
         gl.uniform1f(U.u_radius, Math.min(v.Cards.cornerRadius * it.sc, hw, hh));
         gl.uniform1f(U.u_op, it.op); gl.uniform1f(U.u_grey, it.grey); gl.uniform1f(U.u_fo, fo); gl.uniform1f(U.u_hs, hsPx);
         gl.uniform1f(U.u_sh, shA); gl.uniform1f(U.u_shScale, it.sc);
@@ -1993,7 +1975,6 @@
     const mph = clamp((u - CH.mStart) / C.exit);              // the orbit flies out right after the hero, before the statement
     const exO = easeInOutCubic(mph);
     const dir = S.direction === 'clockwise' ? 1 : -1;
-    { const k = 1 - Math.exp(-dt/0.22); mxS += (mx*2 - mxS)*k; myS += (my*2 - myS)*k; }   // eased pointer position, -1…1 (drives the hero parallax)
     baseRot = spin + mxS*0.35*par + L.startAngle*Math.PI/180;
     const tilt = (L.tilt + myS*6*par) * Math.PI/180;
     const sT=Math.sin(tilt), cT=Math.cos(tilt);
@@ -2037,7 +2018,6 @@
       const psB = persp/Math.max(120, persp + R*cT), psF = persp/Math.max(120, persp - R*cT);
       const top = -R*sT*psB - hC*Z.back, bot = R*sT*psF + hC*Z.front;
       ringCY = -(top + bot)/2 + L.centreY*rk + heroDY();
-      if (heroArc) ringCY = innerHeight/2 - 92 - ARC.bottomGap - hC*Z.front - R*sT*psF;   // arc hero: the nearest card sits this far above the strip
     }
     if (cueDirty && cueTopPx !== null && !isMob){
       cueDirty = false;
@@ -2057,19 +2037,6 @@
       let a = (th - Math.PI/2) % TAU; if (a > Math.PI) a -= TAU; if (a <= -Math.PI) a += TAU;   // angle from the front
       o.ci = order[k]; o.k = k; o.a = a; o.sn = Math.sin(th); o.sx = x*ps + L.centreX*rk; o.sy = z*sT*ps + ringCY; o.ps = ps;
       if (o.sn > best){ best = o.sn; frontCi = o.ci; }
-    }
-    if (heroMode === 'strip' && !isMob){
-      // strip hero: a flat row. Each card's width depends on where it is (widest at the focus point, which follows the pointer),
-      // and its edges are found by walking outwards from the focus, so neighbours always meet edge to edge (plus the gap).
-      const iw = innerWidth, W0 = STRIP.cardWidth*iw, sg = Math.max(40, STRIP.spread*iw), fx = reduce ? 0 : mxS*STRIP.pointerFocus*iw;
-      const wAt = x => W0*(STRIP.minScale + (1 - STRIP.minScale)*Math.exp(-((x - fx)/sg)*((x - fx)/sg)));
-      const edge = p => { let x = fx; const n = Math.max(1, Math.ceil(Math.abs(p)/0.1)), h = p/n; for (let i = 0; i < n; i++) x += h*wAt(x + h*wAt(x)/2); return x; };   // midpoint steps
-      const u = baseRot/TAU*N, cy = innerHeight/2 - 92 - STRIP.bottomGap - W0*(ASPECT[V.Cards.aspect] || 9/16)/2;
-      best = -2;
-      for (let k = 0; k < poses.length; k++){ const o = poses[k]; let p = ((k - u) % N + N) % N; if (p > N/2) p -= N;
-        const l = edge(p - 0.5), r = edge(p + 0.5), w = Math.max(1, r - l - STRIP.gap);
-        o.sx = (l + r)/2; o.sy = cy; o.ps = 1; o.sw = w; o.sn = clamp(w/W0); o.out = l > iw/2 + 8 || r < -iw/2 - 8;
-        if (o.sn > best){ best = o.sn; frontCi = o.ci; } }
     }
     // flight order is fixed at the intro's start so cards don't reshuffle mid-flight
     if (!flightRank || flightRank.n !== N || flightRank.mode !== I.order){
@@ -2114,10 +2081,7 @@
       if (Z.perspectiveSize) os *= o.ps;
       const f = Math.pow(1-t, D.falloff);
       let sx = o.sx, sy = o.sy, sc = os * rk;
-      if (heroMode === 'strip' && !isMob) sc = o.sw / c.w;
-      if (heroArc && !reduce){ const d = sn - 0.7; sx -= mxS*ARC.parallaxX*d; sy -= myS*ARC.parallaxY*d; }   // parallax: nearer cards travel further with the pointer
-      o.hide = heroArc ? clamp((sn - ARC.showFrom)/0.1) : (heroMode === 'strip' && !isMob && o.out) ? 0 : 1;                       // arc hero: only the near stretch of the orbit is shown
-      let op = lerp(1, D.backOpacity, f) * o.hide, bl = D.backBlur*bK*f*f, gr = f*D.backGreyscale, gb = 0;   // gb: extra blur only the WebGL path draws
+      let op = lerp(1, D.backOpacity, f), bl = D.backBlur*bK*f*f, gr = f*D.backGreyscale, gb = 0;   // gb: extra blur only the WebGL path draws
 
       // intro: fly in from the camera — strong ease-out, big → settled, blur clears, fade in early
       const e = clamp((it - tReveal - flyDelay(flightRank.rank[o.ci])) / flight);
@@ -2207,9 +2171,7 @@
       if (o.ci === frontCi) frontPose = { sx, sy, w: c.w*sc, h: c.h*sc, z, lbl: c.lbl.textContent, e };
       if (mode !== 'never') fo = Math.max(fo, g >= 0.98 ? 1 : 0, o.ci===exId && exP>0.98 ? 1 : 0);
       if (e < 1) fo = 0;
-      let rot = 0;
-      if (heroArc && ARC.fold && !exiting){ const q = clamp((Math.abs(o.a)/step - 0.12)/0.76), e = q*q*(3 - 2*q); rot = -Math.sign(o.a) * e * ARC.fold*Math.PI/180; }   // arc hero: only the middle card faces front
-      if (GL.on){ GL.add(c, o.ci, sx, sy, sc, op, z, reduce ? 0 : bl + gb, gr, fo, V.Cards.shadow*t*(1-g), rot); continue; }
+      if (GL.on){ GL.add(c, o.ci, sx, sy, sc, op, z, reduce ? 0 : bl + gb, gr, fo, V.Cards.shadow*t*(1-g)); continue; }
       // DOM fallback
       el.style.transform = `translate3d(${sx.toFixed(1)}px,${sy.toFixed(1)}px,0) scale(${sc.toFixed(4)})`;
       put(el, 'opacity', q(op, 0.005).toFixed(3));
@@ -2501,13 +2463,13 @@
     document.addEventListener('mouseleave', () => { mx = my = -1e4; ask(); });
     window.FOLIO_HOVER_SET = v => { window.FOLIO_HOVER = v; ask(); };
   })();
-  // ---- preview panel (DialKit; only where window.FOLIO_PREVIEW is set, never on the site): hero version, the arc's sizes,
+  // ---- preview panel (DialKit; only where window.FOLIO_PREVIEW is set, never on the site): hero version, the ring's sizes,
   // work layout and hover. Choices apply live and are also kept for the phone view, which reads them on load.
   if (previewOn){
     const V0 = cfgDefaults(cfg);
     const sel = (options, def) => ({ type: 'select', options, default: def });
     const pk = DialKit.createDialKit('Preview', {
-      Hero: { version: sel([{ value: 'ring', label: 'Ring' }, { value: 'strip', label: 'Strip' }, { value: 'arc', label: 'Arc' }, { value: 'current', label: 'Current site' }], 'arc') },
+      Hero: { version: sel([{ value: 'ring', label: 'Ring' }, { value: 'current', label: 'Current site' }], 'ring') },
       Ring: {
         radius: [V0.Layout.radius, 0.3, 1.6, 0.01],        // size of the ring
         tilt: [V0.Layout.tilt, 0, 70, 1],                  // how far the ring leans back
@@ -2517,40 +2479,20 @@
         back: [V0['Size by position'].back, 0.1, 2, 0.01],
         offsetY: [RING.offsetY, -200, 200, 1],             // moves the ring up or down, px
       },
-      Strip: {
-        cardWidth: [STRIP.cardWidth, 0.1, 0.5, 0.005],     // width of the card at the focus point, share of the window width
-        minScale: [STRIP.minScale, 0.1, 1, 0.01],          // how small cards get away from the focus (1 = all the same size)
-        spread: [STRIP.spread, 0.05, 0.8, 0.01],           // how wide the swollen zone is, share of the window width
-        gap: [STRIP.gap, 0, 48, 1],                        // space between cards, px (0 = edge to edge)
-        bottomGap: [STRIP.bottomGap, 0, 320, 2],           // space under the largest card, px
-        pointerFocus: [STRIP.pointerFocus, 0, 0.5, 0.01],  // how far the focus point follows the pointer
-      },
-      Arc: {
-        radius: [ARC.radius, 0.3, 1.4, 0.01],            // orbit radius, share of the window width: larger = flatter and wider apart
-        cardWidth: [ARC.cardWidth, 0.08, 0.4, 0.005],    // nearest card's width, share of the window width
-        tilt: [ARC.tilt, 4, 80, 1],                      // how deep the curve is: low = flat, high = towards a semicircle
-        endScale: [ARC.endScale, 0.1, 1, 0.01],          // size of the cards at the far ends, relative to the nearest
-        showFrom: [ARC.showFrom, 0, 0.9, 0.01],          // how much of the orbit is shown: higher = fewer cards
-        bottomGap: [ARC.bottomGap, 0, 320, 2],           // space between the nearest card and the strip, px
-        parallaxX: [ARC.parallaxX, 0, 240, 1],           // pointer travel, px
-        parallaxY: [ARC.parallaxY, 0, 160, 1],
-        fold: [ARC.fold, 0, 88, 1],                      // how far the side cards are turned, degrees (0 = all face front)
-        foldDepth: [ARC.foldDepth, 300, 3000, 50],       // perspective of the turn: lower = more dramatic
-      },
       Work: {
         layout: sel([{ value: 'rows', label: 'Rows' }, { value: 'masonry', label: 'Masonry' }, { value: 'grid', label: 'Grid' }], window.FOLIO_WORKS || 'rows'),
         hover: sel([{ value: 'lines', label: 'Lines' }, { value: 'scrub', label: 'Scrub' }, { value: 'both', label: 'Both' }, { value: 'off', label: 'Off' }], window.FOLIO_HOVER || 'lines'),
         replayDrawing: { type: 'action' },
         phoneView: { type: 'action' },
       },
-    }, { id: 'folio-preview-v4', persist: true, onAction: path => {
+    }, { id: 'folio-preview-v5', persist: true, onAction: path => {
       if (String(path).includes('replay')){ const w = $('works'); scrollTo({ top: w.offsetTop, behavior: 'instant' }); setTimeout(() => window.FOLIO_GRID_REPLAY && window.FOLIO_GRID_REPLAY(), 250); }
       if (String(path).includes('phone')) window.FOLIO_PHONE_VIEW && window.FOLIO_PHONE_VIEW();
     } });
     pk.subscribe(p => {
-      window.FOLIO_HERO = p.Hero.version; Object.assign(ARC, p.Arc); Object.assign(STRIP, p.Strip); Object.assign(RING, p.Ring); window.FOLIO_WORKS = p.Work.layout;
+      window.FOLIO_HERO = p.Hero.version; Object.assign(RING, p.Ring); window.FOLIO_WORKS = p.Work.layout;
       window.FOLIO_HOVER = p.Work.hover; window.FOLIO_HOVER_SET && window.FOLIO_HOVER_SET(p.Work.hover);
-      try { localStorage.setItem('heroVar3', p.Hero.version); localStorage.setItem('workLayout2', p.Work.layout); localStorage.setItem('workHover2', p.Work.hover); } catch(e){}
+      try { localStorage.setItem('heroVar5', p.Hero.version); localStorage.setItem('workLayout2', p.Work.layout); localStorage.setItem('workHover2', p.Work.hover); } catch(e){}
       if (V) applyStatic(V);
     });
   }
