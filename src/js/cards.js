@@ -92,5 +92,6 @@
   const isMobile = v => innerWidth < (v ? v.Mobile.breakpoint : 1024);
   let wasMobile = null;
   addEventListener('resize', () => { if (V && isMobile(V) !== wasMobile){ applyStatic(V); } });
+  { let t = 0; addEventListener('resize', () => { if (V && heroArc){ clearTimeout(t); t = setTimeout(() => applyStatic(V), 150); } }); }   // arc hero: its radius is worked out from the window
   addEventListener('resize', () => { const g = document.getElementById('worksGrid'); if (V && g && g.dataset.cols && +g.dataset.cols !== (innerWidth < 700 ? 2 : 3)) applyStatic(V); });   // masonry: repack when the column count changes
 

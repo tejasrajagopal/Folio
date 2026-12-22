@@ -509,6 +509,42 @@
   .m-list .wg-masonry .wcell{--wp:var(--s-3);border-width:.5px;margin:0 -.5px -.5px 0 !important;gap:var(--s-2)}
   .m-list .wg-masonry .wtitle{font-size:var(--text-xs);text-align:center} .m-list .wg-masonry .wtitle span{display:none}
   @media (min-width:700px){ .m-list .wg-masonry .wtitle{font-size:var(--text-sm)} }
+
+  /* ---- hero variations (preview: window.FOLIO_HERO = 'ring' | 'arc'; desktop only). A hairline frame 16px in from the screen
+     edge with a strip along its bottom: years label, the logos, the scroll note. The frame's wide shadow masks the cards
+     outside it. Headline on two lines, a short line under it, a solid button. */
+  .hero-frame{display:none}
+  .hero-x .hero-frame{display:block;position:absolute;inset:var(--s-4);z-index:45;border:1px solid var(--color-border);border-radius:var(--radius-lg);
+    box-shadow:0 0 0 48px var(--bg);pointer-events:none;transition:opacity .4s ease;
+    background:radial-gradient(circle,var(--color-border) 2.1px,transparent 2.6px) 12px 10px/4.2px 4.2px no-repeat,
+               radial-gradient(circle,var(--color-border) 2.1px,transparent 2.6px) calc(100% - 12px) 10px/4.2px 4.2px no-repeat}
+  .hero-x .stage.exiting .hero-frame{opacity:0;transition:opacity .2s ease-out}
+  .hf-strip{position:absolute;left:0;right:0;bottom:0;height:76px;display:grid;grid-template-columns:222px minmax(0,1fr) 229px;
+    border-top:1px solid var(--color-border);border-radius:0 0 11px 11px;background:var(--bg);pointer-events:auto}
+  .hf-cell{display:flex;align-items:center;justify-content:center;min-width:0;
+    background:radial-gradient(circle,var(--color-border) 2.1px,transparent 2.6px) 12px 10px/4.2px 4.2px no-repeat,
+               radial-gradient(circle,var(--color-border) 2.1px,transparent 2.6px) calc(100% - 12px) 10px/4.2px 4.2px no-repeat,
+               radial-gradient(circle,var(--color-border) 2.1px,transparent 2.6px) 12px calc(100% - 10px)/4.2px 4.2px no-repeat,
+               radial-gradient(circle,var(--color-border) 2.1px,transparent 2.6px) calc(100% - 12px) calc(100% - 10px)/4.2px 4.2px no-repeat}
+  .hf-cell + .hf-cell{border-left:1px solid var(--color-border)}
+  .hf-cell small{font-family:var(--font-ui);font-size:var(--text-sm);letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;color:color-mix(in srgb,var(--ink) 70%,transparent)}
+  .hf-m{padding:0 var(--s-7)} .hf-m .logos-win{width:100%}
+  .hero-x .hero-cue,.hero-x .centre .years{display:none}
+  .hero-x .centre{top:calc(50% - 38px - 1.4vh);width:min(92vw,470px);gap:37px}
+  .hero-arc .centre{top:calc(8.9vh + 172px)}
+  .hero-x .c-top,.hero-x .c-name{gap:33px} .hero-x .c-text,.hero-x .c-name{width:100%}
+  .hero-x .mark{width:110px}
+  .hero-x h1{white-space:normal;text-transform:none;text-wrap:balance}
+  .hero-x .centre > .cta{margin-top:0;align-self:center;display:flex;align-items:center;justify-content:center;width:160px;height:45px;border-radius:var(--radius-md);
+    font-weight:400;letter-spacing:.02em;text-decoration:none;color:var(--color-on-action);--cl:color-mix(in srgb,var(--color-on-action) 16%,transparent);--cd:color-mix(in srgb,var(--color-on-action) 55%,transparent);
+    background:radial-gradient(circle,var(--cd) 1.5px,transparent 2px) 6px 6px/5px 5px no-repeat,radial-gradient(circle,var(--cd) 1.5px,transparent 2px) calc(100% - 6px) 6px/5px 5px no-repeat,
+      radial-gradient(circle,var(--cd) 1.5px,transparent 2px) 6px calc(100% - 6px)/5px 5px no-repeat,radial-gradient(circle,var(--cd) 1.5px,transparent 2px) calc(100% - 6px) calc(100% - 6px)/5px 5px no-repeat,
+      linear-gradient(var(--cl),var(--cl)) 0 8px/100% 1px no-repeat,linear-gradient(var(--cl),var(--cl)) 0 calc(100% - 8px)/100% 1px no-repeat,
+      linear-gradient(var(--cl),var(--cl)) 8px 0/1px 100% no-repeat,linear-gradient(var(--cl),var(--cl)) calc(100% - 8px) 0/1px 100% no-repeat,var(--color-action)}
+  @media (hover:hover) and (pointer:fine){ .hero-x .centre > .cta:hover{color:var(--color-on-action)} }
+  .hero-x .hint{display:none}
+  html.hero-x:not(.m-list) .sub{width:400px;max-width:none;text-transform:none}
+  .hero-x .theme-toggle{top:calc(var(--s-4) + var(--s-5));right:calc(var(--s-4) + var(--s-5))}   /* inside the frame, clear of its corner dot */
   /* ---- phones */
   @media (max-width:699px){
     /* iPhone 16 frames: logo → 47 → [name/sub → 35 → years → 35 → cta] */
@@ -716,6 +752,7 @@
       </div>
       <a class="cta rise" id="cta" href="#" style="--d:.24s;--y:8px;--dur:.8s">Get in touch</a>
     </div>
+    <div class="hero-frame" id="heroFrame"><div class="hf-strip"><div class="hf-cell hf-l"><small>5+ Years working at</small></div><div class="hf-cell hf-m" id="hfLogos"></div><div class="hf-cell hf-r" aria-hidden="true"><small>Scroll down for work</small></div></div></div>
     <span class="hero-cue" id="heroCue" aria-hidden="true"><span class="line"><i></i></span></span>
     <div class="ring" id="ring"></div>
     <div class="caption chrome" id="caption"><span class="fig" id="fig">Fig. 01</span><span>—</span><span class="name" id="cname"></span></div>
@@ -1213,6 +1250,7 @@
   const isMobile = v => innerWidth < (v ? v.Mobile.breakpoint : 1024);
   let wasMobile = null;
   addEventListener('resize', () => { if (V && isMobile(V) !== wasMobile){ applyStatic(V); } });
+  { let t = 0; addEventListener('resize', () => { if (V && heroArc){ clearTimeout(t); t = setTimeout(() => applyStatic(V), 150); } }); }   // arc hero: its radius is worked out from the window
   addEventListener('resize', () => { const g = document.getElementById('worksGrid'); if (V && g && g.dataset.cols && +g.dataset.cols !== (innerWidth < 700 ? 2 : 3)) applyStatic(V); });   // masonry: repack when the column count changes
 
   // ---- theme: panel sets the default; the on-page toggle overrides it for this visitor
@@ -1247,7 +1285,26 @@
   document.getElementById('dockTheme').addEventListener('click', flipTheme);
 
   const isList = v => isMobile(v) && v.Mobile.layout === 'list';
+  // ---- hero variations (preview: window.FOLIO_HERO = 'ring' | 'arc'; desktop only). Both put the hero in a hairline frame with
+  // a strip along the bottom (years label, logos, scroll note), a two-line headline and a solid button. 'ring' keeps the full
+  // orbit round the text; 'arc' sets the text at the top and shows only the near half of a steeper orbit: a semicircle of cards under the text.
+  let heroDY = () => 0, heroArc = false;
+  const HERO_TEXT = { name: 'The Creative Designer for Ambitious founders', subtitle: 'Tejas is a multidisciplinary Designer Working Across Brand & Product with ambitious leaders' };
+  function heroVariant(v){
+    const hv = !isMobile(v) && (window.FOLIO_HERO === 'ring' || window.FOLIO_HERO === 'arc') ? window.FOLIO_HERO : '';
+    const de = document.documentElement; de.classList.toggle('hero-x', !!hv); de.classList.toggle('hero-arc', hv === 'arc');
+    const win = document.querySelector('.logos-win'), slot = document.getElementById('hfLogos'), home = document.getElementById('logos');
+    if (win && slot && home && win.parentNode !== (hv ? slot : home)) (hv ? slot : home).appendChild(win);
+    heroArc = hv === 'arc';
+    // arc: a semicircle as wide as the frame allows, its lowest card just above the strip and its centre no higher than the headline
+    const ARC_W = 0.8, ARC_SIN = Math.sin(75*Math.PI/180), arc = () => { const span = Math.min(innerWidth, innerHeight*1.6), hF = 0.349*v.Cards.width*ARC_W*span/2048,
+      R = Math.min(0.39*innerWidth, (innerHeight - 120 - hF - 0.25*innerHeight)/ARC_SIN); return { span, R, cy: innerHeight - 120 - hF - R*ARC_SIN }; };
+    heroDY = !hv ? () => 0 : heroArc ? () => arc().cy - innerHeight/2 + 12 : () => -38;      // ring: the strip takes 76px off the bottom
+    if (hv !== 'arc') return hv ? { ...v, Text: { ...v.Text, ...HERO_TEXT } } : v;
+    return { ...v, Text: { ...v.Text, ...HERO_TEXT }, Layout: { ...v.Layout, radius: 2*arc().R/arc().span, tilt: 75 }, Cards: { ...v.Cards, width: Math.round(v.Cards.width*ARC_W) } };   // seen almost face-on, so the near half reads as a semicircle
+  }
   function applyStatic(v){
+    { const raw = v._raw || v; v = heroVariant(raw); if (v !== raw) v._raw = raw; }
     wasMobile = isMobile(v);
     document.documentElement.classList.toggle('m-list', isList(v));
     { const st = document.getElementById('statementText'), sc = document.querySelector('.scroll-cue'), mi = document.getElementById('mIntro'), sg = document.getElementById('stage');
@@ -1960,7 +2017,7 @@
       const hC = V.Cards.width * (ASPECT[V.Cards.aspect] || 9/16) * rk / 2;
       const psB = persp/Math.max(120, persp + R*cT), psF = persp/Math.max(120, persp - R*cT);
       const top = -R*sT*psB - hC*Z.back, bot = R*sT*psF + hC*Z.front;
-      ringCY = -(top + bot)/2 + L.centreY*rk;
+      ringCY = -(top + bot)/2 + L.centreY*rk + heroDY();
     }
     if (cueDirty && cueTopPx !== null && !isMob){
       cueDirty = false;
@@ -2024,7 +2081,8 @@
       if (Z.perspectiveSize) os *= o.ps;
       const f = Math.pow(1-t, D.falloff);
       let sx = o.sx, sy = o.sy, sc = os * rk;
-      let op = lerp(1, D.backOpacity, f), bl = D.backBlur*bK*f*f, gr = f*D.backGreyscale, gb = 0;   // gb: extra blur only the WebGL path draws
+      if (heroArc && sn < 0.24) o.hide = clamp((sn - 0.04)/0.2); else o.hide = 1;                       // arc hero: the far half of the orbit is not shown
+      let op = lerp(1, D.backOpacity, f) * o.hide, bl = D.backBlur*bK*f*f, gr = f*D.backGreyscale, gb = 0;   // gb: extra blur only the WebGL path draws
 
       // intro: fly in from the camera — strong ease-out, big → settled, blur clears, fade in early
       const e = clamp((it - tReveal - flyDelay(flightRank.rank[o.ci])) / flight);

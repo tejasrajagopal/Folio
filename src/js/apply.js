@@ -1,4 +1,23 @@
+  // ---- hero variations (preview: window.FOLIO_HERO = 'ring' | 'arc'; desktop only). Both put the hero in a hairline frame with
+  // a strip along the bottom (years label, logos, scroll note), a two-line headline and a solid button. 'ring' keeps the full
+  // orbit round the text; 'arc' sets the text at the top and shows only the near half of a steeper orbit: a semicircle of cards under the text.
+  let heroDY = () => 0, heroArc = false;
+  const HERO_TEXT = { name: 'The Creative Designer for Ambitious founders', subtitle: 'Tejas is a multidisciplinary Designer Working Across Brand & Product with ambitious leaders' };
+  function heroVariant(v){
+    const hv = !isMobile(v) && (window.FOLIO_HERO === 'ring' || window.FOLIO_HERO === 'arc') ? window.FOLIO_HERO : '';
+    const de = document.documentElement; de.classList.toggle('hero-x', !!hv); de.classList.toggle('hero-arc', hv === 'arc');
+    const win = document.querySelector('.logos-win'), slot = document.getElementById('hfLogos'), home = document.getElementById('logos');
+    if (win && slot && home && win.parentNode !== (hv ? slot : home)) (hv ? slot : home).appendChild(win);
+    heroArc = hv === 'arc';
+    // arc: a semicircle as wide as the frame allows, its lowest card just above the strip and its centre no higher than the headline
+    const ARC_W = 0.8, ARC_SIN = Math.sin(75*Math.PI/180), arc = () => { const span = Math.min(innerWidth, innerHeight*1.6), hF = 0.349*v.Cards.width*ARC_W*span/2048,
+      R = Math.min(0.39*innerWidth, (innerHeight - 120 - hF - 0.25*innerHeight)/ARC_SIN); return { span, R, cy: innerHeight - 120 - hF - R*ARC_SIN }; };
+    heroDY = !hv ? () => 0 : heroArc ? () => arc().cy - innerHeight/2 + 12 : () => -38;      // ring: the strip takes 76px off the bottom
+    if (hv !== 'arc') return hv ? { ...v, Text: { ...v.Text, ...HERO_TEXT } } : v;
+    return { ...v, Text: { ...v.Text, ...HERO_TEXT }, Layout: { ...v.Layout, radius: 2*arc().R/arc().span, tilt: 75 }, Cards: { ...v.Cards, width: Math.round(v.Cards.width*ARC_W) } };   // seen almost face-on, so the near half reads as a semicircle
+  }
   function applyStatic(v){
+    { const raw = v._raw || v; v = heroVariant(raw); if (v !== raw) v._raw = raw; }
     wasMobile = isMobile(v);
     document.documentElement.classList.toggle('m-list', isList(v));
     { const st = document.getElementById('statementText'), sc = document.querySelector('.scroll-cue'), mi = document.getElementById('mIntro'), sg = document.getElementById('stage');

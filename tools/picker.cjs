@@ -1,7 +1,7 @@
 // The preview panel shown by the local preview and the artifact preview. Never part of index.html.
 // It switches the work hover (window.FOLIO_HOVER), replays the first-visit grid drawing, and opens a phone view.
 // (the gradient band and its presets were removed from the site; this panel now only switches the work hover)
-const HEAD = `<script>(function(){try{window.FOLIO_HOVER=localStorage.getItem('workHover2')||'lines';window.FOLIO_WORKS=localStorage.getItem('workLayout2')||'rows'}catch(e){window.FOLIO_HOVER='lines';window.FOLIO_WORKS='rows'}})();</script>`;
+const HEAD = `<script>(function(){try{window.FOLIO_HOVER=localStorage.getItem('workHover2')||'lines';window.FOLIO_WORKS=localStorage.getItem('workLayout2')||'rows';window.FOLIO_HERO=localStorage.getItem('heroVar')||'ring'}catch(e){window.FOLIO_HERO='ring';window.FOLIO_HOVER='lines';window.FOLIO_WORKS='rows'}})();</script>`;
 const UI = `
 <style>
   #bp{position:fixed;left:12px;top:50%;transform:translateY(-50%);z-index:5000;font:11px/1.35 ui-monospace,Menlo,monospace;color:#eee;
@@ -33,7 +33,9 @@ const UI = `
 <div id="bp" role="group" aria-label="Preview controls (preview only)">
   <header id="bph"><b>Preview</b><i id="bpn"></i></header>
   <div class="bpb">
-    <h4 style="margin-top:2px">Work layout</h4>
+    <h4 style="margin-top:2px">Hero</h4>
+    <div class="modes" id="bphv"><button type="button" data-hv="ring">Ring</button><button type="button" data-hv="arc">Arc</button><button type="button" data-hv="current">Current</button></div>
+    <h4>Work layout</h4>
     <div class="modes" id="bpwl"><button type="button" data-wl="rows">Rows</button><button type="button" data-wl="masonry">Masonry</button><button type="button" data-wl="grid">Grid</button></div>
     <h4>Work hover</h4>
     <div class="modes" id="bpwh">${['lines','scrub','both','off'].map(v => `<button type="button" data-wh="${v}">${{lines:'Lines',scrub:'Scrub',both:'Both',off:'Off'}[v]}</button>`).join('')}</div>
@@ -49,6 +51,8 @@ const UI = `
     el.querySelectorAll('[data-wh]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.wh === v))); };
   el.querySelectorAll('[data-wh]').forEach(b => b.addEventListener('click', () => setHover(b.dataset.wh)));
   setHover(window.FOLIO_HOVER || 'lines');
+  el.querySelectorAll('[data-hv]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.hv === (window.FOLIO_HERO || 'current')));
+    b.addEventListener('click', () => { try { localStorage.setItem('heroVar', b.dataset.hv); } catch(e){} location.reload(); }); });
   el.querySelectorAll('[data-wl]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.wl === (window.FOLIO_WORKS || 'rows')));
     b.addEventListener('click', () => { try { localStorage.setItem('workLayout2', b.dataset.wl); } catch(e){} location.reload(); }); });
   document.getElementById('bph').addEventListener('click', () => el.classList.toggle('min'));

@@ -95,7 +95,7 @@
       const hC = V.Cards.width * (ASPECT[V.Cards.aspect] || 9/16) * rk / 2;
       const psB = persp/Math.max(120, persp + R*cT), psF = persp/Math.max(120, persp - R*cT);
       const top = -R*sT*psB - hC*Z.back, bot = R*sT*psF + hC*Z.front;
-      ringCY = -(top + bot)/2 + L.centreY*rk;
+      ringCY = -(top + bot)/2 + L.centreY*rk + heroDY();
     }
     if (cueDirty && cueTopPx !== null && !isMob){
       cueDirty = false;
@@ -159,7 +159,8 @@
       if (Z.perspectiveSize) os *= o.ps;
       const f = Math.pow(1-t, D.falloff);
       let sx = o.sx, sy = o.sy, sc = os * rk;
-      let op = lerp(1, D.backOpacity, f), bl = D.backBlur*bK*f*f, gr = f*D.backGreyscale, gb = 0;   // gb: extra blur only the WebGL path draws
+      if (heroArc && sn < 0.24) o.hide = clamp((sn - 0.04)/0.2); else o.hide = 1;                       // arc hero: the far half of the orbit is not shown
+      let op = lerp(1, D.backOpacity, f) * o.hide, bl = D.backBlur*bK*f*f, gr = f*D.backGreyscale, gb = 0;   // gb: extra blur only the WebGL path draws
 
       // intro: fly in from the camera — strong ease-out, big → settled, blur clears, fade in early
       const e = clamp((it - tReveal - flyDelay(flightRank.rank[o.ci])) / flight);

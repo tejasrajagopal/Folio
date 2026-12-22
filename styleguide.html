@@ -479,6 +479,42 @@
   .m-list .wg-masonry .wcell{--wp:var(--s-3);border-width:.5px;margin:0 -.5px -.5px 0 !important;gap:var(--s-2)}
   .m-list .wg-masonry .wtitle{font-size:var(--text-xs);text-align:center} .m-list .wg-masonry .wtitle span{display:none}
   @media (min-width:700px){ .m-list .wg-masonry .wtitle{font-size:var(--text-sm)} }
+
+  /* ---- hero variations (preview: window.FOLIO_HERO = 'ring' | 'arc'; desktop only). A hairline frame 16px in from the screen
+     edge with a strip along its bottom: years label, the logos, the scroll note. The frame's wide shadow masks the cards
+     outside it. Headline on two lines, a short line under it, a solid button. */
+  .hero-frame{display:none}
+  .hero-x .hero-frame{display:block;position:absolute;inset:var(--s-4);z-index:45;border:1px solid var(--color-border);border-radius:var(--radius-lg);
+    box-shadow:0 0 0 48px var(--bg);pointer-events:none;transition:opacity .4s ease;
+    background:radial-gradient(circle,var(--color-border) 2.1px,transparent 2.6px) 12px 10px/4.2px 4.2px no-repeat,
+               radial-gradient(circle,var(--color-border) 2.1px,transparent 2.6px) calc(100% - 12px) 10px/4.2px 4.2px no-repeat}
+  .hero-x .stage.exiting .hero-frame{opacity:0;transition:opacity .2s ease-out}
+  .hf-strip{position:absolute;left:0;right:0;bottom:0;height:76px;display:grid;grid-template-columns:222px minmax(0,1fr) 229px;
+    border-top:1px solid var(--color-border);border-radius:0 0 11px 11px;background:var(--bg);pointer-events:auto}
+  .hf-cell{display:flex;align-items:center;justify-content:center;min-width:0;
+    background:radial-gradient(circle,var(--color-border) 2.1px,transparent 2.6px) 12px 10px/4.2px 4.2px no-repeat,
+               radial-gradient(circle,var(--color-border) 2.1px,transparent 2.6px) calc(100% - 12px) 10px/4.2px 4.2px no-repeat,
+               radial-gradient(circle,var(--color-border) 2.1px,transparent 2.6px) 12px calc(100% - 10px)/4.2px 4.2px no-repeat,
+               radial-gradient(circle,var(--color-border) 2.1px,transparent 2.6px) calc(100% - 12px) calc(100% - 10px)/4.2px 4.2px no-repeat}
+  .hf-cell + .hf-cell{border-left:1px solid var(--color-border)}
+  .hf-cell small{font-family:var(--font-ui);font-size:var(--text-sm);letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;color:color-mix(in srgb,var(--ink) 70%,transparent)}
+  .hf-m{padding:0 var(--s-7)} .hf-m .logos-win{width:100%}
+  .hero-x .hero-cue,.hero-x .centre .years{display:none}
+  .hero-x .centre{top:calc(50% - 38px - 1.4vh);width:min(92vw,470px);gap:37px}
+  .hero-arc .centre{top:calc(8.9vh + 172px)}
+  .hero-x .c-top,.hero-x .c-name{gap:33px} .hero-x .c-text,.hero-x .c-name{width:100%}
+  .hero-x .mark{width:110px}
+  .hero-x h1{white-space:normal;text-transform:none;text-wrap:balance}
+  .hero-x .centre > .cta{margin-top:0;align-self:center;display:flex;align-items:center;justify-content:center;width:160px;height:45px;border-radius:var(--radius-md);
+    font-weight:400;letter-spacing:.02em;text-decoration:none;color:var(--color-on-action);--cl:color-mix(in srgb,var(--color-on-action) 16%,transparent);--cd:color-mix(in srgb,var(--color-on-action) 55%,transparent);
+    background:radial-gradient(circle,var(--cd) 1.5px,transparent 2px) 6px 6px/5px 5px no-repeat,radial-gradient(circle,var(--cd) 1.5px,transparent 2px) calc(100% - 6px) 6px/5px 5px no-repeat,
+      radial-gradient(circle,var(--cd) 1.5px,transparent 2px) 6px calc(100% - 6px)/5px 5px no-repeat,radial-gradient(circle,var(--cd) 1.5px,transparent 2px) calc(100% - 6px) calc(100% - 6px)/5px 5px no-repeat,
+      linear-gradient(var(--cl),var(--cl)) 0 8px/100% 1px no-repeat,linear-gradient(var(--cl),var(--cl)) 0 calc(100% - 8px)/100% 1px no-repeat,
+      linear-gradient(var(--cl),var(--cl)) 8px 0/1px 100% no-repeat,linear-gradient(var(--cl),var(--cl)) calc(100% - 8px) 0/1px 100% no-repeat,var(--color-action)}
+  @media (hover:hover) and (pointer:fine){ .hero-x .centre > .cta:hover{color:var(--color-on-action)} }
+  .hero-x .hint{display:none}
+  html.hero-x:not(.m-list) .sub{width:400px;max-width:none;text-transform:none}
+  .hero-x .theme-toggle{top:calc(var(--s-4) + var(--s-5));right:calc(var(--s-4) + var(--s-5))}   /* inside the frame, clear of its corner dot */
   /* ---- phones */
   @media (max-width:699px){
     /* iPhone 16 frames: logo → 47 → [name/sub → 35 → years → 35 → cta] */
