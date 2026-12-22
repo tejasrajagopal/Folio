@@ -88,12 +88,12 @@ async function run(browser, base, name, opts){
     check(name, 'phone: bottom bar fits the screen', d.dockLeft >= 0 && d.dockRight <= d.vw && d.cta === 160, JSON.stringify(d));
   } else {
     check(name, 'desktop: no filter controls left on the page', await ev(() => !document.querySelector('[data-filter], #mTop')));
-    // the desktop bar is attached to the bottom edge, in line with the section frames (no top bar): four links and Get in touch, inside the screen
-    const bar = await ev(() => { const d = document.getElementById('dock'), r = d.getBoundingClientRect(), g = document.querySelector('.wg').getBoundingClientRect();
+    // the desktop bar floats at the bottom (no top bar): four links and Get in touch, inside the screen
+    const bar = await ev(() => { const d = document.getElementById('dock'), r = d.getBoundingClientRect();
       const links = [...d.querySelectorAll('a')].filter(a => a.getClientRects().length > 0).map(a => ((a.querySelector('.sr-only') || a).textContent).trim().toUpperCase());
-      return { bottomGap: Math.round(innerHeight - r.bottom), left: Math.round(r.left - g.left), right: Math.round(r.right - g.right), top: Math.round(r.top), vh: innerHeight, links }; });
-    check(name, 'desktop: the bar is attached to the bottom with Works, About, Process, Studio, Get in touch',
-      bar.bottomGap === 0 && Math.abs(bar.left) <= 1 && Math.abs(bar.right) <= 1 && bar.top > bar.vh/2 && bar.links.join('|') === 'WORKS|ABOUT|PROCESS|STUDIO|GET IN TOUCH', JSON.stringify(bar));
+      return { bottomGap: Math.round(innerHeight - r.bottom), top: Math.round(r.top), vh: innerHeight, links }; });
+    check(name, 'desktop: the bar floats at the bottom with Works, About, Process, Studio, Get in touch',
+      bar.bottomGap > 0 && bar.bottomGap < 60 && bar.top > bar.vh/2 && bar.links.join('|') === 'WORKS|ABOUT|PROCESS|STUDIO|GET IN TOUCH', JSON.stringify(bar));
   }
   if (false){   // the filters are gone from both designs (the code stays for when there's more work to filter)
     check(name, 'Projects filter keeps the projects', (await cells()) > 0 && await ev(() => [...document.querySelectorAll('.wcell')].every(c => c.hidden || c.dataset.cat === 'projects')));
