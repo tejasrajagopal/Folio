@@ -15,7 +15,7 @@
         offsetY: [RING.offsetY, -200, 200, 1],             // moves the ring up or down, px
       },
       Glass: { strip: [72, 0, 100, 1], menuBar: [74, 0, 100, 1], blur: [18, 0, 60, 1] },   // how solid the logo strip and the menu bar are (%), and the blur behind both (px)
-      Button: { press: [.3, .1, 1, .05], pull: [24, 4, 80, 1], bounce: [.35, 0, .95, .05], hold: [.9, .1, 3, .1], glow: [1, 0, 1.6, .1], disabled: false },                       // shows Get in touch in its disabled state
+      Button: { press: [.3, .1, 1, .05], pull: [24, 4, 80, 1], bounce: [.35, 0, .95, .05], hold: [.9, .1, 3, .1], glow: [1, 0, 2, .1], disabled: false },                       // shows Get in touch in its disabled state
       Reveal: {
         style: sel([{ value: 'stack', label: 'Stack to ring' }, { value: 'fly', label: 'Fly in (current)' }], window.FOLIO_REVEAL || 'stack'),
         logoDraw: [RV.logoDraw, 0.3, 2, 0.05],            // the logo draws itself, seconds
@@ -34,7 +34,7 @@
         replayDrawing: { type: 'action' },
         phoneView: { type: 'action' },
       },
-    }, { id: 'folio-preview-v11', persist: true, onAction: path => {
+    }, { id: 'folio-preview-v12', persist: true, onAction: path => {
       if (String(path).includes('playAgain')) startIntro();
       if (String(path).includes('replay')){ const w = $('works'); scrollTo({ top: w.offsetTop, behavior: 'instant' }); setTimeout(() => window.FOLIO_GRID_REPLAY && window.FOLIO_GRID_REPLAY(), 250); }
       if (String(path).includes('phone')) window.FOLIO_PHONE_VIEW && window.FOLIO_PHONE_VIEW();

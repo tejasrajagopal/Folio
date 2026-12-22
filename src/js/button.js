@@ -36,7 +36,7 @@
     // the wave runs along the gradient's direction, so positions in the label are projected onto it (nx, ny)
     const NX = .77, NY = .64, PAD = 64;
     const rest = () => parseFloat(getComputedStyle(el).getPropertyValue('--btn-r')) < 50 ? 25 : 15;        // where the design's hover has it (light, dark)
-    const s = { w: 0, vw: 0, wT: 0, m: 1, cx: 0, cy: 0, spin: 0, r0: 15, px: 0, py: 0, mx: 0, my: 0, hot: 0, inside: false, down: false, t0: 0, held: false, key: false, t: 0, raf: 0, bx: 0, by: 0, bo: 0, hv: 0 };
+    const s = { w: 0, vw: 0, wT: 0, m: 1, cx: 0, cy: 0, spin: 0, r0: 15, px: 0, py: 0, mx: 0, my: 0, hot: 0, inside: false, down: false, t0: 0, held: false, key: false, t: 0, raf: 0, bx: 0, by: 0, bo: 0, gh: 0 };
     const off = () => el.disabled || el.getAttribute('aria-disabled') === 'true' || !el.classList.contains('btn');
     const span = () => label.offsetWidth*NX + label.offsetHeight*NY;
     const lbl = () => Math.max(-6, Math.min(span() + 6, (s.px - label.offsetLeft)*NX + (s.py - label.offsetTop)*NY));
@@ -112,11 +112,13 @@
       if (rest && !s.held){ M.Engine.clear(P.e); P = null; L.forEach(l => { l.x = l.y = l.a = 0; }); return true; }
       return false;
     }
-    function glowing(dt){                                                          // the blurred colour: gathers while you press, full while the letters are loose
-      const k = 1 - Math.exp(-dt/.09), bx = Math.max(6, Math.min(W - 6, s.px)), by = Math.max(4, Math.min(H - 4, s.py));
-      if (s.down || s.held){ if (s.bo < .02){ s.bx = bx; s.by = by; } s.bx += (bx - s.bx)*k; s.by += (by - s.by)*k; }
-      const to = s.held ? (s.gone ? .15 : 1) : s.down ? .5*Math.min(1, (performance.now() - s.t0)/(ctaButton.opt.press*1000)) : 0;
-      s.bo += (to*ctaButton.opt.glow - s.bo)*(1 - Math.exp(-dt/.14)); return s.bo < .01;
+    // the blurred colour behind the button: barely there on hover, a touch more while the letters are loose
+    function glowing(dt){
+      const k = 1 - Math.exp(-dt/.16), by = s.inside || s.down, on = by || s.key, G = ctaButton.opt.glow;
+      const x = by ? Math.max(6, Math.min(W - 6, s.px)) : 19, y = by ? Math.max(4, Math.min(H - 4, s.py)) : 4;
+      if (on){ if (s.bo < .01){ s.bx = x; s.by = y; } s.bx += (x - s.bx)*k; s.by += (y - s.by)*k; }
+      const e = 1 - Math.exp(-dt/.22), loose = s.held && !s.gone;
+      s.bo += ((loose ? .5 : on ? .36 : 0)*G - s.bo)*e; s.gh += ((loose ? .3 : 0)*G - s.gh)*e; return s.bo < .01 && s.gh < .01;
     }
     function paint(){
       label.style.setProperty('--m', s.m.toFixed(3)); ghost.style.setProperty('--m', s.m.toFixed(3));
@@ -128,7 +130,7 @@
         l.n.style.transform = moved ? `translate(${l.x.toFixed(2)}px,${l.y.toFixed(2)}px) ${a}` : '';
         l.g.style.transform = `translate(${(l.x + dx*lead).toFixed(2)}px,${(l.y + dy*lead).toFixed(2)}px) ${a} scale(1.5)`;   // the smear runs ahead, out over the edge
       });
-      ghost.style.opacity = Math.min(1, s.bo).toFixed(3); pool.style.opacity = Math.min(1, s.bo*.65).toFixed(3);
+      ghost.style.opacity = Math.min(1, s.gh).toFixed(3); pool.style.opacity = Math.min(1, s.bo).toFixed(3);
       pool.style.transform = `translate(${s.bx.toFixed(1)}px,${s.by.toFixed(1)}px)`;
       const a = 1.061 + s.spin, dx = Math.cos(a)*34.7, dy = Math.sin(a)*34.7;      // 1.061 rad: the design's angle
       grad.setAttribute('x1', (s.cx - dx).toFixed(2)); grad.setAttribute('y1', (s.cy - dy).toFixed(2)); grad.setAttribute('x2', (s.cx + dx).toFixed(2)); grad.setAttribute('y2', (s.cy + dy).toFixed(2));
@@ -145,7 +147,7 @@
       const by = s.inside || s.down, gx = by ? s.px : s.key ? W*.48 : s.cx, gy = by ? s.py : s.key ? H*.3 : s.cy;
       s.cx += (gx - s.cx)*k; s.cy += (gy - s.cy)*k; s.spin += dt*.7;
       const home = physics(dt), dark = glowing(dt);
-      if (!lit && home && dark && (s.w < -PAD + 4 || s.w > span() + PAD - 4) && s.hot < .02){ s.bo = 0; paint(); el.classList.remove('live'); s.raf = 0; return; }
+      if (!lit && home && dark && (s.w < -PAD + 4 || s.w > span() + PAD - 4) && s.hot < .02){ s.bo = s.gh = 0; paint(); el.classList.remove('live'); s.raf = 0; return; }
       paint(); s.raf = requestAnimationFrame(tick);
     }
     function locate(){ const r = el.getBoundingClientRect(); if (!r.width || !W) return; s.px = (s.mx - r.left)*W/r.width; s.py = (s.my - r.top)*H/r.height; }
@@ -155,7 +157,7 @@
       if (!el.classList.contains('live')){ measure(); s.w = fromRight ? span() + PAD : -PAD; s.vw = 0; s.hot = 0; s.cx = s.px; s.cy = s.py; s.spin = 0; }
       if (!el.classList.contains('on')) el.classList.toggle('from-r', fromRight);
       el.classList.add('live', 'on');
-      if (still.matches){ s.w = s.r0; s.cx = W*.48; s.cy = H*.3; s.hot = 0; s.m = 1; paint(); return; }        // no movement: the design's own hover
+      if (still.matches){ s.w = s.r0; s.cx = W*.48; s.cy = H*.3; s.hot = 0; s.m = 1; s.bx = 19; s.by = 4; s.bo = .36; paint(); return; }        // no movement: the design's own hover
       if (!s.raf){ s.t = performance.now(); s.raf = requestAnimationFrame(tick); }
     }
     function dim(toRight){
@@ -189,7 +191,7 @@
     }, true);
     el.addEventListener('animationend', e => { if (e.animationName === 'btn-no') el.classList.remove('no'); });
     split(); new MutationObserver(split).observe(label, { childList: true }); new MutationObserver(split).observe(el, { attributes: true, attributeFilter: ['class'] });
-    if ('lit' in el.dataset){ s.w = rest(); s.cx = W*.48; s.cy = H*.3; s.key = true; el.classList.add('live', 'on'); paint(); s.key = false; }   // held lit, for the style guide
+    if ('lit' in el.dataset){ s.w = rest(); s.cx = W*.48; s.cy = H*.3; s.key = true; s.bx = 19; s.by = 4; s.bo = .36; el.classList.add('live', 'on'); paint(); s.key = false; }   // held lit, for the style guide
     // switched off while lit
     new MutationObserver(() => { if (off() && (s.inside || s.held || s.key)){ drop(); s.inside = s.key = false; dim(true); } }).observe(el, { attributes: true, attributeFilter: ['aria-disabled', 'disabled'] });
   }
