@@ -451,7 +451,7 @@ async function start(){
   /* camera: follows the tear in close, pulls back at the end; the viewer can take over at any time */
   const S = path.strokes, at = {x: 0, y: 0};
   function focus(t){ let i = 0; while (i + 1 < S.length && S[i + 1][0][3] <= t) i++; const s = S[i], k = clamp((t - s[0][3])/(s.at(-1)[3] - s[0][3]), 0, 1), p = s[Math.round(k*(s.length - 1))]; at.x = (p[0] - C)/U; at.y = (C - p[1])/U; }
-  const cam = {yaw: 0, pitch: 0, dist: 1, x: 0, y: 0}, want = {...cam}, look = {x: 0, y: 0}; let taken = false, fit = 6;
+  const cam = {yaw: 0, pitch: 0, dist: 1, x: 0, y: 0}, want = {...cam}, vel = {yaw: 0, pitch: 0, dist: 0, x: 0, y: 0}, look = {x: 0, y: 0}; let taken = false, fit = 6;
   let sharp = Math.min(devicePixelRatio, 2), slow = 0, seen = 0;
   function pace(dt){                                                // if a device can't keep up, draw fewer pixels instead of dropping frames
     if (document.hidden || dt > .5) return; slow += dt; if (++seen < 45) return; const mean = slow/seen; slow = seen = 0;
@@ -466,14 +466,14 @@ async function start(){
     const f = flow.show(); drops.count = Math.min(24, f.length); for (let i = 0; i < drops.count; i++){ const d = f[i], s = Math.min(1.9, 1.1 + d.v/900); one.position.copy(P(d.x, d.y, -4)); one.scale.set(d.r/U/Math.sqrt(s), d.r*s/U, d.r/U/Math.sqrt(s)); one.updateMatrix(); drops.setMatrixAt(i, one.matrix); } drops.instanceMatrix.needsUpdate = true;
   }
   function place(now, dt){
-    focus(T);
+    focus(T + .3);
     if (!taken){
       const near = calm ? 0 : smooth(.1, 1.6, T)*(1 - smooth(path.end + .4, path.end + 4, T));
       want.dist = mix(1, .54, near); want.x = mix(0, clamp(at.x, -.8, .8)*.72, near); want.y = mix(0, clamp(at.y, -.8, .8)*.72, near);
       want.yaw = mix(look.x*.16, -.24 + at.x*.16, near); want.pitch = mix(look.y*.08, -.18, near);
       if (filming){ const p = smooth(path.end + 2.6, path.end + 11, T); want.dist *= mix(1, .66, p); want.y -= .10*p; want.yaw -= .16*p; want.pitch -= .10*p; }   // the film ends on a slow push towards the blood
     }
-    const k = 1 - Math.exp(-dt*(taken ? 9 : 2.1)); let move = 0; for (const n in cam){ const d = (want[n] - cam[n])*k; cam[n] += d; move += Math.abs(d); }
+    const w = taken ? 18 : 2.9, e = Math.exp(-w*dt); let move = 0; for (const n in cam){ const x = cam[n] - want[n], s = (vel[n] + w*x)*dt, was = cam[n]; vel[n] = (vel[n] - w*s)*e; cam[n] = want[n] + (x + s)*e; move += Math.abs(cam[n] - was); }   // a damped spring: the camera has weight, so it never snaps
     if (move > 1e-5) dirty = 2;
     const r = fit*cam.dist; camera.position.set(cam.x + r*Math.sin(cam.yaw)*Math.cos(cam.pitch), cam.y + r*Math.sin(cam.pitch), r*Math.cos(cam.yaw)*Math.cos(cam.pitch)); camera.lookAt(cam.x, cam.y, 0);
     hairs.material.opacity = mix(.26, .07, smooth(.2, .8, cam.dist));
@@ -519,7 +519,7 @@ async function start(){
   if (calm){ T = 34; advance(T); }
 
   /* for stills and tests: silence.shot(second, {yaw, pitch, dist, x, y}, look or panel values) draws exactly one frame */
-  window.silence = {end: path.end, flow, kit, shot(t, v, g){ T = t; if (g) apply({...BASE, ...(typeof g === 'string' ? lookOf(g) : g)}); if (v){ taken = true; Object.assign(want, {yaw: 0, pitch: 0, dist: 1, x: 0, y: 0}, v); Object.assign(cam, want); } advance(t); place(0, 0); paint(); return flow.counts; }};
+  window.silence = {end: path.end, flow, kit, cam, shot(t, v, g){ T = t; if (g) apply({...BASE, ...(typeof g === 'string' ? lookOf(g) : g)}); if (v){ taken = true; Object.assign(want, {yaw: 0, pitch: 0, dist: 1, x: 0, y: 0}, v); Object.assign(cam, want); for (const n in vel) vel[n] = 0; } advance(t); place(0, 0); paint(); return flow.counts; }};
   let clock = 0;                                                    // for filming: walk to an exact time in equal steps, camera move included, then draw it
   window.silence.film = (to, dt, draw = true) => { filming = true; while (clock < to - 1e-6){ T = clock += dt; place(clock*1000, dt); } if (draw){ advance(T); paint(); } };
   if (window.SILENCE_STILL){ canvas.classList.add('on'); msg.hidden = true; return; }
