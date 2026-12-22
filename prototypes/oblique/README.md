@@ -1,6 +1,6 @@
 # Oblique type maker
 
-Two styles for any word: **Oblique**, block lettering with a flat outlined side and no segment lines, and **Bevel** (`#bevel`), chiselled letters drawn in line. Serve the folder with any static server and open `index.html`.
+Two styles for any word: **Oblique**, block lettering with a flat outlined side and no segment lines, and **Bevel** (`#bevel`), chiselled letters drawn in line. Each has a Light look and a Dark glow look. Serve the folder with any static server and open `index.html`.
 
 Third-party files:
 
