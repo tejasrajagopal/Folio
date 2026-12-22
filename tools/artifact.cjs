@@ -34,5 +34,8 @@ fs.writeFileSync(process.argv[2], out);
 // phone.html: the same page as a standalone document, for the picker's phone view (published beside the page)
 const phone = path.join(path.dirname(process.argv[2]), 'phone.html');
 fs.writeFileSync(phone, '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n</head>\n<body>\n' + out + '</body>\n</html>\n');
+// the button's physics engine, fetched on first use: publish it beside the page as vendor/matter.min.js
+fs.mkdirSync(path.join(path.dirname(process.argv[2]), 'vendor'), { recursive: true });
+fs.copyFileSync(path.join(ROOT, 'vendor/matter.min.js'), path.join(path.dirname(process.argv[2]), 'vendor/matter.min.js'));
 console.log('wrote', phone);
 console.log('wrote', process.argv[2], out.length, 'bytes; DialKit script removed:', !/DialKit \(~420/.test(out));

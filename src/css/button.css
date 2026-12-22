@@ -10,16 +10,26 @@
   .btn.cta,.btn.dock-cta{position:relative;isolation:isolate;display:flex;flex:none;align-items:center;justify-content:center;align-self:center;width:167px;height:51px;margin-top:0;padding:0;
     border:0;border-radius:var(--radius-lg);background:var(--btn-bg);color:var(--btn-ink);text-decoration:none;
     font-family:"Geist Mono",var(--font-ui);font-weight:400;font-size:16px;line-height:1.18;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
+  .btn{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
   .btn[hidden]{display:none !important}
   .btn.dock-cta{transition:scale .2s var(--ease-out-quad)} .btn.cta{transition:opacity var(--dur,.7s) var(--ease-out-expo) var(--d,0s),transform var(--dur,.7s) var(--ease-out-expo) var(--d,0s),scale .2s var(--ease-out-quad)}
   .btn:not(:disabled,[aria-disabled="true"]):active{transform:none;scale:.97}
   .m-list .btn.dock-cta{width:160px;height:46px;border-radius:var(--radius-md)}
-  .btn > .btn-l{position:relative;color:var(--btn-ink);translate:var(--lx,0) var(--ly,0)}
+  .btn > .btn-l{position:relative;color:var(--btn-ink)}
+  .btn > .btn-l > i,.btn-blur i{display:inline-block;font-style:normal;white-space:pre}
+  .btn.live > .btn-l > i{will-change:transform}
   /* the wave: blue core, out through purple, pink and red, back to the label's own colour. --w is where it is, --m its width */
-  .btn.live > .btn-l{--e:calc(var(--btn-r)*var(--m,1));color:transparent;-webkit-background-clip:text;background-clip:text;
-    background-image:linear-gradient(var(--btn-angle),var(--btn-ink) calc(var(--w) - var(--e)),var(--red-500) calc(var(--w) - var(--e)*.782),var(--pink-500) calc(var(--w) - var(--e)*.659),
+  .btn.live > .btn-l > i,.btn-blur i::before{--e:calc(var(--btn-r)*var(--m,1));color:transparent;-webkit-background-clip:text;background-clip:text;
+    background-image:linear-gradient(var(--btn-angle),var(--btn-off,var(--btn-ink)) calc(var(--w) - var(--e)),var(--red-500) calc(var(--w) - var(--e)*.782),var(--pink-500) calc(var(--w) - var(--e)*.659),
       var(--purple-500) calc(var(--w) - var(--e)*.456),var(--btn-core) var(--w),var(--purple-500) calc(var(--w) + var(--e)*.456),
-      var(--pink-500) calc(var(--w) + var(--e)*.659),var(--red-500) calc(var(--w) + var(--e)*.782),var(--btn-ink) calc(var(--w) + var(--e)))}
+      var(--pink-500) calc(var(--w) + var(--e)*.659),var(--red-500) calc(var(--w) + var(--e)*.782),var(--btn-off,var(--btn-ink)) calc(var(--w) + var(--e)))}
+  /* behind the letters: a blurred copy that runs ahead of them and a soft pool of the same colours, both free to spill over the button's edge */
+  .btn-blur{display:none}
+  .btn.live > .btn-blur{display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;--btn-off:transparent}
+  .btn-blur > span{position:absolute;white-space:nowrap;filter:blur(4px) saturate(1.3);opacity:0;-webkit-text-stroke:3px transparent}
+  .btn-blur i::before{content:attr(data-c);display:block}
+  .btn-blur > b{position:absolute;left:-40px;top:-22px;width:80px;height:44px;opacity:0;filter:blur(12px);
+    background:radial-gradient(closest-side,var(--btn-core),var(--purple-500) 46%,var(--pink-500) 80%,transparent)}
 
   .btn > .btn-fx{display:block;position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;overflow:hidden;pointer-events:none;fill:none}
   .btn-fx .rail,.btn-fx .frame{stroke:var(--btn-line);stroke-width:.5}
@@ -42,4 +52,4 @@
   .btn.no > .btn-l{animation:btn-no .32s cubic-bezier(.36,.07,.19,.97)}
   @keyframes btn-no{20%{transform:translateX(-3px)}45%{transform:translateX(2.5px)}70%{transform:translateX(-1.5px)}100%{transform:none}}
   @media (prefers-reduced-motion: reduce){ .btn.on .pulse,.btn.no > .btn-l{animation:none} }
-  @media (forced-colors: active){ .btn.live > .btn-l{color:LinkText;background:none} .btn.cta,.btn.dock-cta{border:1px solid} }
+  @media (forced-colors: active){ .btn.live > .btn-l > i{color:LinkText;background:none} .btn-blur{display:none !important} .btn.cta,.btn.dock-cta{border:1px solid} }
