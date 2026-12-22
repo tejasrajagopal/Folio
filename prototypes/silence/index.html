@@ -12,16 +12,28 @@
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%;background:#1c0206;color:#f1d9cf;overflow:hidden;-webkit-font-smoothing:antialiased}
   body{font:400 13px/1.4 "Geist Mono",ui-monospace,monospace}
-  canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;opacity:0;transition:opacity 1.2s}
-  canvas.on{opacity:1} canvas.held{cursor:grabbing}
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;opacity:0;transition:opacity 1.2s}
+  #c.on{opacity:1} #c.held{cursor:grabbing}
   .bar{position:fixed;left:0;right:0;bottom:20px;display:flex;justify-content:center;align-items:center;gap:18px;pointer-events:none}
   .bar>*{pointer-events:auto}
-  button{font:inherit;color:inherit;background:rgb(20 2 5/.62);border:1px solid rgb(241 217 207/.28);border-radius:999px;height:44px;padding:0 20px;cursor:pointer}
-  button:hover{background:rgb(60 6 12/.8)} button:focus-visible{outline:2px solid #f1d9cf;outline-offset:3px}
+  .bar button{font:inherit;color:inherit;background:rgb(20 2 5/.62);border:1px solid rgb(241 217 207/.28);border-radius:999px;height:44px;padding:0 20px;cursor:pointer}
+  .bar button:hover{background:rgb(60 6 12/.8)} .bar button:focus-visible{outline:2px solid #f1d9cf;outline-offset:3px}
   .bar span{color:rgb(241 217 207/.72);pointer-events:none}
   #msg{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;pointer-events:none}
   #msg[hidden]{display:none}
   @media(max-width:600px){.bar span{display:none}}
+  /* DialKit's 2D pad, dressed as a colour wheel: the disc on the left, its name and two numbers on the right */
+  .dialkit-root .dialkit-pad{grid-template-columns:120px minmax(0,1fr);gap:6px 10px;align-items:center;margin-top:4px}
+  .dialkit-root .dialkit-pad-fields{grid-column:2;grid-row:1;grid-template-columns:1fr}
+  .dialkit-root .dialkit-pad-caption{background:none;padding:0 2px}
+  .dialkit-root .dialkit-pad-surface{grid-column:1;grid-row:1;width:120px;border-radius:50%;background:var(--wheel) center/100% 100%;box-shadow:inset 0 0 0 1px rgb(255 255 255/.16)}
+  .dialkit-root .dialkit-pad-plane{inset:9px}
+  .dialkit-root .dialkit-pad-grid{display:none}
+  .dialkit-root .dialkit-pad-plane::before,.dialkit-root .dialkit-pad-plane::after{content:"";position:absolute;background:rgb(255 255 255/.14)}
+  .dialkit-root .dialkit-pad-plane::before{left:50%;top:0;bottom:0;width:1px}.dialkit-root .dialkit-pad-plane::after{top:50%;left:0;right:0;height:1px}
+  .dialkit-root .dialkit-pad-point{z-index:1;width:14px;height:14px;background:transparent;border:2px solid #fff;box-shadow:0 0 0 1px rgb(0 0 0/.55),inset 0 0 0 1px rgb(0 0 0/.35)}
+  /* sliders that move a colour show the colours they move between */
+  .dialkit-root .dialkit-slider[data-track]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--track);pointer-events:none}
 </style>
 </head>
 <body>
@@ -352,29 +364,37 @@ function buildGrade(renderer){
 }
 
 /* ---------- the DialKit panel. Add #clean to the address to hide it. */
-const NEUTRAL = '#808080', tint = d => ({type: 'color', default: d});
+const tint = d => ({type: 'color', default: d}), wheel = (x, y) => ({type: 'pad', x: [x, -1, 1, .01], y: [y, -1, 1, .01], labels: {x: 'Blue', y: 'Red'}}), level = d => [d, -1, 1, .01], still = {x: 0, y: 0};
+const chroma = (x, y) => [1.402*y, -.344*x - .714*y, 1.772*x];        // right is blue, up is red, and brightness never moves
+function wheelImage(n = 240){                                        // the disc is painted with the same sum the grade uses, so the puck adds the colour it sits on
+  const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), d = g.createImageData(n, n);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++){ const x = (i + .5)/n*2 - 1, y = 1 - (j + .5)/n*2, r = Math.hypot(x, y), k = .60*Math.min(1, r)**.25, o = chroma(x*k, y*k), q = (j*n + i)*4; for (let m = 0; m < 3; m++) d.data[q + m] = 255*clamp(.40 + o[m]*.62, 0, 1); d.data[q + 3] = 255*clamp((1 - r)*n/2 + .5, 0, 1); }
+  g.putImageData(d, 0, 0); return `url(${c.toDataURL()})`;
+}
+const TRACKS = {Colour: {Temperature: '#3f7dff,#8a8a8a,#ff9a3c', Tint: '#35c46a,#8a8a8a,#e04fc0', Saturation: '#777,#c4685a,#ff2a1c', Vibrance: '#777,#a5786f,#e0604e', Hue: '#0ff,#00f,#f0f,#f00,#ff0,#0f0,#0ff'}, Reds: {Hue: '#e0218a,#e01b1b,#f08a1c', Saturation: '#777,#b04a44,#ff1a10', Brightness: '#2a0303,#c01212,#ff5a4a'}};
+function dress(){ for (const s of document.querySelectorAll('.dialkit-slider:not([data-seen])')){ s.dataset.seen = 1; const f = s.closest('.dialkit-folder')?.querySelector('.dialkit-folder-title')?.textContent.trim(), t = TRACKS[f]?.[s.querySelector('.dialkit-slider-label')?.textContent.trim()]; if (t){ s.dataset.track = 1; s.style.setProperty('--track', `linear-gradient(90deg,${t})`); } } }
 const DIALS = {
   look: {type: 'select', options: ['Oxblood', 'Neutral', 'Morgue', 'Giallo', 'Bleach bypass', 'Tungsten', 'Noir'], default: 'Oxblood'},
   compare: false,
-  Exposure: {exposure: [0, -3, 3, .01], contrast: [1.06, .5, 2, .01], blacks: [.01, -.1, .2, .001], whites: [1, .6, 1.3, .01], gamma: [1, .5, 2, .01]},
-  Colour: {temperature: [-.12, -1, 1, .01], tint: [.05, -1, 1, .01], saturation: [.96, 0, 2, .01], vibrance: [0, -1, 1, .01], hue: [0, -180, 180, 1]},
-  Wheels: {shadows: tint('#86787c'), shadowAmount: [.35, 0, 1, .01], midtones: tint(NEUTRAL), midtoneAmount: [.35, 0, 1, .01], highlights: tint('#887f76'), highlightAmount: [.35, 0, 1, .01]},
-  Reds: {hue: [0, -60, 60, 1], saturation: [1, 0, 2, .01], brightness: [1, .3, 2, .01]},
-  Film: {toneCurve: {type: 'select', options: ['ACES', 'AgX', 'Soft', 'None'], default: 'ACES'}, bloom: [.12, 0, 1, .01], bloomFrom: [1.1, .2, 4, .05], vignette: [.35, 0, 1, .01], grain: [.08, 0, 1, .01], fringe: [.12, 0, 1, .01]},
-  Light: {_collapsed: true, key: [1, 0, 3, .01], warmth: [.12, -1, 1, .01], angle: [-51, -90, 90, 1], height: [28, -20, 70, 1], fill: [.8, 0, 4, .01], reflections: [1, 0, 3, .01], wall: tint('#55070e')},
-  Blood: {_collapsed: true, flow: [1, 0, 4, .01], weight: [1, .3, 3, .01], gloss: [.8, 0, 1, .01], darkness: [1, .3, 2.5, .01]},
+  Exposure: {exposure: [-.22, -3, 3, .01], contrast: [1.04, .5, 2, .01], blacks: [0, -.1, .2, .001], whites: [1, .6, 1.3, .01], gamma: [1, .5, 2, .01]},
+  Colour: {temperature: [.02, -1, 1, .01], tint: [0, -1, 1, .01], saturation: [.92, 0, 2, .01], vibrance: [0, -1, 1, .01], hue: [0, -180, 180, 1]},
+  Wheels: {shadows: wheel(.02, -.03), shadowLevel: level(0), midtones: wheel(.03, -.07), midtoneLevel: level(0), highlights: wheel(-.05, -.02), highlightLevel: level(-.10)},
+  Reds: {hue: [0, -60, 60, 1], saturation: [1.1, 0, 2, .01], brightness: [1, .3, 2, .01]},
+  Film: {toneCurve: {type: 'select', options: ['ACES', 'AgX', 'Soft', 'None'], default: 'ACES'}, bloom: [.12, 0, 1, .01], bloomFrom: [1.1, .2, 4, .05], vignette: [.12, 0, 1, .01], grain: [.08, 0, 1, .01], fringe: [.12, 0, 1, .01]},
+  Light: {_collapsed: true, key: [1, 0, 3, .01], warmth: [.12, -1, 1, .01], angle: [-51, -90, 90, 1], height: [28, -20, 70, 1], fill: [1.2, 0, 4, .01], reflections: [1, 0, 3, .01], wall: tint('#55070e')},
+  Blood: {_collapsed: true, flow: [1, 0, 4, .01], weight: [1, .3, 3, .01], gloss: [.8, 0, 1, .01], darkness: [.9, .3, 2.5, .01]},
   Skin: {_collapsed: true, swelling: [32, 0, 60, .5], pulse: [1, 0, 3, .05]},
   replay: {type: 'action'}, resetAll: {type: 'action'},
 };
-const defaults = c => Object.fromEntries(Object.entries(c).filter(([k, v]) => k !== '_collapsed' && v?.type !== 'action').map(([k, v]) => [k, Array.isArray(v) ? v[0] : v && typeof v === 'object' ? 'default' in v ? v.default : defaults(v) : v]));
+const defaults = c => Object.fromEntries(Object.entries(c).filter(([k, v]) => k !== '_collapsed' && v?.type !== 'action').map(([k, v]) => [k, Array.isArray(v) ? v[0] : v && typeof v === 'object' ? v.type === 'pad' ? {x: v.x[0], y: v.y[0]} : 'default' in v ? v.default : defaults(v) : v]));
 const BASE = defaults(DIALS), GRADE = ['Exposure', 'Colour', 'Wheels', 'Reds', 'Film'];
-const plain = {Exposure: {exposure: 0, contrast: 1, blacks: 0, whites: 1, gamma: 1}, Colour: {temperature: 0, tint: 0, saturation: 1, vibrance: 0, hue: 0}, Wheels: {shadows: NEUTRAL, midtones: NEUTRAL, highlights: NEUTRAL, shadowAmount: .35, midtoneAmount: .35, highlightAmount: .35}, Reds: {hue: 0, saturation: 1, brightness: 1}, Film: {toneCurve: 'ACES', bloom: 0, bloomFrom: 1.1, vignette: 0, grain: 0, fringe: 0}};
+const plain = {Exposure: {exposure: 0, contrast: 1, blacks: 0, whites: 1, gamma: 1}, Colour: {temperature: 0, tint: 0, saturation: 1, vibrance: 0, hue: 0}, Wheels: {shadows: still, midtones: still, highlights: still, shadowLevel: 0, midtoneLevel: 0, highlightLevel: 0}, Reds: {hue: 0, saturation: 1, brightness: 1}, Film: {toneCurve: 'ACES', bloom: 0, bloomFrom: 1.1, vignette: 0, grain: 0, fringe: 0}};
 const LOOKS = {                                                      // each is a set of changes to the neutral grade
   Oxblood: Object.fromEntries(GRADE.map(k => [k, BASE[k]])), Neutral: {},
-  Morgue: {Exposure: {exposure: -.1, contrast: 1.14, blacks: .015}, Colour: {temperature: -.42, tint: -.16, saturation: .62}, Wheels: {shadows: '#5f7f8c', midtones: '#76877f', highlights: '#7c8a88'}, Reds: {saturation: 1.5, brightness: .9}, Film: {bloom: .1, vignette: .45, grain: .2, fringe: .1}},
-  Giallo: {Exposure: {exposure: -.05, contrast: 1.2}, Colour: {temperature: -.10, tint: .16, saturation: 1.16}, Wheels: {shadows: '#48747f', midtones: '#84787e', highlights: '#8c8468', shadowAmount: .5}, Reds: {hue: -6, saturation: 1.25, brightness: 1.25}, Film: {bloom: .25, bloomFrom: .8, vignette: .4, grain: .22, fringe: .2}},
+  Morgue: {Exposure: {exposure: -.1, contrast: 1.14, blacks: .015}, Colour: {temperature: -.42, tint: -.16, saturation: .62}, Wheels: {shadows: {x: .19, y: -.31}, shadowLevel: -.08, midtones: {x: 0, y: -.11}, highlights: {x: .03, y: -.11}}, Reds: {saturation: 1.5, brightness: .9}, Film: {bloom: .1, vignette: .45, grain: .2, fringe: .1}},
+  Giallo: {Exposure: {exposure: -.05, contrast: 1.2}, Colour: {temperature: -.10, tint: .16, saturation: 1.16}, Wheels: {shadows: {x: .30, y: -.50}, shadowLevel: -.30, midtones: {x: 0, y: .07}, highlights: {x: -.21, y: .12}}, Reds: {hue: -6, saturation: 1.25, brightness: 1.25}, Film: {bloom: .25, bloomFrom: .8, vignette: .4, grain: .22, fringe: .2}},
   'Bleach bypass': {Exposure: {exposure: .1, contrast: 1.42, blacks: .02}, Colour: {saturation: .42, temperature: -.06}, Reds: {saturation: 1.35}, Film: {bloom: .14, vignette: .4, grain: .38}},
-  Tungsten: {Exposure: {exposure: -.12, contrast: 1.12}, Colour: {temperature: .48, tint: .02, saturation: .95}, Wheels: {shadows: '#7a6a66', highlights: '#968058'}, Film: {bloom: .28, bloomFrom: .8, vignette: .55, grain: .16}},
+  Tungsten: {Exposure: {exposure: -.12, contrast: 1.12}, Colour: {temperature: .48, tint: .02, saturation: .95}, Wheels: {shadows: {x: -.08, y: .15}, shadowLevel: -.15, highlights: {x: -.33, y: .26}, highlightLevel: -.06}, Film: {bloom: .28, bloomFrom: .8, vignette: .55, grain: .16}},
   Noir: {Exposure: {contrast: 1.4, blacks: .02}, Colour: {saturation: 0}, Film: {bloom: .12, vignette: .6, grain: .42}},
 };
 const lookOf = n => Object.fromEntries(GRADE.map(k => [k, {...plain[k], ...(LOOKS[n]?.[k] || {})}]));
@@ -408,19 +428,19 @@ async function start(){
   const plaster = grain(512, 9, 60); plaster.repeat.set(5, 4);
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(16, 12), new THREE.MeshStandardMaterial({color: 0x55070e, roughness: .82, bumpMap: plaster, bumpScale: .5})); wall.position.z = -.31; wall.receiveShadow = true; scene.add(wall);
 
-  const key = new THREE.SpotLight(0xfff0e2, 88, 0, .36, 1, 2); key.target.position.set(.05, 0, 0); key.castShadow = true;
+  const key = new THREE.SpotLight(0xfff0e2, 88, 0, .46, 1, 2); key.target.position.set(.05, 0, 0); key.castShadow = true;
   key.shadow.mapSize.setScalar(small ? 2048 : 4096); key.shadow.camera.near = 2.5; key.shadow.camera.far = 9; key.shadow.bias = -.00012; key.shadow.normalBias = .0025; key.shadow.radius = 3;
   const rim = new THREE.DirectionalLight(0xff8a70, .55); rim.position.set(4, -.6, 2.2); const fill = new THREE.DirectionalLight(0xffdccb, .30); fill.position.set(.6, .8, 5);
   scene.add(key, key.target, rim, fill);
 
   /* everything on the panel lands here */
-  let V = BASE, dirty = 3; const col = new THREE.Color();
-  const wheel = (u, hex, amount) => { const c = col.set(hex).getRGB({}, THREE.SRGBColorSpace), l = (c.r + c.g + c.b)/3; u.set(c.r - l + (l - .502)*.6, c.g - l + (l - .502)*.6, c.b - l + (l - .502)*.6).multiplyScalar(amount*2); };
+  let V = BASE, dirty = 3;
+  const push3 = (u, p, l) => { const c = chroma(p.x, p.y); u.set(c[0] + l, c[1] + l, c[2] + l).multiplyScalar(.16); };
   function apply(v){
     V = v; dirty = 3; const g = grade.u, {Exposure: e, Colour: c, Wheels: w, Reds: r, Film: f, Light: l, Blood: b, Skin: k} = v, rad = Math.PI/180;
     g.on.value = v.compare ? 0 : 1; g.exposure.value = .95*2**e.exposure; g.contrast.value = e.contrast; g.black.value = e.blacks; g.white.value = e.whites; g.gamma.value = e.gamma;
     g.wb.value.set(1 + .38*c.temperature + .06*c.tint, 1 - .20*c.tint, 1 - .42*c.temperature + .06*c.tint); g.sat.value = c.saturation; g.vib.value = c.vibrance; g.hue.value = c.hue*rad;
-    wheel(g.lift.value, w.shadows, w.shadowAmount); wheel(g.mid.value, w.midtones, w.midtoneAmount); wheel(g.gain.value, w.highlights, w.highlightAmount);
+    push3(g.lift.value, w.shadows, w.shadowLevel); push3(g.mid.value, w.midtones, w.midtoneLevel); push3(g.gain.value, w.highlights, w.highlightLevel);
     g.redHue.value = r.hue*rad; g.redSat.value = r.saturation; g.redLum.value = r.brightness;
     g.tone.value = ['ACES', 'AgX', 'Soft', 'None'].indexOf(f.toneCurve); g.bloom.value = f.bloom; g.vig.value = f.vignette; g.grain.value = f.grain; g.ca.value = f.fringe;
     const a = l.angle*rad, h = l.height*rad; key.position.set(5.38*Math.sin(a)*Math.cos(h), 5.38*Math.sin(h), 5.38*Math.cos(a)*Math.cos(h)); key.intensity = 88*l.key; key.color.setRGB(1 + .25*l.warmth, .885 - .02*l.warmth, .80 - .42*l.warmth);
@@ -461,7 +481,7 @@ async function start(){
   }
   const paint = () => grade.draw(scene, camera, V.Film.bloomFrom);
   function frame(now){
-    if (!calm) pace((now - last)/1000); const dt = Math.min(.05, (now - last)/1000); last = now; if (tick++ % 20 === 0) makeRoom();
+    if (!calm) pace((now - last)/1000); const dt = Math.min(.05, (now - last)/1000); last = now; if (tick++ % 20 === 0){ makeRoom(); dress(); }
     if (!calm){ T += dt; advance(T); }
     place(now, dt); if (!calm || dirty > 0){ paint(); dirty--; }
     requestAnimationFrame(frame);
@@ -471,9 +491,11 @@ async function start(){
   /* the panel */
   let kit = null, lookNow = null;
   if (window.DialKit && location.hash !== '#clean' && !window.SILENCE_STILL){
+    document.documentElement.style.setProperty('--wheel', wheelImage());
     DialKit.createDialRoot({position: 'top-right', theme: 'dark', defaultOpen: innerWidth > 800});
-    kit = DialKit.createDialKit('Silence', DIALS, {id: 'silence-v1', persist: true, onAction: a => { a = String(a); if (a.includes('replay')) replay(); if (a.includes('resetAll')) kit.resetValues(); }});
-    kit.subscribe(v => { if (lookNow !== null && v.look !== lookNow){ lookNow = v.look; kit.setValues(lookOf(v.look)); return; } lookNow = v.look; apply(v); });
+    kit = DialKit.createDialKit('Silence', DIALS, {id: 'silence-v2', persist: true, onAction: a => { a = String(a); if (a.includes('replay')) replay(); if (a.includes('resetAll')) kit.resetValues(); }});
+    kit.subscribe(v => { if (lookNow !== null && v.look !== lookNow){ lookNow = v.look; kit.setValues(lookOf(v.look)); return; } lookNow = v.look; apply(v);
+      for (const k of ['shadows', 'midtones', 'highlights']){ const p = v.Wheels[k], r = Math.hypot(p.x, p.y); if (r > 1) kit.setValue('Wheels.' + k, {x: Math.trunc(p.x/r*100)/100, y: Math.trunc(p.y/r*100)/100}); } });
   } else apply(BASE);
 
   /* hands */
