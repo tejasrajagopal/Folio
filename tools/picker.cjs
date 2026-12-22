@@ -1,7 +1,7 @@
 // The preview panel shown by the local preview and the artifact preview. Never part of index.html.
-// It switches the work hover (window.FOLIO_HOVER), replays the first-visit grid drawing, and opens a phone view.
-// (the gradient band and its presets were removed from the site; this panel now only switches the work hover)
-const HEAD = `<script>(function(){try{window.FOLIO_HOVER=localStorage.getItem('workHover2')||'lines';window.FOLIO_WORKS=localStorage.getItem('workLayout2')||'rows';window.FOLIO_HERO=localStorage.getItem('heroVar')||'ring'}catch(e){window.FOLIO_HERO='ring';window.FOLIO_HOVER='lines';window.FOLIO_WORKS='rows'}})();</script>`;
+// HEAD marks the page as a preview (window.FOLIO_PREVIEW), which turns on the site's DialKit preview panel (src/js/boot.js),
+// and restores the last choices. UI holds only the phone view the panel opens.
+const HEAD = `<script>(function(){window.FOLIO_PREVIEW=!window.FOLIO_PHONE&&!/phone\\.html$/.test(location.pathname);try{window.FOLIO_HOVER=localStorage.getItem('workHover2')||'lines';window.FOLIO_WORKS=localStorage.getItem('workLayout2')||'rows';window.FOLIO_HERO=localStorage.getItem('heroVar')||'arc'}catch(e){window.FOLIO_HERO='arc';window.FOLIO_HOVER='lines';window.FOLIO_WORKS='rows'}})();</script>`;
 const UI = `
 <style>
   #bp{position:fixed;left:12px;top:50%;transform:translateY(-50%);z-index:5000;font:11px/1.35 ui-monospace,Menlo,monospace;color:#eee;
@@ -30,39 +30,13 @@ const UI = `
   .bpp-bar button{background:#2a2a2e;color:#eee;border:0;border-radius:6px;padding:8px 12px;font:inherit;cursor:pointer}
   #bp textarea{width:100%;height:70px;margin-top:6px;background:#0e0e10;color:#cfcfcf;border:1px solid #333;border-radius:6px;font:10px/1.4 ui-monospace,Menlo,monospace;padding:6px}
 </style>
-<div id="bp" role="group" aria-label="Preview controls (preview only)">
-  <header id="bph"><b>Preview</b><i id="bpn"></i></header>
-  <div class="bpb">
-    <h4 style="margin-top:2px">Hero</h4>
-    <div class="modes" id="bphv"><button type="button" data-hv="ring">Ring</button><button type="button" data-hv="arc">Arc</button><button type="button" data-hv="current">Current</button></div>
-    <h4>Work layout</h4>
-    <div class="modes" id="bpwl"><button type="button" data-wl="rows">Rows</button><button type="button" data-wl="masonry">Masonry</button><button type="button" data-wl="grid">Grid</button></div>
-    <h4>Work hover</h4>
-    <div class="modes" id="bpwh">${['lines','scrub','both','off'].map(v => `<button type="button" data-wh="${v}">${{lines:'Lines',scrub:'Scrub',both:'Both',off:'Off'}[v]}</button>`).join('')}</div>
-    <div class="row"><button type="button" id="bpw">Replay the work drawing</button></div>
-    <div class="row" id="bpmRow"><button type="button" id="bpm">Phone view</button></div>
-    <p>Preview only. Choices are kept in this browser.</p>
-</div>
-</div>
 <script>
 (() => {
-  const el = document.getElementById('bp');
-  const setHover = v => { window.FOLIO_HOVER = v; window.FOLIO_HOVER_SET && window.FOLIO_HOVER_SET(v); try { localStorage.setItem('workHover2', v); } catch(e){}
-    el.querySelectorAll('[data-wh]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.wh === v))); };
-  el.querySelectorAll('[data-wh]').forEach(b => b.addEventListener('click', () => setHover(b.dataset.wh)));
-  setHover(window.FOLIO_HOVER || 'lines');
-  el.querySelectorAll('[data-hv]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.hv === (window.FOLIO_HERO || 'current')));
-    b.addEventListener('click', () => { try { localStorage.setItem('heroVar', b.dataset.hv); } catch(e){} location.reload(); }); });
-  el.querySelectorAll('[data-wl]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.wl === (window.FOLIO_WORKS || 'rows')));
-    b.addEventListener('click', () => { try { localStorage.setItem('workLayout2', b.dataset.wl); } catch(e){} location.reload(); }); });
-  document.getElementById('bph').addEventListener('click', () => el.classList.toggle('min'));
-  document.getElementById('bpw').addEventListener('click', () => { const w = document.getElementById('works');
-    scrollTo({ top: w.offsetTop, behavior: 'instant' }); setTimeout(() => window.FOLIO_GRID_REPLAY && window.FOLIO_GRID_REPLAY(), 250); });
   // phone view: the same page in a 393×852 frame (phone.html), so the phone layout runs as it would on a phone
   // (the preview itself runs inside claude.ai's frame, so "am I framed" can't tell; the phone page marks itself)
   const inFrame = !!window.FOLIO_PHONE || /phone\\.html$/.test(location.pathname);
-  if (inFrame){ el.style.display = 'none'; return; }                 // inside the phone view the main panel drives it
-  document.getElementById('bpm').addEventListener('click', () => {
+  if (inFrame) return;                 // inside the phone view the main panel drives it
+  window.FOLIO_PHONE_VIEW = () => {
     let o = document.getElementById('bpPhone');
     if (!o){
       o = document.createElement('div'); o.id = 'bpPhone';
@@ -79,9 +53,9 @@ const UI = `
       const fit = () => o.style.setProperty('--s', Math.min(1, (innerHeight - 110) / 872, (innerWidth - 32) / 413).toFixed(3));
       addEventListener('resize', fit); fit();
     }
+    else o.querySelector('#bppr').click();          // reopened: load it again so it shows the latest choices
     o.hidden = false; document.documentElement.style.overflow = 'hidden';
-  });
-  if (innerWidth < 700) el.classList.add('min');
+  };
 })();
 </script>`;
 module.exports = { HEAD, UI };

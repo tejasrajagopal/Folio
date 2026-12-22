@@ -12,7 +12,9 @@ let body = cut('<body>', '</body>');
 const lenis = '<script src="vendor/lenis.min.js"></script>';
 if (!body.includes(lenis)) throw new Error('lenis tag not found');
 body = body.replace(lenis, () => '<script>' + read('vendor/lenis.min.js') + '</script>');
-body = body.replace(/<script>\s*\/\/ DialKit[\s\S]*?<\/script>/, '');
+// DialKit (the preview panel) is inlined; the page's own loader, which fetches it from vendor/, is dropped
+if (!/<script>\s*\/\/ DialKit[\s\S]*?<\/script>/.test(body)) throw new Error('DialKit loader not found');
+body = body.replace(/<script>\s*\/\/ DialKit[\s\S]*?<\/script>/, () => '<style>' + read('vendor/styles.css') + '</style><script>' + read('vendor/browser.global.js').replace(/<\/script/gi, '<\\/script') + '</script>');
 // the preview host doesn't serve .jxl files, so the preview shows the WebP copies (the site itself keeps JPEG XL first)
 const jxlSource = `<source type="image/jxl" srcset="\${set('jxl')}" sizes="\${sizes}">`;
 if (!body.includes(jxlSource)) throw new Error('JPEG XL <source> not found in the built page');

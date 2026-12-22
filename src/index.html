@@ -131,7 +131,7 @@
 <script src="vendor/lenis.min.js"></script>
 <script>
   // DialKit (~420 KB of JS + CSS) only loads with #tune; visitors get the defaults from cfg.
-  if (location.hash === "#tune") document.write('<link rel="stylesheet" href="vendor/styles.css"><script src="vendor/browser.global.js"><\/script>');
+  if (location.hash === "#tune" || window.FOLIO_PREVIEW) document.write('<link rel="stylesheet" href="vendor/styles.css"><script src="vendor/browser.global.js"><\/script>');
 </script>
 <script>
 (() => {

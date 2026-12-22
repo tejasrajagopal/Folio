@@ -12,11 +12,11 @@
     // arc: a shallow curve of cards under the text. The orbit is wider than the screen and lies almost flat, so only its
     // near stretch is in view; cards shrink towards the ends (they are further away), which also keeps them from touching.
     const arc = () => { const span = Math.min(innerWidth, innerHeight*1.6), rk = v.Responsive.scaleWithScreen ? clamp(span / v.Responsive.referenceWidth, v.Responsive.minScale, 1) : 1;
-      return { radius: 2*0.6*innerWidth/span, width: 0.185*innerWidth/rk }; };
+      return { radius: 2*ARC.radius*innerWidth/span, width: ARC.cardWidth*innerWidth/rk }; };
     heroDY = hv === 'ring' ? () => -38 : () => 0;      // ring: the strip takes 76px off the bottom (the arc places itself in frame.js)
     if (hv !== 'arc') return hv ? { ...v, Text: { ...v.Text, ...HERO_TEXT } } : v;
-    return { ...v, Text: { ...v.Text, ...HERO_TEXT }, Layout: { ...v.Layout, radius: arc().radius, tilt: 22 }, Cards: { ...v.Cards, width: arc().width },
-      'Size by position': { ...v['Size by position'], front: 1, sides: 0.35, back: 0.35 } };
+    return { ...v, Text: { ...v.Text, ...HERO_TEXT }, Layout: { ...v.Layout, radius: arc().radius, tilt: ARC.tilt }, Cards: { ...v.Cards, width: arc().width },
+      'Size by position': { ...v['Size by position'], front: 1, sides: ARC.endScale, back: ARC.endScale } };
   }
   function applyStatic(v){
     { const raw = v._raw || v; v = heroVariant(raw); if (v !== raw) v._raw = raw; }

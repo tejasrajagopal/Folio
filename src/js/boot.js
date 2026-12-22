@@ -1,3 +1,36 @@
+  // ---- preview panel (DialKit; only where window.FOLIO_PREVIEW is set, never on the site): hero version, the arc's sizes,
+  // work layout and hover. Choices apply live and are also kept for the phone view, which reads them on load.
+  if (previewOn){
+    const sel = (options, def) => ({ type: 'select', options, default: def });
+    const pk = DialKit.createDialKit('Preview', {
+      Hero: { version: sel([{ value: 'ring', label: 'Ring' }, { value: 'arc', label: 'Arc' }, { value: 'current', label: 'Current site' }], window.FOLIO_HERO || 'arc') },
+      Arc: {
+        radius: [ARC.radius, 0.3, 1.4, 0.01],            // orbit radius, share of the window width: larger = flatter and wider apart
+        cardWidth: [ARC.cardWidth, 0.08, 0.4, 0.005],    // nearest card's width, share of the window width
+        tilt: [ARC.tilt, 4, 80, 1],                      // how deep the curve is: low = flat, high = towards a semicircle
+        endScale: [ARC.endScale, 0.1, 1, 0.01],          // size of the cards at the far ends, relative to the nearest
+        showFrom: [ARC.showFrom, 0, 0.9, 0.01],          // how much of the orbit is shown: higher = fewer cards
+        bottomGap: [ARC.bottomGap, 0, 320, 2],           // space between the nearest card and the strip, px
+        parallaxX: [ARC.parallaxX, 0, 240, 1],           // pointer travel, px
+        parallaxY: [ARC.parallaxY, 0, 160, 1],
+      },
+      Work: {
+        layout: sel([{ value: 'rows', label: 'Rows' }, { value: 'masonry', label: 'Masonry' }, { value: 'grid', label: 'Grid' }], window.FOLIO_WORKS || 'rows'),
+        hover: sel([{ value: 'lines', label: 'Lines' }, { value: 'scrub', label: 'Scrub' }, { value: 'both', label: 'Both' }, { value: 'off', label: 'Off' }], window.FOLIO_HOVER || 'lines'),
+        replayDrawing: { type: 'action' },
+        phoneView: { type: 'action' },
+      },
+    }, { id: 'folio-preview-v1', persist: true, onAction: path => {
+      if (String(path).includes('replay')){ const w = $('works'); scrollTo({ top: w.offsetTop, behavior: 'instant' }); setTimeout(() => window.FOLIO_GRID_REPLAY && window.FOLIO_GRID_REPLAY(), 250); }
+      if (String(path).includes('phone')) window.FOLIO_PHONE_VIEW && window.FOLIO_PHONE_VIEW();
+    } });
+    pk.subscribe(p => {
+      window.FOLIO_HERO = p.Hero.version; Object.assign(ARC, p.Arc); window.FOLIO_WORKS = p.Work.layout;
+      window.FOLIO_HOVER = p.Work.hover; window.FOLIO_HOVER_SET && window.FOLIO_HOVER_SET(p.Work.hover);
+      try { localStorage.setItem('heroVar', p.Hero.version); localStorage.setItem('workLayout2', p.Work.layout); localStorage.setItem('workHover2', p.Work.hover); } catch(e){}
+      if (V) applyStatic(V);
+    });
+  }
   kit.subscribe(applyStatic);
   let introSkipped = false, skipAt = 0, skipIt = 0;
   const skipIntro = () => { if (V && !introDone && !introSkipped && introStart > 0 && introStart < Infinity){

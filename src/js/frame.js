@@ -96,7 +96,7 @@
       const psB = persp/Math.max(120, persp + R*cT), psF = persp/Math.max(120, persp - R*cT);
       const top = -R*sT*psB - hC*Z.back, bot = R*sT*psF + hC*Z.front;
       ringCY = -(top + bot)/2 + L.centreY*rk + heroDY();
-      if (heroArc) ringCY = innerHeight/2 - 92 - 64 - hC*Z.front - R*sT*psF;   // arc hero: the nearest card sits 64px above the strip
+      if (heroArc) ringCY = innerHeight/2 - 92 - ARC.bottomGap - hC*Z.front - R*sT*psF;   // arc hero: the nearest card sits this far above the strip
     }
     if (cueDirty && cueTopPx !== null && !isMob){
       cueDirty = false;
@@ -160,8 +160,8 @@
       if (Z.perspectiveSize) os *= o.ps;
       const f = Math.pow(1-t, D.falloff);
       let sx = o.sx, sy = o.sy, sc = os * rk;
-      if (heroArc && !reduce){ const d = sn - 0.7; sx -= mxS*70*d; sy -= myS*36*d; }   // parallax: nearer cards travel further with the pointer
-      o.hide = heroArc ? clamp((sn - 0.4)/0.1) : 1;                       // arc hero: only the near stretch of the orbit is shown
+      if (heroArc && !reduce){ const d = sn - 0.7; sx -= mxS*ARC.parallaxX*d; sy -= myS*ARC.parallaxY*d; }   // parallax: nearer cards travel further with the pointer
+      o.hide = heroArc ? clamp((sn - ARC.showFrom)/0.1) : 1;                       // arc hero: only the near stretch of the orbit is shown
       let op = lerp(1, D.backOpacity, f) * o.hide, bl = D.backBlur*bK*f*f, gr = f*D.backGreyscale, gb = 0;   // gb: extra blur only the WebGL path draws
 
       // intro: fly in from the camera — strong ease-out, big → settled, blur clears, fade in early

@@ -29,7 +29,11 @@
     }
     return o;
   };
-  if (tuneOn) DialKit.createDialRoot({ position:"top-right", theme:"light", defaultOpen: innerWidth > 800 });
+  // the preview (tools/preview.cjs and the published preview set window.FOLIO_PREVIEW) gets its own small DialKit panel: see boot.js
+  const previewOn = !!window.FOLIO_PREVIEW && typeof DialKit !== 'undefined';
+  // arc hero (preview): sizes as shares of the window width; the preview panel edits these live
+  const ARC = { radius: 0.6, cardWidth: 0.185, tilt: 22, endScale: 0.35, showFrom: 0.4, bottomGap: 64, parallaxX: 70, parallaxY: 36 };
+  if (tuneOn || previewOn) DialKit.createDialRoot({ position:"top-right", theme:"light", defaultOpen: innerWidth > 800 });
   const kit = tuneOn
     ? DialKit.createDialKit("Orbit", cfg, { id:"orbit-hero-v34", persist:true,
         onAction: path => { if (String(path).includes("replay")) startIntro(); } })
