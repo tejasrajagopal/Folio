@@ -374,15 +374,15 @@ function wheelImage(n = 240){                                        // the disc
 const TRACKS = {Colour: {Temperature: '#3f7dff,#8a8a8a,#ff9a3c', Tint: '#35c46a,#8a8a8a,#e04fc0', Saturation: '#777,#c4685a,#ff2a1c', Vibrance: '#777,#a5786f,#e0604e', Hue: '#0ff,#00f,#f0f,#f00,#ff0,#0f0,#0ff'}, Reds: {Hue: '#e0218a,#e01b1b,#f08a1c', Saturation: '#777,#b04a44,#ff1a10', Brightness: '#2a0303,#c01212,#ff5a4a'}};
 function dress(){ for (const s of document.querySelectorAll('.dialkit-slider:not([data-seen])')){ s.dataset.seen = 1; const f = s.closest('.dialkit-folder')?.querySelector('.dialkit-folder-title')?.textContent.trim(), t = TRACKS[f]?.[s.querySelector('.dialkit-slider-label')?.textContent.trim()]; if (t){ s.dataset.track = 1; s.style.setProperty('--track', `linear-gradient(90deg,${t})`); } } }
 const DIALS = {
-  look: {type: 'select', options: ['Oxblood', 'Neutral', 'Morgue', 'Giallo', 'Bleach bypass', 'Tungsten', 'Noir'], default: 'Oxblood'},
+  look: {type: 'select', options: ['Oxblood', 'Neutral', 'Morgue', 'Giallo', 'Bleach bypass', 'Tungsten', 'Noir'], default: 'Morgue'},
   compare: false,
-  Exposure: {exposure: [-.22, -3, 3, .01], contrast: [1.04, .5, 2, .01], blacks: [0, -.1, .2, .001], whites: [1, .6, 1.3, .01], gamma: [1, .5, 2, .01]},
-  Colour: {temperature: [.02, -1, 1, .01], tint: [0, -1, 1, .01], saturation: [.92, 0, 2, .01], vibrance: [0, -1, 1, .01], hue: [0, -180, 180, 1]},
-  Wheels: {shadows: wheel(.02, -.03), shadowLevel: level(0), midtones: wheel(.03, -.07), midtoneLevel: level(0), highlights: wheel(-.05, -.02), highlightLevel: level(-.10)},
-  Reds: {hue: [0, -60, 60, 1], saturation: [1.1, 0, 2, .01], brightness: [1, .3, 2, .01]},
-  Film: {toneCurve: {type: 'select', options: ['ACES', 'AgX', 'Soft', 'None'], default: 'ACES'}, bloom: [.12, 0, 1, .01], bloomFrom: [1.1, .2, 4, .05], vignette: [.12, 0, 1, .01], grain: [.08, 0, 1, .01], fringe: [.12, 0, 1, .01]},
-  Light: {_collapsed: true, key: [1, 0, 3, .01], warmth: [.12, -1, 1, .01], angle: [-51, -90, 90, 1], height: [28, -20, 70, 1], fill: [1.2, 0, 4, .01], reflections: [1, 0, 3, .01], wall: tint('#55070e')},
-  Blood: {_collapsed: true, flow: [1, 0, 4, .01], weight: [1, .3, 3, .01], gloss: [.8, 0, 1, .01], darkness: [.9, .3, 2.5, .01]},
+  Exposure: {exposure: [0.03, -3, 3, .01], contrast: [1.37, .5, 2, .01], blacks: [-0.058, -.1, .2, .001], whites: [1, .6, 1.3, .01], gamma: [1, .5, 2, .01]},
+  Colour: {temperature: [-0.22, -1, 1, .01], tint: [-0.16, -1, 1, .01], saturation: [0.62, 0, 2, .01], vibrance: [0, -1, 1, .01], hue: [0, -180, 180, 1]},
+  Wheels: {shadows: wheel(.19, -.31), shadowLevel: level(-.08), midtones: wheel(0, -.11), midtoneLevel: level(0), highlights: wheel(.03, -.11), highlightLevel: level(0)},
+  Reds: {hue: [0, -60, 60, 1], saturation: [1.5, 0, 2, .01], brightness: [0.99, .3, 2, .01]},
+  Film: {toneCurve: {type: 'select', options: ['ACES', 'AgX', 'Soft', 'None'], default: 'ACES'}, bloom: [0.04, 0, 1, .01], bloomFrom: [1.3, .2, 4, .05], vignette: [0.45, 0, 1, .01], grain: [0.2, 0, 1, .01], fringe: [0.1, 0, 1, .01]},
+  Light: {_collapsed: true, key: [1, 0, 3, .01], warmth: [0.12, -1, 1, .01], angle: [-51, -90, 90, 1], height: [28, -20, 70, 1], fill: [1.2, 0, 4, .01], reflections: [1, 0, 3, .01], wall: tint('#55070e')},
+  Blood: {_collapsed: true, flow: [1, 0, 4, .01], weight: [1, .3, 3, .01], gloss: [0.54, 0, 1, .01], darkness: [0.46, .3, 2.5, .01]},
   Skin: {_collapsed: true, swelling: [32, 0, 60, .5], pulse: [1, 0, 3, .05]},
   replay: {type: 'action'}, resetAll: {type: 'action'},
 };
@@ -390,8 +390,8 @@ const defaults = c => Object.fromEntries(Object.entries(c).filter(([k, v]) => k 
 const BASE = defaults(DIALS), GRADE = ['Exposure', 'Colour', 'Wheels', 'Reds', 'Film'];
 const plain = {Exposure: {exposure: 0, contrast: 1, blacks: 0, whites: 1, gamma: 1}, Colour: {temperature: 0, tint: 0, saturation: 1, vibrance: 0, hue: 0}, Wheels: {shadows: still, midtones: still, highlights: still, shadowLevel: 0, midtoneLevel: 0, highlightLevel: 0}, Reds: {hue: 0, saturation: 1, brightness: 1}, Film: {toneCurve: 'ACES', bloom: 0, bloomFrom: 1.1, vignette: 0, grain: 0, fringe: 0}};
 const LOOKS = {                                                      // each is a set of changes to the neutral grade
-  Oxblood: Object.fromEntries(GRADE.map(k => [k, BASE[k]])), Neutral: {},
-  Morgue: {Exposure: {exposure: -.1, contrast: 1.14, blacks: .015}, Colour: {temperature: -.42, tint: -.16, saturation: .62}, Wheels: {shadows: {x: .19, y: -.31}, shadowLevel: -.08, midtones: {x: 0, y: -.11}, highlights: {x: .03, y: -.11}}, Reds: {saturation: 1.5, brightness: .9}, Film: {bloom: .1, vignette: .45, grain: .2, fringe: .1}},
+  Oxblood: {Exposure: {exposure: -.22, contrast: 1.04}, Colour: {temperature: .02, tint: 0, saturation: .92}, Wheels: {shadows: {x: .02, y: -.03}, midtones: {x: .03, y: -.07}, highlights: {x: -.05, y: -.02}, highlightLevel: -.10}, Reds: {saturation: 1.1, brightness: 1}, Film: {bloom: .12, bloomFrom: 1.1, vignette: .12, grain: .08, fringe: .12}}, Neutral: {},
+  Morgue: Object.fromEntries(GRADE.map(k => [k, BASE[k]])),         // the default
   Giallo: {Exposure: {exposure: -.05, contrast: 1.2}, Colour: {temperature: -.10, tint: .16, saturation: 1.16}, Wheels: {shadows: {x: .30, y: -.50}, shadowLevel: -.30, midtones: {x: 0, y: .07}, highlights: {x: -.21, y: .12}}, Reds: {hue: -6, saturation: 1.25, brightness: 1.25}, Film: {bloom: .25, bloomFrom: .8, vignette: .4, grain: .22, fringe: .2}},
   'Bleach bypass': {Exposure: {exposure: .1, contrast: 1.42, blacks: .02}, Colour: {saturation: .42, temperature: -.06}, Reds: {saturation: 1.35}, Film: {bloom: .14, vignette: .4, grain: .38}},
   Tungsten: {Exposure: {exposure: -.12, contrast: 1.12}, Colour: {temperature: .48, tint: .02, saturation: .95}, Wheels: {shadows: {x: -.08, y: .15}, shadowLevel: -.15, highlights: {x: -.33, y: .26}, highlightLevel: -.06}, Film: {bloom: .28, bloomFrom: .8, vignette: .55, grain: .16}},
@@ -460,7 +460,7 @@ async function start(){
   function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); grade.size(canvas.width, canvas.height); camera.aspect = w/h; camera.setViewOffset(w, h, room/2, 0, w, h); const half = Math.tan(camera.fov*Math.PI/360); fit = Math.max(1.33/half, 1.14/(half*(w - room)/h)); dirty = 3; }
   let room = 0, tick = 0;                                           // the picture moves over while the panel is open
   function makeRoom(){ const el = document.querySelector('.dialkit-panel'), w = el && innerWidth > 1000 ? el.getBoundingClientRect().width : 0, r = w > 200 ? w + 16 : 0; if (r === room) return; room = r; document.querySelector('.bar').style.right = r + 'px'; resize(); }
-  let T = 0, last = performance.now(); const one = new THREE.Object3D();
+  let T = 0, last = performance.now(), filming = false; const one = new THREE.Object3D();
   function advance(to){                                             // the simulation runs in fixed steps, so any second can be drawn exactly
     if (to < flow.time - .1) flow.reset(); while (flow.time < to) flow.step(1/60, V.Blood.flow, V.Blood.weight);
     const f = flow.show(); drops.count = Math.min(24, f.length); for (let i = 0; i < drops.count; i++){ const d = f[i], s = Math.min(1.9, 1.1 + d.v/900); one.position.copy(P(d.x, d.y, -4)); one.scale.set(d.r/U/Math.sqrt(s), d.r*s/U, d.r/U/Math.sqrt(s)); one.updateMatrix(); drops.setMatrixAt(i, one.matrix); } drops.instanceMatrix.needsUpdate = true;
@@ -471,6 +471,7 @@ async function start(){
       const near = calm ? 0 : smooth(.1, 1.6, T)*(1 - smooth(path.end + .4, path.end + 4, T));
       want.dist = mix(1, .54, near); want.x = mix(0, clamp(at.x, -.8, .8)*.72, near); want.y = mix(0, clamp(at.y, -.8, .8)*.72, near);
       want.yaw = mix(look.x*.16, -.24 + at.x*.16, near); want.pitch = mix(look.y*.08, -.18, near);
+      if (filming){ const p = smooth(path.end + 2.6, path.end + 11, T); want.dist *= mix(1, .66, p); want.y -= .10*p; want.yaw -= .16*p; want.pitch -= .10*p; }   // the film ends on a slow push towards the blood
     }
     const k = 1 - Math.exp(-dt*(taken ? 9 : 2.1)); let move = 0; for (const n in cam){ const d = (want[n] - cam[n])*k; cam[n] += d; move += Math.abs(d); }
     if (move > 1e-5) dirty = 2;
@@ -519,6 +520,8 @@ async function start(){
 
   /* for stills and tests: silence.shot(second, {yaw, pitch, dist, x, y}, look or panel values) draws exactly one frame */
   window.silence = {end: path.end, flow, kit, shot(t, v, g){ T = t; if (g) apply({...BASE, ...(typeof g === 'string' ? lookOf(g) : g)}); if (v){ taken = true; Object.assign(want, {yaw: 0, pitch: 0, dist: 1, x: 0, y: 0}, v); Object.assign(cam, want); } advance(t); place(0, 0); paint(); return flow.counts; }};
+  let clock = 0;                                                    // for filming: walk to an exact time in equal steps, camera move included, then draw it
+  window.silence.film = (to, dt, draw = true) => { filming = true; while (clock < to - 1e-6){ T = clock += dt; place(clock*1000, dt); } if (draw){ advance(T); paint(); } };
   if (window.SILENCE_STILL){ canvas.classList.add('on'); msg.hidden = true; return; }
   place(0, 0); Object.assign(cam, want); requestAnimationFrame(t => { last = t; frame(t); canvas.classList.add('on'); msg.hidden = true; });
 }
