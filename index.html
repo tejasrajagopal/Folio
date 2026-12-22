@@ -482,7 +482,7 @@
      own hairline, the title under it, the dashed frame and construction lines on hover. */
   .wg.wg-masonry{display:block;padding:0 var(--grid-margin)}
   .wg-band{display:flex;align-items:stretch}
-  .wg-wide > .wcell,.wg-fill{flex:1 1 0;min-width:0}
+  .wg-wide > .wcell,.wg-tall > .wcell,.wg-fill{flex:1 1 0;min-width:0}
   .wg-fill{border:1px solid var(--color-border);margin:0 -1px -1px 0}
   .m-list .wg-fill{border-width:.5px;margin:0 -.5px -.5px 0}
   .wg-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
@@ -1307,14 +1307,28 @@
     // project. So that no shape looks small beside another, the wide ones get more width: a band of 16:9 tiles (two side by
     // side; one on phones), then a band of columns that each stack a 4:5 and a 1:1 in alternating order, so every column in
     // the band ends on the same line. Tiles keep their reading order.
-    const masonry = window.FOLIO_WORKS !== 'grid';
+    const masonry = window.FOLIO_WORKS !== 'grid', rows = masonry && window.FOLIO_WORKS !== 'masonry';   // rows is the default
     wg.classList.toggle('wg-masonry', masonry);
     const shown = cards.filter(c => !c.dummy && c.show && (masonry || GRID.has(c.id)));
     const tile = (c, ar) => { const project = c.title.split('—')[0].trim();
       if (masonry) return `<article class="wcell" data-cat="projects" data-id="${c.id}"><div class="wframe" style="--ar:${ar}"><div class="wimg"><img data-src="works/${c.id}.webp" alt="${c.title}" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-${pvSlug(project)}">${project}<span> — ${(c.title.split('—')[1] || '').trim()}</span></a></h3></article>`;
       return `<article class="wcell" data-cat="projects" data-id="${c.id}"><div class="wframe"><div class="wimg"><img data-src="works/${c.id}.webp" alt="${c.title}" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-${pvSlug(project)}">${project}</a></h3></article>`; };
     const empty = '<p class="wempty" hidden>No experiments here yet.</p>';
-    if (masonry){
+    if (rows){
+      // two shapes in rows that line up: a row of 16:9 tiles (two; one on phones), a row of 4:5 tiles (three; two on phones),
+      // by turns. The number of each kind of row is chosen so the pictures fill the rows exactly whenever that is possible.
+      const n = innerWidth < 700 ? 2 : 3, wide = n === 3 ? 2 : 1, N = shown.length; let best = null;
+      for (let b = 0; b * n <= N; b++){ const a = (N - b * n) / wide; if (Number.isInteger(a) && (!best || Math.abs(a - b) < Math.abs(best[0] - best[1]))) best = [a, b]; }
+      let [a, b] = best || [Math.ceil(N / wide), 0], k = 0, html = '', w = a >= b;
+      while (a + b > 0){
+        if (w ? !a : !b) w = !w;
+        const take = w ? wide : n, part = shown.slice(k, k + take); k += take; w ? a-- : b--;
+        html += `<div class="wg-band ${w ? 'wg-wide' : 'wg-tall'}">${part.map(c => tile(c, w ? '16/9' : '4/5')).join('')}${part.length < take ? '<div class="wg-fill" aria-hidden="true"></div>' : ''}</div>`;
+        w = !w;
+      }
+      wg.dataset.cols = n;
+      wg.innerHTML = html + empty;
+    } else if (masonry){
       const n = innerWidth < 700 ? 2 : 3, wide = n === 3 ? 2 : 1, stack = n * 2; let k = 0, html = '';
       while (k < shown.length){
         const a = shown.slice(k, k + wide); k += a.length;
