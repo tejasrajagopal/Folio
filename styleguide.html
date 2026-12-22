@@ -450,8 +450,13 @@
   /* ---- masonry work (the default): every picture is a tile in 4:5, 16:9 or 1:1, packed into
      columns. Same parts as the grid: hairline cells that share their edges, the corner dots, the picture inset with its
      own hairline, the title under it, the dashed frame and construction lines on hover. */
-  .wg.wg-masonry{display:flex;align-items:flex-start;padding:0 var(--grid-margin)}
+  .wg.wg-masonry{display:block;padding:0 var(--grid-margin)}
+  .wg-band{display:flex;align-items:stretch}
+  .wg-wide > .wcell,.wg-fill{flex:1 1 0;min-width:0}
+  .wg-fill{border:1px solid var(--color-border);margin:0 -1px -1px 0}
+  .m-list .wg-fill{border-width:.5px;margin:0 -.5px -.5px 0}
   .wg-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
+  .wg-col > .wcell:last-child{flex:1 0 auto}
   /* one inset (--wp) on all four sides of the picture-and-title block, so the tile reads as an even frame around it; each
      corner dot sits in the middle of that inset's corner square, so dots line up along shared edges and across columns */
   .wg-masonry .wcell{--wp:var(--s-6);aspect-ratio:auto !important;margin:0 -1px -1px 0 !important;padding:var(--wp) !important;gap:var(--s-4);
@@ -462,7 +467,7 @@
                radial-gradient(circle,var(--color-border) 2.1px,transparent 2.6px) calc(var(--wp)/2 - 2.6px) calc(100% - var(--wp)/2 + 2.6px)/4.2px 4.2px no-repeat,
                radial-gradient(circle,var(--color-border) 2.1px,transparent 2.6px) calc(100% - var(--wp)/2 + 2.6px) calc(100% - var(--wp)/2 + 2.6px)/4.2px 4.2px no-repeat}
   .wg-masonry .wframe{aspect-ratio:var(--ar,16/9);width:100% !important}
-  .wg-masonry .wtitle{line-height:1.2}
+  .wg-masonry .wtitle{line-height:1.2;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .wg-masonry .wtitle span{color:var(--color-text-subtle)}
   .m-list .wg.wg-masonry{padding:0}
   .m-list .wg-masonry .wcell{--wp:var(--s-3);border-width:.5px;margin:0 -.5px -.5px 0 !important;gap:var(--s-2)}

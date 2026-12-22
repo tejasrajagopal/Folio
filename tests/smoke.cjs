@@ -59,8 +59,8 @@ async function run(browser, base, name, opts){
   check(name, 'first work image has loaded', await ev(() => { const im = document.querySelector('.wcell:not([hidden]) img'); return !!im && im.naturalWidth > 0; }));
   const cells = () => ev(() => [...document.querySelectorAll('.wcell')].filter(c => !c.hidden).length);
   const all = await cells();
-  // masonry: every picture is a tile, in 2 columns on phones and 3 from 700px, and between them they cover the three projects
-  const mas = await ev(() => ({ cols: document.querySelectorAll('#worksGrid .wg-col').length, want: innerWidth < 700 ? 2 : 3,
+  // masonry: every picture is a tile, in bands of wide tiles and bands of 2 columns (phones) or 3 (from 700px); between them they cover the three projects
+  const mas = await ev(() => ({ cols: document.querySelectorAll('#worksGrid .wg-stack:first-of-type .wg-col, #worksGrid .wg-stack ~ .wg-stack .wg-col').length ? document.querySelector('#worksGrid .wg-stack').children.length : 0, want: innerWidth < 700 ? 2 : 3,
     projects: new Set([...document.querySelectorAll('.wcell:not([hidden]) .wtitle a')].map(a => a.getAttribute('href'))).size,
     ratios: new Set([...document.querySelectorAll('.wcell:not([hidden]) .wframe')].map(f => f.style.getPropertyValue('--ar'))).size }));
   check(name, 'work is a masonry of every picture across the three projects', all === 17 && mas.projects === 3 && mas.cols === mas.want && mas.ratios === 3, all + ' items ' + JSON.stringify(mas));
