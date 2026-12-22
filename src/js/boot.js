@@ -12,7 +12,6 @@
         bottomGap: [STRIP.bottomGap, 0, 320, 2],           // space under the largest card, px
         pointerFocus: [STRIP.pointerFocus, 0, 0.5, 0.01],  // how far the focus point follows the pointer
       },
-      Ring: { pointerTilt: [RINGP.pointerTilt, 0, 30, 1], pointerRoll: [RINGP.pointerRoll, 0, 30, 1] },
       Arc: {
         radius: [ARC.radius, 0.3, 1.4, 0.01],            // orbit radius, share of the window width: larger = flatter and wider apart
         cardWidth: [ARC.cardWidth, 0.08, 0.4, 0.005],    // nearest card's width, share of the window width
@@ -34,7 +33,7 @@
       if (String(path).includes('phone')) window.FOLIO_PHONE_VIEW && window.FOLIO_PHONE_VIEW();
     } });
     pk.subscribe(p => {
-      window.FOLIO_HERO = p.Hero.version; Object.assign(ARC, p.Arc); Object.assign(STRIP, p.Strip); Object.assign(RINGP, p.Ring); window.FOLIO_WORKS = p.Work.layout;
+      window.FOLIO_HERO = p.Hero.version; Object.assign(ARC, p.Arc); Object.assign(STRIP, p.Strip); window.FOLIO_WORKS = p.Work.layout;
       window.FOLIO_HOVER = p.Work.hover; window.FOLIO_HOVER_SET && window.FOLIO_HOVER_SET(p.Work.hover);
       try { localStorage.setItem('heroVar', p.Hero.version); localStorage.setItem('workLayout2', p.Work.layout); localStorage.setItem('workHover2', p.Work.hover); } catch(e){}
       if (V) applyStatic(V);

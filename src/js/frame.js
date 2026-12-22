@@ -55,7 +55,7 @@
     const dir = S.direction === 'clockwise' ? 1 : -1;
     { const k = 1 - Math.exp(-dt/0.22); mxS += (mx*2 - mxS)*k; myS += (my*2 - myS)*k; }   // eased pointer position, -1…1 (drives the hero parallax)
     baseRot = spin + mxS*0.35*par + L.startAngle*Math.PI/180;
-    const tilt = (L.tilt + myS*6*par + (heroMode === 'ring' && !reduce ? myS*RINGP.pointerTilt : 0)) * Math.PI/180;
+    const tilt = (L.tilt + myS*6*par) * Math.PI/180;
     const sT=Math.sin(tilt), cT=Math.cos(tilt);
     const span = Math.min(innerWidth, innerHeight*1.6);
     const R = 0.5*L.radius*span, persp = L.perspective;
@@ -117,10 +117,6 @@
       let a = (th - Math.PI/2) % TAU; if (a > Math.PI) a -= TAU; if (a <= -Math.PI) a += TAU;   // angle from the front
       o.ci = order[k]; o.k = k; o.a = a; o.sn = Math.sin(th); o.sx = x*ps + L.centreX*rk; o.sy = z*sT*ps + ringCY; o.ps = ps;
       if (o.sn > best){ best = o.sn; frontCi = o.ci; }
-    }
-    if (heroMode === 'ring' && !reduce && !isMob && RINGP.pointerRoll){          // ring hero: the whole ring leans with the pointer
-      const ra = mxS*RINGP.pointerRoll*Math.PI/180, cr = Math.cos(ra), sr = Math.sin(ra), cx = L.centreX*rk;
-      for (const o of poses){ const dx = o.sx - cx, dy = o.sy - ringCY; o.sx = cx + dx*cr - dy*sr; o.sy = ringCY + dx*sr + dy*cr; }
     }
     if (heroMode === 'strip' && !isMob){
       // strip hero: a flat row. Each card's width depends on where it is (widest at the focus point, which follows the pointer),
