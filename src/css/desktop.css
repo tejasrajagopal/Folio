@@ -158,7 +158,9 @@
     box-shadow:0 0 0 48px var(--bg);pointer-events:none;transition:opacity .4s ease;
     background:radial-gradient(circle,var(--color-border) 2.1px,transparent 2.6px) 12px 10px/4.2px 4.2px no-repeat,
                radial-gradient(circle,var(--color-border) 2.1px,transparent 2.6px) calc(100% - 12px) 10px/4.2px 4.2px no-repeat}
-  .hero-x .stage.exiting .hero-frame{opacity:0;transition:opacity .2s ease-out}
+  /* the frame stays through the statement; only the strip along its bottom leaves with the hero */
+  .hf-strip{transition:opacity .4s ease}
+  .hero-x .stage.exiting .hf-strip{opacity:0;transition:opacity .2s ease-out}
   .hf-strip{position:absolute;left:0;right:0;bottom:0;height:76px;display:grid;grid-template-columns:222px minmax(0,1fr) 229px;
     border-top:1px solid var(--color-border);border-radius:0 0 11px 11px;background:var(--bg);pointer-events:auto}
   .hf-cell{display:flex;align-items:center;justify-content:center;min-width:0;
@@ -184,3 +186,9 @@
   .hero-x .hint{display:none}
   html.hero-x:not(.m-list) .sub{width:400px;max-width:none;text-transform:none}
   .hero-x .theme-toggle{top:calc(var(--s-4) + var(--s-5));right:calc(var(--s-4) + var(--s-5))}   /* inside the frame, clear of its corner dot */
+
+  /* work grid: the same outer frame as the hero (1px line, large radius). The frame draws the outer line, so the tiles'
+     own outer borders are pushed 1px under its clipped edge. */
+  html:not(.m-list) .wg.wg-masonry{margin:0 var(--grid-margin);padding:0;border:1px solid var(--color-border);border-radius:var(--radius-lg);overflow:hidden;background:var(--bg)}
+  html:not(.m-list) .wg-masonry > .wg-band,html:not(.m-list) .wg-masonry > .wg-stack{margin-left:-1px;margin-right:-1px}
+  html:not(.m-list) .wg-masonry > :first-child{margin-top:-1px}
