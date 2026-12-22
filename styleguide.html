@@ -123,6 +123,8 @@
   /* WebGL orbit: one canvas draws every card; the DOM cards stay as the fallback */
   .ring canvas.gl-orbit{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
   .ring.gl > .card{display:none}
+  /* guy lines: one 2D canvas behind the cards */
+  .ring canvas.orbit-lines{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
   .media{position:absolute;inset:0;border-radius:var(--radius);overflow:hidden;background:var(--dummy)}
   .media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
     user-select:none;-webkit-user-drag:none;transition:transform .2s ease}

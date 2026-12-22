@@ -63,6 +63,19 @@
       labelGap:[6,0,24,1],
       keepCrisp:true,
     },
+    Lines: {
+      mode:{ type:"select", options:[{value:"none",label:"None"},{value:"chain",label:"Chain (card to card)"},{value:"frame",label:"Frame (box round the name)"},{value:"hub",label:"Hub (name block)"}], default:"chain" },   // ?lines=chain|frame|hub|none overrides it
+      colour:"#bdbdbd",
+      width:[1,0.5,4,0.5],
+      opacity:[1,0,1,0.05],
+      backFade:[0.35,0,1,0.05],         // share of the opacity kept by lines at the back of the ring
+      drawIn:[0.7,0.1,2,0.05],          // s each line takes to draw on, once the cards have landed
+      drawSpread:[0.6,0,2,0.05],        // s for the drawing to travel from the front of the ring to the back
+      frameGap:[72,0,240,2],            // frame: space between the name block and the box that anchors the lines, px
+      frameBox:true,                    // frame: draw the box itself
+      anchorDots:true,                  // frame: a small square handle on each corner of the box
+      hubGap:[24,0,200,2],              // hub: clear space kept round the name block, px
+    },
     "Size by position": {
       front:[1.24,0.3,3,0.01],
       sides:[1.15,0.3,3,0.01],
