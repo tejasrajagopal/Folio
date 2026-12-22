@@ -334,43 +334,86 @@
       for (const c of group) for (const n of c.bent) cuts.push([c, n]);
       // step back along each stroke to where the join no longer pulls on its ridge. `arm`: a stroke; the others are short ends or creases
       for (const c of group) for (const n of c.to) if (!bent(c, n)){
-        const { l, d } = run(c, n, size*1.1), e = l.at(-1), done = d >= size*1.1, tip = run(c, n, size*3).l.at(-1), crease = tip.r === 0, mine = [];
+        let { l, d } = run(c, n, size*1.1), done = d >= size*1.1;
+        const long = run(c, n, size*1.8), dir = l => { const b = l.at(-1), a = l[Math.max(0, l.length-6)], k = dist(a,b) || 1; return { x:(b.x-a.x)/k, y:(b.y-a.y)/k }; };
+        if (done && long.d >= size*1.8 && dir(l).x*dir(long.l).x + dir(l).y*dir(long.l).y > .985) ({ l, d } = long);            // a straight stroke can be cut back further
+        const e = l.at(-1), tip = run(c, n, size*3).l.at(-1), crease = tip.r === 0, mine = [];
         const s = run(c, n, 30).l.at(-1), sd = dist(c, s) || 1, base = { at:c, x:(c.x-s.x)/sd, y:(c.y-s.y)/sd };
-        if (crease) { const all = run(c, n, size*3).l; all.forEach((q, i) => i && mine.push([all[i-1], q])); const k = dist(tip, c) || 1; ports.push({ at:tip, x:(c.x-tip.x)/k, y:(c.y-tip.y)/k, arm:false, crease:true, near:all, base, mine }); continue; }
+        if (crease) { const all = run(c, n, size*3).l; all.forEach((q, i) => i && mine.push([all[i-1], q])); const k = dist(tip, c) || 1; ports.push({ at:tip, x:(c.x-tip.x)/k, y:(c.y-tip.y)/k, arm:false, crease:true, near:all, base, mine, path:run(c, n, 400).l }); continue; }
         let k = l.length-1; if (e.bent?.size){ let w = 0; k = 0; while (w < d/2 && k < l.length-2) w += dist(l[k], l[++k]); }
         for (let i = 1; i <= k; i++) mine.push([l[i-1], l[i]]);
         const at = l[k], q = done ? run(at, at.to.find(m => m !== l[k-1]) || l[k-1], 20).l.at(-1) : e.bent?.size && k < l.length-1 ? e : null, from = q && dist(q, at) > 1 ? q : null;
         const h = from ? dist(from, at) : dist(at, c) || 1, o = from ? { x:(at.x-from.x)/h, y:(at.y-from.y)/h } : { x:(c.x-at.x)/h, y:(c.y-at.y)/h };
-        ports.push({ at, ...o, arm:!!from, near:from ? run(at, from === e ? l[k+1] : at.to.find(m => m !== l[k-1]) || l[k-1], 250).l : [at], base, mine });
+        ports.push({ at, ...o, arm:!!from, near:from ? run(at, from === e ? l[k+1] : at.to.find(m => m !== l[k-1]) || l[k-1], 250).l : [at], base, mine, path:run(c, n, 400).l });
       }
       if (ports.length < 2) continue;
       const dot = (a, b) => a.x*b.x + a.y*b.y, aim = (a, b) => { if (a.arm) return a; const k = dist(a.at, b.at) || 1; return { ...a, x:(b.at.x-a.at.x)/k, y:(b.at.y-a.at.y)/k }; };
+      const fork = () => {                                    // slide the meeting point along the stem's line until both strokes reach it cleanly
+        const s = way(stem), at = s.at, kept = ports.map(q => q.mine), others = ports.filter(q => q !== stem), reach = dist(stem.at, stem.base.at)/size + .5; let best = 1e9, pick = null;
+        for (let k = 0; k <= reach; k += .2){
+          const m = { x:at.x+s.x*size*k, y:at.y+s.y*size*k, r:size }; if (gap(m) < size*.55) continue;
+          const l = others.map(q => join(q, [m])); if (l.some(q => !q.length)) continue;
+          const cost = others.reduce((a, q) => a+q.cost, 0) + .2*Math.abs(k-reach+.5);
+          if (cost < best){ best = cost; pick = { l:k ? [...l, seg(at, m)] : l, mine:others.map(q => q.mine) }; }
+        }
+        if (!pick){ ports.forEach((q, i) => q.mine = kept[i]); return false; }
+        others.forEach((q, i) => q.mine = pick.mine[i]); if (!stem.arm) stem.mine = []; lines.push(...pick.l); return true;
+      };
       const curve = (p, q) => { const a = aim(p, q), b = aim(q, p), h = dist(a.at, b.at)/3; return Array.from({ length:17 }, (_, i) => { const t = i/16, u = 1-t, A = u*u*u, B = 3*u*u*t, C = 3*u*t*t, D = t*t*t;
         return { x:A*a.at.x+B*(a.at.x+a.x*h)+C*(b.at.x+b.x*h)+D*b.at.x, y:A*a.at.y+B*(a.at.y+a.y*h)+C*(b.at.y+b.y*h)+D*b.at.y, r:a.at.r }; }); };
       // a ridge must also stay clear of the outline, or it would brush an inner corner
-      const near = []; for (const p of F) p.forEach(([x,y], i) => { const [X,Y] = p[(i+1)%p.length], R = size*4; if (Math.min(x,X) < c0.x+R && Math.max(x,X) > c0.x-R && Math.min(y,Y) < c0.y+R && Math.max(y,Y) > c0.y-R) near.push([x,y,X-x,Y-y]); });
-      const clear = q => near.every(([x,y,X,Y]) => { const u = Math.max(0, Math.min(1, ((q.x-x)*X+(q.y-y)*Y)/(X*X+Y*Y||1))); return Math.hypot(x+X*u-q.x, y+Y*u-q.y) > size*.22; }), open = l => l.slice(1,-1).every(q => clear(q) && inside(q));
+      const near = []; for (const p of F) p.forEach(([x,y], i) => { const [X,Y] = p[(i+1)%p.length], R = size*6; if (Math.min(x,X) < c0.x+R && Math.max(x,X) > c0.x-R && Math.min(y,Y) < c0.y+R && Math.max(y,Y) > c0.y-R) near.push([x,y,X-x,Y-y]); });
+      const gap = q => { let g = 1e9; for (const [x,y,X,Y] of near){ const u = Math.max(0, Math.min(1, ((q.x-x)*X+(q.y-y)*Y)/(X*X+Y*Y||1))); g = Math.min(g, Math.hypot(x+X*u-q.x, y+Y*u-q.y)); } return g; }, clear = q => gap(q) > size*.22, open = l => l.slice(1,-1).every(q => clear(q) && inside(q));
       const way = q => q.arm ? q : q.base, strokes = ports.filter(q => !q.crease).length > 1 ? ports.filter(q => !q.crease) : ports, THROUGH = -.6;
-      strokes.forEach((a, i) => strokes.slice(i+1).forEach(b => { const d = dot(way(a), way(b)); pairs.push([d < THROUGH && !open(curve(a, b)) ? 0 : d, a, b]); })); pairs.sort((a,b) => a[0]-b[0]);
+      strokes.forEach((a, i) => strokes.slice(i+1).forEach(b => { const d = Math.min(dot(way(a), way(b)), dot(a.base, b.base)); pairs.push([d < THROUGH && !open(curve(a, b)) ? 0 : d, a, b]); })); pairs.sort((a,b) => a[0]-b[0]);
       const rival = pairs.slice(1).find(q => q.includes(pairs[0][1]) || q.includes(pairs[0][2]));
-      const used = new Set(ports);
+      // Bring a joining stroke in: step back past the part the notch distorts, then carry on with the stroke's own curvature. One
+      // quadratic can't bend both ways, so the line never wobbles. `goals` are the points it may land on.
+      const join = (port, goals) => {
+        const path = port.path, at = [0]; for (let i = 1; i < path.length; i++) at.push(at[i-1] + dist(path[i-1], path[i]));
+        const total = at.at(-1), idx = d => { let i = at.findIndex(v => v >= d); return i < 0 ? path.length-1 : i; };
+        const heading = (d, w) => { const i = idx(d), j = Math.max(i+1, idx(d+w)), a = path[Math.min(i, path.length-2)], b = path[Math.min(j, path.length-1)], k = dist(a,b) || 1; return { x:(a.x-b.x)/k, y:(a.y-b.y)/k }; };
+        const angle = (a, b) => Math.atan2(a.x*b.y-a.y*b.x, dot(a, b));
+        let best = 1e9, found = null; const tries = [];
+        for (const back of [0, .3, .6, 1, 1.4, 1.8, 2.2, 2.6]){
+          const d = back*size; if (d > total*.6) break; if (d < size && total*.6 > size) continue;
+          const i = idx(d), A = path[i], w = Math.min(size*.5, (total-d)*.5), a = heading(d, w), rest = Math.min(size*2, total-d-w);
+          const bend = rest > size*.6 && A.r > size*.4 ? angle(heading(total > d+rest+w ? d+rest : d+rest*.9, w), a)/rest : 0;              // turning per unit, as the stroke arrives
+          for (const m of goals){
+            const D = dist(A, m); if (D < 1 || (goals.length > 1 && dist(m, port.base.at) > size*3.3)) continue;
+            for (const h of [.35, .5, .65]){
+              const C = { x:A.x+a.x*D*h, y:A.y+a.y*D*h }, k = dist(C, m) || 1, turn = angle(a, { x:(m.x-C.x)/k, y:(m.y-C.y)/k });
+              tries.push({ cost:2.5*Math.abs(turn-bend*D) + .15*back + Math.abs(h-.5), A, C, m, i });
+            }
+          }
+        }
+        for (let { cost, A, C, m, i } of tries.sort((a, b) => a.cost-b.cost)){                                   // likeliest first, so most need no checking
+          if (cost >= best) break;
+              const l = Array.from({ length:21 }, (_, i) => { const t = i/20, u = 1-t; return { x:u*u*A.x+2*u*t*C.x+t*t*m.x, y:u*u*A.y+2*u*t*C.y+t*t*m.y, r:A.r }; });
+              const mid = l.slice(1,-1), room = Math.min(...mid.map(gap))/size; if (room < .16) continue;
+              cost += 4*Math.max(0, .4-room); if (cost < best && mid.every(inside)){ best = cost; found = { l, i }; }
+        }
+        port.cost = best; if (!found) return [];
+        port.mine = []; for (let i = 1; i <= found.i; i++) port.mine.push([path[i-1], path[i]]);
+        return found.l;
+      };
+      const used = ports, sparse = l => { let last = null; return l.filter(m => (!last || dist(last, m) > 6) && (last = m)); };
+      const stem = strokes.length === 3 && ports.length === 3 && strokes.find(q => strokes.every(o => o === q || dot(way(q), way(o)) < -.25));
       if (ports.length === 2) lines.push(curve(...ports));
       else if (pairs[0][0] < THROUGH && !(rival && rival[0] < pairs[0][0]+.08)){                                     // one stroke runs through
         const done = new Set(), solid = [];
         for (const [d, a, b] of pairs) if (d < THROUGH && !done.has(a) && !done.has(b)){ done.add(a).add(b); const l = curve(a, b); lines.push(l); solid.push(l, a.near, b.near); }
-        for (const port of ports) if (!done.has(port)){                                                          // the rest curve into it, turning as little as they can
-          used.delete(port); const q = port.base; let best = 1e9, line = [];
-          for (const l of solid) for (const m of l){ const d = dist(m, q.at); if (d < .5){ best = 0; line = [q.at, m]; continue; } if (d > size*3) continue;
-            const cost = d/size + 6*(1-((m.x-q.at.x)*q.x+(m.y-q.at.y)*q.y)/d); if (cost >= best) continue;
-            const kx = q.at.x+q.x*d*.4, ky = q.at.y+q.y*d*.4, c = Array.from({ length:11 }, (_, i) => { const t = i/10, u = 1-t; return { x:u*u*q.at.x+2*u*t*kx+t*t*m.x, y:u*u*q.at.y+2*u*t*ky+t*t*m.y, r:q.at.r }; });
-            if (open(c)){ best = cost; line = c; } }
-          lines.push(line);
-        }
-      } else {                                                                                                   // corners and forks: all meet at one point
+        const goals = sparse(solid.flat()), joins = ports.filter(q => !done.has(q)).map(q => join(q, goals));
+        const side = (a, b, c) => (b.x-a.x)*(c.y-a.y) - (b.y-a.y)*(c.x-a.x);
+        const cross = (k, l) => k.some((a, i) => i && l.some((b, j) => j && side(k[i-1],a,l[j-1])*side(k[i-1],a,b) < 0 && side(l[j-1],b,k[i-1])*side(l[j-1],b,a) < 0));
+        lines.push(...joins); if (joins.some((k, i) => joins.slice(i+1).some(l => cross(k, l)))) lines.push([]);  // two joins that cross read as a tangle
+      } else if (stem && fork()){                                                                                // two strokes flow into one
+      } else { lines.length = 0;                                                                                  // corners and forks: all meet at one point
         let a = 0, b = 0, c = 0, e = 0, f = 0; 
-        for (const q of strokes.map(way)){ const nx = -q.y, ny = q.x, k = nx*q.at.x+ny*q.at.y; a += nx*nx; b += nx*ny; c += ny*ny; e += nx*k; f += ny*k; }
+        const curved = q => !q.crease && q.arm && dot(q, q.base) < .97;                                              // a curved stroke is only straight close to the join
+        for (const q of strokes.map(q => curved(q) ? q.base : way(q))){ const nx = -q.y, ny = q.x, k = nx*q.at.x+ny*q.at.y; a += nx*nx; b += nx*ny; c += ny*ny; e += nx*k; f += ny*k; }
         const den = a*c-b*b, m = { x:(e*c-b*f)/den, y:(a*f-b*e)/den, r:size };
-        for (const q of ports) lines.push(den > .05 && dist(m, q.at) < size*3 ? seg(q.at, m) : []);
+        for (const q of ports){ const from = curved(q) ? q.base.at : q.at; if (curved(q)) q.mine = []; lines.push(den > .05 && dist(m, from) < size*3 ? seg(from, m) : []); }
       }
       if (lines.some(l => l.length < 2 || l.slice(1,-1).some(q => !inside(q)))) continue;                        // not a clean join: keep the exact ridge
       for (const q of used) cuts.push(...q.mine);
@@ -446,7 +489,7 @@
   }
 
   /* ---- input ------------------------------------------------------------------------------------------------------- */
-  let queued = 0;
+  let queued = 0, redraw = 0;
   const later = fn => { cancelAnimationFrame(queued); queued = requestAnimationFrame(fn); };
   $('panel').addEventListener('submit', e => e.preventDefault());
   $('panel').addEventListener('input', e => {
@@ -454,7 +497,7 @@
     if (k in NIGHT && s.look === 'dark') s.night[k] = e.target.value;
     else s[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'range' ? +e.target.value : e.target.value;
     save();
-    if (k === 'font') useFont(); else later(build);
+    if (k === 'font') useFont(); else if (k === 'text' || k === 'spacing') later(build); else { cancelAnimationFrame(redraw); redraw = requestAnimationFrame(draw); }
   });
 
   let drag = null;
