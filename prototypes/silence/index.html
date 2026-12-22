@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Silence of the Lambs — prototype</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<style>
+  @font-face{font-family:"Geist Mono";src:url(../../fonts/GeistMono-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#1c0206;color:#f1d9cf;overflow:hidden;-webkit-font-smoothing:antialiased}
+  body{font:400 13px/1.4 "Geist Mono",ui-monospace,monospace}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;opacity:0;transition:opacity 1.2s}
+  canvas.on{opacity:1} canvas.held{cursor:grabbing}
+  .bar{position:fixed;left:0;right:0;bottom:20px;display:flex;justify-content:center;align-items:center;gap:18px;pointer-events:none}
+  .bar>*{pointer-events:auto}
+  button{font:inherit;color:inherit;background:rgb(20 2 5/.62);border:1px solid rgb(241 217 207/.28);border-radius:999px;height:44px;padding:0 20px;cursor:pointer}
+  button:hover{background:rgb(60 6 12/.8)} button:focus-visible{outline:2px solid #f1d9cf;outline-offset:3px}
+  .bar span{color:rgb(241 217 207/.72);pointer-events:none}
+  #msg{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;pointer-events:none}
+  #msg[hidden]{display:none}
+  @media(max-width:600px){.bar span{display:none}}
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="A stretched sheet of skin laced into a steel frame against a dark red wall. A scalpel cuts the words Silence of the Lambs into it."></canvas>
+<p id="msg" role="status">Loading</p>
+<div class="bar"><button id="replay" type="button">Cut it again</button><span>Drag to turn, scroll to zoom</span></div>
+
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+
+/* Everything is laid out in pixels of the 1631px reference image; P() turns them into world units.
+   The maps come from bake.py and cover the square 225…1405 of that image:
+     skin / hurt   colour before and after the blade
+     relief        r,g slope of the fine skin relief · b its height
+     cut           r inside distance (0 edge … 1 middle) · g raised lip · b how much blood pools here
+     time          r,g the second the blade passes (16 bit) · b half-width of the cut
+     blood         r thickness of runs and spatter · g the second they arrive · b nearness to a cut */
+const U = 590, C = 815, X0 = 225, SPAN = 1180, END = 32;
+const P = (x, y, z = 0) => new THREE.Vector3((x - C)/U, (C - y)/U, z/U);
+const $ = id => document.getElementById(id), msg = $('msg'), canvas = $('c');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const small = Math.min(innerWidth, innerHeight) < 600;
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a)*t;
+const smooth = (a, b, x) => { const t = clamp((x - a)/(b - a), 0, 1); return t*t*(3 - 2*t); };
+let seed = 5; const rand = () => (seed = (seed*16807) % 2147483647)/2147483647;
+
+/* ---------- small value noise for the drape */
+const lattice = Array.from({length: 4096}, () => rand()*2 - 1);
+function noise(x, y){
+  const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, a = f*f*(3 - 2*f), b = g*g*(3 - 2*g);
+  const h = (m, n) => lattice[((m*73 + n*179) % 4096 + 4096) % 4096];
+  return mix(mix(h(i, j), h(i + 1, j), a), mix(h(i, j + 1), h(i + 1, j + 1), a), b);
+}
+
+/* ---------- where the sheet is laced to the frame */
+const FRAME = {l: 221, r: 1410, t: 222, b: 1407};
+const TIES = {t: [315, 555, 806, 1065, 1323], b: [310, 556, 806, 1060, 1300], l: [319, 565, 815, 1085, 1302], r: [319, 550, 815, 1072, 1300]};
+// how far the skin's edge sits inside the frame: pulled out at a tie, slack between two
+function inset(side, a){
+  const ties = TIES[side]; let near = 1e9; for (const t of ties) near = Math.min(near, Math.abs(a - t));
+  const ends = 20*Math.exp(-(((a - 238)/17)**2)) + 20*Math.exp(-(((a - 1393)/17)**2)), k = side.charCodeAt(0);
+  return 17 + 9*smooth(0, 95, near) + 3.6*noise(a/21, k) + 1.8*noise(a/8, k + 9) + ends;
+}
+const HOLES = [];
+for (const s in TIES) for (const a of TIES[s]){
+  const d = inset(s, a) + 13;
+  HOLES.push(s === 't' ? [a, FRAME.t + d, 0, 1] : s === 'b' ? [a, FRAME.b - d, 0, -1] : s === 'l' ? [FRAME.l + d, a, 1, 0] : [FRAME.r - d, a, -1, 0]);
+}
+function drape(x, y, edge){                                        // height of the resting sheet, in px
+  let z = 20*noise(x/330 + 3, y/330) + 8*noise(x/120, y/120 + 7) + 1.5*noise(x/46 + 20, y/46);
+  z *= smooth(0, 120, edge)*.8 + .2;
+  for (const [hx, hy, nx, ny] of HOLES){                           // gathers fanning out from each tie
+    const dx = x - hx, dy = y - hy, r = Math.hypot(dx, dy); if (r > 260) continue;
+    const a = Math.atan2(dx*ny - dy*nx, dx*nx + dy*ny);
+    z += 8.5*Math.exp(-r/84)*smooth(3, 24, r)*Math.cos(a*6.5 + 1.7*noise(hx, hy) + noise(r/40, hx)) - 4*Math.exp(-((r/13)**2));
+  }
+  const along = Math.min(Math.abs(x - 238), Math.abs(x - 1393)) < Math.min(Math.abs(y - 238), Math.abs(y - 1393)) ? y : x;
+  z += 3.4*Math.exp(-edge/40)*Math.sin(along/10.5 + 3*noise(along/50, 4));
+  const T = 11; if (edge < T) z -= T - Math.sqrt(T*T - (T - edge)**2); // rolled, thick edge
+  return z;
+}
+function sheet(n){
+  const pos = new Float32Array((n + 1)**2*3), hole = new Float32Array((n + 1)**2), idx = new Uint32Array(n*n*6);
+  const L = [], R = [], T = [], B = [];
+  for (let i = 0; i <= n; i++){ const a = mix(238, 1393, i/n); L[i] = FRAME.l + inset('l', a); R[i] = FRAME.r - inset('r', a); T[i] = FRAME.t + inset('t', a); B[i] = FRAME.b - inset('b', a); }
+  for (let j = 0, k = 0; j <= n; j++) for (let i = 0; i <= n; i++, k++){
+    const x = mix(L[j], R[j], i/n), y = mix(T[i], B[i], j/n), edge = Math.max(0, Math.min(x - L[j], R[j] - x, y - T[i], B[i] - y));
+    pos[k*3] = (x - C)/U; pos[k*3 + 1] = (C - y)/U; pos[k*3 + 2] = drape(x, y, edge)/U;
+    let h = 1e3; for (const q of HOLES) h = Math.min(h, Math.hypot(x - q[0], y - q[1])); hole[k] = h;
+  }
+  for (let j = 0, k = 0; j < n; j++) for (let i = 0; i < n; i++){ const a = j*(n + 1) + i, b = a + 1, c = a + n + 1, d = c + 1; idx.set([a, c, b, b, c, d], k); k += 6; }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aHole', new THREE.BufferAttribute(hole, 1));
+  g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeVertexNormals(); return g;
+}
+
+/* ---------- the skin's shader: one height function, shared by geometry, shadows and shading */
+const HEIGHT = /* glsl */`
+  uniform sampler2D tCut, tTime, tBlood, tRelief; uniform float uT, uPress; uniform vec2 uPen;
+  struct Wound { float s, age, open, lip, depth, wet, run, near; };
+  float passes(vec2 uv){ vec3 c = texelFetch(tTime, ivec2(clamp(uv, 0., .9999)*2048.), 0).rgb; return (c.r*65280. + c.g*255.)/65535.*32.; }
+  float height(vec2 uv, out Wound w){                                // px above the resting sheet
+    vec3 c = texture2D(tCut, uv).rgb, b = texture2D(tBlood, uv).rgb; float hw = texture2D(tTime, uv).b*20.;
+    w.age = uT - passes(uv); w.near = b.b;
+    w.open = w.age > 0. ? 1. - .86*exp(-w.age*2.6) : 0.;              // a hairline at first, then the skin's own tension parts it
+    w.s = w.age > 0. ? clamp((c.r - (1. - w.open))/w.open, 0., 1.) : 0.;
+    vec2 m = uv*1180.; float lump = .5 + .22*(sin(m.x*.21 + 2.*sin(m.y*.13)) + sin(m.y*.19 + 2.*sin(m.x*.11)));   // slow swell of the wet surface
+    float floor_ = hw*1.35*(1. - pow(1. - w.s, 2.1))*(.82 + .3*lump);
+    float rise = smoothstep(.05, 3.2, w.age), level = hw*1.35*mix(1.1, mix(.86, .26, c.b), rise);
+    w.wet = max(floor_ - level, 0.);
+    w.depth = floor_ - w.wet*smoothstep(0., 1.4, w.wet);
+    w.lip = c.g*w.open*(1. - smoothstep(0., .12, w.s));
+    float ra = uT - b.g*32.; w.run = ra > 0. ? b.r*smoothstep(0., .35, ra)*(1. + .35*exp(-ra*.8)) : 0.;
+    vec2 d = (uv - uPen)*${SPAN}.;
+    float dome = 4.6*(1. - (1. - w.s)*(1. - w.s))*rise*smoothstep(0., 1.6, w.wet)*(.6 + .8*lump); // blood stands proud, held by its own skin
+    return w.lip*3.4 - w.depth + dome + w.run*3.6 - uPress*(5.5*exp(-dot(d, d)/900.));
+  }`;
+const VERT = s => s
+  .replace('#include <common>', `#include <common>\n${HEIGHT}\nattribute float aHole; varying vec2 vP; varying vec3 vN0; varying float vHole;`)
+  .replace('#include <begin_vertex>', `vec3 transformed = position; vP = vec2(position.x + 1., 1. - position.y)*.5; vHole = aHole;
+    #ifndef DEPTH_PASS
+      vN0 = normal;
+    #endif
+    Wound w0; transformed.z += height(vP, w0)/${U}.;`);
+const FRAG = s => s
+  .replace('#include <common>', `#include <common>\n${HEIGHT}
+    uniform sampler2D tSkin, tHurt; uniform mat3 normalMatrix; varying vec2 vP; varying vec3 vN0; varying float vHole;
+    vec3 gN, gR, gG, gB; float gRough, gAO, gSoft, gWet;`)
+  .replace('#include <map_fragment>', `
+    Wound w, q; const float E = 2.2/2048.; const float PX = E*${SPAN}.;
+    float h = height(vP, w), hx = height(vP + vec2(E, 0.), q), hy = height(vP + vec2(0., E), q);
+    vec2 big = vec2(hx - h, hy - h)/PX;
+    vec3 rel = texture2D(tRelief, vP).rgb, tis = texture2D(tRelief, vP*2.7).rgb;
+    float inside = smoothstep(0., .07, w.s), pool = smoothstep(.15, 1.3, w.wet), run = smoothstep(.03, .22, w.run);
+    vec2 fine = mix((rel.rg - .5)*3.2*1.05, (tis.rg - .5)*3.2*.6, inside)*(1. - pool)*(1. - .85*run);
+    big = clamp(big, -3.5, 3.5);
+    vec2 g = big + fine;
+    gN = normalize(normalMatrix*normalize(vN0 + vec3(-g.x, g.y, 0.)));
+    // light bleeds under skin: red sees a softer surface than blue does
+    vec2 gs = big*.45 + fine*.18, gm = big*.7 + fine*.5;
+    gR = normalize(normalMatrix*normalize(vN0 + vec3(-gs.x, gs.y, 0.))); gG = normalize(normalMatrix*normalize(vN0 + vec3(-gm.x, gm.y, 0.))); gB = gN;
+    vec3 col = mix(texture2D(tSkin, vP).rgb, texture2D(tHurt, vP).rgb, smoothstep(-.1, 2.4, w.age));
+    col *= vec3(1., .91, .95);
+    float smear = w.lip*smoothstep(.12, .62, tis.b)*smoothstep(.1, 1.6, w.age);
+    col = mix(col, col*vec3(.55, .10, .08), smear*.85);
+    col *= 1. - .16*w.lip*(1. - smear);
+    float hole = 1. - smoothstep(3.2, 5.2, vHole); col *= mix(vec3(1.), vec3(.72, .38, .34), 1. - smoothstep(4., 17., vHole)); col *= 1. - .93*hole;
+    // the cut face: pale dermis, then flesh, then dark
+    vec3 meat = mix(vec3(.50, .13, .10), vec3(.30, .024, .020), smoothstep(.04, .06 + .26*tis.b, w.s)); meat = mix(meat, vec3(.13, .006, .006), smoothstep(.28, .85, w.s));
+    meat *= .62 + .7*tis.b; col = mix(col, meat, inside);
+    vec3 blood = mix(vec3(.40, .008, .006), vec3(.115, .0012, .0018), smoothstep(.3, 7., w.wet)); col = mix(col, blood, pool);
+    vec3 film = mix(col*vec3(.72, .07, .05), vec3(.20, .003, .003), smoothstep(.12, .7, w.run)); col = mix(col, film, run);
+    diffuseColor.rgb = col;
+    gRough = mix(.56 - .20*rel.b, .28, inside); gRough = mix(gRough, .20, smear*.7); gRough = mix(gRough, .15, max(pool, run*.92)); gWet = max(pool, run); gRough = mix(gRough, .9, hole);
+    float open_ = w.depth/14.; gAO = mix(1., .30, clamp(open_, 0., 1.))*mix(.80, 1., rel.b); gSoft = 1. - .8*max(inside, run);`)
+  .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gRough;')
+  .replace('#include <normal_fragment_maps>', 'normal = gN;')
+  .replace('#include <lights_physical_pars_fragment>', THREE.ShaderChunk.lights_physical_pars_fragment.replace(
+    /reflectedLight\.directDiffuse \+= irradiance \* BRDF_Lambert\( material\.diffuse(\w+) \);/, (m, k) => `
+    vec3 wrap = vec3(.34, .10, .05)*gSoft, nl = vec3(dot(gR, directLight.direction), dot(gG, directLight.direction), dot(gB, directLight.direction));
+    reflectedLight.directDiffuse += saturate((nl + wrap)/(1. + wrap))*directLight.color*mix(1., gAO, .55)*BRDF_Lambert(material.diffuse${k});`))
+  .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= gAO; reflectedLight.indirectSpecular *= mix(mix(1., gAO, .75), 3., gWet);');
+
+/* ---------- set dressing */
+function cord(points, r, mat, closed = false, seg = 40){ return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points, closed), seg, r/U, 8, closed), mat); }
+function grain(size, scale, amp, base = 128){                      // tiling noise canvas, for bump and roughness
+  const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'), im = x.createImageData(size, size);
+  for (let j = 0; j < size; j++) for (let i = 0; i < size; i++){ const v = base + amp*(noise(i/scale, j/scale)*.6 + noise(i/scale*2.7, j/scale*2.7)*.3 + (rand() - .5)*.35), k = (j*size + i)*4; im.data[k] = im.data[k + 1] = im.data[k + 2] = v; im.data[k + 3] = 255; }
+  x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.anisotropy = 4; return t;
+}
+function buildFrame(){
+  const g = new THREE.Group(), rough = grain(256, 14, 90, 140); rough.repeat.set(1, 14);
+  const steel = new THREE.MeshStandardMaterial({color: 0x6d655e, metalness: 1, roughness: .62, roughnessMap: rough, bumpMap: rough, bumpScale: .6});
+  const gut = new THREE.MeshPhysicalMaterial({color: 0xc08a68, roughness: .42, sheen: .3, sheenColor: 0xff9a78}), wire = new THREE.MeshStandardMaterial({color: 0x1d1a1a, metalness: .9, roughness: .45});
+  const {l, r, t, b} = FRAME;
+  for (const [a, c] of [[P(l, t), P(r, t)], [P(l, b), P(r, b)], [P(l, t), P(l, b)], [P(r, t), P(r, b)]]){
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(5/U, 5/U, a.distanceTo(c) + 8/U, 14, 60), steel), p = m.geometry.attributes.position;
+    for (let i = 0; i < p.count; i++){ const y = p.getY(i)*U, k = 1 + .10*noise(y/19, a.x*9 + c.y*5); p.setX(i, p.getX(i)*k); p.setZ(i, p.getZ(i)*k); }
+    m.geometry.computeVertexNormals(); m.position.copy(a).lerp(c, .5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), c.clone().sub(a).normalize()); g.add(m);
+  }
+  for (const [x, y] of [[l, t], [r, t], [l, b], [r, b]]) for (let i = 0; i < 4; i++){ // weld beads
+    const m = new THREE.Mesh(new THREE.SphereGeometry((6.2 + rand()*1.6)/U, 14, 10), steel); m.position.copy(P(x + (rand() - .5)*8, y + (rand() - .5)*8, (rand() - .5)*4)); g.add(m); }
+  for (const [x, y, nx, ny] of HOLES){                              // gut lacing: through the hole, round the bar
+    const fx = nx ? (nx > 0 ? l : r) : x, fy = ny ? (ny > 0 ? t : b) : y, skew = (rand() - .5)*9, pts = [], ex = fx - nx*8, ey = fy - ny*8;
+    for (let i = 0; i < 12; i++){ const a = i/12*2*Math.PI, f = .5 - .5*Math.cos(a), s = skew*Math.sin(a/2)*(a < Math.PI ? 1 : .4);
+      pts.push(P(mix(x, ex, f) + ny*s, mix(y, ey, f) + nx*s, Math.sin(a)*8.5 + mix(-2, 0, f))); }
+    g.add(cord(pts, 2.7, gut, true, 48));
+    if (rand() < .3) for (const k of [-1, 1]) g.add(cord([P(ex, ey, 4), P(ex - nx*5 + k*4*ny, ey - ny*5 + k*4*nx, 7), P(ex - nx*9 + k*9*ny, ey - ny*9 + k*9*nx, 3)], 2, gut, false, 10));
+  }
+  for (const x of [371, 1268]){                                     // hanging wires, twisted off round the bar
+    g.add(cord([P(x, 178), P(x, -400), P(x, -2600)], 1.1, wire, false, 4));
+    const eye = new THREE.Mesh(new THREE.TorusGeometry(8/U, 1.8/U, 8, 24), wire); eye.position.copy(P(x, 192)); g.add(eye);
+    const h = []; for (let i = 0; i < 26; i++) h.push(P(x + 3*Math.cos(i*1.3), 184 - i*1.1, 3*Math.sin(i*1.3))); g.add(cord(h, 1.4, wire, false, 120));
+    for (let k = 0; k < 3; k++){ const c = []; for (let i = 0; i < 10; i++){ const a = i/10*2*Math.PI; c.push(P(x - 7 + k*6 + 1.5*Math.sin(a), 212 + 14*Math.cos(a), 9*Math.sin(a))); } g.add(cord(c, 1.6, wire, true, 40)); }
+    g.add(cord([P(x + 6, 214, 8), P(x + 20, 208, 13), P(x + 34, 212, 10)], 1.4, wire, false, 12)); g.add(cord([P(x - 2, 160), P(x - 7, 150, 3), P(x - 9, 141, 6)], 1.2, wire, false, 10));
+  }
+  g.traverse(m => { if (m.isMesh){ m.castShadow = m.receiveShadow = true; } }); return g;
+}
+function buildScalpel(){                                            // tip at the origin, lying along +y
+  const g = new THREE.Group(), v = (x, y) => new THREE.Vector2(x/U, y/U), ext = (s, d, b) => { const e = new THREE.ExtrudeGeometry(s, {depth: d/U, bevelEnabled: true, bevelThickness: b/U, bevelSize: b/U, bevelSegments: 3, curveSegments: 16}); e.translate(0, 0, -d/U/2); return e; };
+  const blade = new THREE.Shape(); blade.moveTo(0, 0); blade.bezierCurveTo(7/U, 9/U, 11/U, 20/U, 11/U, 36/U); blade.lineTo(10/U, 70/U); blade.lineTo(-3/U, 70/U); blade.lineTo(-3/U, 24/U); blade.closePath();
+  const grip = new THREE.Shape(); grip.moveTo(-3/U, 60/U); grip.lineTo(8/U, 60/U);
+  grip.bezierCurveTo(9/U, 84/U, 13/U, 92/U, 13/U, 110/U); grip.lineTo(11/U, 330/U); grip.bezierCurveTo(11/U, 352/U, -6/U, 352/U, -6/U, 330/U); grip.lineTo(-8/U, 110/U); grip.bezierCurveTo(-8/U, 92/U, -4/U, 84/U, -3/U, 60/U);
+  const a = new THREE.Mesh(ext(blade, .7, .5), new THREE.MeshStandardMaterial({color: 0xd9dde0, metalness: 1, roughness: .2}));
+  const b = new THREE.Mesh(ext(grip, 5, 1.6), new THREE.MeshStandardMaterial({color: 0xa9adb0, metalness: 1, roughness: .33}));
+  g.add(a, b);
+  for (let i = 0; i < 9; i++){ const m = new THREE.Mesh(new THREE.BoxGeometry(17/U, 2.4/U, 9.4/U), b.material); m.position.set(2.4/U, (118 + i*6.5)/U, 0); g.add(m); }
+  const wet = new THREE.Shape(); wet.moveTo(0, .4/U); wet.bezierCurveTo(6.6/U, 9/U, 10/U, 17/U, 10.4/U, 25/U); wet.bezierCurveTo(6/U, 21/U, 2/U, 34/U, -2.6/U, 23/U); wet.closePath();
+  g.add(new THREE.Mesh(ext(wet, 1.4, .5), new THREE.MeshPhysicalMaterial({color: 0x5a0205, roughness: .1})));
+  g.traverse(m => { m.castShadow = true; }); const holder = new THREE.Group(); holder.add(g); return holder;
+}
+function buildHairs(strokes){                                       // fine down, kept clear of the cuts
+  const pos = [], cuts = strokes.flat(), n = small ? 700 : 1700;
+  for (let i = 0; i < n; i++){
+    const x = 262 + rand()*1106, y = 262 + rand()*1106; if (cuts.some(c => Math.abs(c[0] - x) < 26 && Math.abs(c[1] - y) < 26)) continue;
+    const a = 1.15 + .9*noise(x/170, y/170) + (rand() - .5)*.7, len = 9 + rand()*13, bend = (rand() - .5)*.9, z0 = drape(x, y, 99); let X = x, Y = y, Z = z0;
+    for (let k = 0; k < 4; k++){ const b = a + bend*k/4, x2 = X + Math.cos(b)*len/4, y2 = Y + Math.sin(b)*len/4, z2 = z0 + 4.5*Math.sin((k + 1)/4*2.2); pos.push(...P(X, Y, Z), ...P(x2, y2, z2)); X = x2; Y = y2; Z = z2; }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  return new THREE.LineSegments(g, new THREE.LineBasicMaterial({color: 0x4a2a1c, transparent: true, opacity: .2, depthWrite: false}));
+}
+function studio(renderer){                                          // what the wet parts and the steel reflect
+  const s = new THREE.Scene(), box = (c, i, x, y, z, w, h) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({color: new THREE.Color(c).multiplyScalar(i), side: 2})); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
+  s.add(new THREE.Mesh(new THREE.SphereGeometry(20, 24, 12), new THREE.MeshBasicMaterial({color: 0x1a0406, side: 1})));
+  box(0xfff0e2, 13, -5, 5, 6, 3.4, 2.2); box(0xffd8c4, 2.4, 7, 2, 4, 1.2, 6); box(0xffeadc, 1.5, 1.5, -1, 9, 4, 2.4); box(0xffe6da, 1.6, 0, 8, 2, 9, 1.2); box(0xff5040, .8, 2, -7, 4, 8, 2);
+  const g = new THREE.PMREMGenerator(renderer), t = g.fromScene(s, .015).texture; g.dispose(); return t;
+}
+
+/* ---------- start */
+async function start(){
+  let done = 0; const files = ['skin', 'hurt', 'relief', 'cut', 'time', 'blood'], bump = () => { msg.textContent = `Loading ${Math.round(++done/(files.length + 1)*100)}%`; };
+  const src = window.SILENCE_MAPS || {}, url = f => src[f] || `maps/${f}`, loader = new THREE.TextureLoader();
+  const [path, ...maps] = await Promise.all([src.strokes || fetch('maps/strokes.json').then(r => r.json()).then(j => (bump(), j)), ...files.map(f => loader.loadAsync(url(f + '.webp')).then(t => (bump(), t)))]);
+  const renderer = new THREE.WebGLRenderer({canvas, antialias: true, powerPreference: 'high-performance'});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .95;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const uni = {uT: {value: 0}, uPress: {value: 0}, uPen: {value: new THREE.Vector2(-1, -1)}};
+  files.forEach((f, i) => { const t = maps[i]; t.flipY = false; t.colorSpace = i < 2 ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = i < 3 ? 8 : 2; if (f === 'relief') t.wrapS = t.wrapT = THREE.RepeatWrapping; uni['t' + f[0].toUpperCase() + f.slice(1)] = {value: t}; });
+
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x120104); scene.environment = studio(renderer); scene.environmentIntensity = .30;
+  const camera = new THREE.PerspectiveCamera(24, 1, .1, 40);
+
+  const patch = depth => sh => { Object.assign(sh.uniforms, uni); sh.vertexShader = (depth ? '#define DEPTH_PASS\n' : '') + VERT(sh.vertexShader); if (!depth) sh.fragmentShader = FRAG(sh.fragmentShader); };
+  const skinMat = new THREE.MeshPhysicalMaterial({ior: 1.42, side: THREE.DoubleSide, shadowSide: THREE.FrontSide}); skinMat.onBeforeCompile = patch(false);
+  const skin = new THREE.Mesh(sheet(small ? 420 : 760), skinMat); skin.castShadow = skin.receiveShadow = true; skin.frustumCulled = false;
+  skin.customDepthMaterial = new THREE.MeshDepthMaterial({depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide}); skin.customDepthMaterial.onBeforeCompile = patch(true);
+  const scalpel = buildScalpel(), panel = new THREE.Group(), frameG = buildFrame(), hairs = buildHairs(path.strokes); panel.add(skin, frameG, hairs, scalpel);
+  for (const [g, k] of [[scalpel, 2.6], [frameG, 1.1]]) g.traverse(m => { if (m.isMesh){ m.material.envMap = scene.environment; m.material.envMapIntensity = k; } });
+  const pivot = new THREE.Group(); pivot.position.y = 3; panel.position.y = -3; pivot.add(panel); scene.add(pivot);
+
+  const plaster = grain(512, 9, 60); plaster.repeat.set(5, 4);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(16, 12), new THREE.MeshStandardMaterial({color: 0x55070e, roughness: .82, bumpMap: plaster, bumpScale: .5})); wall.position.z = -.31; wall.receiveShadow = true; scene.add(wall);
+
+  const key = new THREE.SpotLight(0xfff0e2, 88, 0, .36, 1, 2); key.position.set(-3.7, 2.5, 3.0); key.target.position.set(.05, 0, 0); key.castShadow = true;
+  key.shadow.mapSize.setScalar(small ? 2048 : 4096); key.shadow.camera.near = 2.5; key.shadow.camera.far = 9; key.shadow.bias = -.00012; key.shadow.normalBias = .0025; key.shadow.radius = 3;
+  const rim = new THREE.DirectionalLight(0xff8a70, .55); rim.position.set(4, -.6, 2.2); const fill = new THREE.DirectionalLight(0xffdccb, .30); fill.position.set(.6, .8, 5);
+  scene.add(key, key.target, rim, fill);
+
+  /* the blade's place at a given second */
+  const S = path.strokes, pen = {x: 0, y: 0, lift: 0, w: 6};
+  function blade(t){
+    const first = S[0][0], last = S.at(-1).at(-1);
+    if (t < first[3]){ const k = 1 - smooth(0, first[3], t); pen.x = first[0] + 420*k; pen.y = first[1] + 260*k; pen.lift = 420*k; return; }
+    if (t >= last[3]){ const k = smooth(0, 1.5, t - last[3]); pen.x = last[0] + 900*k; pen.y = last[1] + 700*k; pen.lift = 1300*k; return; }
+    let i = 0; while (i + 1 < S.length && S[i + 1][0][3] <= t) i++;
+    const s = S[i], e = s.at(-1);
+    if (t > e[3]){ const n = S[i + 1][0], f = (t - e[3])/(n[3] - e[3]), k = f*f*(3 - 2*f); pen.x = mix(e[0], n[0], k); pen.y = mix(e[1], n[1], k); pen.lift = 26*Math.sin(Math.PI*f); return; }
+    let a = 0, b = s.length - 1; while (b - a > 1){ const m = a + b >> 1; if (s[m][3] <= t) a = m; else b = m; }
+    const f = clamp((t - s[a][3])/Math.max(1e-4, s[b][3] - s[a][3]), 0, 1); pen.x = mix(s[a][0], s[b][0], f); pen.y = mix(s[a][1], s[b][1], f); pen.w = mix(s[a][2], s[b][2], f); pen.lift = 0;
+  }
+  const axis = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), spin = new THREE.Quaternion();
+
+  /* camera: follows the blade in close, pulls back at the end; the viewer can take over at any time */
+  const cam = {yaw: 0, pitch: 0, dist: 1, x: 0, y: 0}, want = {yaw: 0, pitch: 0, dist: 1, x: 0, y: 0}, look = {x: 0, y: 0}; let taken = false, fit = 6;
+  function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix(); const half = Math.tan(camera.fov*Math.PI/360); fit = Math.max(1.33/half, 1.14/(half*camera.aspect)); dirty = 3; }
+  let T = 0, playing = !calm, last = performance.now(), dirty = 3;
+  function place(now, dt){
+    blade(T); const out = T > path.end + 1.6;
+    if (!taken){
+      const near = calm ? 0 : smooth(.2, 1.4, T)*(1 - smooth(path.end - .2, path.end + 2.4, T)), px = (pen.x - C)/U, py = (C - pen.y)/U;
+      want.dist = mix(1, .56, near); want.x = mix(0, clamp(px, -.8, .8)*.72, near); want.y = mix(0, clamp(py, -.8, .8)*.72, near);
+      want.yaw = mix(look.x*.16, -.20 + px*.14, near); want.pitch = mix(look.y*.08, -.16, near);
+    }
+    const k = 1 - Math.exp(-dt*(taken ? 9 : 2.6)); let move = 0; for (const n in cam){ const d = (want[n] - cam[n])*k; cam[n] += d; move += Math.abs(d); }
+    if (move > 1e-5) dirty = 2;
+    const r = fit*cam.dist; camera.position.set(cam.x + r*Math.sin(cam.yaw)*Math.cos(cam.pitch), cam.y + r*Math.sin(cam.pitch), r*Math.cos(cam.yaw)*Math.cos(cam.pitch)); camera.lookAt(cam.x, cam.y, 0);
+    hairs.material.opacity = mix(.26, .07, smooth(.2, .8, cam.dist));
+    if (!calm){ pivot.rotation.z = .0022*Math.sin(now/2300); pivot.rotation.x = .0016*Math.sin(now/1700 + 1); }
+    uni.uT.value = T; const down = clamp(1 - pen.lift/14, 0, 1); uni.uPress.value = T > path.end + .1 ? 0 : down; uni.uPen.value.set((pen.x - X0)/SPAN, (pen.y - X0)/SPAN);
+    scalpel.visible = !out; const near = clamp((pen.x - 700)/900, -.5, .5);
+    axis.set(.62 - near*.3, -.50, .80).normalize(); scalpel.quaternion.setFromUnitVectors(up, axis); spin.setFromAxisAngle(up, 1.15); scalpel.quaternion.multiply(spin);
+    scalpel.position.copy(P(pen.x, pen.y, drape(pen.x, pen.y, 99) + pen.lift - 7*down));
+  }
+  function frame(now){
+    const dt = Math.min(.05, (now - last)/1000); last = now;
+    if (playing){ T = Math.min(END, T + dt); dirty = 2; if (T >= END) playing = false; }
+    place(now, dt); if (!calm || dirty > 0){ renderer.render(scene, camera); dirty--; }
+    requestAnimationFrame(frame);
+  }
+
+  /* hands */
+  const held = new Map(); let gap = 0;
+  const toPlane = (cx, cy) => { const v = new THREE.Vector3(cx/innerWidth*2 - 1, 1 - cy/innerHeight*2, .5).unproject(camera).sub(camera.position); return camera.position.clone().addScaledVector(v, -camera.position.z/v.z); };
+  function take(){ if (!taken){ taken = true; Object.assign(want, cam); } }
+  function zoom(f, cx, cy){ take(); const d = clamp(want.dist*f, .14, 1.25), k = 1 - d/want.dist, p = toPlane(cx, cy); want.x = clamp(mix(want.x, p.x, k), -1.1, 1.1); want.y = clamp(mix(want.y, p.y, k), -1.1, 1.1); want.dist = d; if (d >= 1){ want.x *= .6; want.y *= .6; } }
+  canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); held.set(e.pointerId, [e.clientX, e.clientY]); gap = 0; canvas.classList.add('held'); });
+  canvas.addEventListener('pointermove', e => {
+    look.x = e.clientX/innerWidth*2 - 1; look.y = 1 - e.clientY/innerHeight*2; const p = held.get(e.pointerId); if (!p) return;
+    if (held.size === 1){ take(); want.yaw = clamp(want.yaw - (e.clientX - p[0])*.0042, -1.05, 1.05); want.pitch = clamp(want.pitch + (e.clientY - p[1])*.0038, -.75, .75); }
+    held.set(e.pointerId, [e.clientX, e.clientY]);
+    if (held.size === 2){ const [a, b] = [...held.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) zoom(gap/g, (a[0] + b[0])/2, (a[1] + b[1])/2); gap = g; }
+  });
+  const drop = e => { held.delete(e.pointerId); gap = 0; if (!held.size) canvas.classList.remove('held'); };
+  canvas.addEventListener('pointerup', drop); canvas.addEventListener('pointercancel', drop);
+  canvas.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(clamp(e.deltaY, -120, 120)*.0016), e.clientX, e.clientY); }, {passive: false});
+  $('replay').addEventListener('click', () => { T = 0; playing = true; taken = false; });
+  addEventListener('resize', resize); resize();
+  if (calm) T = END;
+
+  /* for stills and tests: silence.shot(second, {yaw, pitch, dist, x, y}) draws exactly one frame */
+  window.silence = {end: path.end, shot(t, v){ T = t; playing = false; if (v){ taken = true; Object.assign(want, {yaw: 0, pitch: 0, dist: 1, x: 0, y: 0}, v); Object.assign(cam, want); } place(0, 0); renderer.render(scene, camera); }};
+  if (window.SILENCE_STILL){ canvas.classList.add('on'); msg.hidden = true; return; }
+  place(0, 0); Object.assign(cam, want); renderer.compile(scene, camera); requestAnimationFrame(t => { last = t; frame(t); canvas.classList.add('on'); msg.hidden = true; });
+}
+start().catch(e => { console.error(e); msg.textContent = 'This piece needs WebGL 2, which this browser could not start.'; });
+</script>
+</body>
+</html>

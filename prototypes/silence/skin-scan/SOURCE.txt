@@ -1,0 +1,4 @@
+"Human Skin 001" by 3dtextures.me, CC0 (public domain).
+https://3dtextures.me/2016/05/21/human-skin-001/
+Licence: https://3dtextures.me/about/
+Files renamed for bake.py; otherwise unchanged.
