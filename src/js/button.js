@@ -124,11 +124,11 @@
         if (l.blank) return;
         const w = (s.w - (l.ox + l.x)*NX - l.y*NY).toFixed(2) + 'px';                                // the wave stays put in space: letters pass through it
         l.n.style.setProperty('--w', w); l.g.style.setProperty('--w', w);
-        const moved = l.x || l.y || l.a, dx = s.px - l.hx - l.x, dy = s.py - l.hy - l.y, d = Math.hypot(dx, dy) || 1, lead = P ? Math.min(15, d*.3)/d : 0, a = `rotate(${l.a.toFixed(4)}rad)`;
+        const moved = l.x || l.y || l.a, dx = s.px - l.hx - l.x, dy = s.py - l.hy - l.y, d = Math.hypot(dx, dy) || 1, lead = P ? Math.min(24, d*.4)/d : 0, a = `rotate(${l.a.toFixed(4)}rad)`;
         l.n.style.transform = moved ? `translate(${l.x.toFixed(2)}px,${l.y.toFixed(2)}px) ${a}` : '';
-        l.g.style.transform = `translate(${(l.x + dx*lead).toFixed(2)}px,${(l.y + dy*lead).toFixed(2)}px) ${a} scale(1.35)`;   // the smear runs ahead, out over the edge
+        l.g.style.transform = `translate(${(l.x + dx*lead).toFixed(2)}px,${(l.y + dy*lead).toFixed(2)}px) ${a} scale(1.5)`;   // the smear runs ahead, out over the edge
       });
-      ghost.style.opacity = Math.min(1, s.bo).toFixed(3); pool.style.opacity = Math.min(1, s.bo*.42).toFixed(3);
+      ghost.style.opacity = Math.min(1, s.bo).toFixed(3); pool.style.opacity = Math.min(1, s.bo*.65).toFixed(3);
       pool.style.transform = `translate(${s.bx.toFixed(1)}px,${s.by.toFixed(1)}px)`;
       const a = 1.061 + s.spin, dx = Math.cos(a)*34.7, dy = Math.sin(a)*34.7;      // 1.061 rad: the design's angle
       grad.setAttribute('x1', (s.cx - dx).toFixed(2)); grad.setAttribute('y1', (s.cy - dy).toFixed(2)); grad.setAttribute('x2', (s.cx + dx).toFixed(2)); grad.setAttribute('y2', (s.cy + dy).toFixed(2));

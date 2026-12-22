@@ -130,7 +130,7 @@
   a,button,[role="button"]{touch-action:manipulation}
   button,[role="button"],.dock,.cta,.theme-toggle{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   /* press feedback on touch (on press, not release) for the controls that had none */
-  .dock a:active,.wtitle a:active{opacity:.6;transition:opacity 0s}
+  .dock a:not(.btn):active,.wtitle a:active{opacity:.6;transition:opacity 0s}
   .wcell:has(.wtitle a:active) .wframe{transform:scale(.985);transition:transform 100ms var(--ease-out-quad)}
 
   .stage{cursor:grab;touch-action:pan-y pinch-zoom} .stage.dragging{cursor:grabbing} .stage.dragging .card{cursor:grabbing}
@@ -761,12 +761,15 @@
     background-image:linear-gradient(var(--btn-angle),var(--btn-off,var(--btn-ink)) calc(var(--w) - var(--e)),var(--red-500) calc(var(--w) - var(--e)*.782),var(--pink-500) calc(var(--w) - var(--e)*.659),
       var(--purple-500) calc(var(--w) - var(--e)*.456),var(--btn-core) var(--w),var(--purple-500) calc(var(--w) + var(--e)*.456),
       var(--pink-500) calc(var(--w) + var(--e)*.659),var(--red-500) calc(var(--w) + var(--e)*.782),var(--btn-off,var(--btn-ink)) calc(var(--w) + var(--e)))}
-  /* behind the letters: a blurred copy that runs ahead of them and a soft pool of the same colours, both free to spill over the button's edge */
+  /* behind the button: a blurred copy of the letters that runs ahead of them and a soft pool of the same colours, seen where they spill past its edges.
+     While lit, the button's face is painted by the line drawing, one layer up, so the blur can sit underneath it */
+  .btn.live.cta,.btn.live.dock-cta{background:none}
+  .btn.live > .btn-fx{z-index:-1;background:var(--btn-bg)}
   .btn-blur{display:none}
-  .btn.live > .btn-blur{display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;--btn-off:transparent}
-  .btn-blur > span{position:absolute;white-space:nowrap;filter:blur(4px) saturate(1.3);opacity:0;-webkit-text-stroke:3px transparent}
+  .btn.live > .btn-blur{display:block;position:absolute;inset:0;z-index:-2;pointer-events:none;--btn-off:transparent}
+  .btn-blur > span{position:absolute;white-space:nowrap;filter:blur(5px) saturate(1.3);opacity:0;-webkit-text-stroke:3px transparent}
   .btn-blur i::before{content:attr(data-c);display:block}
-  .btn-blur > b{position:absolute;left:-40px;top:-22px;width:80px;height:44px;opacity:0;filter:blur(12px);
+  .btn-blur > b{position:absolute;left:-72px;top:-48px;width:144px;height:96px;opacity:0;filter:blur(16px);
     background:radial-gradient(closest-side,var(--btn-core),var(--purple-500) 46%,var(--pink-500) 80%,transparent)}
 
   .btn > .btn-fx{display:block;position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;overflow:hidden;pointer-events:none;fill:none}
@@ -2697,11 +2700,11 @@
         if (l.blank) return;
         const w = (s.w - (l.ox + l.x)*NX - l.y*NY).toFixed(2) + 'px';                                // the wave stays put in space: letters pass through it
         l.n.style.setProperty('--w', w); l.g.style.setProperty('--w', w);
-        const moved = l.x || l.y || l.a, dx = s.px - l.hx - l.x, dy = s.py - l.hy - l.y, d = Math.hypot(dx, dy) || 1, lead = P ? Math.min(15, d*.3)/d : 0, a = `rotate(${l.a.toFixed(4)}rad)`;
+        const moved = l.x || l.y || l.a, dx = s.px - l.hx - l.x, dy = s.py - l.hy - l.y, d = Math.hypot(dx, dy) || 1, lead = P ? Math.min(24, d*.4)/d : 0, a = `rotate(${l.a.toFixed(4)}rad)`;
         l.n.style.transform = moved ? `translate(${l.x.toFixed(2)}px,${l.y.toFixed(2)}px) ${a}` : '';
-        l.g.style.transform = `translate(${(l.x + dx*lead).toFixed(2)}px,${(l.y + dy*lead).toFixed(2)}px) ${a} scale(1.35)`;   // the smear runs ahead, out over the edge
+        l.g.style.transform = `translate(${(l.x + dx*lead).toFixed(2)}px,${(l.y + dy*lead).toFixed(2)}px) ${a} scale(1.5)`;   // the smear runs ahead, out over the edge
       });
-      ghost.style.opacity = Math.min(1, s.bo).toFixed(3); pool.style.opacity = Math.min(1, s.bo*.42).toFixed(3);
+      ghost.style.opacity = Math.min(1, s.bo).toFixed(3); pool.style.opacity = Math.min(1, s.bo*.65).toFixed(3);
       pool.style.transform = `translate(${s.bx.toFixed(1)}px,${s.by.toFixed(1)}px)`;
       const a = 1.061 + s.spin, dx = Math.cos(a)*34.7, dy = Math.sin(a)*34.7;      // 1.061 rad: the design's angle
       grad.setAttribute('x1', (s.cx - dx).toFixed(2)); grad.setAttribute('y1', (s.cy - dy).toFixed(2)); grad.setAttribute('x2', (s.cx + dx).toFixed(2)); grad.setAttribute('y2', (s.cy + dy).toFixed(2));

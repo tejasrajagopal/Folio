@@ -21,7 +21,7 @@
   a,button,[role="button"]{touch-action:manipulation}
   button,[role="button"],.dock,.cta,.theme-toggle{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   /* press feedback on touch (on press, not release) for the controls that had none */
-  .dock a:active,.wtitle a:active{opacity:.6;transition:opacity 0s}
+  .dock a:not(.btn):active,.wtitle a:active{opacity:.6;transition:opacity 0s}
   .wcell:has(.wtitle a:active) .wframe{transform:scale(.985);transition:transform 100ms var(--ease-out-quad)}
 
   .stage{cursor:grab;touch-action:pan-y pinch-zoom} .stage.dragging{cursor:grabbing} .stage.dragging .card{cursor:grabbing}
