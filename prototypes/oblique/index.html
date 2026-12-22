@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Oblique type maker</title>
-<meta name="claude:search" content="A type tool that turns any word into oblique block lettering: solid front letters with a flat, outlined side pushed back at an angle, and no segment lines across it. Type a word, pick or upload a font, drag the lettering to set depth and direction, then export SVG or PNG. Also known as an extruded, 3D or block shadow text generator.">
+<meta name="claude:search" content="A type tool with two styles: oblique block lettering, with a flat outlined side pushed back at an angle, and bevel, a line drawing of chiselled letters with their ridges and corner creases. Type a word, pick or upload a font, adjust it, then export SVG or PNG. Also known as an extruded, block shadow, chiselled or inline text generator.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Faculty+Glyphic&family=Google+Sans+Flex:wght@300..600&display=swap">
 <style>
   :root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#141414,#f0eee9);--mute:light-dark(#66625c,#a19d95);
@@ -21,6 +21,7 @@
 
   #stage{position:relative;height:100%;overflow:hidden;background:#fff;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
   #stage.drag{cursor:grabbing}
+  #stage.still{cursor:default;touch-action:auto}
   #stage.clear{background:repeating-conic-gradient(#e9e9e9 0 25%,#fff 0 50%) 0 0/24px 24px}
   #stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
   #msg{position:absolute;left:16px;right:16px;bottom:16px;margin:0 auto;width:fit-content;max-width:calc(100% - 32px);padding:8px 14px;border-radius:8px;
@@ -30,12 +31,17 @@
   h1{margin:0;font:400 28px/1.08 "Faculty Glyphic",serif}
   header p{margin:8px 0 0;color:var(--mute);font-size:14px}
   .group{display:grid;gap:12px}
+  .styles{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0;padding:4px;border:0;border-radius:10px;background:var(--soft)}
+  .styles label{position:relative;display:grid;place-items:center;min-height:40px;border-radius:7px;font-weight:500;font-size:15px;cursor:pointer}
+  .styles label:has(:checked){background:var(--ink);color:var(--bg)}
+  .styles label:has(:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+  .styles input{position:absolute;opacity:0}
   label,.lab{font-size:14px}
   textarea,select{width:100%;min-height:44px;margin-top:4px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;resize:vertical}
   .range{display:grid;grid-template-columns:1fr auto;align-items:center}
   .range output{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
   input[type=range]{grid-column:1/-1;width:100%;height:32px;margin:0;accent-color:var(--ink);cursor:pointer}
-  .cols{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .cols{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
   .cols label{display:grid;gap:4px}
   input[type=color]{width:100%;height:44px;padding:0;border:1px solid var(--line);border-radius:8px;background:none;cursor:pointer;overflow:hidden}
   input[type=color]::-webkit-color-swatch-wrapper{padding:0}
@@ -54,7 +60,7 @@
   @media (max-width:699px){
     html,body{height:auto}
     body{display:block}
-    #stage{position:sticky;top:0;height:42vh;height:42svh;z-index:1;border-bottom:1px solid var(--line);touch-action:none}
+    #stage{position:sticky;top:0;height:42vh;height:42svh;z-index:1;border-bottom:1px solid var(--line)}
     #panel{height:auto;border:0;padding:20px 16px 32px}
     header p{display:none}
     .out{position:static;margin:0;padding:0;border:0}
@@ -65,7 +71,12 @@
 <main id="stage"><svg id="art" role="img" aria-label="Lettering preview"></svg><p id="msg" role="status">Loading the font</p></main>
 
 <form id="panel">
-  <header><h1>Oblique type maker</h1><p>Drag the lettering to set its depth and direction.</p></header>
+  <header><h1>Oblique type maker</h1><p id="hint"></p></header>
+
+  <fieldset class="styles" aria-label="Style">
+    <label><input type="radio" name="style" id="style-oblique" value="oblique">Oblique</label>
+    <label><input type="radio" name="style" id="style-bevel" value="bevel">Bevel</label>
+  </fieldset>
 
   <div class="group">
     <label>Text<textarea id="text" rows="1" spellcheck="false"></textarea></label>
@@ -78,8 +89,8 @@
   <div class="cols" id="colours"></div>
 
   <div class="group" style="gap:4px">
-    <label class="check"><input type="checkbox" id="overlaps">Outline overlapping parts</label>
-    <label class="check"><input type="checkbox" id="corners">Lines at sharp corners</label>
+    <label class="check" data-for="oblique"><input type="checkbox" id="overlaps">Outline overlapping parts</label>
+    <label class="check" data-for="oblique"><input type="checkbox" id="corners">Lines at sharp corners</label>
     <label class="check"><input type="checkbox" id="clear">Transparent background</label>
   </div>
 
@@ -93,31 +104,38 @@
 
 <script src="opentype.min.js"></script>
 <script src="clipper.js"></script>
+<script src="delaunator.min.js"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
   const EM = 1000, KEY = 'oblique-type';                    // all geometry is in 1/1000 em, y pointing down
   const FONTS = { 'faculty-glyphic':'Faculty Glyphic', 'marcellus':'Marcellus', 'quattrocento':'Quattrocento Bold', 'abril-fatface':'Abril Fatface',
     'caprasimo':'Caprasimo', 'archivo-black':'Archivo Black', 'anton':'Anton', 'pacifico':'Pacifico' };
-  const RANGES = [ // id, label, min, max, step, how to show it
-    ['depth','Depth',0,600,1, v => (v/10).toFixed(1)+'%'], ['angle','Direction',0,359,1, v => v+'°'],
+  const RANGES = [ // id, label, min, max, step, how to show it, the one style it belongs to
+    ['depth','Depth',0,600,1, v => (v/10).toFixed(1)+'%', 'oblique'], ['angle','Direction',0,359,1, v => v+'°', 'oblique'],
+    ['bevel','Bevel width',4,120,1, v => v >= 120 ? 'Full' : (v/10).toFixed(1)+'%', 'bevel'],
     ['weight','Outline',0,40,.5, v => (v/10).toFixed(2)+'%'], ['spacing','Letter spacing',-100,300,5, v => (v/10).toFixed(1)+'%'] ];
-  const COLOURS = [['face','Front'],['side','Side'],['line','Outline'],['back','Back']];
-  const DEFAULTS = { text:'Creative', font:'faculty-glyphic', depth:75, angle:42, weight:10, spacing:0,
+  const COLOURS = [['face','Front','oblique'],['side','Side','oblique'],['fill','Letter','bevel'],['line','Outline'],['back','Back']];
+  const HINTS = { oblique:'Drag the lettering to set its depth and direction.', bevel:'Chiselled letters drawn in line. Set the bevel to Full for a sharp ridge.' };
+  const DEFAULTS = { style:'oblique', bevel:120, fill:'#ffffff', text:'Creative', font:'faculty-glyphic', depth:75, angle:42, weight:10, spacing:0,
     face:'#000000', side:'#d0d0d0', line:'#000000', back:'#ffffff', overlaps:true, corners:false, clear:false };
   let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
   const s = { ...DEFAULTS, ...saved };
   if (!FONTS[s.font]) s.font = DEFAULTS.font;
+  const fromHash = () => { const h = location.hash.slice(1); if (HINTS[h]) s.style = h; };           // #bevel and #oblique open that style
+  fromHash();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...s, font: FONTS[s.font] ? s.font : DEFAULTS.font })); } catch {} };
 
   /* ---- controls ---------------------------------------------------------------------------------------------------- */
-  $('ranges').innerHTML = RANGES.map(([id,label,min,max,step]) =>
-    `<div class="range"><label for="${id}">${label}</label><output id="${id}-o" for="${id}"></output><input type="range" id="${id}" min="${min}" max="${max}" step="${step}"></div>`).join('');
-  $('colours').innerHTML = COLOURS.map(([id,label]) => `<label>${label}<input type="color" id="${id}"></label>`).join('');
+  $('ranges').innerHTML = RANGES.map(([id,label,min,max,step,,only]) =>
+    `<div class="range" data-for="${only||''}"><label for="${id}">${label}</label><output id="${id}-o" for="${id}"></output><input type="range" id="${id}" min="${min}" max="${max}" step="${step}"></div>`).join('');
+  $('colours').innerHTML = COLOURS.map(([id,label,only]) => `<label data-for="${only||''}">${label}<input type="color" id="${id}"></label>`).join('');
   $('font').innerHTML = Object.entries(FONTS).map(([id,name]) => `<option value="${id}">${name}</option>`).join('');
   const sync = () => {
-    for (const k in DEFAULTS){ const e = $(k); if (e.type === 'checkbox') e.checked = s[k]; else if (e.value !== String(s[k])) e.value = s[k]; }
+    for (const k in DEFAULTS){ const e = $(k === 'style' ? 'style-'+s.style : k); if (k === 'style') e.checked = true; else if (e.type === 'checkbox') e.checked = s[k]; else if (e.value !== String(s[k])) e.value = s[k]; }
     for (const [id,,,,,show] of RANGES) $(id+'-o').textContent = show(s[id]);
+    for (const e of document.querySelectorAll('[data-for]')) e.hidden = !!e.dataset.for && e.dataset.for !== s.style;
+    $('hint').textContent = HINTS[s.style]; $('stage').classList.toggle('still', s.style !== 'oblique');
     $('text').rows = Math.min(4, s.text.split('\n').length);
   };
   let msgTimer;
@@ -142,7 +160,7 @@
   /* ---- 1. text → outlines ------------------------------------------------------------------------------------------ */
   // `d` keeps the font's own curves for the front; `F` is the same shape flattened and merged into clean polygons.
   let front = { d:'', F:[], box:null };
-  const TOL = .2, K = 100;                                   // flattening tolerance; Clipper works on integers, so scale up
+  const TOL = .05, K = 100;                                   // flattening tolerance; Clipper works on integers, so scale up
   function flatten(cmds){
     const out = []; let c = null, x = 0, y = 0;
     const curve = (n, at) => { n = Math.max(1, Math.ceil(n)); for (let i = 1; i <= n; i++) c.push(at(i/n)); };
@@ -215,6 +233,91 @@
   }
   const area = p => p.reduce((a,[x,y],i) => { const [X,Y] = p[(i+1)%p.length]; return a + x*Y - X*y; }, 0);
 
+  /* ---- 2b. outlines → the bevel's lines ----------------------------------------------------------------------------- */
+  // A chisel cuts in from every edge at the same slope, so its ridges are the points equally far from two edges (the medial
+  // axis). Sample the outline, triangulate the samples, and the centres of the triangles' circles trace those ridges.
+  const STEP = 3;
+  let ridgeOf = null, ridgeCache = [];
+  function ridges(F){
+    if (ridgeOf === F) return ridgeCache;
+    const P = [];                                            // x, y, outward normal, contour, distance along it, corner?
+    const loops = F.map((p, c) => {
+      const n = p.length, len = i => Math.hypot(p[(i+1)%n][0]-p[i][0], p[(i+1)%n][1]-p[i][1]);
+      const turn = i => { const a = p[(i+n-1)%n], b = p[i], d = p[(i+1)%n], x = b[0]-a[0], y = b[1]-a[1], X = d[0]-b[0], Y = d[1]-b[1]; return Math.atan2(x*Y-y*X, x*X+y*Y); };
+      let ks = []; for (let i = 0; i < n; i++) if (Math.abs(turn(i)) > .35) ks.push(i);
+      const real = ks.length > 0, from = P.length, corners = []; if (!real) ks = [0];
+      let along = 0;
+      ks.forEach((k, q) => {                                 // one smooth run, sampled evenly inwards from both of its corners
+        const end = ks[(q+1)%ks.length] + (q+1 === ks.length ? n : 0), acc = [0];
+        for (let i = k; i < end; i++) acc.push(acc.at(-1) + len(i%n));
+        const L = acc.at(-1), m = Math.max(1, Math.floor(L/2/STEP)), h = L < 2*STEP ? L/4 : STEP, at = [0];
+        for (let i = 1; i <= m && i*h < L/2 - h*.3; i++) at.push(i*h, L-i*h);
+        at.push(L/2); at.sort((a,b) => a-b);
+        let i = 0;
+        for (const d of at){
+          while (i < acc.length-2 && acc[i+1] <= d) i++;
+          const a = p[(k+i)%n], b = p[(k+i+1)%n], l = acc[i+1]-acc[i] || 1, t = (d-acc[i])/l;
+          if (!d && real && turn(k) > 0) corners.push([P.length, along]);
+          P.push({ x:a[0]+(b[0]-a[0])*t, y:a[1]+(b[1]-a[1])*t, nx:(b[1]-a[1])/l, ny:-(b[0]-a[0])/l, c, s:along+d, corner:!d && real });
+        }
+        along += L;
+      });
+      return { from, to:P.length, L:along, corners };
+    });
+    if (P.length < 3) return [];
+    const { triangles:T, halfedges:H } = Delaunator.from(P, p => p.x, p => p.y), centres = [];
+    for (let t = 0; t < T.length; t += 3){
+      const v = [T[t],T[t+1],T[t+2]], [a,b,c] = v.map(i => P[i]), bx = b.x-a.x, by = b.y-a.y, cx = c.x-a.x, cy = c.y-a.y, D = 2*(bx*cy-by*cx);
+      const B = bx*bx+by*by, Q = cx*cx+cy*cy, x = a.x+(cy*B-by*Q)/D, y = a.y+(bx*Q-cx*B)/D, near = P[v.find(i => !P[i].corner) ?? v[0]];
+      centres.push(Math.abs(D) > 1e-9 && (x-near.x)*near.nx + (y-near.y)*near.ny < 0 ? { x, y, r:Math.hypot(x-a.x,y-a.y), v, to:[] } : null);
+    }
+    // keep a line only where the two edges it runs between really differ: opposite sides of a stroke, or the two sides of a corner
+    const differs = (i, j, m) => {
+      const a = P[i], b = P[j]; if (a.c !== b.c) return true;
+      const { L, corners } = loops[a.c], lo = Math.min(a.s,b.s), hi = Math.max(a.s,b.s), inner = hi-lo <= L/2;
+      const ang = Math.abs(Math.atan2((a.x-m.x)*(b.y-m.y)-(a.y-m.y)*(b.x-m.x), (a.x-m.x)*(b.x-m.x)+(a.y-m.y)*(b.y-m.y)));
+      const corner = corners.some(([,s]) => inner ? s > lo && s < hi : s < lo || s > hi);
+      return ang > (corner ? .35 : 1.4);
+    };
+    for (let e = 0; e < H.length; e++){
+      const o = H[e]; if (o < e) continue;
+      const A = centres[e/3|0], B = centres[o/3|0]; if (!A || !B) continue;
+      const i = T[e], j = T[e%3 === 2 ? e-2 : e+1]; if (P[i].corner || P[j].corner) { if (Math.abs(i-j) === 1) continue; }
+      if (differs(i, j, { x:(A.x+B.x)/2, y:(A.y+B.y)/2 })){ A.to.push(B); B.to.push(A); }
+    }
+    for (const { from, to, corners } of loops) for (const [i] of corners){                                     // run each crease right into its corner
+      const prev = i === from ? to-1 : i-1, next = i+1 === to ? from : i+1, m = centres.find(c => c && c.v.includes(i) && c.v.includes(prev) && c.v.includes(next));
+      if (m && m.to.length){ const tip = { x:P[i].x, y:P[i].y, r:0, v:[], to:[m] }; m.to.push(tip); centres.push(tip); }
+    }
+    // join the pieces into long lines, breaking only at ends and junctions
+    const out = [], nodes = centres.filter(c => c && c.to.length), used = new Map(nodes.map(c => [c, new Set()]));
+    const walk = (a, b) => { const line = [a];
+      while (b && !used.get(a).has(b)){ used.get(a).add(b); used.get(b).add(a); line.push(b); const nx = b.to.length === 2 ? b.to.find(c => c !== a) : null; a = b; b = nx; }
+      if (line.length > 1) out.push(line); };
+    for (const c of nodes) if (c.to.length !== 2) for (const d of c.to) walk(c, d);
+    for (const c of nodes) for (const d of c.to) walk(c, d);
+    ridgeOf = F; return ridgeCache = out;
+  }
+  function thin(l, tol){                                     // drop points that a straight line already covers
+    if (l.length < 3) return l;
+    const a = l[0], b = l.at(-1), x = b.x-a.x, y = b.y-a.y, L = x*x+y*y; let k = 0, far = tol;
+    for (let i = 1; i < l.length-1; i++){ const t = L ? Math.max(0, Math.min(1, ((l[i].x-a.x)*x+(l[i].y-a.y)*y)/L)) : 0, d = Math.hypot(l[i].x-a.x-t*x, l[i].y-a.y-t*y); if (d > far){ far = d; k = i; } }
+    return k ? [...thin(l.slice(0,k+1), tol).slice(0,-1), ...thin(l.slice(k), tol)] : [a,b];
+  }
+  function bevel(F, w){
+    const full = w >= 120, parts = [];
+    for (const line of ridges(F)){                           // below full width the cut stops at a flat top, so the ridges stop there too
+      let cur = null; const end = () => { if (cur?.length > 1) parts.push(cur); cur = null; };
+      line.forEach((b, i) => { const a = line[i-1], on = full || b.r <= w;
+        if (a && !full && on !== a.r <= w){ const t = (w-a.r)/(b.r-a.r), m = { x:a.x+(b.x-a.x)*t, y:a.y+(b.y-a.y)*t }; if (on) cur = [m]; else { cur.push(m); end(); } }
+        if (on) (cur ||= []).push(b); });
+      end();
+    }
+    let top = [];
+    if (!full){ const o = new C.ClipperOffset(2, .05*K), res = new C.Paths(); o.AddPaths(F.map(up), C.JoinType.jtRound, C.EndType.etClosedPolygon); o.Execute(res, -w*K); top = res.map(down); }
+    return poly(top) + parts.map(l => 'M' + thin(l, .12).map(p => r(p.x)+' '+r(p.y)).join('L')).join('');
+  }
+
   /* ---- 3. drawing -------------------------------------------------------------------------------------------------- */
   const r = v => +v.toFixed(2);
   const pathOf = cmds => cmds.map(m => m.type === 'Z' ? 'Z' : m.type + [m.x1,m.y1,m.x2,m.y2,m.x,m.y].filter(v => v !== undefined).map(r).join(' ')).join('');
@@ -223,12 +326,18 @@
   let result = null;
   function draw(){
     sync();
-    const a = s.angle*Math.PI/180, { S, edges, corners } = extrude(front.F, s.depth*Math.cos(a), -s.depth*Math.sin(a));
-    const lines = [...(s.overlaps ? edges : []), ...(s.corners ? corners : [])].map(([p,q]) => `M${r(p[0])} ${r(p[1])}L${r(q[0])} ${r(q[1])}`).join('');
     const pen = s.weight ? ` stroke="${s.line}" stroke-width="${s.weight}" stroke-linejoin="miter" stroke-miterlimit="3"` : '';
-    const body = !front.box ? '' : `<path id="side" fill="${s.side}" fill-rule="evenodd"${pen} d="${poly(S)}"/>`
-      + (lines && pen ? `<path id="lines" fill="none"${pen} stroke-linecap="round" d="${lines}"/>` : '')
-      + `<path id="front" fill="${s.face}"${pen} d="${front.d}"/>`;
+    let S = front.F, body = '';
+    if (front.box && s.style === 'bevel'){
+      const lines = pen && bevel(front.F, s.bevel);
+      body = `<path id="front" fill="${s.fill}" fill-rule="evenodd"${pen} d="${poly(front.F)}"/>` + (lines ? `<path id="lines" fill="none"${pen.replace('miter"','round"')} stroke-linecap="round" d="${lines}"/>` : '');
+    } else if (front.box){
+      const a = s.angle*Math.PI/180, o = extrude(front.F, s.depth*Math.cos(a), -s.depth*Math.sin(a)); S = o.S;
+      const lines = [...(s.overlaps ? o.edges : []), ...(s.corners ? o.corners : [])].map(([p,q]) => `M${r(p[0])} ${r(p[1])}L${r(q[0])} ${r(q[1])}`).join('');
+      body = `<path id="side" fill="${s.side}" fill-rule="evenodd"${pen} d="${poly(S)}"/>`
+        + (lines && pen ? `<path id="lines" fill="none"${pen} stroke-linecap="round" d="${lines}"/>` : '')
+        + `<path id="front" fill="${s.face}"${pen} d="${front.d}"/>`;
+    }
     result = { body, box:boxOf(S) };
     $('art').innerHTML = body;
     $('stage').style.background = s.clear ? '' : s.back; $('stage').classList.toggle('clear', s.clear);
@@ -236,7 +345,7 @@
   }
   function fit(){                                            // room for the depth on every side, so the letters stay put as the direction turns
     if (!front.box) return;
-    const [a,b,c,d] = front.box, m = s.depth + 60;
+    const [a,b,c,d] = front.box, m = (s.style === 'oblique' ? s.depth : 0) + 60;
     $('art').setAttribute('viewBox', [a-m,b-m,c-a+2*m,d-b+2*m].map(r).join(' '));
   }
   function file(){
@@ -250,7 +359,7 @@
   const later = fn => { cancelAnimationFrame(queued); queued = requestAnimationFrame(fn); };
   $('panel').addEventListener('submit', e => e.preventDefault());
   $('panel').addEventListener('input', e => {
-    const k = e.target.id; if (!(k in DEFAULTS)) return;
+    const k = e.target.name === 'style' ? 'style' : e.target.id; if (!(k in DEFAULTS)) return;
     s[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'range' ? +e.target.value : e.target.value;
     save();
     if (k === 'font') useFont(); else later(build);
@@ -259,7 +368,7 @@
   let drag = null;
   const stage = $('stage');
   stage.addEventListener('pointerdown', e => {
-    if (e.button || !front.box) return;
+    if (e.button || !front.box || s.style !== 'oblique') return;
     const a = s.angle*Math.PI/180;
     drag = { x:e.clientX, y:e.clientY, dx:s.depth*Math.cos(a), dy:-s.depth*Math.sin(a), k:1/$('art').getScreenCTM().a };
     stage.setPointerCapture(e.pointerId); stage.classList.add('drag');
@@ -295,7 +404,7 @@
     claude.use('downloads').then(d => { downloads = d; $('svg').hidden = $('png').hidden = !d; });
   }
   async function saveFile(ext, blob){
-    const filename = (s.text.trim().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'').slice(0,40) || 'type') + '-oblique.' + ext;
+    const filename = (s.text.trim().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'').slice(0,40) || 'type') + '-' + s.style + '.' + ext;
     if (downloads){ try { await downloads.save({ filename, data:blob }); } catch { say('The file was not saved.', 4000); } return; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
@@ -311,8 +420,9 @@
   });
   $('copy').addEventListener('click', async () => { if (!ready()) return;
     try { await navigator.clipboard.writeText(file().svg); say('SVG copied', 2000); } catch { say('The browser blocked copying.', 4000); } });
-  $('reset').addEventListener('click', () => { Object.assign(s, DEFAULTS); save(); sync(); useFont(); });
+  $('reset').addEventListener('click', () => { Object.assign(s, DEFAULTS, { style:s.style }); save(); sync(); useFont(); });
 
+  addEventListener('hashchange', () => { fromHash(); save(); draw(); });
   sync(); useFont();
 }
 </script>
