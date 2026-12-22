@@ -3,7 +3,7 @@
 The folder holds one seamless scanned skin set, matched by file name: color, normal (OpenGL unless "dx") and height; the last number
 is how often it repeats. Creases, pores and surface colour come from the scan, the bruising from the reference.
 Needs numpy, scipy, opencv-python-headless, pillow. Coordinates below are pixels of the 1631px reference.
-Writes maps/*.webp and maps/strokes.json (the blade's path, shared by the maps and the page)."""
+Writes maps/*.webp and maps/strokes.json (the path of the tears, shared by the maps and the page)."""
 import sys, json, os
 import numpy as np, cv2
 from scipy.ndimage import gaussian_filter
@@ -55,7 +55,7 @@ STROKES = [
  [(948,1014,6),(990,1040,8),(1022,1054,7),(982,1072,8),(932,1090,8),(890,1098,4)],
  [(1222,822,3),(1192,868,12),(1152,908,12),(1102,933,8),(1052,949,7),(1029,968,8),(1036,992,8),(1066,1003,7),(1099,1016,8),(1112,1041,10),(1094,1072,10),(1058,1096,11),(1010,1110,2)],
 ]
-SPEED, LIFT, T0 = 1000., .15, .9          # px/s, seconds between strokes, first contact
+SPEED, LIFT, T0 = 900., -.06, 1.5          # px/s, seconds between strokes (they overlap a little), first tear
 
 def G(a, sig):                           # wide blurs run on a smaller copy: same result, far quicker
     f = int(sig/5)
@@ -81,24 +81,24 @@ def noise(scale, seed=0, octaves=1, n=N):
 ss = lambda a, b, x: (lambda t: t*t*(3-2*t))(np.clip((x-a)/(b-a), 0, 1))
 yy, xx = np.mgrid[0:N, 0:N].astype(np.float32); px, py = xx/K + X0, yy/K + X0
 
-# ---- cuts: normalised inside distance, half-width, moment the blade passes
+# ---- cuts: normalised inside distance, half-width, moment the skin gives way
 paths, t = [], T0
 s = np.zeros((N, N), np.float32); hw = np.zeros_like(s); tin = np.full_like(s, 1e3); tout = np.zeros_like(s)
 dn = np.full_like(s, 1e3)
-ragged = np.clip(noise(13, 71, 2), -2, 2)
+ragged = np.clip(noise(13, 71, 2), -2, 2); teeth = np.clip(noise(5.5, 72, 2), -2, 2); jerk = .07*np.clip(noise(24, 73, 2), -2, 2)  # torn, not sliced: uneven edges, uneven timing
 rag, rag2 = np.clip(noise(9, 1, 3), -2, 2), np.clip(noise(2.6, 2, 2), -2, 2)
 allpts = []
 for st in STROKES:
     p = spline(st); seg = np.r_[0, np.cumsum(np.hypot(*np.diff(p[:, :2], axis=0).T))]
-    # the blade eases in and out of each stroke
+    # each tear starts slowly, runs, and slows again
     u = seg/seg[-1]; dur = seg[-1]/SPEED + .10; e = u + .08*np.sin(2*np.pi*u)/np.pi*-1
     tt = t + dur*np.clip(np.interp(u, np.sort(e), u), 0, 1); paths.append((p, tt)); allpts.append(np.c_[p, tt]); t += dur + LIFT
     lo = np.maximum(((p[:, :2].min(0)-70-X0)*K).astype(int), 0); hi = np.minimum(((p[:, :2].max(0)+70-X0)*K).astype(int), N)
     sl = (slice(lo[1], hi[1]), slice(lo[0], hi[0])); q = np.c_[px[sl].ravel(), py[sl].ravel()]
     d, i = cKDTree(p[:, :2]).query(q, workers=-1); shp = px[sl].shape
     d = d.reshape(shp).astype(np.float32); w = p[i, 2].reshape(shp).astype(np.float32); w = np.maximum(w, 1.2)
-    ti = tt[i].reshape(shp).astype(np.float32)
-    we = w*(1 + .12*ragged[sl] + .02*rag2[sl])                       # torn, uneven edge
+    ti = tt[i].reshape(shp).astype(np.float32) + jerk[sl]
+    we = w*(1 + .17*ragged[sl] + .10*teeth[sl] + .02*rag2[sl])                       # torn, uneven edge
     si = np.clip(1 - d/we, 0, 1); inside = si > 0
     keep = s[sl] >= .75*si                                        # at a crossing the first cut keeps its own middle
     tin[sl] = np.where(inside & ~keep, ti, tin[sl])
@@ -165,26 +165,23 @@ redden = np.exp(-(out/15)**1.1)                                  # flushed, irri
 hurt = hurt*np.exp(-redden[..., None]*np.array([.10, .74, .62]))
 base, hurt = np.clip(base*tone, 0, 1), np.clip(hurt*tone, 0, 1)
 
-# ---- runs and spatter: thickness, and the moment blood arrives
+# ---- strands and spatter: thickness, and the moment the spatter lands. Running blood is simulated in the page.
 run = np.zeros((N, N), np.float32); trun = np.full((N, N), 30., np.float32)
-def runs(x, y, length, w, t0, v):
-    ys = np.arange(0, length, .5); r = np.random.default_rng(int(x*7+y))
-    wob = np.interp(ys, np.arange(0, length+40, 19), np.cumsum(r.normal(0, 1.5, len(np.arange(0, length+40, 19)))))
-    xs = x + wob - wob[0]; f = ys/length
-    ww = w*(.78+.16*np.sin(ys/11+x)*np.sin(ys/29))*(1-.25*f); ww[f > .9] = np.maximum(ww[f > .9], 0)
-    bead = np.exp(-((length-6-ys)/7.)**2); ww = ww+bead*w*.55; ww *= np.sqrt(np.clip((length-ys)/5, 0, 1))
-    T = t0 + (f**1.35)*length/v
-    lo = [int((xs.min()-14-X0)*K), int((y-4-X0)*K)]; hi = [int((xs.max()+14-X0)*K), int((y+length+6-X0)*K)]
-    sl = (slice(lo[1], hi[1]), slice(lo[0], hi[0])); q = np.c_[px[sl].ravel(), py[sl].ravel()]
-    d, i = cKDTree(np.c_[xs, y+ys]).query(q, workers=-1); d = d.reshape(px[sl].shape); i = i.reshape(d.shape)
-    c = np.sqrt(np.clip(1-(d/np.maximum(ww[i], .3))**2, 0, 1))*(ww[i]/w)*(.45+.55*bead[i]+.12*(1-f[i]))
-    c = np.where(d < ww[i], c, 0); m = c > run[sl]; run[sl] = np.maximum(run[sl], c); trun[sl] = np.where((d < ww[i]+2.5) & (trun[sl] > 29), T[i], np.where(m, T[i], trun[sl]))
-at = lambda x, y: P[np.argmin(np.hypot(P[:, 0]-x, P[:, 1]-y)), 3]
-for x, y, L, w in [(603,746,74,4.6),(733,760,30,4.4),(577,712,60,3.4),(1060,716,52,5),(972,728,96,3.6),(906,738,24,3),(530,906,88,4.2),(563,912,40,3.6),
-                   (858,922,150,4.4),(909,930,16,3),(974,916,34,3.4),(1012,908,56,3.6),(533,1084,118,4.6),(619,1104,92,3.4),(730,1102,60,3.4),(840,1100,40,3),(872,1152,132,5.2),
-                   (889,1098,30,3),(1098,1072,128,4.2),(1062,1100,64,3.8),(1160,906,84,3.4),(1004,518,30,3.6),(1090,458,120,3.8),(1196,388,58,3)]:
-    runs(x, y, L, w, at(x, y)+rng.uniform(.9, 2.2), rng.uniform(22, 44))
-n = 1500; j = rng.integers(0, len(P), n); a = rng.random(n)*2*np.pi; R = 9+np.abs(rng.normal(0, 46, n))
+strand = np.zeros((N, N), np.float32)                             # threads of tissue still bridging a tear
+for p, tt in paths:
+    i = int(rng.integers(14, 40))
+    while i < len(p)-14:
+        x, y, w = p[i]; d = p[min(i+4, len(p)-1), :2]-p[max(i-4, 0), :2]; a = np.arctan2(d[1], d[0])+np.pi/2+rng.normal(0, .38)
+        if w > 5.5:
+            for f in range(int(rng.integers(1, 4))):
+                ox, oy = x+rng.normal(0, 2.4), y+rng.normal(0, 2.4); aa = a+rng.normal(0, .16); th = rng.uniform(.45, 1.0)
+                c0, r0 = int((ox-X0)*K), int((oy-X0)*K); m = int((w+4)*K); sl = (slice(max(r0-m, 0), r0+m), slice(max(c0-m, 0), c0+m))
+                dx, dy = px[sl]-ox, py[sl]-oy; u = dx*np.cos(aa)+dy*np.sin(aa); v = -dx*np.sin(aa)+dy*np.cos(aa)+.05*u*u/w*rng.choice([-1, 1])
+                q = np.abs(v)/(th*(.75+1.5*(np.abs(u)/w)**2)); strand[sl] = np.maximum(strand[sl], np.sqrt(np.clip(1-q*q, 0, 1)))
+        i += int(rng.integers(16, 62))
+strand = np.where(s > 0, strand, 0)
+
+n = 900; j = rng.integers(0, len(P), n); a = rng.random(n)*2*np.pi; R = 9+np.abs(rng.normal(0, 46, n))
 for x, y, tt, rad in zip(P[j, 0]+R*np.cos(a), P[j, 1]+R*np.sin(a), P[j, 3], np.clip(rng.lognormal(-.15, .55, n), .45, 4.2)):
     if not (262 < x < 1370 and 270 < y < 1370): continue
     c0, r0 = int((x-X0)*K), int((y-X0)*K); m = int(rad*K+4); sl = (slice(max(r0-m, 0), r0+m), slice(max(c0-m, 0), c0+m))
@@ -203,7 +200,14 @@ pool_.submit(save, 'relief', np.dstack([u8(.5+gx_/3.2), u8(.5+gy_/3.2), u8(hn)])
 pool_.submit(save, 'cut', np.dstack([u8(np.where(s > 0, np.maximum(G(s, .9), .004), 0)), u8(lip), u8(fill)]), lossless=True)
 t16 = np.clip(time/32*65535, 0, 65535).astype(np.uint16)
 pool_.submit(save, 'time', np.dstack([(t16 >> 8).astype(np.uint8), (t16 & 255).astype(np.uint8), u8(hw/20)]), lossless=True)
-pool_.submit(save, 'blood', np.dstack([u8(run), u8(trun/32), u8(np.exp(-out/30))]), lossless=True)
+pool_.submit(save, 'blood', np.dstack([u8(run), u8(trun/32), u8(strand)]), lossless=True)
+# the swelling before a tear: how high (0-1) and when, as half floats so the slope stays smooth
+M = 320; small = lambda a: cv2.resize(a.astype(np.float32), (M, M), interpolation=cv2.INTER_AREA)
+m = small((s > 0)*np.sqrt(np.clip(hw/14, 0, 1))); q = M/SPAN; mt = small((s > 0)*np.where(s > 0, tin, 0)); mc = small((s > 0).astype(np.float32))
+rise = gaussian_filter(m, 8.5*q); rise = .75*rise/rise.max()+.25*gaussian_filter(m, 24*q)/gaussian_filter(m, 24*q).max()
+when = np.full((M, M), 9., np.float32)
+for sg in (70, 26, 11): w = gaussian_filter(mc, sg*q); v = gaussian_filter(mt, sg*q)/(w+1e-9); a = ss(1e-4, 2e-2, w); when = when*(1-a)+v*a
+np.dstack([rise, when]).astype(np.float16).tofile(os.path.join(OUT, 'swell.bin'))
 json.dump({'end': round(TCUT, 3), 'strokes': [[[round(float(v), 3 if c == 3 else 1) for c, v in enumerate((*p[i, :3], tt[i]))] for i in sorted({*range(0, len(p), 9), len(p)-1})] for p, tt in paths]},
           open(os.path.join(OUT, 'strokes.json'), 'w'), separators=(',', ':'))
 pool_.shutdown()
