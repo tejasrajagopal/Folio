@@ -13,8 +13,11 @@
     // near stretch is in view; cards shrink towards the ends (they are further away), which also keeps them from touching.
     const arc = () => { const span = Math.min(innerWidth, innerHeight*1.6), rk = v.Responsive.scaleWithScreen ? clamp(span / v.Responsive.referenceWidth, v.Responsive.minScale, 1) : 1;
       return { radius: 2*ARC.radius*innerWidth/span, width: ARC.cardWidth*innerWidth/rk }; };
-    heroDY = hv === 'ring' ? () => -38 : () => 0;      // ring: the strip takes 76px off the bottom (the arc places itself in frame.js)
+    heroDY = hv === 'ring' ? () => RING.offsetY : () => 0;      // ring: the strip takes 76px off the bottom (the arc places itself in frame.js)
     if (hv === 'strip') return { ...v, Text: { ...v.Text, ...HERO_TEXT }, 'Size by position': { ...v['Size by position'], front: 1, sides: 1, back: 1 } };
+    if (hv === 'ring'){ const z = v['Size by position'], n = (a, b) => a == null ? b : a;
+      return { ...v, Text: { ...v.Text, ...HERO_TEXT }, Layout: { ...v.Layout, radius: n(RING.radius, v.Layout.radius), tilt: n(RING.tilt, v.Layout.tilt) },
+        Cards: { ...v.Cards, width: n(RING.cardWidth, v.Cards.width) }, 'Size by position': { ...z, front: n(RING.front, z.front), sides: n(RING.sides, z.sides), back: n(RING.back, z.back) } }; }
     if (hv !== 'arc') return hv ? { ...v, Text: { ...v.Text, ...HERO_TEXT } } : v;
     return { ...v, Text: { ...v.Text, ...HERO_TEXT }, Layout: { ...v.Layout, radius: arc().radius, tilt: ARC.tilt }, Cards: { ...v.Cards, width: arc().width },
       'Size by position': { ...v['Size by position'], front: 1, sides: ARC.endScale, back: ARC.endScale } };

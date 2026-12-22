@@ -1,9 +1,19 @@
   // ---- preview panel (DialKit; only where window.FOLIO_PREVIEW is set, never on the site): hero version, the arc's sizes,
   // work layout and hover. Choices apply live and are also kept for the phone view, which reads them on load.
   if (previewOn){
+    const V0 = cfgDefaults(cfg);
     const sel = (options, def) => ({ type: 'select', options, default: def });
     const pk = DialKit.createDialKit('Preview', {
       Hero: { version: sel([{ value: 'ring', label: 'Ring' }, { value: 'strip', label: 'Strip' }, { value: 'arc', label: 'Arc' }, { value: 'current', label: 'Current site' }], 'arc') },
+      Ring: {
+        radius: [V0.Layout.radius, 0.3, 1.6, 0.01],        // size of the ring
+        tilt: [V0.Layout.tilt, 0, 70, 1],                  // how far the ring leans back
+        cardWidth: [V0.Cards.width, 80, 720, 1],           // card width, px
+        front: [V0['Size by position'].front, 0.3, 3, 0.01],   // card size at the front, sides and back of the ring
+        sides: [V0['Size by position'].sides, 0.3, 3, 0.01],
+        back: [V0['Size by position'].back, 0.1, 2, 0.01],
+        offsetY: [RING.offsetY, -200, 200, 1],             // moves the ring up or down, px
+      },
       Strip: {
         cardWidth: [STRIP.cardWidth, 0.1, 0.5, 0.005],     // width of the card at the focus point, share of the window width
         minScale: [STRIP.minScale, 0.1, 1, 0.01],          // how small cards get away from the focus (1 = all the same size)
@@ -30,12 +40,12 @@
         replayDrawing: { type: 'action' },
         phoneView: { type: 'action' },
       },
-    }, { id: 'folio-preview-v3', persist: true, onAction: path => {
+    }, { id: 'folio-preview-v4', persist: true, onAction: path => {
       if (String(path).includes('replay')){ const w = $('works'); scrollTo({ top: w.offsetTop, behavior: 'instant' }); setTimeout(() => window.FOLIO_GRID_REPLAY && window.FOLIO_GRID_REPLAY(), 250); }
       if (String(path).includes('phone')) window.FOLIO_PHONE_VIEW && window.FOLIO_PHONE_VIEW();
     } });
     pk.subscribe(p => {
-      window.FOLIO_HERO = p.Hero.version; Object.assign(ARC, p.Arc); Object.assign(STRIP, p.Strip); window.FOLIO_WORKS = p.Work.layout;
+      window.FOLIO_HERO = p.Hero.version; Object.assign(ARC, p.Arc); Object.assign(STRIP, p.Strip); Object.assign(RING, p.Ring); window.FOLIO_WORKS = p.Work.layout;
       window.FOLIO_HOVER = p.Work.hover; window.FOLIO_HOVER_SET && window.FOLIO_HOVER_SET(p.Work.hover);
       try { localStorage.setItem('heroVar3', p.Hero.version); localStorage.setItem('workLayout2', p.Work.layout); localStorage.setItem('workHover2', p.Work.hover); } catch(e){}
       if (V) applyStatic(V);

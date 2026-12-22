@@ -36,6 +36,8 @@
   const ARC = { radius: 0.46, cardWidth: 0.22, tilt: 22, endScale: 0.45, showFrom: 0.4, bottomGap: 64, parallaxX: 70, parallaxY: 36, fold: 68, foldDepth: 900 };
   // strip hero (preview): a flat row of cards that butt up against each other and swell as they pass a focus point
   const STRIP = { cardWidth: 0.26, minScale: 0.3, spread: 0.26, gap: 0, bottomGap: 56, pointerFocus: 0.25 };
+  // ring hero (preview): the ring's own sizes; null = use the site's value
+  const RING = { radius: null, tilt: null, cardWidth: null, front: null, sides: null, back: null, offsetY: -38 };
   if (tuneOn || previewOn) DialKit.createDialRoot({ position:"top-right", theme:"light", defaultOpen: innerWidth > 800 });
   const kit = tuneOn
     ? DialKit.createDialKit("Orbit", cfg, { id:"orbit-hero-v34", persist:true,
