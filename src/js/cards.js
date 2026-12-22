@@ -92,4 +92,5 @@
   const isMobile = v => innerWidth < (v ? v.Mobile.breakpoint : 1024);
   let wasMobile = null;
   addEventListener('resize', () => { if (V && isMobile(V) !== wasMobile){ applyStatic(V); } });
+  addEventListener('resize', () => { const g = document.getElementById('worksGrid'); if (V && g && g.dataset.cols && +g.dataset.cols !== (innerWidth < 700 ? 2 : 3)) applyStatic(V); });   // masonry: repack when the column count changes
 

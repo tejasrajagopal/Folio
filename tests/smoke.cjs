@@ -59,7 +59,11 @@ async function run(browser, base, name, opts){
   check(name, 'first work image has loaded', await ev(() => { const im = document.querySelector('.wcell:not([hidden]) img'); return !!im && im.naturalWidth > 0; }));
   const cells = () => ev(() => [...document.querySelectorAll('.wcell')].filter(c => !c.hidden).length);
   const all = await cells();
-  check(name, 'work grid shows the three projects', all === 3, all + ' items');
+  // masonry: every picture is a tile, in 2 columns on phones and 3 from 700px, and between them they cover the three projects
+  const mas = await ev(() => ({ cols: document.querySelectorAll('#worksGrid .wg-col').length, want: innerWidth < 700 ? 2 : 3,
+    projects: new Set([...document.querySelectorAll('.wcell:not([hidden]) .wtitle a')].map(a => a.getAttribute('href'))).size,
+    ratios: new Set([...document.querySelectorAll('.wcell:not([hidden]) .wframe')].map(f => f.style.getPropertyValue('--ar'))).size }));
+  check(name, 'work is a masonry of every picture across the three projects', all === 17 && mas.projects === 3 && mas.cols === mas.want && mas.ratios === 3, all + ' items ' + JSON.stringify(mas));
   if (phone){
     // the statement fills one screen and the page snaps: from the statement, one scroll lands on the work
     const snapped = await ev(async () => { const it = document.getElementById('mIntro');

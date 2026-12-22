@@ -116,3 +116,17 @@
   .wticks span{flex:1;height:2px;border-radius:1px;background:rgba(255,255,255,.45);box-shadow:0 0 0 .5px rgba(0,0,0,.15)} .wticks span.on{background:#fff}
   @media (prefers-reduced-motion: reduce){ .wh-lines .wframe .cl,.wh-lines .wframe .cl-snap{transform:none} }
 
+
+  /* ---- masonry work (the default): every picture is a tile in 4:5, 16:9 or 1:1, packed into
+     columns. Same parts as the grid: hairline cells that share their edges, the corner dots, the picture inset with its
+     own hairline, the title under it, the dashed frame and construction lines on hover. */
+  .wg.wg-masonry{display:flex;align-items:flex-start;padding:0 var(--grid-margin)}
+  .wg-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
+  .wg-masonry .wcell{aspect-ratio:auto !important;margin:0 -1px -1px 0 !important;padding:var(--s-6) 0 var(--s-5) !important;gap:var(--s-4);
+    justify-content:flex-start;border:1px solid var(--color-border);border-radius:0 !important}
+  .wg-masonry .wframe{aspect-ratio:var(--ar,16/9)}
+  .wg-masonry .wtitle span{color:var(--color-text-subtle)}
+  .m-list .wg.wg-masonry{padding:0}
+  .m-list .wg-masonry .wcell{border-width:.5px;margin:0 -.5px -.5px 0 !important;padding:var(--s-4) 0 var(--s-3) !important;gap:var(--s-2)}
+  .m-list .wg-masonry .wtitle{font-size:var(--text-xs);text-align:center;padding:0 var(--s-2)} .m-list .wg-masonry .wtitle span{display:none}
+  @media (min-width:700px){ .m-list .wg-masonry .wtitle{font-size:var(--text-sm)} }

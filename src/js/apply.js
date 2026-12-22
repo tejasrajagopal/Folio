@@ -60,10 +60,23 @@
 
     // the next section: a plain grid of the visible works
     const wg = document.getElementById('worksGrid');
-    wg.innerHTML = cards.filter(c => !c.dummy && c.show && GRID.has(c.id)).map(c => {
+    // masonry (the default; window.FOLIO_WORKS = 'grid' brings back the old grid): every picture is a tile, in 4:5, 16:9 and 1:1 by turns, packed in columns;
+    // each opens its project. Otherwise: one tile per project, all the same shape.
+    const masonry = window.FOLIO_WORKS !== 'grid', RATIOS = ['4/5','16/9','1/1','16/9','1/1','4/5','1/1','4/5','16/9'];
+    wg.classList.toggle('wg-masonry', masonry);
+    const tiles = cards.filter(c => !c.dummy && c.show && (masonry || GRID.has(c.id))).map((c, k) => {
       const project = c.title.split('—')[0].trim();
+      if (masonry) return `<article class="wcell" data-cat="projects" data-id="${c.id}"><div class="wframe" style="--ar:${RATIOS[k % RATIOS.length]}"><div class="wimg"><img data-src="works/${c.id}.webp" alt="${c.title}" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-${pvSlug(project)}">${project}<span> — ${(c.title.split('—')[1] || '').trim()}</span></a></h3></article>`;
       return `<article class="wcell" data-cat="projects" data-id="${c.id}"><div class="wframe"><div class="wimg"><img data-src="works/${c.id}.webp" alt="${c.title}" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-${pvSlug(project)}">${project}</a></h3></article>`;
-    }).join('') + '<p class="wempty" hidden>No experiments here yet.</p>';
+    });
+    if (masonry){
+      // packed by hand (CSS columns split tiles across columns): each tile goes to the shortest column so far
+      const n = innerWidth < 700 ? 2 : 3, cols = Array.from({ length: n }, () => ({ h: 0, html: '' }));
+      tiles.forEach((t, k) => { const [a, b] = RATIOS[k % RATIOS.length].split('/'), col = cols.reduce((m, c) => c.h < m.h ? c : m);
+        col.html += t; col.h += b / a + 0.32; });
+      wg.dataset.cols = n;
+      wg.innerHTML = cols.map(c => `<div class="wg-col">${c.html}</div>`).join('') + '<p class="wempty" hidden>No experiments here yet.</p>';
+    } else wg.innerHTML = tiles.join('') + '<p class="wempty" hidden>No experiments here yet.</p>';
     // grid images load just before they scroll into view (native lazy-load fetched them all on phones,
     // where the grid starts right under the first screen)
     gridIO && gridIO.disconnect();

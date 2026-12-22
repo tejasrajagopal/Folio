@@ -476,6 +476,20 @@
   .wticks span{flex:1;height:2px;border-radius:1px;background:rgba(255,255,255,.45);box-shadow:0 0 0 .5px rgba(0,0,0,.15)} .wticks span.on{background:#fff}
   @media (prefers-reduced-motion: reduce){ .wh-lines .wframe .cl,.wh-lines .wframe .cl-snap{transform:none} }
 
+
+  /* ---- masonry work (the default): every picture is a tile in 4:5, 16:9 or 1:1, packed into
+     columns. Same parts as the grid: hairline cells that share their edges, the corner dots, the picture inset with its
+     own hairline, the title under it, the dashed frame and construction lines on hover. */
+  .wg.wg-masonry{display:flex;align-items:flex-start;padding:0 var(--grid-margin)}
+  .wg-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
+  .wg-masonry .wcell{aspect-ratio:auto !important;margin:0 -1px -1px 0 !important;padding:var(--s-6) 0 var(--s-5) !important;gap:var(--s-4);
+    justify-content:flex-start;border:1px solid var(--color-border);border-radius:0 !important}
+  .wg-masonry .wframe{aspect-ratio:var(--ar,16/9)}
+  .wg-masonry .wtitle span{color:var(--color-text-subtle)}
+  .m-list .wg.wg-masonry{padding:0}
+  .m-list .wg-masonry .wcell{border-width:.5px;margin:0 -.5px -.5px 0 !important;padding:var(--s-4) 0 var(--s-3) !important;gap:var(--s-2)}
+  .m-list .wg-masonry .wtitle{font-size:var(--text-xs);text-align:center;padding:0 var(--s-2)} .m-list .wg-masonry .wtitle span{display:none}
+  @media (min-width:700px){ .m-list .wg-masonry .wtitle{font-size:var(--text-sm)} }
   /* ---- phones */
   @media (max-width:699px){
     /* iPhone 16 frames: logo → 47 → [name/sub → 35 → years → 35 → cta] */
@@ -1180,6 +1194,7 @@
   const isMobile = v => innerWidth < (v ? v.Mobile.breakpoint : 1024);
   let wasMobile = null;
   addEventListener('resize', () => { if (V && isMobile(V) !== wasMobile){ applyStatic(V); } });
+  addEventListener('resize', () => { const g = document.getElementById('worksGrid'); if (V && g && g.dataset.cols && +g.dataset.cols !== (innerWidth < 700 ? 2 : 3)) applyStatic(V); });   // masonry: repack when the column count changes
 
   // ---- theme: panel sets the default; the on-page toggle overrides it for this visitor
   // light unless the visitor switches: a manual choice lasts for this visit only (sessionStorage), and the old
@@ -1275,10 +1290,23 @@
 
     // the next section: a plain grid of the visible works
     const wg = document.getElementById('worksGrid');
-    wg.innerHTML = cards.filter(c => !c.dummy && c.show && GRID.has(c.id)).map(c => {
+    // masonry (the default; window.FOLIO_WORKS = 'grid' brings back the old grid): every picture is a tile, in 4:5, 16:9 and 1:1 by turns, packed in columns;
+    // each opens its project. Otherwise: one tile per project, all the same shape.
+    const masonry = window.FOLIO_WORKS !== 'grid', RATIOS = ['4/5','16/9','1/1','16/9','1/1','4/5','1/1','4/5','16/9'];
+    wg.classList.toggle('wg-masonry', masonry);
+    const tiles = cards.filter(c => !c.dummy && c.show && (masonry || GRID.has(c.id))).map((c, k) => {
       const project = c.title.split('—')[0].trim();
+      if (masonry) return `<article class="wcell" data-cat="projects" data-id="${c.id}"><div class="wframe" style="--ar:${RATIOS[k % RATIOS.length]}"><div class="wimg"><img data-src="works/${c.id}.webp" alt="${c.title}" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-${pvSlug(project)}">${project}<span> — ${(c.title.split('—')[1] || '').trim()}</span></a></h3></article>`;
       return `<article class="wcell" data-cat="projects" data-id="${c.id}"><div class="wframe"><div class="wimg"><img data-src="works/${c.id}.webp" alt="${c.title}" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-${pvSlug(project)}">${project}</a></h3></article>`;
-    }).join('') + '<p class="wempty" hidden>No experiments here yet.</p>';
+    });
+    if (masonry){
+      // packed by hand (CSS columns split tiles across columns): each tile goes to the shortest column so far
+      const n = innerWidth < 700 ? 2 : 3, cols = Array.from({ length: n }, () => ({ h: 0, html: '' }));
+      tiles.forEach((t, k) => { const [a, b] = RATIOS[k % RATIOS.length].split('/'), col = cols.reduce((m, c) => c.h < m.h ? c : m);
+        col.html += t; col.h += b / a + 0.32; });
+      wg.dataset.cols = n;
+      wg.innerHTML = cols.map(c => `<div class="wg-col">${c.html}</div>`).join('') + '<p class="wempty" hidden>No experiments here yet.</p>';
+    } else wg.innerHTML = tiles.join('') + '<p class="wempty" hidden>No experiments here yet.</p>';
     // grid images load just before they scroll into view (native lazy-load fetched them all on phones,
     // where the grid starts right under the first screen)
     gridIO && gridIO.disconnect();
@@ -2270,7 +2298,7 @@
       wg.classList.remove('wg-go'); wg.classList.add('wg-pre');
       const cells = [...wg.querySelectorAll('.wcell:not([hidden])')];
       cells.forEach((c, i) => {
-        c.style.setProperty('--d', (i*0.18).toFixed(2) + 's');
+        c.style.setProperty('--d', (i*(cells.length > 6 ? 0.07 : 0.18)).toFixed(2) + 's');   // many tiles: a tighter stagger
         const im = c.querySelector('img[data-src]'); if (im && !im.getAttribute('src')) im.src = im.dataset.src;
         const f = c.querySelector('.wframe');
         if (f && !f.querySelector('.wg-g')) f.insertAdjacentHTML('beforeend', '<b class="wg-g h t"></b><b class="wg-g h b"></b><b class="wg-g v l"></b><b class="wg-g v r"></b>');

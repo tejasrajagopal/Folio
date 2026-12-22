@@ -12,7 +12,7 @@
       wg.classList.remove('wg-go'); wg.classList.add('wg-pre');
       const cells = [...wg.querySelectorAll('.wcell:not([hidden])')];
       cells.forEach((c, i) => {
-        c.style.setProperty('--d', (i*0.18).toFixed(2) + 's');
+        c.style.setProperty('--d', (i*(cells.length > 6 ? 0.07 : 0.18)).toFixed(2) + 's');   // many tiles: a tighter stagger
         const im = c.querySelector('img[data-src]'); if (im && !im.getAttribute('src')) im.src = im.dataset.src;
         const f = c.querySelector('.wframe');
         if (f && !f.querySelector('.wg-g')) f.insertAdjacentHTML('beforeend', '<b class="wg-g h t"></b><b class="wg-g h b"></b><b class="wg-g v l"></b><b class="wg-g v r"></b>');
