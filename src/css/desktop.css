@@ -204,3 +204,13 @@
   .rv-stack.rv-frame .hf-line rect{stroke-dashoffset:0;transition:stroke-dashoffset .8s cubic-bezier(.65,0,.35,1)}
   .rv-stack .hf-strip{clip-path:inset(100% 0 0 0)}
   .rv-stack.rv-frame .hf-strip{clip-path:inset(0);transition:clip-path .5s cubic-bezier(.22,1,.36,1) .35s,opacity .4s ease}
+
+  /* logo strip: frosted glass over the ring. The tint is kept high enough for the labels to read over the darkest cards. */
+  @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    @media not (prefers-reduced-transparency: reduce){
+      .hf-strip{background:color-mix(in srgb,var(--bg) var(--glass-tint,72%),transparent);
+        -webkit-backdrop-filter:blur(var(--glass-blur,18px)) saturate(1.8);backdrop-filter:blur(var(--glass-blur,18px)) saturate(1.8);
+        box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 45%,transparent)}
+      html[data-theme="dark"] .hf-strip{box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 7%,transparent)}
+    }
+  }

@@ -564,6 +564,16 @@
   .rv-stack.rv-frame .hf-line rect{stroke-dashoffset:0;transition:stroke-dashoffset .8s cubic-bezier(.65,0,.35,1)}
   .rv-stack .hf-strip{clip-path:inset(100% 0 0 0)}
   .rv-stack.rv-frame .hf-strip{clip-path:inset(0);transition:clip-path .5s cubic-bezier(.22,1,.36,1) .35s,opacity .4s ease}
+
+  /* logo strip: frosted glass over the ring. The tint is kept high enough for the labels to read over the darkest cards. */
+  @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    @media not (prefers-reduced-transparency: reduce){
+      .hf-strip{background:color-mix(in srgb,var(--bg) var(--glass-tint,72%),transparent);
+        -webkit-backdrop-filter:blur(var(--glass-blur,18px)) saturate(1.8);backdrop-filter:blur(var(--glass-blur,18px)) saturate(1.8);
+        box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 45%,transparent)}
+      html[data-theme="dark"] .hf-strip{box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 7%,transparent)}
+    }
+  }
   /* ---- phones */
   @media (max-width:699px){
     /* iPhone 16 frames: logo → 47 → [name/sub → 35 → years → 35 → cta] */
@@ -2521,6 +2531,7 @@
         back: [V0['Size by position'].back, 0.1, 2, 0.01],
         offsetY: [RING.offsetY, -200, 200, 1],             // moves the ring up or down, px
       },
+      Glass: { tint: [72, 0, 100, 1], blur: [18, 0, 60, 1] },   // logo strip: how solid it is (%), how blurred what's behind it is (px)
       Reveal: {
         style: sel([{ value: 'stack', label: 'Stack to ring' }, { value: 'fly', label: 'Fly in (current)' }], window.FOLIO_REVEAL || 'stack'),
         logoDraw: [RV.logoDraw, 0.3, 2, 0.05],            // the logo draws itself, seconds
@@ -2539,13 +2550,14 @@
         replayDrawing: { type: 'action' },
         phoneView: { type: 'action' },
       },
-    }, { id: 'folio-preview-v6', persist: true, onAction: path => {
+    }, { id: 'folio-preview-v7', persist: true, onAction: path => {
       if (String(path).includes('playAgain')) startIntro();
       if (String(path).includes('replay')){ const w = $('works'); scrollTo({ top: w.offsetTop, behavior: 'instant' }); setTimeout(() => window.FOLIO_GRID_REPLAY && window.FOLIO_GRID_REPLAY(), 250); }
       if (String(path).includes('phone')) window.FOLIO_PHONE_VIEW && window.FOLIO_PHONE_VIEW();
     } });
     let rvKey = '', rvT = 0;
     pk.subscribe(p => {
+      { const st = document.documentElement.style; st.setProperty('--glass-tint', p.Glass.tint + '%'); st.setProperty('--glass-blur', p.Glass.blur + 'px'); }
       { const { playAgain, style, ...n } = p.Reveal, key = JSON.stringify([style, n]); window.FOLIO_REVEAL = style; Object.assign(RV, n);
         try { localStorage.setItem('heroReveal', style); } catch(e){}
         if (rvKey && rvKey !== key){ clearTimeout(rvT); rvT = setTimeout(startIntro, 350); }     // a changed setting plays the reveal again
