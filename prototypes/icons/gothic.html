@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gothic pixel icons — prototype</title>
+<meta name="claude:search" content="Ten black and white gothic icons drawn as 16 by 16 dithered dot matrices: rose window, door, stern sun, crescent with a bat, candle, skull, dagger, spider, hourglass and raven, plus a plain geometric set. Hover to see each one move; press the controls for round dots, square pixels, light, dark or all at once. Animated pixel art icon set.">
+<meta name="robots" content="noindex">
+<style>
+  @font-face{font-family:"Geist Pixel";src:url(../../fonts/GeistPixel-Square.woff2) format("woff2");font-display:swap}
+  :root{--bg:#fff;--ink:#000;--icon-paper:var(--bg);color-scheme:light;
+    --pad:clamp(16px,4vw,64px);--u:calc((100vw - 2*var(--pad))/127);--u:round(down,calc((100vw - 2*var(--pad))/127),.5px)}
+  :root.night{--bg:#0f0f0f;--ink:#f0eee9;color-scheme:dark}
+  *{box-sizing:border-box}
+  body{margin:0;padding:var(--pad);background:var(--bg);color:var(--ink);font:20px/1.35 "Geist Pixel",ui-monospace,monospace;overflow-x:clip}
+  h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  h2{font:inherit;margin:96px 0 24px}
+  /* the original strip's own spacing, in its own units: 18 wide each, gaps of 3, 14, 3 and 17 */
+  .strip{display:flex} .strip + .strip{margin-top:calc(14*var(--u))}
+  .strip button{appearance:none;border:0;padding:0;background:none;color:inherit;width:calc(18*var(--u));height:calc(18*var(--u));cursor:pointer;touch-action:manipulation}
+  .strip button:nth-child(2),.strip button:nth-child(4){margin-left:calc(3*var(--u))}
+  .strip button:nth-child(3){margin-left:calc(14*var(--u))} .strip button:nth-child(5){margin-left:calc(17*var(--u))}
+  .strip button:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+  .strip svg{display:block;width:100%;height:100%}
+  #say{position:sticky;bottom:0;margin:0;padding:28px 0;min-height:calc(2.7em + 56px);background:var(--bg);text-wrap:pretty;z-index:1}
+  .sizes{display:flex;flex-wrap:wrap;align-items:flex-end;gap:24px 64px} .sizes + .sizes{margin-top:32px} .sizes svg{display:block}
+  #say + h2{margin-top:32px}
+  @media (max-width:560px){ body{font-size:17px} h2{margin-top:64px} .sizes svg:nth-child(3n){display:none} }
+</style>
+</head>
+<body>
+<h1>Gothic pixel icons</h1>
+<div class="strip" id="gothic"></div>
+<div class="strip" id="more"></div>
+<p id="say">Hover an icon to wake it. The top five are controls: press one to change the page.</p>
+<h2>At real size, twice and three times</h2>
+<div class="sizes" aria-hidden="true" data-set="gothic"></div>
+<div class="sizes" aria-hidden="true" data-set="more"></div>
+<h2>The plain set, for comparison</h2>
+<div class="strip" id="plain"></div>
+<script>
+{
+  // name, what pressing it does, its label, what it says on hover
+  const SETS = {
+    gothic: [
+      ['rose', 'round', 'Round dots', 'A rose window. Shadow passes round its petals. Press for round dots.'],
+      ['door', 'square', 'Square pixels', 'A door. It opens, and something looks back. Press for square pixels.'],
+      ['sol', 'light', 'Light', 'Sol. The rays wheel round and the brow knits. Press for light.'],
+      ['luna', 'dark', 'Dark', 'Luna. The bat goes once round the sky while the moon fills. Press for dark.'],
+      ['candle', 'burn', 'Play all', 'A candle. It gutters and the wax runs. Press to set them all going.']],
+    more: [
+      ['skull', '', 'Skull', 'A skull. The jaw chatters, and there is a light in the sockets.'],
+      ['dagger', '', 'Dagger', 'A dagger. A glint runs down the blade, and the point drips.'],
+      ['spider', '', 'Spider', 'A spider. It lets itself down its thread and climbs back.'],
+      ['hourglass', '', 'Hourglass', 'An hourglass. The sand runs out and the glass turns over.'],
+      ['raven', '', 'Raven', 'A raven. It croaks and loses a feather.']],
+    plain: [
+      ['ball', 'round', 'Round dots', 'A ball. Press for round dots.'], ['box', 'square', 'Square pixels', 'A box. Press for square pixels.'],
+      ['sun', 'light', 'Light', 'The sun. Press for light.'], ['moon', 'dark', 'Dark', 'The moon. Press for dark.'],
+      ['flame', 'burn', 'Play all', 'The flame. Press to set them all going.']]
+  };
+  for (const id in SETS) document.getElementById(id).innerHTML = SETS[id].map(([n, act, label, say]) =>
+    `<button type="button" data-do="${act}" aria-label="${label}" data-say="${say}"${act === 'burn' ? ' aria-pressed="false"' : ''}><svg viewBox="0 0 18 18" fill="none" aria-hidden="true" data-pixel-icon="${n}"></svg></button>`).join('');
+  const X = [0, 21, 53, 74, 109];
+  document.querySelectorAll('.sizes').forEach(el => { el.innerHTML = [1, 2, 3].map(k => `<svg width="${127*k}" height="${18*k}" viewBox="0 0 127 18" fill="none">` +
+    SETS[el.dataset.set].map(([n], i) => `<g data-pixel-icon="${n}" transform="translate(${X[i]} 0)"></g>`).join('') + '</svg>').join(''); });
+}
+</script>
+<script src="pixel-icons.js"></script>
+<script src="gothic-icons.js"></script>
+<script>
+{
+  const say = document.getElementById('say'), root = document.documentElement; let all = false;
+  const DO = {
+    round: () => PixelIcons.dots(true), square: () => PixelIcons.dots(false),
+    light: () => root.classList.remove('night'), dark: () => root.classList.add('night'),
+    burn(){ all = !all; document.querySelectorAll('[data-do=burn]').forEach(b => b.setAttribute('aria-pressed', all)); PixelIcons.playAll(all); }
+  };
+  document.querySelectorAll('.strip button').forEach(b => {
+    const tell = () => { say.textContent = b.dataset.say; };
+    b.addEventListener('pointerenter', tell); b.addEventListener('focus', tell);
+    b.addEventListener('click', () => DO[b.dataset.do] && DO[b.dataset.do]());
+  });
+}
+</script>
+</body>
+</html>

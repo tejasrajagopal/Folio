@@ -34,7 +34,7 @@
   const ease = k => k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3) / 2;
   const TAU = Math.PI * 2;
 
-  // s.p  0…1 how "on" the hover is (eased both ways)   s.k  0…1 progress of a one-off move   s.t  seconds since it began
+  // s.p  0…1 how "on" the hover is (eased both ways)   s.k  0…1 progress of a one-off move (shot = its length; live = keep going after it)   s.t  seconds since it began
   // x, y are measured from the middle of the frame, −7.5 … 7.5
   const ICONS = {
     // the circle is a ball: its light goes once round it
@@ -120,9 +120,9 @@
     '................'];
 
   const target = (icon, s, out) => {
-    const fold = v => icon.mirror && v > 7 ? 15 - v : v;   // mirrored dither: the sun shimmers the same on all four sides
+    const fold = v => icon.mirror && v > 7 ? 15 - v : v, foldY = v => icon.mirror === 'x' ? v : fold(v);   // mirrored dither: the sun shimmers the same on all four sides
     for (let j = 0, i = 0; j < N; j++) for (let k = 0; k < N; k++, i++)
-      out[i] = icon.ink(k - 7.5, j - 7.5, s) > BAYER[(fold(j) & 3) * 4 + (fold(k) & 3)] ? 1 : 0;
+      out[i] = icon.ink(k - 7.5, j - 7.5, s) > BAYER[(foldY(j) & 3) * 4 + (fold(k) & 3)] ? 1 : 0;
     return out;
   };
   const REST = () => ({ p: 0, k: 0, t: 0 });
@@ -200,7 +200,7 @@
         if (gap){ this.now[i] = Math.abs(gap) < .03 ? this.want[i] : this.now[i] + gap * f; moving = true; }
       }
       if (moving) this.draw();
-      return busy && !(on && !this.shot && this.def.shot && !moving && !alwaysOn) || moving;   // a finished one-off sleeps under the pointer
+      return busy && !(on && !this.shot && this.def.shot && !this.def.live && !moving && !alwaysOn) || moving;   // a finished one-off sleeps under the pointer
     }
   }
   const tick = now => {
@@ -215,7 +215,8 @@
     all.add(g._pixelIcon = new Icon(g));
   });
   const refit = () => all.forEach(i => i.fit());
-  const api = { mount, refit, still, names: Object.keys(ICONS),
+  const api = { mount, refit, still, clamp, mix, ease,
+    add(more){ Object.assign(ICONS, more); if (typeof document !== 'undefined') mount(); },   // another set, drawn the same way
     dots(isRound){ round = isRound; refit(); }, playAll(on){ alwaysOn = on; wake(); } };
   if (typeof document === 'undefined'){ module.exports = api; return; }
   self.PixelIcons = api;

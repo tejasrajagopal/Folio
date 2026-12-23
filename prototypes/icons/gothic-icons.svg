@@ -1,0 +1,440 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="127" height="18" viewBox="0 0 127 18" fill="none">
+  <g data-pixel-icon="rose" transform="translate(0 0)">
+    <rect x=".5" y=".5" width="17" height="17" stroke="currentColor" style="fill:var(--icon-paper,#fff)"/>
+    <path class="ink" fill="currentColor" d="M5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM11 2h1v1h-1zM12 2h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM11 3h1v1h-1zM12 3h1v1h-1zM13 3h1v1h-1zM3 4h1v1h-1zM7 4h1v1h-1zM10 4h1v1h-1zM14 4h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM7 5h1v1h-1zM10 5h1v1h-1zM14 5h1v1h-1zM15 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM9 6h1v1h-1zM10 6h1v1h-1zM14 6h1v1h-1zM15 6h1v1h-1zM2 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM12 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM2 8h1v1h-1zM6 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM11 8h1v1h-1zM15 8h1v1h-1zM2 9h1v1h-1zM6 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM11 9h1v1h-1zM15 9h1v1h-1zM2 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM10 10h1v1h-1zM11 10h1v1h-1zM12 10h1v1h-1zM13 10h1v1h-1zM15 10h1v1h-1zM2 11h1v1h-1zM3 11h1v1h-1zM7 11h1v1h-1zM8 11h1v1h-1zM9 11h1v1h-1zM10 11h1v1h-1zM14 11h1v1h-1zM15 11h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM7 12h1v1h-1zM10 12h1v1h-1zM14 12h1v1h-1zM15 12h1v1h-1zM3 13h1v1h-1zM7 13h1v1h-1zM10 13h1v1h-1zM14 13h1v1h-1zM4 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM5 15h1v1h-1zM6 15h1v1h-1zM7 15h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM12 15h1v1h-1z"/>
+  </g>
+  <g data-pixel-icon="door" transform="translate(21 0)">
+    <rect x=".5" y=".5" width="17" height="17" stroke="currentColor" style="fill:var(--icon-paper,#fff)"/>
+    <path class="ink" fill="currentColor" d="M8 2h1v1h-1zM9 2h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM10 3h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM11 4h1v1h-1zM5 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM12 5h1v1h-1zM4 6h1v1h-1zM8 6h1v1h-1zM9 6h1v1h-1zM13 6h1v1h-1zM4 7h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM13 7h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM11 8h1v1h-1zM12 8h1v1h-1zM13 8h1v1h-1zM14 8h1v1h-1zM3 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM14 9h1v1h-1zM3 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM14 10h1v1h-1zM3 11h1v1h-1zM8 11h1v1h-1zM9 11h1v1h-1zM14 11h1v1h-1zM3 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM14 12h1v1h-1zM3 13h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM14 13h1v1h-1zM3 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM14 14h1v1h-1zM2 15h1v1h-1zM3 15h1v1h-1zM4 15h1v1h-1zM5 15h1v1h-1zM6 15h1v1h-1zM7 15h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM12 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1z"/>
+  </g>
+  <g data-pixel-icon="sol" transform="translate(53 0)">
+    <rect x=".5" y=".5" width="17" height="17" stroke="currentColor" style="fill:var(--icon-paper,#fff)"/>
+    <path class="ink" fill="currentColor" d="M8 2h1v1h-1zM9 2h1v1h-1zM3 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM10 3h1v1h-1zM14 3h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM11 4h1v1h-1zM13 4h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM11 6h1v1h-1zM12 6h1v1h-1zM13 6h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM7 7h1v1h-1zM10 7h1v1h-1zM13 7h1v1h-1zM14 7h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM7 8h1v1h-1zM10 8h1v1h-1zM13 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM9 9h1v1h-1zM13 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM13 10h1v1h-1zM14 10h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM8 11h1v1h-1zM9 11h1v1h-1zM10 11h1v1h-1zM12 11h1v1h-1zM13 11h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM4 13h1v1h-1zM6 13h1v1h-1zM7 13h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM10 13h1v1h-1zM11 13h1v1h-1zM13 13h1v1h-1zM3 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM14 14h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1z"/>
+  </g>
+  <g data-pixel-icon="luna" transform="translate(74 0)">
+    <rect x=".5" y=".5" width="17" height="17" stroke="currentColor" style="fill:var(--icon-paper,#fff)"/>
+    <path class="ink" fill="currentColor" d="M5 3h1v1h-1zM4 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM10 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM13 5h1v1h-1zM14 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM9 6h1v1h-1zM10 6h1v1h-1zM11 6h1v1h-1zM12 6h1v1h-1zM13 6h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM2 11h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM6 11h1v1h-1zM7 11h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM14 12h1v1h-1zM3 13h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM6 13h1v1h-1zM7 13h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM10 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM4 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM5 15h1v1h-1zM6 15h1v1h-1zM7 15h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1z"/>
+  </g>
+  <g data-pixel-icon="candle" transform="translate(109 0)">
+    <rect x=".5" y=".5" width="17" height="17" stroke="currentColor" style="fill:var(--icon-paper,#fff)"/>
+    <path class="ink" fill="currentColor" d="M8 2h1v1h-1zM9 2h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM10 5h1v1h-1zM11 5h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM10 6h1v1h-1zM11 6h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM10 7h1v1h-1zM8 8h1v1h-1zM6 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM11 9h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM10 10h1v1h-1zM11 10h1v1h-1zM6 11h1v1h-1zM8 11h1v1h-1zM11 11h1v1h-1zM13 11h1v1h-1zM14 11h1v1h-1zM6 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM15 12h1v1h-1zM6 13h1v1h-1zM11 13h1v1h-1zM15 13h1v1h-1zM3 14h1v1h-1zM4 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM5 15h1v1h-1zM6 15h1v1h-1zM7 15h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM12 15h1v1h-1z"/>
+  </g>
+  <script><![CDATA[
+/* Pixel icons: ball, box, sun, moon, flame.
+   Each icon is a 16 × 16 dot matrix inside the original 18 × 18 frame. A small function per icon says how much ink each
+   cell wants (0…1); an ordered 4 × 4 dither turns that into on/off dots. The picture is worked out 14 times a second, so
+   it steps like pixels, and every dot grows or shrinks into place in between, so it doesn't flicker.
+   Markup: any <g data-pixel-icon="moon"> (or an 18 × 18 <svg>) inside an <svg>. Colours: currentColor for the ink,
+   --icon-paper for the fill. Nothing runs while nobody is hovering. */
+(() => {
+  const N = 16, FPS = 14, NS = 'http://www.w3.org/2000/svg';
+  const BAYER = [0,8,2,10, 12,4,14,6, 3,11,1,9, 15,7,13,5].map(v => (v + .5) / 16);
+  const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
+  const mix = (a, b, k) => a + (b - a) * k;
+  const ease = k => k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3) / 2;
+  const TAU = Math.PI * 2;
+
+  // s.p  0…1 how "on" the hover is (eased both ways)   s.k  0…1 progress of a one-off move (shot = its length; live = keep going after it)   s.t  seconds since it began
+  // x, y are measured from the middle of the frame, −7.5 … 7.5
+  const ICONS = {
+    // the circle is a ball: its light goes once round it
+    ball: { shot: 1.5, ink(x, y, s){
+      const R = 6.1, r = Math.hypot(x, y);
+      if (r > R) return 0;
+      if (r > 5.2) return 1;
+      const a = -Math.PI * .75 + ease(s.k) * TAU, z = Math.sqrt(R*R - r*r) / R;
+      const lit = x/R * Math.cos(a) * .74 + y/R * Math.sin(a) * .74 + z * .67;
+      return clamp(1.22 - lit * 1.28);
+    }},
+    // the square is a box: a quarter turn brings the next side round, and it's a square again
+    box: { shot: 1.1, ink(x, y, s){
+      const h = 5, a = ease(s.k) * Math.PI / 2, c = Math.cos(a), n = Math.sin(a), D = 17;
+      const persp = z => D / (D + z + h);
+      const sl = persp(-h*(c - n)), sn = persp(-h*(c + n)), sr = persp(h*(c - n));
+      const xn = h*(c - n)*sn, xl = Math.min(xn, -h*(c + n)*sl), xr = Math.max(xn, h*(c + n)*sr);   // a side facing away has no width
+      if (x < xl || x > xr) return 0;
+      const front = x < xn, u = front ? (x - xl) / (xn - xl) : (x - xn) / (xr - xn);
+      const hh = h * (front ? mix(sl, sn, u) : mix(sn, sr, u));
+      if (Math.abs(y) > hh) return 0;
+      if (Math.abs(y) > hh - 1 || x - xl < 1 || xr - x < 1) return 1;
+      if (xn - xl > 2 && xr - xn > 2 && Math.abs(x - xn) <= .5) return 1;
+      const w = front ? (xn - xl) : (xr - xn), g = ((u - .5) * w + y) / 10;
+      return clamp((front ? mix(.52, 1, n) : mix(.08, .52, n)) + g * .85);
+    }},
+    // the sun sends rings of heat out through its rays, which take turns to reach
+    sun: { mirror: true, ink(x, y, s){
+      const ax = Math.abs(x), ay = Math.abs(y), r = Math.hypot(x, y), w = Math.sin(s.t * 5.2) * s.p;
+      if (r < 3.7) return r > 1.7 + w * .9 ? 1 : .3;
+      const o = w > .35 ? 1 : 0, d = w < -.35 ? 1 : 0;
+      if (Math.min(ax, ay) < 1 && Math.max(ax, ay) > 5 + o && Math.max(ax, ay) < 7) return 1;
+      if (ax === ay && ax > 4 && ax < 6 + d) return 1;
+      return r > 4.4 && Math.max(ax, ay) < 7 ? s.p * .34 * Math.max(0, Math.cos((r - s.t * 4.5) * 1.25)) : 0;
+    }},
+    // the moon keeps its unlit side as faint dots, and waxes to full, craters and all, while you stay
+    moon: { ink(x, y, s){
+      const mx = -.5, my = .5, r = Math.hypot(x - mx, y - my), k = s.p;
+      const star = (sx, sy, ph) => {
+        const d = Math.abs(x - sx) + Math.abs(y - sy), tw = Math.sin(s.t * 4 + ph);
+        return d === 0 ? (k < .1 || tw > -.6) : d === 1 && k > .3 && tw > .55;
+      };
+      if (star(6.5, -5.5, 0) || (k > .3 && star(-6.5, -5.5, 2.4)) || (k > .3 && star(6.5, 6.5, 4.2))) return 1;
+      if (r > 6.1) return 0;
+      const off = mix(3, 9.2, k), b = Math.hypot(x - mx - off, y - my + off) - 5.4;
+      if (b < 0) return .1;
+      const hole = (hx, hy, hr) => Math.hypot(x - mx - hx, y - my - hy) < hr;
+      if (hole(2, -2.5, 1.5) || hole(-2.5, 1.5, 1.1) || hole(2, 3, .6) || hole(-1, -3, .6)) return .1;
+      return b < 1 ? mix(1, .72, clamp(k * 4)) : 1;
+    }},
+    // the flame leans and licks from the tip down, and throws an ember now and then
+    flame: { ink(x, y, s){
+      const cx = x + 7.5, cy = y + 7.5, p = s.p, t = s.t;
+      if (p > .25) for (let i = 0; i < 3; i++){
+        const q = (t * .85 + i * .37) % 1, ex = [5, 10, 3][i] + Math.round(Math.sin(t * 5 + i * 2) * .8), ey = Math.round(mix(5, -1, q));
+        if (cx === ex && cy === ey && q < .92) return 1;
+      }
+      const row = 14 - (14 - cy) * (1 - p * .09 * (Math.sin(t * 8.5) + .4));
+      const lean = p * 1.7 * Math.pow(clamp((13 - cy) / 12), 1.25) * Math.sin(t * 7 - cy * .62);
+      const line = FLAME[Math.round(row)];
+      if (!line || line[Math.round(cx - lean)] !== '#') return 0;
+      const beat = p * .5 * Math.sin(t * 9);
+      const up = clamp((12 - cy) / (4.6 + beat * 2)), wide = cy > 12 ? 1.6 : 2.7 * (1 - up);   // a teardrop, hollow at its heart
+      return cy > 13 || Math.abs(cx - 7.5 - lean * .5) > wide ? 1 : clamp((up - .4) * .4);
+    }}
+  };
+  const FLAME = [
+    '................',
+    '.......#........',
+    '.......##.......',
+    '.......###......',
+    '......#####.....',
+    '...#..######....',
+    '..##.########...',
+    '..###########...',
+    '..############..',
+    '..############..',
+    '..############..',
+    '..############..',
+    '...##########...',
+    '....########....',
+    '.....######.....',
+    '................'];
+
+  const target = (icon, s, out) => {
+    const fold = v => icon.mirror && v > 7 ? 15 - v : v, foldY = v => icon.mirror === 'x' ? v : fold(v);   // mirrored dither: the sun shimmers the same on all four sides
+    for (let j = 0, i = 0; j < N; j++) for (let k = 0; k < N; k++, i++)
+      out[i] = icon.ink(k - 7.5, j - 7.5, s) > BAYER[(foldY(j) & 3) * 4 + (fold(k) & 3)] ? 1 : 0;
+    return out;
+  };
+  const REST = () => ({ p: 0, k: 0, t: 0 });
+  const n2 = v => +v.toFixed(3);
+  // one dot of size d in cell i (the matrix starts 1 unit in, inside the frame's line)
+  const dot = (i, d, round, nudge = 0) => {
+    const x = n2(1.5 + i % N + nudge), y = n2(1.5 + (i / N | 0) + nudge), q = d / 2;
+    return round ? `M${n2(x - q)} ${y}a${n2(q)} ${n2(q)} 0 1 0 ${n2(d)} 0a${n2(q)} ${n2(q)} 0 1 0 ${n2(-d)} 0z`
+                 : `M${n2(x - q)} ${n2(y - q)}h${n2(d)}v${n2(d)}h${n2(-d)}z`;
+  };
+  // the still picture as one path, for files that have to work without the script
+  const still = name => { const v = target(ICONS[name], REST(), []); return v.map((on, i) => on ? dot(i, 1) : '').join(''); };
+
+  const all = new Set();
+  let raf = 0, last = 0, alwaysOn = false, round = false;
+  const calm = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+
+  class Icon {
+    constructor(g){
+      this.g = g; this.def = ICONS[g.dataset.pixelIcon]; this.s = REST(); this.on = false; this.shot = false; this.clock = 0;
+      this.want = target(this.def, this.s, new Uint8Array(N * N)); this.now = Float32Array.from(this.want);
+      const el = (sel, tag, at) => {
+        let e = g.querySelector(sel);
+        if (!e){ e = g.appendChild(document.createElementNS(NS, tag)); for (const k in at) e.setAttribute(k, at[k]); }
+        return e;
+      };
+      el('rect', 'rect', { x: .5, y: .5, width: 17, height: 17, stroke: 'currentColor', style: 'fill:var(--icon-paper,#fff)' });
+      this.ink = el('.ink', 'path', { class: 'ink', fill: 'currentColor' });
+      this.grid = g.querySelector('.grid') || document.createElementNS(NS, 'path');
+      this.grid.setAttribute('class', 'grid'); this.grid.setAttribute('fill', 'currentColor'); this.grid.setAttribute('opacity', '.2');
+      g.insertBefore(this.grid, this.ink);
+      const hit = g.closest('button,a,[data-pixel-icon-hit]') || g;
+      hit.addEventListener('pointerenter', () => this.set(true));
+      hit.addEventListener('pointerleave', () => this.set(false));
+      hit.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) this.set(true); });
+      hit.addEventListener('focusout', () => this.set(false));
+      this.fit();
+    }
+    set(on){
+      if (calm.matches) on = false;
+      if (on === this.on) return;
+      this.on = on;
+      if (on && this.def.shot && !this.shot){ this.shot = true; this.s.k = 0; }
+      if (on && this.s.p < .01) this.s.t = 0;
+      wake();
+    }
+    // small on screen: solid pixels, no empty grid. Large: gaps open up and the unlit dots show
+    fit(){
+      const m = this.g.getScreenCTM && this.g.getScreenCTM();
+      const px = (m ? Math.hypot(m.a, m.b) : 1) * (self.devicePixelRatio || 1), open = px >= 4;   // a cell, in the screen's own pixels
+      const gap = open ? Math.max(1, Math.round(px * (round ? .12 : .2))) : 0;                    // whole pixels, so the gaps stay sharp
+      this.size = 1 - gap / px; this.nudge = gap % 2 ? -.5 / px : 0;
+      this.round = round && open;
+      let d = '';
+      if (open) for (let i = 0; i < N * N; i++) d += dot(i, Math.max(1, Math.round(px * .2)) / px, round, this.nudge);
+      this.grid.setAttribute('d', d);
+      this.draw();
+    }
+    draw(){
+      let d = '';
+      for (let i = 0; i < N * N; i++) if (this.now[i] > .06) d += dot(i, this.now[i] * this.size, this.round, this.nudge);
+      this.ink.setAttribute('d', d);
+    }
+    step(dt){
+      const s = this.s, on = this.on || (alwaysOn && !calm.matches);
+      if (alwaysOn && on && this.def.shot && !this.shot && (this.wait = (this.wait || 0) + dt) > .7){ this.shot = true; s.k = 0; this.wait = 0; }
+      s.p += ((on ? 1 : 0) - s.p) * (1 - Math.exp(-dt * 5)); s.t += dt;
+      if (!on && s.p < .01) s.p = 0;
+      if (this.shot && (s.k += dt / this.def.shot) >= 1){ s.k = 0; this.shot = false; }   // the end of a move looks the same as its start
+      const busy = on || s.p > 0 || this.shot;
+      if ((this.clock += dt) >= 1 / FPS || !busy){ this.clock %= 1 / FPS; target(this.def, s, this.want); }
+      let moving = false; const f = 1 - Math.exp(-dt * 22);
+      for (let i = 0; i < N * N; i++){
+        const gap = this.want[i] - this.now[i];
+        if (gap){ this.now[i] = Math.abs(gap) < .03 ? this.want[i] : this.now[i] + gap * f; moving = true; }
+      }
+      if (moving) this.draw();
+      return busy && !(on && !this.shot && this.def.shot && !this.def.live && !moving && !alwaysOn) || moving;   // a finished one-off sleeps under the pointer
+    }
+  }
+  const tick = now => {
+    const dt = Math.min(.05, (now - last) / 1000); last = now; let more = false;
+    all.forEach(i => { if (i.step(dt)) more = true; });
+    raf = more ? requestAnimationFrame(tick) : 0;
+  };
+  const wake = () => { if (!raf){ last = performance.now(); raf = requestAnimationFrame(tick); } };
+
+  const mount = (root = document) => root.querySelectorAll('[data-pixel-icon]').forEach(g => {
+    if (g._pixelIcon || !ICONS[g.dataset.pixelIcon]) return;
+    all.add(g._pixelIcon = new Icon(g));
+  });
+  const refit = () => all.forEach(i => i.fit());
+  const api = { mount, refit, still, clamp, mix, ease,
+    add(more){ Object.assign(ICONS, more); if (typeof document !== 'undefined') mount(); },   // another set, drawn the same way
+    dots(isRound){ round = isRound; refit(); }, playAll(on){ alwaysOn = on; wake(); } };
+  if (typeof document === 'undefined'){ module.exports = api; return; }
+  self.PixelIcons = api;
+  addEventListener('resize', refit);
+  mount();
+})();
+/* The gothic set, for the engine in pixel-icons.js (load that first).
+   Same five jobs as the plain set: rose window (circle), door (square), sol (sun), luna (moon), candle (flame).
+   Five more: skull, dagger, spider, hourglass, raven. */
+(() => {
+  const P = typeof module === 'object' && typeof document === 'undefined' ? require('./pixel-icons.js') : self.PixelIcons;
+  const { clamp, mix, ease } = P, abs = Math.abs, sin = Math.sin, hyp = Math.hypot;
+  // drawings: # ink · o half · : a quarter · anything else paper
+  const TONE = { '#': 1, o: .5, ':': .2 };
+  const at = (art, c, r) => { const l = art[r]; return l ? TONE[l[c]] || 0 : 0; };
+
+  const BAT = [['##...##', '#######', '.#####.', '..#.#..'], ['..#.#..', '.#####.', '#######', '#.#.#.#']];
+
+  const SKULL = [
+    '................',
+    '....########....',
+    '...######.###...',
+    '..######.#####..',
+    '..#######.####..',
+    '..#...####...#..',
+    '..#...####...#..',
+    '..#...####...#..',
+    '..###..##..###..',
+    '...####..####...',
+    '....########....',
+    '....#.#..#.#....'];
+  const JAW = ['....#.#..#.#....', '....########....', '.....######.....'];
+
+  const DAGGER = [
+    '................',
+    '.......##.......',
+    '......#..#......',
+    '.......##.......',
+    '.......##.......',
+    '..#..######..#..',
+    '..############..',
+    '......#.##......',
+    '......#.##......',
+    '......#.##......',
+    '......#.##......',
+    '......#.##......',
+    '......####......',
+    '.......##.......'];
+
+  const SPIDER = [
+    '...#........#...',
+    '..#..#....#..#..',
+    '..#...#..#...#..',
+    '...##.####.##...',
+    '.....######.....',
+    '...##.####.##...',
+    '..#..######..#..',
+    '..#.###..###.#..',
+    '.#..####.###..#.',
+    '.#...######...#.',
+    '......####......'];
+
+  const RAVEN = [
+    '................',
+    '.....####.......',
+    '....######......',
+    '..###.#####.....',
+    '.##########.....',
+    '....########....',
+    '....####oo###...',
+    '....###oooo###..',
+    '.....###oooo##..',
+    '.....####ooo###.',
+    '......########o.',
+    '.......###..###o',
+    '.......#.#....##',
+    '.......#.#......',
+    '################',
+    '..##....###..#..'];
+  const CAW = ['................', '..#..####.......', '..########......', '....#.#####.....', '..#########.....', '.##.########....'];
+
+  P.add({
+    // the circle is a rose window: shadow passes round its eight petals, and the eye opens and shuts
+    rose: { ink(x, y, s){
+      const ax = abs(x), ay = abs(y), lo = Math.min(ax, ay), hi = Math.max(ax, ay), r = hyp(x, y);
+      if (r > 7.5) return 0;
+      const turn = Math.floor(s.t * 3.6), on = s.p > .15;
+      if (r > 6.5) return 1;                                                 // the stone ring
+      if (r < 1) return on && turn % 4 > 1 ? 0 : 1;                          // the eye
+      if (r < 1.9) return 0;
+      if (r < 3 || lo === 1.5 && hi < 5 || lo === 2.5 && hi === 5.5) return 1;   // tracery
+      const petal = Math.round(Math.atan2(y, x) / Math.PI * 4) + 8;
+      return on ? [.85, .45, 0, 0][(petal - turn % 4 + 4) % 4] : 0;          // two petals in shadow, each with a fading tail
+    }},
+
+    // the square is a door: it opens, and something inside looks back
+    door: { ink(x, y, s){
+      const cy = y + 7.5, ax = abs(x), hw = [0, 1, 2, 3, 4, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 0];
+      if (cy === 14) return ax < 7 ? 1 : 0;                                  // the step
+      if (ax >= hw[cy]) return 0;
+      if (ax >= hw[cy] - 1 || ax >= hw[cy - 1]) return 1;                    // the stone arch
+      const o = s.p < .06 ? 0 : 3.9 * s.p;
+      if (ax < o){                                                          // the dark, and its eyes
+        const blink = sin(s.t * 2.1) > .93 || s.t < .5, look = sin(s.t * 1.3) > .5 ? 1 : 0;
+        const e = abs(x - look);
+        return s.p > .7 && !blink && (cy === 8 && e === 2.5 || cy === 9 && e === 1.5) ? 0 : 1;
+      }
+      if (o === 0 && ax < 1) return 1;                                       // where the leaves meet
+      if (cy === 7 || cy === 11) return ax > Math.max(o + 1, 2) ? 1 : 0;     // iron hinges
+      return o === 0 && cy === 9 && ax === 1.5 ? 1 : 0;                      // the rings
+    }},
+
+    // the sun has a face, and its rays go round like a wheel
+    sol: { ink(x, y, s){
+      const ax = abs(x), ay = abs(y), r = hyp(x, y), lo = Math.min(ax, ay), hi = Math.max(ax, ay);
+      if (r < 5.2){
+        if (r > 4.2) return 1;
+        const live = s.p > .3, shut = live && sin(s.t * 2.6) > .84, look = live ? Math.round(sin(s.t * 1.7) * .8) : 0;
+        const ex = abs(x - look);
+        if (ex === 1.5 && (y === -.5 || y === -1.5 && !shut) || shut && y === -.5 && ex === 2.5) return 1;
+        if (y === -2.5 && (ax === 2.5 || ax === 1.5 && live)) return 1;      // the brow, which knits
+        return y === 2.5 && ax < 2 || y === .5 && x === .5 ? 1 : 0;
+      }
+      return s.p > .2 && Math.floor(s.t * 3.5) % 2 ? (lo === 2.5 && hi > 5 && hi < 7 ? 1 : 0)
+        : lo < 1 && hi < 7 || lo === 1.5 && hi === 5.5 || lo === hi && hi < 6 ? 1 : 0;
+    }},
+
+    // a bat rests in the crescent; it goes once round the sky while the moon fills
+    luna: { shot: 2.6, live: true, ink(x, y, s){
+      const r = hyp(x + .5, y - .5), k = s.p, off = mix(3, 9.4, k);
+      let moon = r > 6.9 ? 0 : hyp(x + .5 - off, y - .5 + off) - 6.4 > 0 ? 1 : 0;
+      const hole = (a, b, q) => hyp(x - a, y - b) < q;
+      if (moon && k > .3 && (hole(-3.5, 2.5, 1.3) || hole(1.5, 4.5, .8) || hole(-3.5, -3, .8))) moon = .25;
+      let bx = 3 + ease(s.k) * 24; if (bx > 12) bx -= 24;                    // out on the right, back in from the left
+      const flap = BAT[k > .05 || s.k ? Math.floor(s.t * 7) % 2 : 0];
+      const c = Math.round(x + 7.5 - (bx + 7.5 - 3)), row = Math.round(y + 7.5 - (3 + sin(s.k * Math.PI * 4) * 1.6 + k * 2));
+      return at(flap, c, row) ? (moon ? 0 : 1) : moon;                       // ink on sky, paper on the moon
+    }},
+
+    // the flame is a candle: it gutters, glows, and a drop of wax runs down
+    candle: { mirror: 'x', ink(x, y, s){
+      const cy = y + 7.5, ax = abs(x), p = s.p, t = s.t;
+      if (cy > 13) return cy === 14 && ax < 4 ? 1 : 0;
+      if (cy === 13) return ax < 6 ? 1 : 0;                                  // the dish, and its ring
+      if (x > 3 && cy > 9) return cy === 10 ? (x === 4.5 || x === 5.5 ? 1 : 0) : x === 6.5 || cy === 11 && x === 3.5 ? 1 : 0;
+      if (cy >= 8){
+        if (ax > 3) return 0;
+        if (cy === 8 || ax === 2.5) return 1;
+        const run = p > .05 ? 8.5 + (t * 2.4) % 5 : 10;                      // a drop of wax
+        return x === -.5 && cy <= run || x === 1.5 && cy === 9 ? 1 : 0;
+      }
+      if (cy === 7) return x === -.5 ? 1 : 0;                                // the wick
+      const sway = p * 1.5 * sin(t * 6.5 - cy * .7) * (6 - cy) / 6, fx = x - sway;
+      const w = [0, .6, .6, 1.6, 2.6, 2.6, 1.6][Math.round(cy + p * .7 * (sin(t * 8) + .3) * (6 - cy) / 6)] || 0;
+      if (abs(fx) < w) return (cy === 5 || cy === 4) && abs(fx) < .9 ? 0 : 1;
+      const r = hyp(x, cy - 3.5);
+      return r > 3.3 && r < 6.4 && cy > 0 ? p * .34 * Math.max(0, Math.cos((r - t * 2.6) * 1.6)) : 0;
+    }},
+
+    // the skull: its jaw chatters, and there's a light far back in the sockets
+    skull: { ink(x, y, s){
+      const cx = x + 7.5, cy = y + 7.5, on = s.p > .15, t = s.t;
+      const drop = on && sin(t * 13) > 0 && sin(t * 2.4) > -.35 ? 1 : 0;
+      if (cy > 11){ const v = at(JAW, cx, cy - 12 - drop); return v; }
+      if (on && s.p > .5 && cy === 6){
+        const g = 4 + Math.round(sin(t * 1.9));
+        if (cx === g || cx === g + 7) return 1;
+      }
+      return at(SKULL, cx, cy);
+    }},
+
+    // the dagger: a glint runs down the blade, and the point drips
+    dagger: { ink(x, y, s){
+      const cx = x + 7.5, cy = y + 7.5, q = (s.t * .75) % 1, on = s.p > .2;
+      const v = at(DAGGER, cx, cy);
+      if (on && cy > 6 && cy < 14 && v){ const g = 5 + q * 15 - (cx - 7.5) * .8; if (abs(cy - g) < 1.1) return 0; }
+      if (on && cx === 7){
+        const f = (s.t * .75 + .45) % 1, d = f < .5 ? 14 : 14 + (f - .5) * 6;   // it hangs, then falls
+        if (f > .2 && cy === Math.round(d)) return 1;
+      }
+      return v;
+    }},
+
+    // the spider lets itself down its thread and climbs back, feeling about with its legs
+    spider: { ink(x, y, s){
+      const cx = x + 7.5, cy = y + 7.5, p = s.p;
+      const dy = 3 + Math.round(-2.4 * p * sin(s.t * 2.2));
+      const leg = abs(x) > 3 && p > .15 ? Math.round(sin(s.t * 6 + (x > 0 ? 2 : 0) + (cy - dy > 4 ? 3 : 0)) * .6) : 0;
+      if (cy < dy + 3 && cx === 7) return 1;                                 // the thread
+      return at(SPIDER, cx, cy - dy + leg);
+    }},
+
+    // the hourglass: the sand runs out, the glass turns over, and it's full again
+    hourglass: { shot: 3.4, mirror: true, ink(x0, y0, s){
+      const run = clamp(s.k / .74), a = ease(clamp((s.k - .74) / .26)) * Math.PI, c = Math.cos(a), n = sin(a);
+      const snap = v => Math.round(v - .5) + .5, x = a ? snap(x0 * c + y0 * n) : x0, y = a ? snap(y0 * c - x0 * n) : y0;
+      const ax = abs(x), ay = abs(y);
+      if (ay > 7) return 0;
+      if (ay > 6) return ax < 6 ? 1 : 0;
+      const w = [1, 1, 2, 3, 4, 4][ay - .5];
+      if (ax > w + 1) return 0;
+      if (ax > w) return 1;
+      if (y < 0) return ay < 5 * (1 - run) + .4 + (run ? ax * .3 : 0) - (run ? .4 : 0) ? .85 : 0;
+      if (run > 0 && run < 1 && ax === .5 && x < 0) return Math.floor(y + s.t * 14) % 3 ? 1 : 0;   // the stream
+      return y > 5.9 - 5.2 * run + ax * .5 * (1 - run) ? .85 : 0;
+    }},
+
+    // the raven croaks, and loses a feather
+    raven: { ink(x, y, s){
+      const cx = x + 7.5, cy = y + 7.5, on = s.p > .2, t = s.t;
+      const caw = on && sin(t * 9) > 0 && sin(t * 2.2) > -.2;
+      const v = caw && cy < 6 ? at(CAW, cx, cy) : at(RAVEN, cx, cy);
+      if (v) return v;
+      const q = (t * .42 + .1) % 1, fx = 2 + Math.round(sin(t * 3) * 1.4), fy = 6 + Math.floor(q * 8);
+      return on && cy < 14 && (cy === fy && (cx === fx || cx === fx + 1)) ? 1 : 0;
+    }}
+  });
+  if (typeof document === 'undefined') module.exports = P;
+})();
+]]></script>
+</svg>
