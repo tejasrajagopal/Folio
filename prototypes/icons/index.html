@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pixel icons — prototype</title>
+<meta name="claude:search" content="Five small black and white icons redrawn as 16 by 16 dithered dot matrices: ball, box, sun, moon and flame. Hover to see each one move; press them to switch between round dots and square pixels, light and dark, or play all at once. An animated pixel art icon set shown large and at its real size.">
+<meta name="robots" content="noindex">
+<style>
+  @font-face{font-family:"Geist Pixel";src:url(../../fonts/GeistPixel-Square.woff2) format("woff2");font-display:swap}
+  :root{--bg:#fff;--ink:#000;--icon-paper:var(--bg);color-scheme:light;
+    --pad:clamp(16px,4vw,64px);--u:calc((100vw - 2*var(--pad))/127);--u:round(down,calc((100vw - 2*var(--pad))/127),.5px)}
+  :root.night{--bg:#0f0f0f;--ink:#f0eee9;color-scheme:dark}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100svh;padding:var(--pad);display:flex;flex-direction:column;justify-content:space-between;gap:48px;
+    background:var(--bg);color:var(--ink);font:20px/1.35 "Geist Pixel",ui-monospace,monospace;overflow-x:clip}
+  main{margin-block:auto}
+  h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  /* the original strip's own spacing, in its own units: 18 wide each, gaps of 3, 14, 3 and 17 */
+  .strip{display:flex}
+  .strip button{appearance:none;border:0;padding:0;background:none;color:inherit;width:calc(18*var(--u));height:calc(18*var(--u));cursor:pointer;touch-action:manipulation}
+  .strip button:nth-child(2),.strip button:nth-child(4){margin-left:calc(3*var(--u))}
+  .strip button:nth-child(3){margin-left:calc(14*var(--u))} .strip button:nth-child(5){margin-left:calc(17*var(--u))}
+  .strip button:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+  .strip svg{display:block;width:100%;height:100%}
+  #say{margin:calc(28px) 0 0;min-height:2.7em;max-width:34em;text-wrap:pretty}
+  .sizes{display:flex;flex-wrap:wrap;align-items:flex-end;gap:24px 64px}
+  .sizes svg{display:block}
+  @media (max-width:560px){ body{font-size:17px} .sizes svg:last-child{display:none} }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pixel icons</h1>
+  <div class="strip">
+    <button type="button" data-do="round" aria-label="Round dots" data-say="A ball. Its light goes once round it. Press for round dots."><svg viewBox="0 0 18 18" fill="none" aria-hidden="true" data-pixel-icon="ball"></svg></button>
+    <button type="button" data-do="square" aria-label="Square pixels" data-say="A box. It turns to its next side and is a square again. Press for square pixels."><svg viewBox="0 0 18 18" fill="none" aria-hidden="true" data-pixel-icon="box"></svg></button>
+    <button type="button" data-do="light" aria-label="Light" data-say="The sun. Its rays take turns while the heat ripples out. Press for light."><svg viewBox="0 0 18 18" fill="none" aria-hidden="true" data-pixel-icon="sun"></svg></button>
+    <button type="button" data-do="dark" aria-label="Dark" data-say="The moon. It waxes to full while you stay, and wanes when you go. Press for dark."><svg viewBox="0 0 18 18" fill="none" aria-hidden="true" data-pixel-icon="moon"></svg></button>
+    <button type="button" data-do="burn" aria-label="Play all" aria-pressed="false" data-say="The flame. It licks from the tip and throws an ember. Press to set them all going."><svg viewBox="0 0 18 18" fill="none" aria-hidden="true" data-pixel-icon="flame"></svg></button>
+  </div>
+  <p id="say">Hover an icon to wake it. Press one to change the page.</p>
+</main>
+<div class="sizes" id="sizes" aria-hidden="true"></div>
+<script>
+  // the whole strip at 1×, 2× and 3× its real size
+  document.getElementById('sizes').innerHTML = [1, 2, 3].map(k => `<svg width="${127*k}" height="${18*k}" viewBox="0 0 127 18" fill="none">` +
+    [['ball', 0], ['box', 21], ['sun', 53], ['moon', 74], ['flame', 109]].map(([n, x]) => `<g data-pixel-icon="${n}" transform="translate(${x} 0)"></g>`).join('') + '</svg>').join('');
+</script>
+<script src="pixel-icons.js"></script>
+<script>
+  const say = document.getElementById('say'), root = document.documentElement;
+  const DO = {
+    round: () => PixelIcons.dots(true), square: () => PixelIcons.dots(false),
+    light: () => root.classList.remove('night'), dark: () => root.classList.add('night'),
+    burn: b => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); PixelIcons.playAll(on); }
+  };
+  document.querySelectorAll('.strip button').forEach(b => {
+    const tell = () => { say.textContent = b.dataset.say; };
+    b.addEventListener('pointerenter', tell); b.addEventListener('focus', tell);
+    b.addEventListener('click', () => DO[b.dataset.do](b));
+  });
+</script>
+</body>
+</html>
