@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Folio type editor</title>
+<meta name="claude:search" content="A font editor in the browser for a three-part type family: a flared serif, a grotesk sans and a monospace. Type sample words, move sliders for weight, width, slant, softness and spacing, drag the points of any letter, replace a letter with an SVG, then export variable or fixed font files. Plain white workspace with large black type and blue controls, similar to Glyphs or Fontself.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f0f0f);--panel:light-dark(#f5f5f5,#171717);--ink:light-dark(#141414,#f0eee9);--mute:light-dark(#6b6760,#a39f97);--line:light-dark(#d9d9d9,#2f2f2f);--soft:light-dark(#ececec,#242424);--act:light-dark(#244EE7,#8ba2ff);--on:light-dark(#fff,#0f0f0f);--warn:light-dark(#b3341c,#ff9a82);
+ --ui:"Folio UI",system-ui,sans-serif;--mono:"Folio UI Mono",ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 var(--ui);overflow-x:clip;display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;min-height:40px;padding:0 14px;border-radius:8px;white-space:nowrap}
+button:hover{background:var(--soft)}button:disabled{opacity:.35;cursor:default;background:none}
+button.main{background:var(--ink);color:var(--bg)}button.main:hover{opacity:.86}
+button.line{border:1px solid var(--line)}
+:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+h1,h2,p{margin:0}
+[hidden]{display:none!important}
+claude-header,.head{display:flex;align-items:center;gap:6px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap;--claude-font-family:var(--ui)}
+h1{font-size:0;line-height:0;margin-right:10px}h1 svg{height:26px;width:auto;fill:currentColor;display:block}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;padding:2px}.seg button{min-height:36px;border-radius:7px;padding:0 13px}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.grow{flex:1}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 316px;min-height:0}
+.stage{overflow:auto;min-height:0;display:flex;flex-direction:column}
+aside{border-left:1px solid var(--line);overflow:auto;padding:18px 18px 28px;display:flex;flex-direction:column;gap:18px}
+/* words */
+#words>*{flex:none}
+.bar{display:flex;gap:4px 8px;align-items:center;padding:10px 24px 0;flex-wrap:wrap}.bar button{min-height:36px;padding:0 10px;color:var(--mute)}.bar button:hover{color:var(--ink)}.bar label{display:flex;gap:10px;align-items:center;color:var(--mute);margin-left:auto}.bar input{width:130px}
+#text{padding:4vh 24px 5vh;outline:0;line-height:1.12;white-space:pre-wrap;overflow-wrap:break-word;min-height:38vh;caret-color:var(--act)}
+#text:empty::before{content:"Type something";color:var(--line)}
+#fall{border-top:1px solid var(--line);display:grid}
+#fall button{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:baseline;text-align:left;padding:9px 24px;border-radius:0;border-bottom:1px solid var(--soft);min-height:0;gap:12px}
+#fall small{font:13px var(--mono);color:var(--mute)}#fall span{font-size:34px;line-height:1.25;overflow:hidden;white-space:nowrap}
+#fall [aria-pressed=true] small{color:var(--act)}
+#set{padding:26px 24px 40px;font-size:29px;line-height:1.45;overflow-wrap:anywhere}
+/* controls */
+.row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 10px}
+.row label{font-size:15px}.row input[type=number]{width:64px;border:1px solid transparent;border-radius:6px;background:var(--panel);padding:5px 6px;text-align:right;font:14px var(--mono);appearance:textfield;-moz-appearance:textfield}
+input[type=number]::-webkit-inner-spin-button{display:none}
+.row input[type=range]{grid-column:1/-1}
+.row p{grid-column:1/-1;color:var(--mute);font-size:13px;line-height:1.35}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:28px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--line)}input[type=range]::-moz-range-track{height:2px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:28px;height:15px;margin-top:-6.5px;border-radius:50%;background:var(--bg);border:3px solid var(--ink);border-width:2px 4px}
+input[type=range]::-moz-range-thumb{width:20px;height:11px;border-radius:50%;background:var(--bg);border:3px solid var(--ink);border-width:2px 4px}
+.moved label{color:var(--act)}
+.check{display:flex;gap:10px;align-items:center;min-height:40px;cursor:pointer}.check input{width:18px;height:18px;accent-color:var(--act);margin:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two button{padding:0 8px}
+/* letters */
+.letters{flex:1;display:grid;grid-template-columns:236px minmax(0,1fr);min-height:0}
+.pick{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.pick>div:first-child{display:grid;gap:8px;padding:12px}
+.pick input,.pick select,.field{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:40px;padding:0 10px;font-size:16px}
+#grid{overflow:auto;display:grid;grid-template-columns:repeat(4,1fr);align-content:start;gap:1px;padding:0 8px 12px;flex:1}
+#grid button{padding:0;min-height:0;height:58px;border-radius:6px;position:relative}#grid svg{width:100%;height:100%;fill:currentColor;pointer-events:none}
+#grid [aria-pressed=true]{background:var(--ink);color:var(--bg)}#grid .ed::after{content:"";position:absolute;right:5px;top:5px;width:6px;height:6px;border-radius:50%;background:var(--act)}
+.board{display:flex;flex-direction:column;min-height:0}
+.tools{display:flex;gap:4px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}.tools b{font-weight:500;margin-right:8px}.tools button{min-height:36px;padding:0 10px}
+#cv{flex:1;width:100%;min-height:300px;touch-action:none;background:var(--bg);display:block;user-select:none;-webkit-user-select:none}
+#cv:focus{outline:0}
+#hint{padding:8px 14px;color:var(--mute);font-size:13px;border-top:1px solid var(--soft)}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:22px;width:min(460px,calc(100vw - 32px));max-height:90vh;overflow:auto}dialog::backdrop{background:rgba(0,0,0,.4)}
+dialog h2{font-size:24px;font-weight:500;line-height:1.1;margin-bottom:14px}dialog form{display:grid;gap:14px}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:4px}legend{padding:0;color:var(--mute);font-size:14px;margin-bottom:4px}
+textarea{width:100%;height:150px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:10px;font:14px/1.4 var(--mono);resize:vertical}
+.end{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#msg{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 16px;max-width:calc(100vw - 32px);z-index:9}
+.err{color:var(--warn)}
+#load{margin:auto;padding:40px;text-align:center;color:var(--mute)}
+@media(max-width:900px){html,body{height:auto}main{grid-template-columns:minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line);overflow:visible}.stage{overflow:visible}#text{min-height:0}
+ .letters{grid-template-columns:minmax(0,1fr)}.pick{border-right:0;border-bottom:1px solid var(--line)}#grid{display:flex;overflow-x:auto;flex:none}#grid button{flex:0 0 54px}.pick>div:first-child{grid-template-columns:1fr 1fr}#cv{height:62vh;flex:none}
+ #fall span{font-size:26px}#fall button{padding-inline:16px}.bar,#text,#set{padding-inline:16px}aside{padding-inline:16px}}
+@media(max-width:560px){.head,claude-header{padding:8px 12px}.seg button{padding:0 10px}.bar label{margin-left:0;width:100%}.bar input{flex:1}}
+</style>
+</head>
+<body>
+<claude-header class="head">
+  <h1><svg viewBox="0 0 111 57" role="img" aria-label="Folio type editor"><path fill-rule="evenodd" d="M54.86 56.16C85.16 56.16 109.72 43.59 109.72 28.08 109.72 12.57 85.16 0 54.86 0 24.56 0 0 12.57 0 28.08 0 43.59 24.56 56.16 54.86 56.16ZM103.8 28.08C103.8 41.89 81.89 53.08 54.86 53.08 27.83 53.08 5.92 41.89 5.92 28.08 5.92 14.27 27.83 3.08 54.86 3.08 81.89 3.08 103.8 14.27 103.8 28.08Z"/><path id="swirl"/></svg></h1>
+  <div class="seg" id="fam" role="group" aria-label="Font"><button data-v="serif">Glyphic</button><button data-v="sans">Sans</button><button data-v="mono">Mono</button></div>
+  <div class="seg" id="view" role="group" aria-label="View"><button data-v="words">Words</button><button data-v="letters">Letters</button></div>
+  <span class="grow"></span>
+  <button id="undo" title="Undo (Ctrl or Cmd + Z)">Undo</button><button id="redo" title="Redo (Shift + Ctrl or Cmd + Z)">Redo</button>
+  <button id="project" class="line">Project</button><button id="export" class="main">Export font</button>
+</claude-header>
+<p id="load">Loading the three fonts</p>
+<main hidden>
+  <section class="stage" id="words">
+    <div class="bar" id="samples"><button data-s="name">Name</button><button data-s="line">Statement</button><button data-s="caps">Capitals</button><button data-s="nums">Numbers</button><button data-s="logo">Add logo</button><label for="size">Size <input type="range" id="size" min="16" max="240"></label></div>
+    <div id="text" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Sample text"></div>
+    <div id="fall"></div>
+    <div id="set">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 &amp; @ # % ! ? “ ” ( ) [ ] { } § € £ ₹ $ ¥ + − × ÷ = ← ↑ → ↓ ↗ Æ Ø Å ß ç é ñ ü ő š ž</div>
+  </section>
+  <section class="stage letters" id="letters" hidden>
+    <div class="pick"><div><input id="find" type="search" placeholder="Find a letter" aria-label="Find a letter"><select id="group" aria-label="Show"><option value="all">All characters</option><option value="letters">Letters</option><option value="accents">Accented</option><option value="figures">Numbers</option><option value="symbols">Symbols</option><option value="edited">Edited only</option></select></div><div id="grid"></div></div>
+    <div class="board"><div class="tools"><b id="gname"></b><button id="addpt" title="Add a point in the middle of the selected edge">Add point</button><button id="delpt" title="Delete the selected points (Delete)">Delete point</button><button id="curve" title="Switch the selected points between corner and curve handle">Corner / curve</button><span class="grow"></span><button id="zout" aria-label="Zoom out">−</button><button id="zfit">Fit</button><button id="zin" aria-label="Zoom in">+</button></div>
+      <svg id="cv" tabindex="0" aria-label="Letter drawing"></svg><p id="hint"></p></div>
+  </section>
+  <aside>
+    <div id="gpanel" hidden style="display:grid;gap:12px"></div>
+    <div id="sliders" style="display:grid;gap:14px"></div>
+    <label class="check" id="diaRow"><input type="checkbox" id="diamond"> Diamond dots, like the serif</label>
+    <div class="two"><button id="css" class="line">Copy CSS</button><button id="reset" class="line">Reset style</button></div>
+  </aside>
+</main>
+<dialog id="dx"><form method="dialog"><h2>Export font</h2>
+  <label>Font name<input class="field" id="xname" autocomplete="off" maxlength="40"></label>
+  <fieldset><legend>What to export</legend><label class="check"><input type="radio" name="kind" id="kvar" value="var" checked> Variable font, every weight in one file</label><label class="check"><input type="radio" name="kind" id="kfix" value="fix"> <span id="fixlab"></span></label></fieldset>
+  <fieldset><legend>File type</legend><label class="check"><input type="radio" name="fmt" id="fttf" value="ttf" checked> TTF, to install or use in Figma</label><label class="check"><input type="radio" name="fmt" id="fwoff" value="woff"> WOFF, smaller, for websites</label></fieldset>
+  <p id="xerr" class="err" role="alert" hidden></p>
+  <div class="end"><button value="cancel">Cancel</button><button class="main" id="xgo" type="button">Download</button></div></form></dialog>
+<dialog id="dp"><form method="dialog"><h2>Project</h2><p>Your changes are kept in this browser. Save a project file to back them up or move them to another device.</p>
+  <button class="line" id="psave" type="button">Save project file</button><button class="line" id="popen" type="button">Open project file</button><input type="file" id="pfile" accept=".json,application/json" hidden>
+  <button class="line" id="pclear" type="button">Start over with the original fonts</button><p id="perr" class="err" role="alert" hidden></p><div class="end"><button value="cancel">Close</button></div></form></dialog>
+<dialog id="ds"><form method="dialog"><h2 id="stitle">Replace with SVG</h2><p>Paste SVG code or choose a file. Filled shapes only; the drawing is the same at every weight.</p>
+  <textarea id="svg" aria-label="SVG code" spellcheck="false" placeholder="<svg …>"></textarea><button class="line" id="sopen" type="button">Choose SVG file</button><input type="file" id="sfile" accept=".svg,image/svg+xml" hidden>
+  <p id="serr" class="err" role="alert" hidden></p><div class="end"><button value="cancel">Cancel</button><button class="main" id="sgo" type="button">Replace</button></div></form></dialog>
+<p id="msg" role="status" hidden></p>
+<script src="engine.js"></script>
+<script src="editor.js"></script>
+</body>
+</html>
