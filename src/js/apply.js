@@ -46,7 +46,7 @@
     ring.classList.toggle('noBorder', !F.border);
     // pinned until the statement has read in; then the stage scrolls away with the gradient
     section.style.height = isList(v) ? '' : ((chor(v.Choreography).holdEnd + 1) * 100) + 'vh';
-    $('name').textContent = v.Text.name; splitNav();
+    heroName(v.Text.name); splitNav();
     $('sub').textContent = v.Text.subtitle;
     $('caption').hidden = !v.Text.showCaption;
     $('logos').hidden = !v.Text.showLogos;

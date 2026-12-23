@@ -22,6 +22,7 @@
   function splitNav(){
     document.querySelectorAll('.dock-about, #name').forEach(el => {
       if (el.firstElementChild && el.firstElementChild.classList.contains('sr-only')) return;   // already split
+      if (el.classList.contains('bp')) return;                    // the blueprint headline handles its own letters
       const t = el.textContent.trim();
       el._waveText = t; el.classList.add('nav-wave');
       // the word stays readable to screen readers; the letters are visual only. Spaces stay real so the name can wrap.
