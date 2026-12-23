@@ -387,22 +387,21 @@
     @media (hover:hover) and (pointer:fine){ html:not(.m-list) .dock-works:hover,html:not(.m-list) .dock-about:hover,html:not(.m-list) .dock-more:not([aria-disabled]):hover{color:var(--ink)} }
     html:not(.m-list) .dock-cta{margin:0 0 0 auto}
 
-    /* the work filter: a toggle beside the menu bar, same glass and height; the pair is centred together (src/js/work-filter.js
-       sets --pair, how far the bar moves over, and --pf, where the toggle starts). A soft block slides to the choice in use. */
-    html:not(.m-list) .dock.paired{margin-left:var(--pair,0px)}
-    .work-toggle{position:fixed;left:50%;bottom:var(--s-5);z-index:200;margin-left:var(--pf,0px);display:flex;box-sizing:border-box;padding:var(--s-1);
-      background:var(--color-surface);border:.5px solid var(--color-border-subtle);border-radius:var(--radius-lg);box-shadow:var(--shadow-bar);
-      opacity:0;visibility:hidden;pointer-events:none;transform:translateY(12px);transition:opacity .15s ease,transform .15s ease,visibility 0s .15s}
-    .work-toggle.show{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .2s ease,transform .3s var(--ease-out-expo)}
+    /* the work filter: a toggle that splits off the menu bar (src/js/liquid-bar.js places it; the glass under both is .lq). A soft
+       block slides to the choice in use. */
+    .work-toggle{position:fixed;left:50%;bottom:var(--s-5);z-index:200;display:flex;box-sizing:border-box;padding:var(--s-1);border:.5px solid transparent;border-radius:var(--radius-lg);visibility:hidden}
+    .work-toggle::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:var(--shadow-bar);opacity:0;transition:opacity .2s ease;pointer-events:none}
+    .work-toggle.free::after{opacity:1;transition:opacity .5s ease}
     .work-toggle button{position:relative;flex:none;height:51px;padding:0 var(--s-4);background:none;border:0;border-radius:var(--radius-md);cursor:pointer;white-space:nowrap;
       font-family:var(--font-ui);font-size:var(--text-md);line-height:1.38;letter-spacing:-.03em;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 62%,transparent);transition:color .15s ease}
     .work-toggle button[aria-pressed="true"]{color:var(--ink)}
     .work-toggle button:focus-visible{outline:1px solid var(--ink);outline-offset:-3px}
     @media (hover:hover) and (pointer:fine){ .work-toggle button:hover{color:var(--ink)} }
-    .work-toggle i{position:absolute;left:0;top:var(--s-1);height:51px;border-radius:var(--radius-md);background:color-mix(in srgb,var(--ink) 9%,transparent);transition:transform .35s var(--ease-out-expo),width .35s var(--ease-out-expo)}
+    .work-toggle i{position:absolute;top:var(--s-1);height:51px;border-radius:var(--radius-md);background:color-mix(in srgb,var(--ink) 9%,transparent);transition:right .24s var(--ease-out-quad),left .5s var(--ease-out-expo) .04s}
+    .work-toggle i.back{transition:left .24s var(--ease-out-quad),right .5s var(--ease-out-expo) .04s}
     .works.filtering{min-height:100vh}   /* a short list still leaves room to scroll, so the bar stays put */
     .wsample{cursor:default !important} .wsample .wimg{background:var(--dummy)}
-    @media (prefers-reduced-motion: reduce){ .work-toggle i{transition:none} .work-toggle{transform:none} }
+    @media (prefers-reduced-motion: reduce){ .work-toggle i{transition:none} }
 
     /* the work: two columns of bordered tiles inside an 18.5px margin; a grey dot near each corner; the image with a hairline
        edge, the title under it; hovering draws a thin frame round the image */
@@ -622,13 +621,33 @@
     }
   }
 
-  /* menu bar (desktop): the same frosted glass. Phones keep the solid bar: a live blur cost every scroll frame there. */
+  /* menu bar and toggle (desktop): liquid glass. One sheet, clipped to their outline by src/js/liquid-bar.js; the bars themselves are
+     clear. Phones keep the solid bar: a live blur cost every scroll frame there. */
+  .lq{display:none}
+  @media (min-width:700px){
+    html:not(.m-list) .dock{background:none;border-color:transparent;transition:opacity .2s ease,transform .3s var(--ease-out-expo),box-shadow .35s ease}
+    html:not(.m-list) .dock.melt{box-shadow:none;transition:opacity .2s ease,transform .3s var(--ease-out-expo),box-shadow .1s ease}   /* one piece of glass: no edge inside it */
+    html:not(.m-list) .lq{display:block;position:fixed;left:50%;bottom:var(--s-5);z-index:199;pointer-events:none;transform:translateY(12px);transition:transform .15s ease}
+    html:not(.m-list) .lq.show{transform:none;transition:transform .3s var(--ease-out-expo)}
+    .lq > *{position:absolute;inset:0;opacity:0;transition:opacity .15s ease} .lq.show > *{opacity:1;transition:opacity .2s ease}
+    .lq svg{width:100%;height:100%;overflow:visible;fill:none}
+    .lq-glass{background:var(--color-surface)}
+    /* light: a bright rim, strongest at two opposite corners, over a hairline; and a soft light just inside the edge */
+    .lq-line{stroke:color-mix(in srgb,var(--ink) 13%,transparent);stroke-width:1} .lq-hi{stroke:url(#lqRim);stroke-width:1}
+    .lq-in{stroke:#fff;stroke-width:9;opacity:.5;filter:blur(3px)}
+    .lq stop{stop-color:#fff;stop-opacity:0} .lq stop:first-child,.lq stop:last-child{stop-opacity:1}
+    html[data-theme="dark"] .lq{--lq-more:14%} html[data-theme="dark"] .lq-in{opacity:.09}   /* dark glass is a little more solid: white pictures would wash the labels out */
+    /* the softer labels are a step stronger than on a solid bar */
+    html:not(.m-list) :is(.dock-about,.dock-more:not([aria-disabled])),.work-toggle button{color:color-mix(in srgb,var(--ink) 74%,transparent)}
+    html[data-theme="dark"]:not(.m-list) :is(.dock-about,.dock-more:not([aria-disabled])),html[data-theme="dark"] .work-toggle button{color:color-mix(in srgb,var(--ink) 80%,transparent)}
+    html:not(.m-list) .work-toggle button[aria-pressed="true"]{color:var(--ink)}
+    @media (hover:hover) and (pointer:fine){ html:not(.m-list) :is(.dock-about,.dock-more:not([aria-disabled]),.work-toggle button):hover{color:var(--ink)} } html[data-theme="dark"] .lq-line{stroke:rgba(255,255,255,.1)}
+    html[data-theme="dark"] .lq stop:first-child,html[data-theme="dark"] .lq stop:last-child{stop-opacity:.5}
+  }
   @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
     @media not (prefers-reduced-transparency: reduce){
-      html:not(.m-list) .dock,.work-toggle{background:color-mix(in srgb,var(--color-surface) var(--glass-bar,74%),transparent);
-        -webkit-backdrop-filter:blur(var(--glass-blur,18px)) saturate(1.8);backdrop-filter:blur(var(--glass-blur,18px)) saturate(1.8);
-        box-shadow:var(--shadow-bar),inset 0 1px 0 color-mix(in srgb,#fff 45%,transparent)}
-      html[data-theme="dark"]:not(.m-list) .dock,html[data-theme="dark"] .work-toggle{box-shadow:var(--shadow-bar),inset 0 1px 0 color-mix(in srgb,#fff 7%,transparent)}
+      .lq-glass{background:color-mix(in srgb,var(--color-surface) calc(var(--lq-tint,66%) + var(--lq-more,0%)),transparent);
+        -webkit-backdrop-filter:blur(var(--lq-blur,2.5px)) saturate(1.7);backdrop-filter:blur(var(--lq-blur,2.5px)) var(--lens,brightness(1)) saturate(1.7)}
     }
   }
   /* ---- phones */
@@ -2568,7 +2587,8 @@
     if (y < 60 || Math.abs(sdy) > 6){ const hide = y >= 60 && sdy > 0; uiLastY = y;
       if (hide !== uiHide){ uiHide = hide; document.documentElement.classList.toggle('ui-hide', hide); } }
     const showDock = !pvOpen && y + vh*0.6 > secs.wkTop;   // project pages have their own back button instead of the bar
-    if (dock._on !== showDock){ dock._on = showDock; dock.classList.toggle('show', showDock); workFilter.show(showDock); document.documentElement.classList.toggle('bar-on', showDock); if (exId === -1) dock.inert = !showDock; }
+    if (dock._on !== showDock){ dock._on = showDock; dock.classList.toggle('show', showDock); document.documentElement.classList.toggle('bar-on', showDock); if (exId === -1) dock.inert = !showDock; }
+    if (!listMode0) liquidBar.tick(showDock, (y - secs.wkTop) / vh);
     if (F.gradient && F.gradientSpin){ gAngle = ((gAngle ?? F.gradientAngle) + F.gradientSpin*dt) % 360; paintFrame(gAngle); } else gAngle = null;
   }
 
@@ -2690,21 +2710,101 @@
     document.addEventListener('mouseleave', () => { mx = my = -1e4; ask(); });
     window.FOLIO_HOVER_SET = v => { window.FOLIO_HOVER = v; ask(); };
   })();
-  // ---- work filter (desktop): a toggle beside the menu bar — All / Projects / Experiments. It comes and goes with the bar.
+  // ---- liquid glass (desktop): the menu bar and the work toggle are cut from one sheet of glass. At first there is only the menu
+  // bar; once the visitor is into the work, the sheet stretches, pinches and splits, and the toggle comes away on the left. Going
+  // back up, the two flow together again. The sheet (.lq) carries the blur and tint and is clipped to the outline drawn here each
+  // frame of the move; the bars above it carry only their text. In Chromium the edges also bend what is behind them, like a lens
+  // (other browsers don't support that in backdrop-filter and get the same glass without the bend).
+  const LQ = { bend: 26, showAt: .2 };        // px the edge bends the picture by · how far into the work the toggle comes, in screens
+  const liquidBar = (() => {
+    const dock = $('dock'), NS = 'http://www.w3.org/2000/svg', GAP = 8, PAD = 28;
+    const box = document.createElement('div'); box.className = 'lq'; box.setAttribute('aria-hidden', 'true');
+    box.innerHTML = `<div class="lq-glass"><svg><path class="lq-in"/></svg></div><svg class="lq-rim"><defs><linearGradient id="lqRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0"/><stop offset=".35"/><stop offset=".65"/><stop offset="1"/></linearGradient>
+      <filter id="lqLens" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feImage result="m" x="0" y="0" preserveAspectRatio="none"/><feDisplacementMap in="SourceGraphic" in2="m" xChannelSelector="R" yChannelSelector="G"/></filter></defs><path class="lq-line"/><path class="lq-hi"/></svg>`;
+    dock.before(box);
+    const glass = box.firstElementChild, paths = box.querySelectorAll('.lq-in,.lq-line,.lq-hi'), map = box.querySelector('feImage'), disp = box.querySelector('feDisplacementMap');
+    const lens = !!(navigator.userAgentData && navigator.userAgentData.brands.some(b => b.brand === 'Chromium')) && !matchMedia('(prefers-reduced-transparency: reduce)').matches;
+    let row = null, d = 0, w = 0, H = 0, R = 12, W = 0;       // bar width, toggle width, height, corner, sheet width
+    let s = 0, v = 0, goal = 0, joined = true, tail = 0, raf = 0, prev = 0, on = false, flip = 0;
+
+    // the outline: one bar while joined (with a waist once a gap opens), two when apart (with drops that draw back)
+    const outline = (tl, nl, g) => {
+      const r = R, m = H / 2, k = r * .45, n = nl + d;
+      const open = x => `M${x + r} 0`, close = x => `H${x + r}C${x + k} ${H} ${x} ${H - k} ${x} ${H - r}V${r}C${x} ${k} ${x + k} 0 ${x + r} 0Z`, end = `H${n - r}C${n - k} 0 ${n} ${k} ${n} ${r}V${H - r}C${n} ${H - k} ${n - k} ${H} ${n - r} ${H}`;
+      if (!row || g <= 0) return open(Math.min(tl, nl)) + end + close(Math.min(tl, nl));
+      const t = tl + w, x = t + g / 2;
+      if (joined){ const y = m * Math.min(1, g / joined) * .96, a = r * .9;
+        return open(tl) + `H${t - a}C${t} 0 ${x - g * .3} ${y} ${x} ${y}S${nl} 0 ${nl + a} 0` + end + `H${nl + a}C${nl} ${H} ${x + g * .3} ${H - y} ${x} ${H - y}S${t} ${H} ${t - a} ${H}` + close(tl); }
+      const q = tail, side = (e, z) => `C${e - z * k} 0 ${e} ${k} ${e} ${r}C${e} ${m - 5} ${e + z * q} ${m - 3} ${e + z * q} ${m}S${e} ${m + 5} ${e} ${H - r}C${e} ${H - k} ${e - z * k} ${H} ${e - z * r} ${H}`;
+      return open(tl) + `H${t - r}` + side(t, 1) + close(tl) + `M${nl + r} 0` + end + `H${nl + r}C${nl + k} ${H} ${nl} ${H - k} ${nl} ${H - r}C${nl} ${m + 5} ${nl - q} ${m + 3} ${nl - q} ${m}S${nl} ${m - 5} ${nl} ${r}C${nl} ${k} ${nl + k} 0 ${nl + r} 0Z`;
+    };
+    const spots = () => { const c = W / 2, shift = row ? (w + GAP) / 2 : 0, nl = c - d / 2 + s * shift, tl = c - d / 2 - s * shift; return { shift, nl, tl, g: nl - tl - w }; };
+    const draw = () => {
+      const { shift, nl, tl, g } = spots(), p = outline(tl, nl, g);
+      glass.style.clipPath = `path("${p}")`; paths.forEach(e => e.setAttribute('d', p));
+      dock.style.translate = s ? `${(s * shift).toFixed(2)}px 0` : '';
+      if (!row) return;
+      row.style.translate = `${(tl - W / 2).toFixed(2)}px 0`;
+      const a = clamp((s - .55) / .4), over = Math.max(0, -g);
+      row.style.visibility = on && a > 0 ? 'visible' : 'hidden'; row.style.opacity = on ? a : 0;
+      row.style.filter = a < 1 ? `blur(${((1 - a) * 6).toFixed(1)}px)` : ''; row.style.clipPath = over ? `inset(0 ${over.toFixed(1)}px 0 0)` : '';
+      row.classList.toggle('free', !joined); dock.classList.toggle('melt', joined && s > .001); };
+
+    // the lens: near an edge, the picture behind is taken from further in, more so the closer to the edge
+    const bend = k => { const url = lens && k > 0 && LQ.bend > 0; flip ^= 1; disp.setAttribute('scale', (LQ.bend * 2 * k).toFixed(1));
+      glass.style.setProperty('--lens', url ? `url(#lqLens) brightness(${flip ? 1 : 1.0001})` : 'brightness(1)'); };   // the tiny change makes the browser redraw it
+    const mapLens = () => { if (!lens || !W) return;
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d'), im = cx.createImageData(W, H), D = im.data, B = 15;
+      const { nl, tl, g } = spots(), bars = row && g > 0 ? [[tl, tl + w], [nl, nl + d]] : [[nl, nl + d]];
+      for (let y = 0, o = 0; y < H; y++) for (let x = 0; x < W; x++, o += 4){
+        let X = 0, Y = 0; const b = bars.find(b => x >= b[0] && x < b[1]);
+        if (b){ const hx = (b[1] - b[0]) / 2, px = x + .5 - b[0] - hx, py = y + .5 - H / 2, qx = Math.abs(px) - hx + B, qy = Math.abs(py) - H / 2 + B, ax = Math.max(qx, 0), ay = Math.max(qy, 0), l = Math.hypot(ax, ay);
+          if (l > 0){ const f = Math.min(1, l / B), e = 1 - Math.sqrt(1 - f * f * .98); X = -Math.sign(px) * ax / l * e; Y = -Math.sign(py) * ay / l * e; } }
+        D[o] = 127.5 + X * 127; D[o+1] = 127.5 + Y * 127; D[o+2] = 128; D[o+3] = 255; }
+      cx.putImageData(im, 0, 0); map.setAttribute('href', cv.toDataURL()); map.setAttribute('width', W); map.setAttribute('height', H); };
+    let ramp = 0; const settle = () => { mapLens(); cancelAnimationFrame(ramp); if (!lens) return; const t0 = performance.now();
+      const go = now => { const k = reduce ? 1 : clamp((now - t0) / 260); bend(k * (2 - k)); if (k < 1) ramp = requestAnimationFrame(go); }; ramp = requestAnimationFrame(go); };
+
+    // a spring: a little past the end, so the gap opens wide enough to break, then settles
+    const step = now => { let dt = Math.min(.032, (now - prev) / 1000); prev = now;
+      for (let i = 0; i < 4; i++){ v += ((goal - s) * 130 - v * (goal ? 16 : 20)) * dt / 4; s += v * dt / 4; }
+      if (!goal && s < 0){ s = 0; v = 0; }
+      const { g } = spots();
+      if (goal){ if (joined && g >= joined){ joined = 0; tail = g / 2; } if (!joined) tail *= Math.exp(-dt / .055); }
+      else if (!joined){ tail = clamp((GAP - g) / 3) * g / 2; if (g <= 5) joined = 5; }
+      const done = Math.abs(goal - s) < .0006 && Math.abs(v) < .01 && tail < .1;
+      if (done){ s = goal; v = tail = 0; joined = goal ? 0 : 12; }
+      draw(); if (done){ raf = 0; settle(); } else raf = requestAnimationFrame(step); };
+    const jump = () => { cancelAnimationFrame(raf); raf = 0; s = goal; v = tail = 0; joined = goal ? 0 : 12; draw(); settle(); };
+    const to = g => { if (goal === g) return; goal = g; if (!on || reduce) return jump();
+      cancelAnimationFrame(ramp); bend(0); if (g) joined = joined || 12; if (!raf){ prev = performance.now(); raf = requestAnimationFrame(step); } };
+
+    const layout = () => { if (!V || isList(V)){ dock.style.translate = ''; return; }
+      d = dock.offsetWidth; H = dock.offsetHeight; R = parseFloat(getComputedStyle(dock).borderTopLeftRadius) || 12; w = 0;
+      if (row){ row.style.width = ''; w = Math.ceil(row.getBoundingClientRect().width / 2) * 2; row.style.width = w + 'px'; }
+      W = d + (row ? w + GAP : 0) + PAD * 2; box.style.width = W + 'px'; box.style.height = H + 'px'; box.style.marginLeft = -W / 2 + 'px';
+      if (!row) goal = 0; if (raf) draw(); else jump(); };
+    'ResizeObserver' in window && new ResizeObserver(layout).observe(dock);
+    document.fonts && document.fonts.ready.then(layout);
+    return {
+      layout, refresh: () => { if (!raf) settle(); },
+      toggle(el){ if (row === el) return; if (row) row.remove(); row = el; if (el) dock.before(el); layout(); },
+      // every frame: whether the bar is up, and how far into the work the page is (in screens)
+      tick(bar, into){
+        if (bar !== on){ on = bar; box.classList.toggle('show', bar); if (!bar && raf) jump(); else draw(); }
+        if (row && bar) to(into > (goal ? -.05 : LQ.showAt) ? 1 : 0); else if (goal && !bar) to(0); },
+    };
+  })();
+  // ---- work filter (desktop): a toggle beside the menu bar — All / Projects / Experiments. liquid-bar.js moves it.
   // It only exists once some of the work is an experiment (EXPERIMENTS in config.js). Until then the preview shows it with
   // empty sample tiles, so it can be tried; the site itself stays as it is.
   const workFilter = (() => {
-    const dock = $('dock'), wg = $('worksGrid'), row = document.createElement('div'), GAP = 8;
+    const wg = $('worksGrid'), row = document.createElement('div');
     row.className = 'work-toggle'; row.id = 'workToggle'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Show');
     row.innerHTML = '<i aria-hidden="true"></i>' + ['All', 'Projects', 'Experiments'].map((l, i) => `<button type="button" data-filter="${l.toLowerCase()}" aria-pressed="${!i}">${l}</button>`).join('');
-    // centres the toggle and the bar as a pair, on whole pixels, and puts the block under the choice in use
-    const place = () => { if (!row.isConnected) return;
-      row.style.width = ''; const w = Math.ceil(row.getBoundingClientRect().width / 2) * 2; row.style.width = w + 'px';
-      const d = dock.offsetWidth, shift = (w + GAP) / 2, st = document.documentElement.style;
-      st.setProperty('--pair', shift + 'px'); st.setProperty('--pf', Math.round(shift - d / 2 - GAP - w) + 'px'); slide(); };
-    const slide = () => { const b = row.querySelector('[aria-pressed="true"]'), i = row.firstElementChild; i.style.width = b.offsetWidth + 'px'; i.style.transform = `translateX(${b.offsetLeft}px)`; };
-    'ResizeObserver' in window && new ResizeObserver(place).observe(dock);
-    document.fonts && document.fonts.ready.then(place);
+    // the block under the choice in use: the edge in front moves faster than the one behind, so it stretches on the way
+    const slide = () => { const b = row.querySelector('[aria-pressed="true"]'), i = row.firstElementChild, l = b.offsetLeft, r = row.clientWidth - l - b.offsetWidth;
+      i.classList.toggle('back', l < (i._l || 0)); i._l = l; i.style.left = l + 'px'; i.style.right = r + 'px'; };
     let cat = 'all', run = 0;
     const samples = () => window.FOLIO_FILTER && !EXPERIMENTS.size ? Array.from({ length: 5 }, (_, i) => ({ sample: i + 1 })) : [];
     const active = () => !!V && !isList(V) && (EXPERIMENTS.size > 0 || !!window.FOLIO_FILTER);
@@ -2722,11 +2822,10 @@
       // the tiles to show: everything on phones and tablets, the chosen kind on desktop
       pick(list){
         const on = active();
-        dock.classList.toggle('paired', on); worksEl.classList.toggle('filtering', on);
-        if (on && !row.isConnected) { dock.before(row); place(); } else if (!on && row.isConnected) row.remove();
+        worksEl.classList.toggle('filtering', on);
+        if (on !== row.isConnected){ liquidBar.toggle(on ? row : null); if (on) slide(); }
         return on ? list.concat(samples()).filter(c => cat === 'all' || kind(c) === cat) : list; },
       sample: (c, ar) => `<article class="wcell wsample" data-cat="experiments"><div class="wframe" style="--ar:${ar}"><div class="wimg"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle">Experiment ${c.sample}<span> — Sample</span></h3></article>`,
-      show(on){ row.classList.toggle('show', on); },
     };
   })();
   // ---- main button (.btn): draws the rails, dots and inner frame, and runs the hover. Styles and states: src/css/button.css.
@@ -3056,7 +3155,8 @@
         back: [V0['Size by position'].back, 0.1, 2, 0.01],
         offsetY: [RING.offsetY, -200, 200, 1],             // moves the ring up or down, px
       },
-      Glass: { strip: [72, 0, 100, 1], menuBar: [74, 0, 100, 1], blur: [18, 0, 60, 1] },   // how solid the logo strip and the menu bar are (%), and the blur behind both (px)
+      Glass: { strip: [72, 0, 100, 1], blur: [18, 0, 60, 1] },   // the logo strip: how solid it is (%) and its blur (px)
+      Liquid: { tint: [66, 0, 100, 1], blur: [2.5, 0, 40, .5], bend: [LQ.bend, 0, 80, 1], showAt: [LQ.showAt, -.4, 1.5, .05] },   // the menu bar's glass: how solid (%), blur (px), how much its edge bends the picture, and how far into the work the toggle comes (screens)
       Button: { press: [.3, .1, 1, .05], pull: [24, 4, 80, 1], bounce: [.35, 0, .95, .05], hold: [.9, .1, 3, .1], glow: [1, 0, 2, .1], disabled: false },                       // shows Get in touch in its disabled state
       Blueprint: { on: BP.on, hold: [BP.hold, .5, 8, .1], speed: [BP.speed, .3, 2, .05] },   // the framed words in the headline: pause between changes (s), drawing speed
       Reveal: {
@@ -3089,11 +3189,12 @@
       for (const k in p.Blueprint) BP[k] = p.Blueprint[k];
       for (const k in ctaButton.opt) ctaButton.opt[k] = p.Button[k];
       ['cta', 'dockCta'].forEach(id => p.Button.disabled ? $(id).setAttribute('aria-disabled', 'true') : $(id).removeAttribute('aria-disabled'));
-      { const st = document.documentElement.style; st.setProperty('--glass-tint', p.Glass.strip + '%'); st.setProperty('--glass-bar', p.Glass.menuBar + '%'); st.setProperty('--glass-blur', p.Glass.blur + 'px'); }
+      { const st = document.documentElement.style; st.setProperty('--glass-tint', p.Glass.strip + '%'); st.setProperty('--glass-blur', p.Glass.blur + 'px'); }
       { const { playAgain, style, ...n } = p.Reveal, key = JSON.stringify([style, n]); window.FOLIO_REVEAL = style; Object.assign(RV, n);
         try { localStorage.setItem('heroReveal', style); } catch(e){}
         if (rvKey && rvKey !== key){ clearTimeout(rvT); rvT = setTimeout(startIntro, 350); }     // a changed setting plays the reveal again
         rvKey = key; }
+      if (p.Liquid){ const st = document.documentElement.style; st.setProperty('--lq-tint', p.Liquid.tint + '%'); st.setProperty('--lq-blur', p.Liquid.blur + 'px'); LQ.showAt = p.Liquid.showAt; if (LQ.bend !== p.Liquid.bend){ LQ.bend = p.Liquid.bend; liquidBar.refresh(); } }
       window.FOLIO_HERO = p.Hero.version; Object.assign(RING, p.Ring); window.FOLIO_WORKS = p.Work.layout; window.FOLIO_GUIDES = p.Statement?.guides ?? true; window.FOLIO_FILTER = p.Work.filter ?? true;
       window.FOLIO_HOVER = p.Work.hover; window.FOLIO_HOVER_SET && window.FOLIO_HOVER_SET(p.Work.hover);
       try { localStorage.setItem('heroVar5', p.Hero.version); localStorage.setItem('workLayout2', p.Work.layout); localStorage.setItem('workHover2', p.Work.hover); } catch(e){}

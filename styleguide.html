@@ -357,22 +357,21 @@
     @media (hover:hover) and (pointer:fine){ html:not(.m-list) .dock-works:hover,html:not(.m-list) .dock-about:hover,html:not(.m-list) .dock-more:not([aria-disabled]):hover{color:var(--ink)} }
     html:not(.m-list) .dock-cta{margin:0 0 0 auto}
 
-    /* the work filter: a toggle beside the menu bar, same glass and height; the pair is centred together (src/js/work-filter.js
-       sets --pair, how far the bar moves over, and --pf, where the toggle starts). A soft block slides to the choice in use. */
-    html:not(.m-list) .dock.paired{margin-left:var(--pair,0px)}
-    .work-toggle{position:fixed;left:50%;bottom:var(--s-5);z-index:200;margin-left:var(--pf,0px);display:flex;box-sizing:border-box;padding:var(--s-1);
-      background:var(--color-surface);border:.5px solid var(--color-border-subtle);border-radius:var(--radius-lg);box-shadow:var(--shadow-bar);
-      opacity:0;visibility:hidden;pointer-events:none;transform:translateY(12px);transition:opacity .15s ease,transform .15s ease,visibility 0s .15s}
-    .work-toggle.show{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .2s ease,transform .3s var(--ease-out-expo)}
+    /* the work filter: a toggle that splits off the menu bar (src/js/liquid-bar.js places it; the glass under both is .lq). A soft
+       block slides to the choice in use. */
+    .work-toggle{position:fixed;left:50%;bottom:var(--s-5);z-index:200;display:flex;box-sizing:border-box;padding:var(--s-1);border:.5px solid transparent;border-radius:var(--radius-lg);visibility:hidden}
+    .work-toggle::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:var(--shadow-bar);opacity:0;transition:opacity .2s ease;pointer-events:none}
+    .work-toggle.free::after{opacity:1;transition:opacity .5s ease}
     .work-toggle button{position:relative;flex:none;height:51px;padding:0 var(--s-4);background:none;border:0;border-radius:var(--radius-md);cursor:pointer;white-space:nowrap;
       font-family:var(--font-ui);font-size:var(--text-md);line-height:1.38;letter-spacing:-.03em;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 62%,transparent);transition:color .15s ease}
     .work-toggle button[aria-pressed="true"]{color:var(--ink)}
     .work-toggle button:focus-visible{outline:1px solid var(--ink);outline-offset:-3px}
     @media (hover:hover) and (pointer:fine){ .work-toggle button:hover{color:var(--ink)} }
-    .work-toggle i{position:absolute;left:0;top:var(--s-1);height:51px;border-radius:var(--radius-md);background:color-mix(in srgb,var(--ink) 9%,transparent);transition:transform .35s var(--ease-out-expo),width .35s var(--ease-out-expo)}
+    .work-toggle i{position:absolute;top:var(--s-1);height:51px;border-radius:var(--radius-md);background:color-mix(in srgb,var(--ink) 9%,transparent);transition:right .24s var(--ease-out-quad),left .5s var(--ease-out-expo) .04s}
+    .work-toggle i.back{transition:left .24s var(--ease-out-quad),right .5s var(--ease-out-expo) .04s}
     .works.filtering{min-height:100vh}   /* a short list still leaves room to scroll, so the bar stays put */
     .wsample{cursor:default !important} .wsample .wimg{background:var(--dummy)}
-    @media (prefers-reduced-motion: reduce){ .work-toggle i{transition:none} .work-toggle{transform:none} }
+    @media (prefers-reduced-motion: reduce){ .work-toggle i{transition:none} }
 
     /* the work: two columns of bordered tiles inside an 18.5px margin; a grey dot near each corner; the image with a hairline
        edge, the title under it; hovering draws a thin frame round the image */
@@ -592,13 +591,33 @@
     }
   }
 
-  /* menu bar (desktop): the same frosted glass. Phones keep the solid bar: a live blur cost every scroll frame there. */
+  /* menu bar and toggle (desktop): liquid glass. One sheet, clipped to their outline by src/js/liquid-bar.js; the bars themselves are
+     clear. Phones keep the solid bar: a live blur cost every scroll frame there. */
+  .lq{display:none}
+  @media (min-width:700px){
+    html:not(.m-list) .dock{background:none;border-color:transparent;transition:opacity .2s ease,transform .3s var(--ease-out-expo),box-shadow .35s ease}
+    html:not(.m-list) .dock.melt{box-shadow:none;transition:opacity .2s ease,transform .3s var(--ease-out-expo),box-shadow .1s ease}   /* one piece of glass: no edge inside it */
+    html:not(.m-list) .lq{display:block;position:fixed;left:50%;bottom:var(--s-5);z-index:199;pointer-events:none;transform:translateY(12px);transition:transform .15s ease}
+    html:not(.m-list) .lq.show{transform:none;transition:transform .3s var(--ease-out-expo)}
+    .lq > *{position:absolute;inset:0;opacity:0;transition:opacity .15s ease} .lq.show > *{opacity:1;transition:opacity .2s ease}
+    .lq svg{width:100%;height:100%;overflow:visible;fill:none}
+    .lq-glass{background:var(--color-surface)}
+    /* light: a bright rim, strongest at two opposite corners, over a hairline; and a soft light just inside the edge */
+    .lq-line{stroke:color-mix(in srgb,var(--ink) 13%,transparent);stroke-width:1} .lq-hi{stroke:url(#lqRim);stroke-width:1}
+    .lq-in{stroke:#fff;stroke-width:9;opacity:.5;filter:blur(3px)}
+    .lq stop{stop-color:#fff;stop-opacity:0} .lq stop:first-child,.lq stop:last-child{stop-opacity:1}
+    html[data-theme="dark"] .lq{--lq-more:14%} html[data-theme="dark"] .lq-in{opacity:.09}   /* dark glass is a little more solid: white pictures would wash the labels out */
+    /* the softer labels are a step stronger than on a solid bar */
+    html:not(.m-list) :is(.dock-about,.dock-more:not([aria-disabled])),.work-toggle button{color:color-mix(in srgb,var(--ink) 74%,transparent)}
+    html[data-theme="dark"]:not(.m-list) :is(.dock-about,.dock-more:not([aria-disabled])),html[data-theme="dark"] .work-toggle button{color:color-mix(in srgb,var(--ink) 80%,transparent)}
+    html:not(.m-list) .work-toggle button[aria-pressed="true"]{color:var(--ink)}
+    @media (hover:hover) and (pointer:fine){ html:not(.m-list) :is(.dock-about,.dock-more:not([aria-disabled]),.work-toggle button):hover{color:var(--ink)} } html[data-theme="dark"] .lq-line{stroke:rgba(255,255,255,.1)}
+    html[data-theme="dark"] .lq stop:first-child,html[data-theme="dark"] .lq stop:last-child{stop-opacity:.5}
+  }
   @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
     @media not (prefers-reduced-transparency: reduce){
-      html:not(.m-list) .dock,.work-toggle{background:color-mix(in srgb,var(--color-surface) var(--glass-bar,74%),transparent);
-        -webkit-backdrop-filter:blur(var(--glass-blur,18px)) saturate(1.8);backdrop-filter:blur(var(--glass-blur,18px)) saturate(1.8);
-        box-shadow:var(--shadow-bar),inset 0 1px 0 color-mix(in srgb,#fff 45%,transparent)}
-      html[data-theme="dark"]:not(.m-list) .dock,html[data-theme="dark"] .work-toggle{box-shadow:var(--shadow-bar),inset 0 1px 0 color-mix(in srgb,#fff 7%,transparent)}
+      .lq-glass{background:color-mix(in srgb,var(--color-surface) calc(var(--lq-tint,66%) + var(--lq-more,0%)),transparent);
+        -webkit-backdrop-filter:blur(var(--lq-blur,2.5px)) saturate(1.7);backdrop-filter:blur(var(--lq-blur,2.5px)) var(--lens,brightness(1)) saturate(1.7)}
     }
   }
   /* ---- phones */

@@ -440,7 +440,8 @@
     if (y < 60 || Math.abs(sdy) > 6){ const hide = y >= 60 && sdy > 0; uiLastY = y;
       if (hide !== uiHide){ uiHide = hide; document.documentElement.classList.toggle('ui-hide', hide); } }
     const showDock = !pvOpen && y + vh*0.6 > secs.wkTop;   // project pages have their own back button instead of the bar
-    if (dock._on !== showDock){ dock._on = showDock; dock.classList.toggle('show', showDock); workFilter.show(showDock); document.documentElement.classList.toggle('bar-on', showDock); if (exId === -1) dock.inert = !showDock; }
+    if (dock._on !== showDock){ dock._on = showDock; dock.classList.toggle('show', showDock); document.documentElement.classList.toggle('bar-on', showDock); if (exId === -1) dock.inert = !showDock; }
+    if (!listMode0) liquidBar.tick(showDock, (y - secs.wkTop) / vh);
     if (F.gradient && F.gradientSpin){ gAngle = ((gAngle ?? F.gradientAngle) + F.gradientSpin*dt) % 360; paintFrame(gAngle); } else gAngle = null;
   }
 
