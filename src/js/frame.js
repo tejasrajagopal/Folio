@@ -424,7 +424,7 @@
       // phones: it simply fades and rises in as it comes on screen (compositor-only), and stays
       const k = reduce ? 1 : easeOutQuint(clamp((cvh*0.95 - stTopV) / (cvh*0.3)));
       put(statementEl, 'opacity', q(k, 0.01).toFixed(2));
-      statementEl.style.transform = k >= 1 ? 'none' : `translateY(${((1-k)*20).toFixed(1)}px)`;
+      put(statementEl, 'transform', k >= 1 ? 'none' : `translateY(${((1-k)*20).toFixed(1)}px)`);   // through put, so the desktop layout knows it moved
       // and the line + "Scroll down for works" under it, the same way
       const k2 = reduce ? 1 : easeOutQuint(clamp((cvh*0.95 - ((secs.scTop || 0) - wy)) / (cvh*0.3)));
       put(scrollCueEl, 'opacity', q(k2, 0.01).toFixed(2));

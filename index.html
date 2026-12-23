@@ -1576,8 +1576,8 @@
     wasMobile = isMobile(v);
     document.documentElement.classList.toggle('m-list', isList(v));
     { const st = document.getElementById('statementText'), sc = document.querySelector('.scroll-cue'), mi = document.getElementById('mIntro'), sg = document.getElementById('stage');
-      if (isList(v)){ if (st.parentNode !== mi){ mi.append(st, sc); st.style.filter = ''; } }
-      else if (st.parentNode !== sg){ sg.insertBefore(st, document.getElementById('centre')); sg.insertBefore(sc, document.getElementById('centre')); st.style.opacity = ''; } }
+      if (isList(v)){ if (st.parentNode !== mi){ mi.append(st, sc); st.style.filter = ''; st._c = sc._c = null; } }
+      else if (st.parentNode !== sg){ sg.insertBefore(st, document.getElementById('centre')); sg.insertBefore(sc, document.getElementById('centre')); st.style.opacity = ''; st._c = sc._c = null; } }
     V = v;
     const r = document.documentElement.style, F = v.Frame, Dm = v.Dummies;
     const set = (k,val) => r.setProperty(k,val);
@@ -2680,7 +2680,7 @@
       // phones: it simply fades and rises in as it comes on screen (compositor-only), and stays
       const k = reduce ? 1 : easeOutQuint(clamp((cvh*0.95 - stTopV) / (cvh*0.3)));
       put(statementEl, 'opacity', q(k, 0.01).toFixed(2));
-      statementEl.style.transform = k >= 1 ? 'none' : `translateY(${((1-k)*20).toFixed(1)}px)`;
+      put(statementEl, 'transform', k >= 1 ? 'none' : `translateY(${((1-k)*20).toFixed(1)}px)`);   // through put, so the desktop layout knows it moved
       // and the line + "Scroll down for works" under it, the same way
       const k2 = reduce ? 1 : easeOutQuint(clamp((cvh*0.95 - ((secs.scTop || 0) - wy)) / (cvh*0.3)));
       put(scrollCueEl, 'opacity', q(k2, 0.01).toFixed(2));

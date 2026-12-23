@@ -73,8 +73,8 @@
     wasMobile = isMobile(v);
     document.documentElement.classList.toggle('m-list', isList(v));
     { const st = document.getElementById('statementText'), sc = document.querySelector('.scroll-cue'), mi = document.getElementById('mIntro'), sg = document.getElementById('stage');
-      if (isList(v)){ if (st.parentNode !== mi){ mi.append(st, sc); st.style.filter = ''; } }
-      else if (st.parentNode !== sg){ sg.insertBefore(st, document.getElementById('centre')); sg.insertBefore(sc, document.getElementById('centre')); st.style.opacity = ''; } }
+      if (isList(v)){ if (st.parentNode !== mi){ mi.append(st, sc); st.style.filter = ''; st._c = sc._c = null; } }
+      else if (st.parentNode !== sg){ sg.insertBefore(st, document.getElementById('centre')); sg.insertBefore(sc, document.getElementById('centre')); st.style.opacity = ''; st._c = sc._c = null; } }
     V = v;
     const r = document.documentElement.style, F = v.Frame, Dm = v.Dummies;
     const set = (k,val) => r.setProperty(k,val);
