@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Lettering in motion</title>
-<meta name="claude:search" content="Three pieces of experimental lettering on black, each revealed from fine glowing dust in its own way (vines grow, cracked letters shatter and slam shut, molten letters un-stir from a hot swirl), then moving in a subtle loop drawn live in WebGL: green vines that sway, cracked white letters stained red, and molten letters with glowing ember edges.">
+<meta name="claude:search" content="Three pieces of experimental lettering on black, each revealed from fine glowing dust in its own way (vines grow, cracked letters spread like frost, molten letters pour in like metal), then moving in a subtle loop drawn live in WebGL: green vines that sway, cracked white letters stained red, and molten letters with glowing ember edges.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}
@@ -24,7 +24,7 @@ body.solo canvas:not(.on){display:none}
 {
 const LOOP = 8                                   // seconds; every motion below repeats exactly on it
 const REVEAL = 6                                 // seconds from empty to living artwork; click a piece to play it again
-const ART = i => [`art/${i}.webp`, `art/${i}-map.png`, `art/${i}-form.png`]
+const ART = i => [`art/${i}.webp`, `art/${i}-map.png`, `art/${i}-form.png`, ...i > 1 ? [`art/${i}-path.png`] : []]
 const film = new URLSearchParams(location.search).has('film')   // full 2000px frame, stepped by hand (see film.cjs)
 
 const HEAD = n => `#version 300 es
@@ -50,7 +50,7 @@ float rise(vec2 p, float per){
   #define H(a) hash(vec2(i.x + a.x, mod(i.y + a.y, per)) + 7.)
   return mix(mix(H(vec2(0,0)), H(vec2(1,0)), f.x), mix(H(vec2(0,1)), H(vec2(1,1)), f.x), f.y);
 }
-${COMMON}vec2 sway(vec2 p){      // slow, wide drift; whole turns per loop
+vec2 sway(vec2 p){      // slow, wide drift; whole turns per loop
   float a = t * TAU;
   return vec2(sin(p.y*.0105 + a) + .5*sin(p.x*.016 - p.y*.007 - a*2. + 1.3),
               sin(p.x*.0120 - a + 2.1) + .5*sin(p.y*.017 + p.x*.006 + a*2.));
@@ -88,7 +88,6 @@ vec3 piece(vec2 p){
   vec2 q = id > .5 ? p - vec2(sin(w + a), cos(w + a*1.7)) * 2.2 * live : p;
   if (shard(q) != id && id > .5) return vec3(0);
   vec3 c = ink(q);
-  c = mix(vec3(max(c.r, max(c.g, c.b)))*.93, c, soak(max(m(q).g, c.r - c.g), T));   // while it forms, the red has yet to soak in
   c *= 1. + smoothstep(.25, .6, c.r) * (hash(floor(q/1.5) + floor(t*64.)*17.) - .5) * .05;
   return c;
 }`,
@@ -112,7 +111,21 @@ in vec2 a; out vec2 uv; void main(){ uv = vec2(a.x, -a.y)*.5 + .5; gl_Position =
 // ---- the reveals: fine dust becomes each piece the way the thing itself would come about ----
 // Every grain has a home on the artwork and lands there when the piece's own process reaches it (art/<n>-form.png).
 // SHOW is when the finished picture takes over from the grains, in seconds, from o (the order, 0..1) and h (random)
-const SHOW = {1: '1.4 + 3.4*o + .7*h', 2: '3.7 + .45*o + .7*h', 3: '2.35 + 1.85*o + .6*h'}
+const SHOW = {1: '1.4 + 3.4*o + .7*h', 2: '1.2 + 3.3*o + .8*h', 3: '1.25 + 3.2*o + .8*h'}
+// 2 and 3: the way a grain comes (w: 1 far back, 0 home), and loose dust that wanders in until it touches the front
+const WAYS = `vec2 way(float w){
+  vec2 one = extra.xy, two = extra.zw; const float M = .4;            // passes both baked points
+  return home + one * w*(1. - w)/(M*(1. - M)) + two * w*(w - M)/(1. - M);
+}
+bool haze(float now, float land, float a, float b, float c, vec3 tint){
+  float k = (now - land + 1.4) / 1.4, w = 1. - k;
+  if (k >= 1.) return false;
+  if (k < 0.) return true;
+  vec2 walk = vec2(sin(k*8. + a*40.) + .6*sin(k*21. + b*50.) + 1.6*(a - .5), cos(k*7. + b*40.) + .6*sin(k*18. + c*150.) + 1.6*(b - .5));
+  p = home + sqrt(w) * walk * 48. * smoothstep(0., .4, w); col = tint; I = .12 + .9*k*k; air = true;
+  return true;
+}
+`
 const FORM = {
 1: `// growth. Bones: drifting dust sticks where it touches the growing front, so they build up from the foot.
 //         Ribbons: the tip feels its way along the ribbon's own centreline, circling as a tendril does, and leaves it thickening behind
@@ -146,70 +159,38 @@ void form(float now, float a, float b, float c, vec3 own){
   }
   p = home; since = now - land; col = own + bright(own) * (extra.x > .5 ? vec3(.5, .9, .2) : vec3(.7)) * exp(-since/.22); I = 1.;
 }`,
-2: `// fracture. Two blows; cracks run out from them along the easiest path; the pieces jump apart, throwing dust that air
-//           slows down; then they slam shut, once. Blood soaks in last, by the root of time
-vec2 shift(vec2 q, float now){
-  float open = smoothstep(1.35, 1.75, now), x = max(now - 2.9, 0.);
-  float D = open * (1. - smoothstep(0., .32, x)*(2. - smoothstep(0., .32, x)));
-  vec2 cen = extra.xy, hole = distance(cen, HA) < distance(cen, HB) ? HA : HB;
-  float id = fract(extra.z * .6180339), ang = (id - .5)*.42*D;
-  vec2 v = q - cen;
-  return cen + mat2(cos(ang), sin(ang), -sin(ang), cos(ang))*v + normalize(cen - hole + .01)*(24. + 26.*id)*D;
-}
-void form(float now, float a, float b, float c, vec3 own){
-  vec2 hole = distance(home, HA) < distance(home, HB) ? HA : HB;
-  vec3 paper = mix(vec3(max(own.r, max(own.g, own.b)))*.93, own, soak(own.r - own.g, T));
-  bool crack = g.z > .3 && c < .65;
-  float start = crack ? .4 + 1.15*g.w + .04*b : 1.3 + .35*b*b, fly = crack ? .12 : .55 + .55*a, k = (now - start) / fly;
-  if (k < 0.) {                                                      // before the blow, dust draws in to the two points
-    float w = now / .4;
-    if (crack && c < .06 && w < 1.) { p = hole + vec2(cos(a*TAU), sin(a*TAU))*(20. + 260.*b)*(1. - w*w); col = vec3(1., .35, .3); I = w*.8; air = true; }
-    return;
+2: `// frost. Thin red crystals creep out of the two holes along every crack and edge, then fern inwards and whiten,
+//        while loose dust in the air settles onto whatever has formed
+${WAYS}void form(float now, float a, float b, float c, vec3 own){
+  float land = .45 + 3.3*g.w + .25*b*b;
+  vec3 red = vec3(1., .10, .07);
+  if (c < .35) { if (haze(now, land, a, b, c, mix(red, own, .45))) return; }
+  else {
+    float k = (now - land + .5) / .5;
+    if (k < 0.) return;
+    if (k < 1.) { p = way((1. - k)*(.35 + .65*a)); col = red; I = .25 + .75*k; air = true; return; }
   }
-  vec2 at = shift(home, now);
-  if (k < 1.) {
-    p = crack ? at : mix(hole + (vec2(a, b) - .5)*30., at, (1. - exp(-3.6*k))/(1. - exp(-3.6)));
-    col = crack ? vec3(1., .25, .18) : mix(vec3(1., .75, .7), paper, k); I = crack ? k : .1 + .7*k*k; air = !crack;
-    return;
-  }
-  p = at; since = now - start - fly;
-  float clap = exp(-pow((now - 3.18) / .07, 2.)) * g.z;                 // the moment it slams shut
-  col = paper + (crack ? vec3(1.6, .28, .2)*exp(-since/.5) : vec3(.3)*exp(-since/.12)) + vec3(1., .5, .4)*clap; I = 1.;
+  p = home; since = now - land; I = 1.;
+  col = mix(own, red*1.3, exp(-since/.4)) + vec3(.8)*g.z*exp(-pow((since - .3)/.12, 2.));      // a glint as it turns white
 }`,
-3: `// flow. In a thick, slow fluid stirring can be undone: the piece begins as one hot swirl and un-stirs into letters,
-//       and its colour climbs as a heated body's does, dull red, orange, yellow, white
-vec2 stir(vec2 q, vec2 c, float turn, float size){
-  vec2 v = q - c; float an = turn * exp(-dot(v, v) / (size*size));
-  return c + mat2(cos(an), sin(an), -sin(an), cos(an)) * v;
-}
-vec3 heat(float x){
-  vec3 c = mix(vec3(.45, .03, 0.), vec3(1., .30, .03), smoothstep(0., .35, x));
-  c = mix(c, vec3(1., .72, .22), smoothstep(.3, .65, x));
-  return mix(c, vec3(1., .96, .86), smoothstep(.6, .95, x));
-}
-void form(float now, float a, float b, float c, vec3 own){
-  float land = 2.05 + 1.85*g.w + .12*b, u = clamp((now - .25) / (land - .25), 0., 1.);
-  float w = 1. - u*u*u*(u*(u*6. - 15.) + 10.);
-  vec2 M = vec2(995, 1010);
-  vec2 q = stir(home, vec2(760, 800), -4.5*w, 260.); q = stir(q, vec2(1290, 1240), 4.5*w, 260.);
-  q = stir(q, vec2(1290, 780), 4.*w, 240.); q = stir(q, vec2(720, 1270), -4.*w, 240.);
-  vec2 v = q - M; float r = length(v), an = w*(1.4 + 1500./(r + 190.));   // faster near the middle, as a stirred cup
-  p = M + mat2(cos(an), sin(an), -sin(an), cos(an)) * v * mix(1., .62, w);
-  p += (vec2(a, b) - .5) * 14. * w;
-  float hot = clamp(u*1.05 - .25*w*r/500. + .12*a, 0., 1.);
-  col = mix(heat(hot), own, smoothstep(.8, 1., u));
-  I = smoothstep(0., .8, now - .5*c) * mix(.2, 1., u*u); air = u < 1.; since = now - land;
-  if (!air) col += vec3(1., .5, .12) * (g.z*1.1 + .1) * exp(-since/.25);
+3: `// pour. Molten metal runs in from the middle and fills the letters as a mould, down each stroke to its tip,
+//       glowing gold where it is fresh and paling to white behind
+${WAYS}void form(float now, float a, float b, float c, vec3 own){
+  float land = .4 + 3.35*g.w + .15*b;
+  vec3 gold = mix(vec3(1., .36, .04), vec3(1., .70, .20), a);
+  if (c < .25) { if (haze(now, land, a, b, c, gold)) return; }
+  else {
+    float k = (now - land + .8) / .8;
+    if (k < 0.) return;
+    if (k < 1.) { p = way((1. - k)*(.25 + .75*b)) + (vec2(a, h1(11)) - .5)*34.*sqrt(1. - k); col = gold; I = .12 + .6*k*k; air = true; return; }
+  }
+  p = home; since = now - land; I = 1.;
+  col = mix(own, gold*1.25, exp(-since/.45)) + gold*g.z*.8*exp(-since/.3);
 }`}
-const COMMON = `
-const vec2 HA = vec2(1211, 706), HB = vec2(878, 1162);              // the two holes in the cracked piece
-// how far blood has soaked in: the deepest red first, the faint edges last
-float soak(float red, float T){ return smoothstep(0., .35, sqrt(clamp((T - 3.3) / 2.1, 0., 1.))*1.4 - (1. - clamp(red, 0., 1.))); }
-`
 const DUST_VERT = n => `#version 300 es
 precision highp float;
 in vec4 g;                       // home x, y (page units), outline strength, order 0..1
-in vec3 extra;                   // vine: 0 bone, 1 or 2 ribbon, and place along it. wound: its fragment's middle and id
+in vec4 extra;                   // vine: 0 bone, 1 or 2 ribbon, and place along it. others: two points it passed, from home
 uniform sampler2D art, line;
 uniform vec4 view;
 uniform float T, px, gain;       // seconds, canvas pixels, light per grain
@@ -223,7 +204,7 @@ float h1(int salt){                                                  // a random
   return float(x >> 8u) / 16777216.;
 }
 vec3 bright(vec3 c){ return c / max(max(c.r, c.g), max(c.b, .05)); }
-${COMMON}${FORM[n]}
+${FORM[n]}
 void main(){
   float a = h1(7), b = h1(8), c = h1(9), lag = mode == 1 ? float(gl_InstanceID + 1) * .014 : 0.;
   home = p = g.xy; col = vec3(0);
@@ -250,11 +231,12 @@ void main(){
 }`
 
 // scatter grains over the lit parts of the artwork, thickest along the outlines
-function scatter(img, formImg, max, n1) {
+function scatter([img, , formImg, pathImg], max) {
   const n = 700, c = document.createElement('canvas'); c.width = c.height = n
   const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(img, 0, 0, n, n)
   const d = x.getImageData(0, 0, n, n).data; x.drawImage(formImg, 0, 0)
-  const f = x.getImageData(0, 0, n, n).data, L = new Float32Array(n*n), E = new Float32Array(n*n), sum = new Float64Array(n*n)
+  const f = x.getImageData(0, 0, n, n).data; if (pathImg) x.drawImage(pathImg, 0, 0)
+  const w = x.getImageData(0, 0, n, n).data, L = new Float32Array(n*n), E = new Float32Array(n*n), sum = new Float64Array(n*n)
   let seed = 7, lit = 0, total = 0
   const rnd = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }
   for (let i = 0; i < n*n; i++) L[i] = Math.max(d[i*4], d[i*4+1], d[i*4+2]) / 255
@@ -264,16 +246,14 @@ function scatter(img, formImg, max, n1) {
     if (L[i] > .05) { lit += L[i]; total += (.12 + L[i]) * (1 + 1.2*E[i]) }
     sum[i] = total
   }
-  const mid = []                                                     // the middle of each fragment
-  if (n1 === 2) for (let i = 0; i < n*n; i++) if (L[i] > .3) { const m = mid[f[i*4+1]] ??= [0, 0, 0]; m[0] += i % n; m[1] += i / n | 0; m[2]++ }
-  const g = new Float32Array(max * 7)
+  const g = new Float32Array(max * 8)
   for (let k = 0; k < max; k++) {
     const want = rnd() * total; let a = 0, b = n*n - 1
     while (a < b) { const m = a + b >> 1; sum[m] < want ? a = m + 1 : b = m }
     const X = a % n + rnd(), Y = (a / n | 0) + rnd()
-    g.set([300 + X*2, 330 + Y*2, E[a], f[a*4] / 255], k*7)
-    if (n1 === 1 && f[a*4+1] > 127) { const v = f[a*4+2]; g.set([v < 128 ? 1 : 2, (v % 128) / 127], k*7 + 4) }
-    if (n1 === 2) { const m = mid[f[a*4+1]] ?? [X, Y, 1]; g.set([300 + m[0]/m[2]*2, 330 + m[1]/m[2]*2, f[a*4+1]], k*7 + 4) }
+    g.set([300 + X*2, 330 + Y*2, E[a], f[a*4] / 255], k*8)
+    if (pathImg) g.set([f[a*4+1], f[a*4+2], w[a*4], w[a*4+1]].map(v => (v - 128) * 2), k*8 + 4)
+    else if (f[a*4+1] > 127) { const v = f[a*4+2]; g.set([v < 128 ? 1 : 2, (v % 128) / 127], k*8 + 4) }
   }
   return {g, lit: lit * 4}      // lit area in page units
 }
@@ -302,12 +282,12 @@ async function start(cv) {
 
   const dust = program(DUST_VERT(n), DUST_FRAG)
   const count = film ? 600000 : matchMedia('(pointer: coarse)').matches ? 180000 : 420000
-  const {g, lit} = scatter(pics[0], pics[2], count, n)
+  const {g, lit} = scatter(pics, count)
   const grains = gl.createVertexArray(); gl.bindVertexArray(grains)
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, g, gl.STATIC_DRAW)
-  for (const [name, size, at] of [['g', 4, 0], ['extra', 3, 16]]) {
+  for (const [name, size, at] of [['g', 4, 0], ['extra', 4, 16]]) {
     const i = gl.getAttribLocation(dust.pr, name); if (i < 0) continue
-    gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, size, gl.FLOAT, false, 28, at)
+    gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, size, gl.FLOAT, false, 32, at)
   }
   gl.uniform1i(dust.u('art'), 0); gl.uniform4f(dust.u('view'), ...VIEW)
   if (n === 1) {
@@ -323,7 +303,7 @@ async function start(cv) {
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW)
   const loc = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
   gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE)
-  pics.forEach((img, i) => {
+  pics.slice(0, 3).forEach((img, i) => {
     gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img)
     for (const w of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, w, gl.CLAMP_TO_EDGE)

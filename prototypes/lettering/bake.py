@@ -9,8 +9,10 @@ Writes art/<n>.webp (the artwork, cropped to CROP) and art/<n>-map.png, whose ch
 
 and art/<n>-form.png, how each piece comes into being. R is always when a spot forms, 0 first to 1 last:
   1 vine   growth: bones build up from their feet, ribbons from the middle out   G ribbon or bone   B place along the ribbon
-  2 wound  fracture: how soon a crack from the two holes gets there, cracks being the easy way     G fragment id
-  3 ember  flow: distance through the shapes from the middle of the swirl
+  2 wound  frost: how soon a crystal creeping out of the two holes gets there, edges first, then inwards
+  3 ember  pour: how soon metal poured in at the middle gets there, quickest down the middle of each stroke
+For 2 and 3, G B is where the way there was 30 steps earlier, and art/<n>-path.png (R G) 75 steps earlier:
+offsets in map pixels, 128 for none.
 art/1-line.json holds the two ribbon centrelines, in the direction they grow.
 """
 import sys, json
@@ -19,7 +21,6 @@ from PIL import Image
 from scipy import ndimage as nd
 from scipy.interpolate import splprep, splev
 from scipy.spatial import cKDTree
-from skimage.feature import peak_local_max
 from skimage.graph import MCP_Geometric
 from skimage.segmentation import watershed
 
@@ -43,6 +44,18 @@ def save(i, r, g, b, size=700):
 def form(i, order, g=0, b=0):
     z = np.zeros((H, H))
     Image.fromarray(np.dstack([(order.clip(0, 1) * 255).round(), z + g, z + b]).astype('uint8')).save(f'art/{i}-form.png', optimize=True)
+
+def ways(i, cost, start, lit):          # how soon each spot is reached, and the way there
+    mcp = MCP_Geometric(cost); t, back = mcp.find_costs(start)
+    y, x = np.mgrid[:H, :H]; off = np.array(mcp.offsets)[back] * (back >= 0)[..., None]
+    prev = ((y - off[..., 0]) * H + x - off[..., 1]).ravel().astype(int)
+    at, was = np.arange(H * H), {}
+    for k in range(1, 76):
+        at = prev[at]; was[k] = at
+    (g, b), (g2, b2) = [((w % H - x.ravel()).reshape(H, H) + 128, (w // H - y.ravel()).reshape(H, H) + 128) for w in (was[30], was[75])]
+    lo, hi = np.percentile(t[lit], [.5, 99.5])
+    form(i, (t - lo) / (hi - lo), g, b)
+    Image.fromarray(np.dstack([g2, b2, g2 * 0]).astype('uint8')).save(f'art/{i}-path.png', optimize=True)
 
 def spread(a, known):   # carry values out from the shapes into the dark around them
     return a[tuple(nd.distance_transform_edt(~known, return_distances=False, return_indices=True))]
@@ -112,19 +125,14 @@ assert len(order) <= 16
 red = np.clip(im[..., 0] - im[..., 1], 0, 1)
 save(2, ids * 16 / 255, norm(blur(red, 7) + blur(red, 24)), red * 0, N)
 
-# fracture. A crack runs easily through gaps and along edges, hardly at all through solid paper
+# frost. Creeps along edges and gaps, slower into the solid; an uneven surface makes its way jagged
 im2 = half(im); lit = im2.max(2) > .3
 edge = nd.distance_transform_edt(lit)
 hull = nd.binary_closing(np.pad(lit, 60), iterations=30)[60:-60, 60:-60]
-cost = np.where(lit, 1 + 1.2 * np.minimum(edge, 8), np.where(hull, 1., 2.5))
-holes = [((706 - Y) // 2, (1211 - X) // 2), ((1162 - Y) // 2, (878 - X) // 2)]
-t, _ = MCP_Geometric(cost).find_costs(holes)
-t = np.clip((t - np.percentile(t[lit], 1)) / (np.percentile(t[lit], 99.5) - np.percentile(t[lit], 1)), 0, 1)
-d = blur(edge, 2)
-peaks = peak_local_max(d, min_distance=30, labels=lit.astype(int), exclude_border=False)
-mark = np.zeros((H, H), int); mark[tuple(peaks.T)] = np.arange(1, len(peaks) + 1)
-frag = watershed(-d, mark, mask=lit); print('fragments:', len(peaks)); assert len(peaks) < 256
-form(2, t, spread(frag, frag > 0))
+yy, xx = np.mgrid[:H, :H]
+rough = blur(np.random.RandomState(4).normal(size=(H, H)), 2.5); rough = np.exp(rough / rough.std() * .7)
+ways(2, np.where(lit, np.where(edge < 3, 1., 2.6), np.where(hull, 1.3, 4.)) * rough,
+     np.argwhere(~lit & ((np.hypot(yy - 188, xx - 455) < 18) | (np.hypot(yy - 416, xx - 289) < 48))), lit)   # the lower hole is wider
 
 # 3 ember: thin threads and burning edges are loose, the solid letters are not
 im = load(3)
@@ -134,7 +142,6 @@ thin = np.clip(m - nd.grey_opening(m, footprint=disk), 0, 1)
 warm = np.clip(im[..., 0] - im[..., 2], 0, 1)
 save(3, norm(blur(thin + warm * .8, 16)), norm(blur(warm, 5)), norm(blur(warm, 26)))
 
-# flow. Settles from the bowl in the middle out through the limbs
+# pour. Thick liquid in a channel runs fastest down the middle and drags at the walls
 im3 = half(im); lit = im3.max(2) > .12
-t, _ = MCP_Geometric(np.where(lit, 1., 4.)).find_costs([((985 - Y) // 2, (1040 - X) // 2)])
-form(3, blur(t / np.percentile(t[lit], 99.5), 2))
+ways(3, np.where(lit, 1 + 2.5 / (1 + .5 * nd.distance_transform_edt(lit)), 7.), [((985 - Y) // 2, (1040 - X) // 2)], lit)
