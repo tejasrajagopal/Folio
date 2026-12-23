@@ -240,7 +240,8 @@
   #name{pointer-events:auto;cursor:default}   /* the name takes the hover wave too */
   #name i{text-transform:none}   /* capitalize would treat every letter as a word once split */
   .nav-wave.waving i{animation:navWave .75s cubic-bezier(.25,.46,.45,.94) calc(var(--i) * 32ms) both}
-  @keyframes navWave{18%{color:var(--orange-500)} 34%{color:var(--red-500)} 50%{color:var(--pink-500)} 66%{color:var(--purple-500)} 82%{color:var(--blue-500)}}
+  @keyframes navWave{18%{color:var(--fire-5)} 34%{color:var(--fire-4)} 50%{color:var(--fire-3)} 66%{color:var(--fire-2)} 82%{color:var(--fire-1)}}
+  @keyframes blaze{to{background-position:0 -84px,34px -224px,0 -96px,0 0}}
   @media (prefers-reduced-motion: reduce){ .nav-wave.waving i{animation:none} }
   /* theme change: a soft blur over the switch */
   .pixel-wrap{position:fixed;inset:0;z-index:1000;pointer-events:none;opacity:0;

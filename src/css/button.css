@@ -3,9 +3,9 @@
      Hover: the statement's colour wave runs through the letters and round the inner frame (src/js/button.js moves it).
      Used by the framed hero and the menu bar; the line drawing (.btn-fx) is added by the script. */
   :root{--btn-bg:linear-gradient(181.33deg,#000 28.35%,#666 176.87%);--btn-ink:#fff;--btn-line:rgba(255,255,255,.2);--btn-dot:rgba(217,217,217,.5);
-    --btn-core:#5A7BF3;--btn-angle:130deg;--btn-r:57px}
+    --btn-1:var(--ember-600);--btn-2:var(--orange-500);--btn-3:var(--orange-400);--btn-core:var(--amber-300);--btn-angle:130deg;--btn-r:57px}
   html[data-theme="dark"],[data-theme="dark"]{--btn-bg:#fff;--btn-ink:#000;--btn-line:rgba(0,0,0,.09);--btn-dot:rgba(0,0,0,.5);
-    --btn-core:var(--blue-500);--btn-angle:126.5deg;--btn-r:39px}
+    --btn-1:var(--ember-700);--btn-2:var(--ember-600);--btn-3:var(--orange-500);--btn-core:var(--orange-400);--btn-angle:126.5deg;--btn-r:39px}
   .btn-fx{display:none}
   .btn.cta,.btn.dock-cta{position:relative;isolation:isolate;display:flex;flex:none;align-items:center;justify-content:center;align-self:center;width:167px;height:51px;margin-top:0;padding:0;
     border:0;border-radius:var(--radius-lg);background:var(--btn-bg);color:var(--btn-ink);text-decoration:none;
@@ -18,11 +18,11 @@
   .btn > .btn-l{position:relative;color:var(--btn-ink)}
   .btn > .btn-l > i,.btn-blur i{display:inline-block;font-style:normal;white-space:pre}
   .btn.live > .btn-l > i{will-change:transform}
-  /* the wave: blue core, out through purple, pink and red, back to the label's own colour. --w is where it is, --m its width */
+  /* the wave: the hottest colour at its core, out through orange to ember, back to the label's own colour. --w is where it is, --m its width */
   .btn.live > .btn-l > i,.btn-blur i::before{--e:calc(var(--btn-r)*var(--m,1));color:transparent;-webkit-background-clip:text;background-clip:text;
-    background-image:linear-gradient(var(--btn-angle),var(--btn-off,var(--btn-ink)) calc(var(--w) - var(--e)),var(--red-500) calc(var(--w) - var(--e)*.782),var(--pink-500) calc(var(--w) - var(--e)*.659),
-      var(--purple-500) calc(var(--w) - var(--e)*.456),var(--btn-core) var(--w),var(--purple-500) calc(var(--w) + var(--e)*.456),
-      var(--pink-500) calc(var(--w) + var(--e)*.659),var(--red-500) calc(var(--w) + var(--e)*.782),var(--btn-off,var(--btn-ink)) calc(var(--w) + var(--e)))}
+    background-image:linear-gradient(var(--btn-angle),var(--btn-off,var(--btn-ink)) calc(var(--w) - var(--e)),var(--btn-1) calc(var(--w) - var(--e)*.782),var(--btn-2) calc(var(--w) - var(--e)*.659),
+      var(--btn-3) calc(var(--w) - var(--e)*.456),var(--btn-core) var(--w),var(--btn-3) calc(var(--w) + var(--e)*.456),
+      var(--btn-2) calc(var(--w) + var(--e)*.659),var(--btn-1) calc(var(--w) + var(--e)*.782),var(--btn-off,var(--btn-ink)) calc(var(--w) + var(--e)))}
   /* behind the button: a blurred copy of the letters that runs ahead of them and a soft pool of the same colours, seen where they spill past its edges.
      While lit, the button's face is painted by the line drawing, one layer up, so the blur can sit underneath it */
   .btn.live.cta,.btn.live.dock-cta{background:none}
@@ -32,7 +32,7 @@
   .btn-blur > span{position:absolute;white-space:nowrap;filter:blur(6px);opacity:0;-webkit-text-stroke:3px transparent}
   .btn-blur i::before{content:attr(data-c);display:block}
   .btn-blur > b{position:absolute;left:-84px;top:-66px;width:168px;height:132px;opacity:0;filter:blur(10px);
-    background:radial-gradient(closest-side,color-mix(in srgb,var(--btn-core) 55%,var(--purple-500)),color-mix(in srgb,var(--purple-500) 62%,transparent) 34%,color-mix(in srgb,var(--mauve-500) 22%,transparent) 66%,transparent)}
+    background:radial-gradient(closest-side,color-mix(in srgb,var(--btn-core) 45%,var(--orange-500)),color-mix(in srgb,var(--orange-500) 62%,transparent) 34%,color-mix(in srgb,var(--ember-600) 22%,transparent) 66%,transparent)}
 
   .btn > .btn-fx{display:block;position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;overflow:hidden;pointer-events:none;fill:none}
   .btn-fx .rail,.btn-fx .frame{stroke:var(--btn-line);stroke-width:.5}

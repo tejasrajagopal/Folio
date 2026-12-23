@@ -14,8 +14,8 @@
     const svg = mk('svg', 'btn-fx', { 'aria-hidden': 'true', focusable: 'false' }, el), defs = mk('defs', '', {}, svg);
     // inner frame's gradient, mirrored about its centre: red · pink · purple · blue · purple · pink · red
     const grad = mk('linearGradient', '', { id, gradientUnits: 'userSpaceOnUse' }, defs);
-    [['0', 'red'], ['.109', 'red'], ['.17', 'pink'], ['.272', 'purple'], ['.5', 'blue'], ['.728', 'purple'], ['.83', 'pink'], ['.891', 'red'], ['1', 'red']]
-      .forEach(([offset, c]) => { mk('stop', '', { offset }, grad).style.stopColor = `var(--${c}-500)`; });
+    [['0', 'btn-1'], ['.109', 'btn-1'], ['.17', 'btn-2'], ['.272', 'btn-3'], ['.5', 'btn-core'], ['.728', 'btn-3'], ['.83', 'btn-2'], ['.891', 'btn-1'], ['1', 'btn-1']]
+      .forEach(([offset, c]) => { mk('stop', '', { offset }, grad).style.stopColor = `var(--${c})`; });
     const rails = mk('path', 'rail', {}, svg), frame = mk('rect', 'frame', {}, svg), glow = mk('rect', 'glow', { stroke: `url(#${id})` }, svg);
     const pulses = [0,1,2,3].map(() => mk('path', 'pulse', { stroke: `url(#${id})`, pathLength: 1 }, svg));
     const dots = [0,1,2,3].map(() => mk('circle', 'dot', { r: 1.5 }, svg));

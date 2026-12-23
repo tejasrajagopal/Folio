@@ -64,7 +64,8 @@
   let waveTheme = '', waveInk = null, waveBg = null;
   const poseBuf = [], rankBuf = [];
   const byDepth = (x, y) => (x.sn - y.sn) || (x.ci - y.ci);
-  const WAVE = ['#F58E3F','#ED583E','#F06F8A','#8D5FB7','#244EE7'].map(h => hex(h));
+  const fire = () => { const c = getComputedStyle(document.documentElement); return [5, 4, 3, 2, 1].map(n => hex(c.getPropertyValue(`--fire-${n}`).trim())); };   // hottest first; follows the theme
+  const WAVE = fire();
   const easeOutQuint = t => 1 - Math.pow(1-t, 5);
   const easeOutQuad = t => 1 - (1-t)*(1-t);
   const easeInOutCubic = t => t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;

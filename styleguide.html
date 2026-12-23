@@ -19,9 +19,8 @@
     --neutral-0:#ffffff; --neutral-50:#f5f5f5; --neutral-100:#ececec; --neutral-200:#d9d9d9; --neutral-300:#cfcfcf; --neutral-500:#7a766f;
     --neutral-700:#3a3a3a; --neutral-800:#2a2a2a; --neutral-850:#1c1c1c; --neutral-900:#141414; --neutral-950:#0f0f0f; --neutral-1000:#000000;
     --paper:#f0eee9; --paper-500:#8f8b84;
-    /* -- primitives: brand — the five gradient stops, plus the in-between tones the radial version uses */
-    --orange-500:#F58E3F; --red-500:#ED583E; --coral-500:#EE6464; --pink-500:#F06F8A; --mauve-500:#BE67A0;
-    --purple-500:#8D5FB7; --indigo-500:#5857CF; --cobalt-500:#3E53DB; --blue-500:#244EE7;
+    /* -- primitives: brand — one orange (#F94C0D) and the fire around it, from ember to the hottest yellow */
+    --ember-700:#B81D02; --ember-600:#DE3206; --orange-500:#F94C0D; --orange-400:#FF7A1A; --amber-400:#FFA62B; --amber-300:#FFD66B;
     /* -- primitives: type */
     --font-display:"Faculty Glyphic","JejuMyeongjo",serif;      /* name, statement, project titles */
     --font-body:"Google Sans Flex",system-ui,sans-serif;          /* subtitle, descriptions, work titles */
@@ -53,7 +52,12 @@
     --color-action:var(--neutral-1000);          /* the main button (Get in touch) */
     --color-on-action:var(--neutral-0);
     --color-focus:var(--color-text);
-    --gradient-brand:linear-gradient(100deg,var(--orange-500) 0%,var(--red-500) 29%,var(--pink-500) 51%,var(--purple-500) 63%,var(--blue-500) 100%);
+/* the fire, coolest to hottest; dark mode shifts it one step hotter, so embers don't go muddy and yellow never lands on white */
+    --fire-1:var(--ember-700); --fire-2:var(--ember-600); --fire-3:var(--orange-500); --fire-4:var(--orange-400); --fire-5:var(--amber-400);
+    --gradient-brand:linear-gradient(100deg,var(--fire-1) 0%,var(--fire-2) 22%,var(--fire-3) 50%,var(--fire-4) 76%,var(--fire-5) 100%);
+    /* the same fire for text that burns: two rows of flame tongues over the orange. Tiles repeat, so @keyframes blaze loops without a seam */
+    --blaze:radial-gradient(38px 40px at 50% 100%,var(--fire-5),transparent) 0 0/76px 84px,radial-gradient(30px 58px at 50% 100%,var(--fire-4),transparent) 34px 0/58px 112px,
+      radial-gradient(46px 50px at 50% 0%,var(--fire-1),transparent) 0 0/134px 96px,linear-gradient(var(--fire-3),var(--fire-3));
     /* one light for every floating thing: a tight contact shadow + a wide soft lift (blur ≥ 2× the drop) */
     --shadow-bar:0 1px 2px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.08);
     --shadow-control:0 1px 2px rgba(0,0,0,.07);  /* a control inside a bar: the contact shadow only, lighter than its bar */
@@ -64,6 +68,10 @@
   }
   /* -- semantic (dark): only this layer changes */
   html[data-theme="dark"],[data-theme="dark"]{
+    --fire-1:var(--ember-600); --fire-2:var(--orange-500); --fire-3:var(--orange-400); --fire-4:var(--amber-400); --fire-5:var(--amber-300);
+    --gradient-brand:linear-gradient(100deg,var(--fire-1) 0%,var(--fire-2) 22%,var(--fire-3) 50%,var(--fire-4) 76%,var(--fire-5) 100%);
+    --blaze:radial-gradient(38px 40px at 50% 100%,var(--fire-5),transparent) 0 0/76px 84px,radial-gradient(30px 58px at 50% 100%,var(--fire-4),transparent) 34px 0/58px 112px,
+      radial-gradient(46px 50px at 50% 0%,var(--fire-1),transparent) 0 0/134px 96px,linear-gradient(var(--fire-2),var(--fire-2));
     --color-bg:var(--neutral-950); --color-surface:var(--neutral-850); --color-text:var(--paper); --color-text-subtle:var(--paper-500);
     --color-hairline:rgba(255,255,255,.14);
     --color-border:var(--neutral-800); --color-border-subtle:var(--neutral-850);
@@ -321,7 +329,8 @@
   #name{pointer-events:auto;cursor:default}   /* the name takes the hover wave too */
   #name i{text-transform:none}   /* capitalize would treat every letter as a word once split */
   .nav-wave.waving i{animation:navWave .75s cubic-bezier(.25,.46,.45,.94) calc(var(--i) * 32ms) both}
-  @keyframes navWave{18%{color:var(--orange-500)} 34%{color:var(--red-500)} 50%{color:var(--pink-500)} 66%{color:var(--purple-500)} 82%{color:var(--blue-500)}}
+  @keyframes navWave{18%{color:var(--fire-5)} 34%{color:var(--fire-4)} 50%{color:var(--fire-3)} 66%{color:var(--fire-2)} 82%{color:var(--fire-1)}}
+  @keyframes blaze{to{background-position:0 -84px,34px -224px,0 -96px,0 0}}
   @media (prefers-reduced-motion: reduce){ .nav-wave.waving i{animation:none} }
   /* theme change: a soft blur over the switch */
   .pixel-wrap{position:fixed;inset:0;z-index:1000;pointer-events:none;opacity:0;
@@ -372,9 +381,11 @@
     /* hero spacing and statement (Figma): left-aligned, the opening sentence in the gradient */
     html:not(.m-list) .sub{width:321px;align-self:center}
     html:not(.m-list) .statement-text{width:min(422px,86vw);text-align:left;letter-spacing:-.03em;line-height:1.38}
-    html:not(.m-list) .statement-text .st > span.g{background:radial-gradient(130% 320% at 16% 8%,var(--orange-500) 0%,var(--red-500) 29%,var(--coral-500) 40%,var(--pink-500) 51%,var(--mauve-500) 57%,var(--purple-500) 63%,var(--indigo-500) 81%,var(--cobalt-500) 91%,var(--blue-500) 100%);
+    html:not(.m-list) .statement-text .st > span.g{background:var(--blaze);
       -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
   }
+  /* the opening sentence burns while the statement is on screen */
+  @media (prefers-reduced-motion: no-preference){ html:not(.m-list) .stage.exiting .statement-text .st > span.g{animation:blaze 2.6s linear infinite} }
   /* hero: a line under the text with a colour run travelling down it, three times */
   /* sits under the orbit, so cards pass over it rather than being cut by it */
   /* starts just under "Get in touch" (top set in JS from the link's position) and fades in from nothing at its top */
@@ -385,7 +396,7 @@
     -webkit-mask-image:linear-gradient(to bottom,transparent,#000 45%);mask-image:linear-gradient(to bottom,transparent,#000 45%)}
   /* a soft-ended gradient run that keeps travelling down the line */
   .hero-cue .line i,.scroll-cue i::after{position:absolute;left:0;top:0;width:1px;height:60%;
-    background:linear-gradient(transparent,var(--orange-500) 18%,var(--red-500) 34%,var(--pink-500) 50%,var(--purple-500) 64%,var(--blue-500) 82%,transparent);
+    background:linear-gradient(transparent,var(--fire-1) 18%,var(--fire-2) 34%,var(--fire-3) 50%,var(--fire-4) 66%,var(--fire-5) 84%,transparent);
     transform:translateY(-100%);animation:heroCue 2.2s cubic-bezier(.45,.05,.55,.95) 1s infinite}
   @keyframes heroCue{0%{transform:translateY(-85%)} 100%{transform:translateY(152%)}}
   @media (prefers-reduced-motion: reduce){ .hero-cue .line i{animation:none;transform:translateY(30%)} }
@@ -645,7 +656,7 @@
   /* statement (Figma "iPhone 16 – 21"): 22px, each word capitalised, the first sentence in the gradient */
   /* Figma "iPhone 16 – 25": 24px, centred in a 256px column, the first sentence in the gradient */
   .m-list .statement-text{font-size:var(--text-2xl);width:min(256px,86vw);letter-spacing:-.03em;line-height:1.38;text-align:center}
-  .m-list .statement-text .st > span.g{background:radial-gradient(130% 320% at 16% 8%,var(--orange-500) 0%,var(--red-500) 29%,var(--coral-500) 40%,var(--pink-500) 51%,var(--mauve-500) 57%,var(--purple-500) 63%,var(--indigo-500) 81%,var(--cobalt-500) 91%,var(--blue-500) 100%);
+  .m-list .statement-text .st > span.g{background:var(--blaze);
     -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
   /* the band runs behind the phone's text */
   .m-list .m-intro{position:relative;z-index:5}
@@ -728,9 +739,9 @@
      Hover: the statement's colour wave runs through the letters and round the inner frame (src/js/button.js moves it).
      Used by the framed hero and the menu bar; the line drawing (.btn-fx) is added by the script. */
   :root{--btn-bg:linear-gradient(181.33deg,#000 28.35%,#666 176.87%);--btn-ink:#fff;--btn-line:rgba(255,255,255,.2);--btn-dot:rgba(217,217,217,.5);
-    --btn-core:#5A7BF3;--btn-angle:130deg;--btn-r:57px}
+    --btn-1:var(--ember-600);--btn-2:var(--orange-500);--btn-3:var(--orange-400);--btn-core:var(--amber-300);--btn-angle:130deg;--btn-r:57px}
   html[data-theme="dark"],[data-theme="dark"]{--btn-bg:#fff;--btn-ink:#000;--btn-line:rgba(0,0,0,.09);--btn-dot:rgba(0,0,0,.5);
-    --btn-core:var(--blue-500);--btn-angle:126.5deg;--btn-r:39px}
+    --btn-1:var(--ember-700);--btn-2:var(--ember-600);--btn-3:var(--orange-500);--btn-core:var(--orange-400);--btn-angle:126.5deg;--btn-r:39px}
   .btn-fx{display:none}
   .btn.cta,.btn.dock-cta{position:relative;isolation:isolate;display:flex;flex:none;align-items:center;justify-content:center;align-self:center;width:167px;height:51px;margin-top:0;padding:0;
     border:0;border-radius:var(--radius-lg);background:var(--btn-bg);color:var(--btn-ink);text-decoration:none;
@@ -743,11 +754,11 @@
   .btn > .btn-l{position:relative;color:var(--btn-ink)}
   .btn > .btn-l > i,.btn-blur i{display:inline-block;font-style:normal;white-space:pre}
   .btn.live > .btn-l > i{will-change:transform}
-  /* the wave: blue core, out through purple, pink and red, back to the label's own colour. --w is where it is, --m its width */
+  /* the wave: the hottest colour at its core, out through orange to ember, back to the label's own colour. --w is where it is, --m its width */
   .btn.live > .btn-l > i,.btn-blur i::before{--e:calc(var(--btn-r)*var(--m,1));color:transparent;-webkit-background-clip:text;background-clip:text;
-    background-image:linear-gradient(var(--btn-angle),var(--btn-off,var(--btn-ink)) calc(var(--w) - var(--e)),var(--red-500) calc(var(--w) - var(--e)*.782),var(--pink-500) calc(var(--w) - var(--e)*.659),
-      var(--purple-500) calc(var(--w) - var(--e)*.456),var(--btn-core) var(--w),var(--purple-500) calc(var(--w) + var(--e)*.456),
-      var(--pink-500) calc(var(--w) + var(--e)*.659),var(--red-500) calc(var(--w) + var(--e)*.782),var(--btn-off,var(--btn-ink)) calc(var(--w) + var(--e)))}
+    background-image:linear-gradient(var(--btn-angle),var(--btn-off,var(--btn-ink)) calc(var(--w) - var(--e)),var(--btn-1) calc(var(--w) - var(--e)*.782),var(--btn-2) calc(var(--w) - var(--e)*.659),
+      var(--btn-3) calc(var(--w) - var(--e)*.456),var(--btn-core) var(--w),var(--btn-3) calc(var(--w) + var(--e)*.456),
+      var(--btn-2) calc(var(--w) + var(--e)*.659),var(--btn-1) calc(var(--w) + var(--e)*.782),var(--btn-off,var(--btn-ink)) calc(var(--w) + var(--e)))}
   /* behind the button: a blurred copy of the letters that runs ahead of them and a soft pool of the same colours, seen where they spill past its edges.
      While lit, the button's face is painted by the line drawing, one layer up, so the blur can sit underneath it */
   .btn.live.cta,.btn.live.dock-cta{background:none}
@@ -757,7 +768,7 @@
   .btn-blur > span{position:absolute;white-space:nowrap;filter:blur(6px);opacity:0;-webkit-text-stroke:3px transparent}
   .btn-blur i::before{content:attr(data-c);display:block}
   .btn-blur > b{position:absolute;left:-84px;top:-66px;width:168px;height:132px;opacity:0;filter:blur(10px);
-    background:radial-gradient(closest-side,color-mix(in srgb,var(--btn-core) 55%,var(--purple-500)),color-mix(in srgb,var(--purple-500) 62%,transparent) 34%,color-mix(in srgb,var(--mauve-500) 22%,transparent) 66%,transparent)}
+    background:radial-gradient(closest-side,color-mix(in srgb,var(--btn-core) 45%,var(--orange-500)),color-mix(in srgb,var(--orange-500) 62%,transparent) 34%,color-mix(in srgb,var(--ember-600) 22%,transparent) 66%,transparent)}
 
   .btn > .btn-fx{display:block;position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;overflow:hidden;pointer-events:none;fill:none}
   .btn-fx .rail,.btn-fx .frame{stroke:var(--btn-line);stroke-width:.5}
@@ -824,7 +835,7 @@
   <h3>Neutrals</h3>
   <div class="sg-row"><div class="sg-cell"><div class="sg-sw" style="background:var(--neutral-0)"></div><span class="sg-cap">--neutral-0</span></div><div class="sg-cell"><div class="sg-sw" style="background:var(--neutral-50)"></div><span class="sg-cap">--neutral-50</span></div><div class="sg-cell"><div class="sg-sw" style="background:var(--neutral-100)"></div><span class="sg-cap">--neutral-100</span></div><div class="sg-cell"><div class="sg-sw" style="background:var(--neutral-200)"></div><span class="sg-cap">--neutral-200</span></div><div class="sg-cell"><div class="sg-sw" style="background:var(--neutral-300)"></div><span class="sg-cap">--neutral-300</span></div><div class="sg-cell"><div class="sg-sw" style="background:var(--neutral-500)"></div><span class="sg-cap">--neutral-500</span></div><div class="sg-cell"><div class="sg-sw" style="background:var(--neutral-700)"></div><span class="sg-cap">--neutral-700</span></div><div class="sg-cell"><div class="sg-sw" style="background:var(--neutral-800)"></div><span class="sg-cap">--neutral-800</span></div><div class="sg-cell"><div class="sg-sw" style="background:var(--neutral-850)"></div><span class="sg-cap">--neutral-850</span></div><div class="sg-cell"><div class="sg-sw" style="background:var(--neutral-900)"></div><span class="sg-cap">--neutral-900</span></div><div class="sg-cell"><div class="sg-sw" style="background:var(--neutral-950)"></div><span class="sg-cap">--neutral-950</span></div><div class="sg-cell"><div class="sg-sw" style="background:var(--neutral-1000)"></div><span class="sg-cap">--neutral-1000</span></div><div class="sg-cell"><div class="sg-sw" style="background:var(--paper)"></div><span class="sg-cap">--paper</span></div><div class="sg-cell"><div class="sg-sw" style="background:var(--paper-500)"></div><span class="sg-cap">--paper-500</span></div></div>
   <h3>Brand (the gradient stops)</h3>
-  <div class="sg-row"><div class="sg-cell"><div class="sg-sw" style="background:var(--orange-500)"></div><span class="sg-cap">--orange-500</span></div><div class="sg-cell"><div class="sg-sw" style="background:var(--red-500)"></div><span class="sg-cap">--red-500</span></div><div class="sg-cell"><div class="sg-sw" style="background:var(--coral-500)"></div><span class="sg-cap">--coral-500</span></div><div class="sg-cell"><div class="sg-sw" style="background:var(--pink-500)"></div><span class="sg-cap">--pink-500</span></div><div class="sg-cell"><div class="sg-sw" style="background:var(--mauve-500)"></div><span class="sg-cap">--mauve-500</span></div><div class="sg-cell"><div class="sg-sw" style="background:var(--purple-500)"></div><span class="sg-cap">--purple-500</span></div><div class="sg-cell"><div class="sg-sw" style="background:var(--indigo-500)"></div><span class="sg-cap">--indigo-500</span></div><div class="sg-cell"><div class="sg-sw" style="background:var(--cobalt-500)"></div><span class="sg-cap">--cobalt-500</span></div><div class="sg-cell"><div class="sg-sw" style="background:var(--blue-500)"></div><span class="sg-cap">--blue-500</span></div></div>
+  <div class="sg-row"><div class="sg-cell"><div class="sg-sw" style="background:var(--ember-700)"></div><span class="sg-cap">--ember-700</span></div><div class="sg-cell"><div class="sg-sw" style="background:var(--ember-600)"></div><span class="sg-cap">--ember-600</span></div><div class="sg-cell"><div class="sg-sw" style="background:var(--orange-500)"></div><span class="sg-cap">--orange-500</span></div><div class="sg-cell"><div class="sg-sw" style="background:var(--orange-400)"></div><span class="sg-cap">--orange-400</span></div><div class="sg-cell"><div class="sg-sw" style="background:var(--amber-400)"></div><span class="sg-cap">--amber-400</span></div><div class="sg-cell"><div class="sg-sw" style="background:var(--amber-300)"></div><span class="sg-cap">--amber-300</span></div></div>
   <div class="sg-cell" style="margin-top:var(--s-4)"><div class="sg-sw" style="width:520px;background:var(--gradient-brand)"></div><span class="sg-cap">--gradient-brand</span></div>
 
   <h2>Colour — semantic</h2>
@@ -910,8 +921,8 @@
     const svg = mk('svg', 'btn-fx', { 'aria-hidden': 'true', focusable: 'false' }, el), defs = mk('defs', '', {}, svg);
     // inner frame's gradient, mirrored about its centre: red · pink · purple · blue · purple · pink · red
     const grad = mk('linearGradient', '', { id, gradientUnits: 'userSpaceOnUse' }, defs);
-    [['0', 'red'], ['.109', 'red'], ['.17', 'pink'], ['.272', 'purple'], ['.5', 'blue'], ['.728', 'purple'], ['.83', 'pink'], ['.891', 'red'], ['1', 'red']]
-      .forEach(([offset, c]) => { mk('stop', '', { offset }, grad).style.stopColor = `var(--${c}-500)`; });
+    [['0', 'btn-1'], ['.109', 'btn-1'], ['.17', 'btn-2'], ['.272', 'btn-3'], ['.5', 'btn-core'], ['.728', 'btn-3'], ['.83', 'btn-2'], ['.891', 'btn-1'], ['1', 'btn-1']]
+      .forEach(([offset, c]) => { mk('stop', '', { offset }, grad).style.stopColor = `var(--${c})`; });
     const rails = mk('path', 'rail', {}, svg), frame = mk('rect', 'frame', {}, svg), glow = mk('rect', 'glow', { stroke: `url(#${id})` }, svg);
     const pulses = [0,1,2,3].map(() => mk('path', 'pulse', { stroke: `url(#${id})`, pathLength: 1 }, svg));
     const dots = [0,1,2,3].map(() => mk('circle', 'dot', { r: 1.5 }, svg));

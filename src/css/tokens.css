@@ -8,9 +8,8 @@
     --neutral-0:#ffffff; --neutral-50:#f5f5f5; --neutral-100:#ececec; --neutral-200:#d9d9d9; --neutral-300:#cfcfcf; --neutral-500:#7a766f;
     --neutral-700:#3a3a3a; --neutral-800:#2a2a2a; --neutral-850:#1c1c1c; --neutral-900:#141414; --neutral-950:#0f0f0f; --neutral-1000:#000000;
     --paper:#f0eee9; --paper-500:#8f8b84;
-    /* -- primitives: brand — the five gradient stops, plus the in-between tones the radial version uses */
-    --orange-500:#F58E3F; --red-500:#ED583E; --coral-500:#EE6464; --pink-500:#F06F8A; --mauve-500:#BE67A0;
-    --purple-500:#8D5FB7; --indigo-500:#5857CF; --cobalt-500:#3E53DB; --blue-500:#244EE7;
+    /* -- primitives: brand — one orange (#F94C0D) and the fire around it, from ember to the hottest yellow */
+    --ember-700:#B81D02; --ember-600:#DE3206; --orange-500:#F94C0D; --orange-400:#FF7A1A; --amber-400:#FFA62B; --amber-300:#FFD66B;
     /* -- primitives: type */
     --font-display:"Faculty Glyphic","JejuMyeongjo",serif;      /* name, statement, project titles */
     --font-body:"Google Sans Flex",system-ui,sans-serif;          /* subtitle, descriptions, work titles */
@@ -42,7 +41,12 @@
     --color-action:var(--neutral-1000);          /* the main button (Get in touch) */
     --color-on-action:var(--neutral-0);
     --color-focus:var(--color-text);
-    --gradient-brand:linear-gradient(100deg,var(--orange-500) 0%,var(--red-500) 29%,var(--pink-500) 51%,var(--purple-500) 63%,var(--blue-500) 100%);
+/* the fire, coolest to hottest; dark mode shifts it one step hotter, so embers don't go muddy and yellow never lands on white */
+    --fire-1:var(--ember-700); --fire-2:var(--ember-600); --fire-3:var(--orange-500); --fire-4:var(--orange-400); --fire-5:var(--amber-400);
+    --gradient-brand:linear-gradient(100deg,var(--fire-1) 0%,var(--fire-2) 22%,var(--fire-3) 50%,var(--fire-4) 76%,var(--fire-5) 100%);
+    /* the same fire for text that burns: two rows of flame tongues over the orange. Tiles repeat, so @keyframes blaze loops without a seam */
+    --blaze:radial-gradient(38px 40px at 50% 100%,var(--fire-5),transparent) 0 0/76px 84px,radial-gradient(30px 58px at 50% 100%,var(--fire-4),transparent) 34px 0/58px 112px,
+      radial-gradient(46px 50px at 50% 0%,var(--fire-1),transparent) 0 0/134px 96px,linear-gradient(var(--fire-3),var(--fire-3));
     /* one light for every floating thing: a tight contact shadow + a wide soft lift (blur ≥ 2× the drop) */
     --shadow-bar:0 1px 2px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.08);
     --shadow-control:0 1px 2px rgba(0,0,0,.07);  /* a control inside a bar: the contact shadow only, lighter than its bar */
@@ -53,6 +57,10 @@
   }
   /* -- semantic (dark): only this layer changes */
   html[data-theme="dark"],[data-theme="dark"]{
+    --fire-1:var(--ember-600); --fire-2:var(--orange-500); --fire-3:var(--orange-400); --fire-4:var(--amber-400); --fire-5:var(--amber-300);
+    --gradient-brand:linear-gradient(100deg,var(--fire-1) 0%,var(--fire-2) 22%,var(--fire-3) 50%,var(--fire-4) 76%,var(--fire-5) 100%);
+    --blaze:radial-gradient(38px 40px at 50% 100%,var(--fire-5),transparent) 0 0/76px 84px,radial-gradient(30px 58px at 50% 100%,var(--fire-4),transparent) 34px 0/58px 112px,
+      radial-gradient(46px 50px at 50% 0%,var(--fire-1),transparent) 0 0/134px 96px,linear-gradient(var(--fire-2),var(--fire-2));
     --color-bg:var(--neutral-950); --color-surface:var(--neutral-850); --color-text:var(--paper); --color-text-subtle:var(--paper-500);
     --color-hairline:rgba(255,255,255,.14);
     --color-border:var(--neutral-800); --color-border-subtle:var(--neutral-850);

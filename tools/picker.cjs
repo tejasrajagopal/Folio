@@ -9,16 +9,16 @@ const UI = `
   #bp.min{width:auto;overflow:visible} #bp.min .bpb{display:none}
   #bp header{display:flex;align-items:center;gap:6px;cursor:pointer;text-transform:uppercase;letter-spacing:.06em;padding:2px 4px 6px;position:sticky;top:-8px;background:rgb(22,22,24);z-index:1}
   #bp.min header{padding:2px 4px;position:static;background:none}
-  #bp header b{font-weight:400;flex:1} #bp header i{font-style:normal;color:#F58E3F}
+  #bp header b{font-weight:400;flex:1} #bp header i{font-style:normal;color:#F94C0D}
   #bp .modes{display:grid;grid-template-columns:1fr 1fr;gap:3px}
   #bp button{display:flex;gap:6px;width:100%;text-align:left;background:none;border:0;color:#cfcfcf;font:inherit;padding:6px 8px;border-radius:7px;cursor:pointer}
-  #bp button:hover{background:#2a2a2e} #bp button[aria-pressed=true]{background:#F58E3F;color:#141414}
+  #bp button:hover{background:#2a2a2e} #bp button[aria-pressed=true]{background:#F94C0D;color:#141414}
   #bp button span{opacity:.6}
   #bp p{margin:8px 4px 4px;color:#9a9a9f}
   #bp h4{margin:12px 4px 4px;font:inherit;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#8a8a8f}
   #bp .r{display:grid;grid-template-columns:86px 1fr 34px;align-items:center;gap:6px;padding:0 4px;min-height:24px}
   #bp .r label{color:#d2d2d2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #bp .r input{width:100%;accent-color:#F58E3F}
+  #bp .r input{width:100%;accent-color:#F94C0D}
   #bp .r output{text-align:right;color:#8f8f94;font-variant-numeric:tabular-nums}
   #bp .row{display:flex;gap:4px;margin-top:8px} #bp .row button{justify-content:center;background:#2a2a2e;color:#eee}
   #bpPhone{position:fixed;inset:0;z-index:6000;background:rgba(20,20,22,.72);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;

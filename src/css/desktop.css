@@ -39,9 +39,11 @@
     /* hero spacing and statement (Figma): left-aligned, the opening sentence in the gradient */
     html:not(.m-list) .sub{width:321px;align-self:center}
     html:not(.m-list) .statement-text{width:min(422px,86vw);text-align:left;letter-spacing:-.03em;line-height:1.38}
-    html:not(.m-list) .statement-text .st > span.g{background:radial-gradient(130% 320% at 16% 8%,var(--orange-500) 0%,var(--red-500) 29%,var(--coral-500) 40%,var(--pink-500) 51%,var(--mauve-500) 57%,var(--purple-500) 63%,var(--indigo-500) 81%,var(--cobalt-500) 91%,var(--blue-500) 100%);
+    html:not(.m-list) .statement-text .st > span.g{background:var(--blaze);
       -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
   }
+  /* the opening sentence burns while the statement is on screen */
+  @media (prefers-reduced-motion: no-preference){ html:not(.m-list) .stage.exiting .statement-text .st > span.g{animation:blaze 2.6s linear infinite} }
   /* hero: a line under the text with a colour run travelling down it, three times */
   /* sits under the orbit, so cards pass over it rather than being cut by it */
   /* starts just under "Get in touch" (top set in JS from the link's position) and fades in from nothing at its top */
@@ -52,7 +54,7 @@
     -webkit-mask-image:linear-gradient(to bottom,transparent,#000 45%);mask-image:linear-gradient(to bottom,transparent,#000 45%)}
   /* a soft-ended gradient run that keeps travelling down the line */
   .hero-cue .line i,.scroll-cue i::after{position:absolute;left:0;top:0;width:1px;height:60%;
-    background:linear-gradient(transparent,var(--orange-500) 18%,var(--red-500) 34%,var(--pink-500) 50%,var(--purple-500) 64%,var(--blue-500) 82%,transparent);
+    background:linear-gradient(transparent,var(--fire-1) 18%,var(--fire-2) 34%,var(--fire-3) 50%,var(--fire-4) 66%,var(--fire-5) 84%,transparent);
     transform:translateY(-100%);animation:heroCue 2.2s cubic-bezier(.45,.05,.55,.95) 1s infinite}
   @keyframes heroCue{0%{transform:translateY(-85%)} 100%{transform:translateY(152%)}}
   @media (prefers-reduced-motion: reduce){ .hero-cue .line i{animation:none;transform:translateY(30%)} }

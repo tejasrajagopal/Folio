@@ -29,6 +29,7 @@
     { const tc = document.querySelector('meta[name="theme-color"]'), want = dark ? T.darkBackground : '#ffffff';   // browser bar matches the page
       if (tc && tc.content !== want) tc.content = want; }
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    WAVE.splice(0, 5, ...fire());
     // colours come from src/css/tokens.css (semantic tokens switch on data-theme); nothing is set inline here
     set('--dummy', dark ? '#1c1c1c' : v.Dummies.fill);
     document.documentElement.style.colorScheme = dark ? 'dark' : 'only light';   // scrollbars etc. follow the site's theme, not the OS
