@@ -128,9 +128,7 @@
       bandIn:[0,0,2,0.05],          // scroll between the orbit leaving and the statement (it was the gradient's rise; there is no gradient now)
       hold:[0.2,0,1,0.05],          // pause once the statement has read in, before the gradient carries it away
       exit:[0.9,0.5,3,0.05],
-      flyScale:[2.2,1.5,6,0.1],
       flyStagger:[0.5,0,1.5,0.01],
-      blur:[10,0,20,0.5],
     },
     Scroll: {
       smooth:true,

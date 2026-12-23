@@ -1108,9 +1108,7 @@
       bandIn:[0,0,2,0.05],          // scroll between the orbit leaving and the statement (it was the gradient's rise; there is no gradient now)
       hold:[0.2,0,1,0.05],          // pause once the statement has read in, before the gradient carries it away
       exit:[0.9,0.5,3,0.05],
-      flyScale:[2.2,1.5,6,0.1],
       flyStagger:[0.5,0,1.5,0.01],
-      blur:[10,0,20,0.5],
     },
     Scroll: {
       smooth:true,
@@ -2196,6 +2194,12 @@
     const C = V.Choreography, cvw = innerWidth, cvh = innerHeight, wy = scrollY, u = wy / cvh;
     const heroAway = clamp(u / C.heroOut);
     const CH = chor(C);
+    // the hero text is either there or gone: it stays solid while the cards fly out, then leaves in one short move that finishes
+    // by itself (and comes back the same way), so stopping mid-scroll never leaves it half faded. Quicker once the statement is due.
+    { const go = u > CH.stStart + (centre._gone ? 0 : .05), step = dt / (reduce ? .15 : u > CH.readStart ? .12 : go ? .3 : .4);
+      if (centre._gone !== go) centre._gone = go;
+      centre._out = centre._out == null ? +go : clamp(centre._out + (go ? step : -step)); }
+    const heroOut = centre._out, heroE = heroOut * heroOut * (3 - 2 * heroOut);
     const stIn = clamp((u - CH.stStart) / C.statementIn);
     const listMode0 = isList(V), stTopV = (secs.stTop || 0) - wy;
     // phones: the paragraph reads in from when its top is 85% down the screen until its end is just past the middle
@@ -2217,7 +2221,7 @@
     // clear, so front cards fade out under its last lines instead of colliding with them; the hero only with clearText.
     if (!txtClear || now - txtClear.t > 250){
       const pad = RS.padding, list = [], sr = stage.getBoundingClientRect(), ox = sr.left + sr.width/2, oy = sr.top + sr.height/2;
-      [[RS.clearText ? centre : null, 1 - heroAway], [statementEl, stIn]].forEach(([el, wt]) => {
+      [[RS.clearText ? centre : null, 1 - heroE], [statementEl, stIn]].forEach(([el, wt]) => {
         if (!el || wt < 0.05) return;
         const r = el.getBoundingClientRect(); if (!r.width) return;
         list.push({ l: r.left - pad - ox, r: r.right + pad - ox, t: r.top - pad - oy, b: r.bottom + pad - oy,
@@ -2375,11 +2379,11 @@
       if (mph > 0 && reduce){ op *= 1 - mph; }
       else if (mph > 0){
         const fs = C.flyStagger, ef = clamp(mph*(1+fs) - fs*(flightRank.rank[o.ci]/Math.max(1, N-1)));
-        const eo = easeInOutCubic(ef);
-        const d = 1 / lerp(1, 1/C.flyScale, eo);                 // depth → scale, around the vanishing point
-        sx *= d; sy *= d; sc *= d;
-        gb += C.blur*bK * eo * eo;
-        op *= 1 - easeInOutCubic(clamp(ef / 0.6));                // gone by 60% of the flight: big half-transparent layers are what costs frames
+        // each card heads straight out from the middle, solid and sharp all the way, just far enough to clear the edge of the
+        // screen (it used to go see-through on the way, which looked washed out whenever the scroll stopped there)
+        const eo = easeInOutCubic(clamp(ef / 0.62)), grow = 1 + .22 * eo, hw = c.w*sc*grow/2 + 24, hh = c.h*sc*grow/2 + 64;
+        const far = Math.max(1, Math.min((cvw/2 + hw) / Math.max(1, Math.abs(sx)), (cvh/2 + hh) / Math.max(1, Math.abs(sy))));
+        const d = lerp(1, far, eo); sx *= d; sy *= d; sc *= grow;
       }
 
       // keep the text readable: a card covering it fades (and softens) away, smoothed so it never flickers
@@ -2471,11 +2475,11 @@
       put(centre, 'opacity', '1'); put(centre, 'filter', 'none'); put(centre, 'pointerEvents', '');
       put(centre, 'transform', 'none');
     } else {
-      put(centre, 'opacity', q((1-heroAway)*(1-exAway), 0.005).toFixed(3));
+      put(centre, 'opacity', q((1-heroE)*(1-exAway), 0.005).toFixed(3));
       put(heroCue, '--co', q(1-clamp(heroAway*1.6), 0.005).toFixed(3));
       put(centre, 'filter', 'none');   // fade + lift only: blurring the whole hero (and its running logo loop) repainted every frame
-      put(centre, 'pointerEvents', heroAway > 0.5 || exAway > 0.5 ? 'none' : '');
-      put(centre, 'transform', `translate(-50%, calc(-50% - ${(easeOutQuad(heroAway)*16).toFixed(1)}px))`);
+      put(centre, 'pointerEvents', centre._gone || exAway > 0.5 ? 'none' : '');
+      put(centre, 'transform', `translate(-50%, calc(-50% - ${(reduce ? 0 : heroE*20).toFixed(1)}px))`);
     }
     put(stage, 'overflow', exId !== -1 ? 'visible' : '');
     chromeEls.forEach(el => put(el, 'visibility', (heroAway > 0.3 || exAway > 0.5) ? 'hidden' : ''));
