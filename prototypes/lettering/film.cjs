@@ -1,9 +1,9 @@
-// Films each piece as a seamless loop: node film.cjs <out dir> [vine|wound|ember] [stills]
+// Films each piece as a seamless 8s loop: node film.cjs <out dir> [vine|wound|ember] [stills]
 // Name a piece to film only that one; run three at once to finish sooner.
 // Needs Playwright with Chromium, and ffmpeg.
 const http = require('http'), fs = require('fs'), path = require('path'), { spawn } = require('child_process')
 const { chromium } = require('playwright')
-const out = process.argv[2], stills = process.argv.includes('stills'), FPS = 30
+const out = process.argv[2], stills = process.argv.includes('stills'), FPS = 30, N = 8 * FPS
 const type = { '.html': 'text/html', '.webp': 'image/webp', '.png': 'image/png' }
 const server = http.createServer((q, r) => {
   const f = path.join(__dirname, path.normalize(new URL(q.url, 'http://x').pathname))
@@ -18,8 +18,7 @@ const server = http.createServer((q, r) => {
   const shot = async (i, t) => Buffer.from((await p.evaluate(([i, t]) => step(i, t), [i, t])).split(',')[1], 'base64')
   for (const [i, name] of [[1, 'vine'], [2, 'wound'], [3, 'ember']]) {
     if (process.argv.slice(3).some(a => a !== 'stills') && !process.argv.includes(name)) continue
-    const N = FPS * await p.evaluate(i => LOOP[i], i)
-    if (stills) { for (const k of (process.env.AT || '0,.25,.5,.75').split(',').map(Number)) fs.writeFileSync(`${out}/${name}-${Math.round(k * N)}.png`, await shot(i, k)); continue }
+    if (stills) { for (const k of [238 / 240, 239 / 240, 0, 1 / 240, .52]) fs.writeFileSync(`${out}/${name}-${Math.round(k * 240)}.png`, await shot(i, k)); continue }
     const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', FPS, '-c:v', 'png', '-i', '-',
       '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-pix_fmt', 'yuv420p',
       '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', `${out}/${name}.mp4`], { stdio: ['pipe', 'inherit', 'inherit'] })
