@@ -12,8 +12,13 @@
     heroDY = hv === 'ring' ? () => RING.offsetY : () => 0;      // ring: the strip takes 76px off the bottom
     if (!hv) return v;
     { const z = v['Size by position'], n = (a, b) => a == null ? b : a;
-      return { ...v, Text: { ...v.Text, ...HERO_TEXT }, Layout: { ...v.Layout, radius: n(RING.radius, v.Layout.radius), tilt: n(RING.tilt, v.Layout.tilt) },
-        Cards: { ...v.Cards, width: n(RING.cardWidth, v.Cards.width) }, 'Size by position': { ...z, front: n(RING.front, z.front), sides: n(RING.sides, z.sides), back: n(RING.back, z.back) } }; }
+      // fitted to the window: cards as tall as the room above and below the text allows (cardWidth is the most a card gets, on a
+      // 1440 screen), and the ring leaned so its top and bottom cards just clear the frame and the logo strip (radius and tilt 0 = do this)
+      const span = Math.min(innerWidth, innerHeight * 1.6), rk = v.Responsive.scaleWithScreen ? clamp(span / v.Responsive.referenceWidth, v.Responsive.minScale, 1) : 1;
+      const w = Math.min(RING.cardWidth * Math.max(1, span / 1440), Math.max(130, ((innerHeight - 489) / 2 - 24) / RING.front * 16 / 9)), R = RING.radius ? span * RING.radius / 2 : Math.min((innerWidth - 64 - w * RING.sides) / 2, innerHeight * .85);
+      const lean = Math.asin(clamp((innerHeight - 133 - w * 9/16 * (RING.front + RING.back) / 2) / (2 * R), .2, .85)) * 180 / Math.PI;
+      return { ...v, Text: { ...v.Text, ...HERO_TEXT }, Layout: { ...v.Layout, radius: 2 * R / span, tilt: RING.tilt || lean },
+        Cards: { ...v.Cards, width: w / rk }, 'Size by position': { ...z, front: n(RING.front, z.front), sides: n(RING.sides, z.sides), back: n(RING.back, z.back) }, Depth: { ...v.Depth, backBlur: RING.blur } }; }
   }
   // the work grid under the statement (also redrawn on its own when the filter changes)
   function renderWorks(v){
@@ -150,6 +155,7 @@
       const n = Math.min(ws.length, Math.round(v.Mobile.maxWorks));
       ws = Array.from({length:n}, (_, k) => ws[Math.floor(k * ws.length / n)]); ds = [];
     }
+    else if (document.documentElement.classList.contains('hero-x')){ const n = Math.min(ws.length, RING.cards); ws = Array.from({ length: n }, (_, k) => ws[Math.floor(k * ws.length / n)]); }   // fewer, so they don't cover each other
     const inRing = new Set(ws.concat(ds));
     cards.forEach((c, i) => c.el.classList.toggle('hidden', !inRing.has(i)));
     centre.style.top = isList(v) ? '' : isMobile(v) ? v.Mobile.textTop + '%' : '';
