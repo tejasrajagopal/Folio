@@ -15,7 +15,7 @@ def kerning(F):
     G=F['glyphs']; has=lambda n:n in G
     fam={}
     for n,g in G.items():
-        if 'k' in g and g['k'] and g['k'][0]['g']!=n: fam.setdefault(g['k'][0]['g'],[]).append(n)
+        if 'k' in g and g['k'] and g['k'][0]['g']!=n and not n.endswith('.tf'): fam.setdefault(g['k'][0]['g'],[]).append(n)
     def ext(names):
         out=[]
         for n in names.split():
@@ -64,7 +64,7 @@ def store(f,id):
 def names(f,F,copy,lic):
     n=f['name']; n.names=[r for r in n.names if r.nameID>255 and False]
     fam=F['family']; ps=fam.replace(' ','')
-    for i,s in{0:copy,1:fam,2:'Regular',3:'1.000;'+ps+'-Regular',4:fam+' Regular',5:'Version 1.000',6:ps+'-Regular',**lic}.items(): n.setName(s,i,3,1,0x409)
+    for i,s in{0:copy,1:fam,2:'Regular',3:'1.100;'+ps+'-Regular',4:fam+' Regular',5:'Version 1.100',6:ps+'-Regular',**lic}.items(): n.setName(s,i,3,1,0x409)
 def axes(f,F):
     f['fvar']=v=newTable('fvar'); from fontTools.ttLib.tables._f_v_a_r import Axis,NamedInstance
     nm=f['name']; v.axes=[]; v.instances=[]
@@ -104,6 +104,7 @@ def serif():
         if t in f: del f[t]
     old=f['name'].getDebugName(0)
     names(f,F,old+' Modified into Folio Glyphic: new weights, logo axis and logo icon.',{8:'Koto Studio, modified for Folio',9:'Koto Studio (Faculty Glyphic)',13:'This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org',14:'https://openfontlicense.org'})
+    o,h=f['OS/2'],f['hhea']; o.sTypoAscender=h.ascent=o.usWinAscent=F['asc']; o.sTypoDescender=h.descent=F['desc']; o.usWinDescent=-F['desc']; o.sTypoLineGap=h.lineGap=0; o.fsSelection|=0x80
     f['post'].formatType=2.0; f['OS/2'].usMaxContext=6; f['OS/2'].achVendID='FOLO'
     axes(f,F); store(f,'serif')
 def grot(id):
@@ -111,7 +112,7 @@ def grot(id):
     fb=FontBuilder(1000,isTTF=True); fb.setupGlyphOrder(order); fb.setupCharacterMap({c:n for n,g in F['glyphs'].items() for c in g['u']})
     fb.setupGlyf({n:placeholder() for n in order}); fb.setupHorizontalMetrics({n:(F['glyphs'][n]['a'][1],0) for n in order})
     fb.setupHorizontalHeader(ascent=F['asc'],descent=F['desc']); fb.setupNameTable({'familyName':F['family'],'styleName':'Regular'})
-    fb.setupOS2(sTypoAscender=F['asc'],sTypoDescender=F['desc'],sTypoLineGap=0,usWinAscent=1080,usWinDescent=280,sxHeight=F['xh'],sCapHeight=F['cap'],usWeightClass=400,fsSelection=0x40|0x80,achVendID='FOLO',fsType=0,usMaxContext=6,
+    fb.setupOS2(sTypoAscender=F['asc'],sTypoDescender=F['desc'],sTypoLineGap=0,usWinAscent=F['asc'],usWinDescent=-F['desc'],sxHeight=F['xh'],sCapHeight=F['cap'],usWeightClass=400,fsSelection=0x40|0x80,achVendID='FOLO',fsType=0,usMaxContext=6,
         yStrikeoutPosition=300,yStrikeoutSize=60,ySubscriptXSize=600,ySubscriptYSize=600,ySubscriptYOffset=120,ySuperscriptXSize=600,ySuperscriptYSize=600,ySuperscriptYOffset=350)
     fb.setupPost(isFixedPitch=1 if id=='mono' else 0,underlinePosition=-110,underlineThickness=60); f=fb.font; f['OS/2'].version=4
     if id=='mono': f['OS/2'].panose.bFamilyType=2; f['OS/2'].panose.bProportion=9
@@ -119,7 +120,11 @@ def grot(id):
     fea='languagesystem DFLT dflt;\nlanguagesystem latn dflt;\nlookup LOGO { sub colon l o g o colon by logo; } LOGO;\nfeature liga { lookup LOGO; } liga;\nfeature rlig { lookup LOGO; } rlig;\n'
     dia=[n for n in ss if not n.endswith('comb')]
     fea+='feature ss01 { featureNames { name "Diamond dots"; }; '+' '.join('sub %s by %s.ss01;'%(n,n) for n in dia)+' } ss01;\n'
-    if id=='sans': fea+=kerning(F)
+    if id=='sans': fea+='feature tnum { '+' '.join('sub %s by %s;'%(n[:-3],n) for n in order if n.endswith('.tf'))+' } tnum;\n'+kerning(F)
+    # loose accents attach to letters: top, below and ogonek each have an anchor
+    kinds={'TOP':[n for n in order if n.endswith('comb') and n not in('cedillacomb','commaaccentcomb','ogonekcomb')],'LOW':['cedillacomb','commaaccentcomb'],'OGO':['ogonekcomb']}
+    fea+='\n'.join('markClass [%s] <anchor 0 0> @%s;'%(' '.join(v),k) for k,v in kinds.items())
+    fea+='\nfeature ccmp { sub [i j]\' @TOP by [dotlessi dotlessj]; } ccmp;\nfeature mark {\n'+'\n'.join('pos base %s <anchor %d %d> mark @TOP <anchor %d 0> mark @LOW <anchor %d 0> mark @OGO;'%(n,x,y,x,o) for n,(x,y,o) in F['anchors'].items())+'\n} mark;\nfeature mkmk { pos mark @TOP <anchor 0 205> mark @TOP; } mkmk;\n'
     names(f,F,'Copyright 2026 Tejas Rajagopal',{9:'Tejas Rajagopal'})
     addOpenTypeFeaturesFromString(f,fea); axes(f,F)
     store(f,id)

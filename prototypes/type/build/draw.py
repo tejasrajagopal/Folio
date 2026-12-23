@@ -107,5 +107,53 @@ def compile_glyph(masters):
             P=[p[::-1] for p in P]; on=on[::-1]
         i=on.index(1); on=on[i:]+on[:i]; P=[p[i:]+p[:i] for p in P]
         keep=[j for j in range(len(on)) if any(math.dist(p[j],p[j-1])>.6 for p in P)] if len(on)>3 else range(len(on))
-        out.append(dict(on=[on[j] for j in keep],m=[[[round(v) for v in p[j]] for j in keep] for p in P]))
+        out.append(level(extrema(dict(on=[on[j] for j in keep],m=[[p[j] for j in keep] for p in P]))))
     return out
+
+def extrema(c,tol=2):
+    """split curves whose furthest point carries no on-curve point. Every master splits at the same place, so shapes are unchanged."""
+    on,M=list(c['on']),[[list(map(float,p)) for p in P] for P in c['m']]
+    i=0
+    while i<len(on):                                  # make the implied on-curve points explicit first
+        j=(i+1)%len(on)
+        if not on[i] and not on[j]:
+            for P in M: P.insert(i+1,[(P[i][0]+P[j][0])/2,(P[i][1]+P[j][1])/2])
+            on.insert(i+1,2)
+        i+=1
+    done=set(); again=True
+    while again:
+        again=False; n=len(on)
+        for i in range(n):
+            if on[i]: continue
+            a,b=(i-1)%n,(i+1)%n
+            for R,tl,ax in [(M[1],tol,0),(M[1],tol,1)]+[(P,tol*2.5,k) for P in M for k in(0,1)]:       # other weights only when they clearly need it
+                p,q,r=R[a][ax],R[i][ax],R[b][ax]; d=p-2*q+r
+                if abs(d)<1e-6: continue
+                t=(p-q)/d
+                if not .04<t<.96: continue
+                e=(1-t)**2*p+2*t*(1-t)*q+t*t*r
+                near=a if abs(e-p)<=abs(e-r) else b
+                if abs(e-R[near][ax])<=tl:
+                    if on[near]==2 and abs(e-p)+abs(e-r)>tl: on[near]=1     # close enough: just make that point a real one
+                    continue
+                for P in M:
+                    A,B,C=P[a],P[i],P[b]; u=[A[k]+(B[k]-A[k])*t for k in(0,1)]; w=[B[k]+(C[k]-B[k])*t for k in(0,1)]
+                    P[i]=u; P.insert(i+1,[u[k]+(w[k]-u[k])*t for k in(0,1)]); P.insert(i+2,w)
+                on[i:i+1]=[0,1,0]; again=True; break
+            if again: break
+    keep=[]                                           # drop explicit points that are still exactly implied
+    for i,o in enumerate(on):
+        a,b=(i-1)%len(on),(i+1)%len(on)
+        if o==2 and all(abs(P[i][k]-(P[a][k]+P[b][k])/2)<.01 for P in M for k in(0,1)): continue
+        keep.append(i)
+    return dict(on=[1 if on[i] else 0 for i in keep],m=[[[round(v) for v in P[i]] for i in keep] for P in M])
+def level(c):
+    """edges that are flat or upright to within two units become exactly so"""
+    n=len(c['on'])
+    for P in c['m']:
+        for i in range(n):
+            j=(i+1)%n
+            if c['on'][i] and c['on'][j]:
+                for k in(0,1):
+                    if 0<abs(P[i][k]-P[j][k])<=2 and abs(P[i][1-k]-P[j][1-k])>60: P[j][k]=P[i][k]
+    return c

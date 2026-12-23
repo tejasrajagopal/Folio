@@ -6,9 +6,11 @@ from logo import logo_glyph
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 XH,CAP,ASC,DESC=550,775,790,-205
 MONO_ADV=620
+# The rules of thumb marked (DWF) come from "Design With FontForge"; build/audit.py measures them.
+DENSE={'a':.96,'e':.95,'g':.95,'s':.97,'x':.93,'B':.95,'R':.96,'S':.97,'eight':.94,'ampersand':.93,'ae':.93,'oe':.93,'AE':.95,'OE':.95}   # (DWF) busy letters carry less weight in Black
 #        lowercase V, H   cap V, H     (Light 300, Regular 400, Black 800)
 WEIGHTS=[(52,47,55,50),(87,75,93,80),(160,124,172,132)]
-SB={'s':(84,73,52),'r':(52,43,30),'d':(12,10,5),'t':(26,20,13),'S':(94,83,60),'R':(54,46,32),'D':(12,9,4),'T':(34,28,20),'0':(0,0,0)}
+SB={'s':(84,73,52),'n':(75,65,45),'r':(52,43,30),'d':(12,10,5),'t':(26,20,13),'S':(94,83,60),'R':(54,46,32),'D':(12,9,4),'T':(34,28,20),'0':(0,0,0)}
 
 # Six masters: three weights as drawn, then the same three pulled towards the logo (axis RING): its 1.92:1 side-to-top
 # stroke contrast, wider rounds and tapered ends.
@@ -21,8 +23,9 @@ class P:
         global RING
         m=i%3; w=WEIGHTS[m]; s.i=i; s.m=m; s.r=RING=i//3; s.mono=mono; s.V,s.H,s.C,s.B=w
         if s.r: s.H,s.B=s.V/CONTRAST,s.C/CONTRAST
-        if mono: s.V*=(1,.97,.86)[m]; s.C*=(1,.93,.78)[m]; s.H*=(1,.98,.9)[m]; s.B*=(1,.97,.88)[m]
+        if mono: s.V*=(1,.97,.86)[m]; s.C*=(1,.93,.835)[m]; s.H*=(1,.98,.9)[m]; s.B*=(1,.97,.88)[m]
         s.o=(11,12,14)[m]; s.dot=(74,100,166)[m]*(.93 if mono and m==2 else 1)
+        s.stop=s.dot*(1.12,1.11,1.07)[m]; s.comma=s.stop*.955           # (DWF) full stop a little larger than the i's dot, comma a little lighter
     def W(s,base,a=.72,mono=450,am=(-8,0,50)):
         """ink width: in the sans it grows with weight, in the mono it has to fit the cell"""
         if s.mono: return mono+am[s.m]
@@ -34,7 +37,9 @@ class P:
 G={}; NAME=''
 def draw_(n,p):
     global NAME,RING
-    NAME=n; RING=p.r; return G[n]['fn'](p)
+    NAME=n; RING=p.r
+    if p.m==2 and n in DENSE: p=p.small(1,(1,1,DENSE[n]))
+    return G[n]['fn'](p)
 def g(name,l='s',r=None,uni=None,shift=0):
     def deco(fn): G[name]=dict(fn=fn,l=l,r=r or l,u=uni if uni is not None else ([ord(name)] if len(name)==1 else []),shift=shift); return fn
     return deco
@@ -86,19 +91,19 @@ def dee(x0,xr,y0,y1,V,H,k=.45):
 def zed(w,T,H,tx): return poly((0,T),(w,T),(w,T-H),(tx,H),(w,H),(w,0),(0,0),(0,H),(w-tx,T-H),(0,T-H))
 def slab(x0,x1,H,y=0): return rect(x0,y,x1,y+H)
 def dot(p,cx,y,s=None): s=s or p.dot; return rect(cx-s/2,y,cx+s/2,y+s)
-def tail(p,x,y,s=None,up=0):
-    s=s or p.dot; q=poly((x,y),(x,y+s),(x+s,y+s),(x+s,y+s*.08),(x+s*.52,y-s*.88),(x+s*.02,y-s*.88),(x+s*.40,y)); return q
+def tail(p,x,y,s=None,drop=.90):
+    s=s or p.comma; q=poly((x,y),(x,y+s),(x+s,y+s),(x+s,y+s*.08),(x+s*.52,y-s*drop),(x+s*.02,y-s*drop),(x+s*.40,y)); return q
 
 # ---- lowercase ---------------------------------------------------------------------------------------------------------
-@g('n')
+@g('n','s','n')
 def _(p): w=p.W(438); return [rect(0,0,p.V,XH),arch(p.V,w,XH+p.o,p.V,p.H)],w
-@g('h')
+@g('h','s','n')
 def _(p): w=p.W(438); return [rect(0,0,p.V,ASC),arch(p.V,w,XH+p.o,p.V,p.H)],w
-@g('m')
+@g('m','s','n')
 def _(p):
     V=p.V*((1,.86,.62)[p.m] if p.mono else (1,.97,.92)[p.m]); w=p.W(722,1.25,530,(-10,0,44)); H=p.H*(.92 if p.mono else 1); x=(w+V)/2
     return [rect(0,0,V,XH),arch(V,x,XH+p.o,V,H,k=.52),arch(x,w,XH+p.o,V,H,k=.52)],w
-@g('u')
+@g('u','n','s')
 def _(p): w=p.W(438); return turn([rect(0,0,p.V,XH),arch(p.V,w,XH+p.o,p.V,p.H)],w,XH),w
 @g('o','r')
 def _(p): w=p.W(532,.74,474); return ring(0,w,-p.o,XH+p.o,p.V,p.H),w
@@ -264,7 +269,9 @@ def _(p):
 def _(p): w=p.W(548,.66,452); return [zed(w,CAP,p.B,p.C*1.34)],w
 
 # ---- figures (all one width, so prices and tables line up) --------------------------------------------------------------
-FIG=(590,598,634)
+FIG=(590,598,634)                               # width of the fixed-width figures (feature tnum)
+# (DWF) figures are proportional by default, so a 1 leaves no hole; space left and right of each, at Regular
+FSB=dict(zero=(44,44),one=(26,62),two=(34,30),three=(30,42),four=(20,24),five=(46,40),six=(44,40),seven=(24,18),eight=(40,40),nine=(40,44))
 def fig(name,uni):
     def deco(fn): G[name]=dict(fn=fn,fig=1,l=0,r=0,u=[uni],shift=0); return fn
     return deco
@@ -315,20 +322,20 @@ def _(p):
 
 # ---- punctuation and symbols --------------------------------------------------------------------------------------------
 @g('period',44,uni=[46])
-def _(p): return [dot(p,p.dot/2,0)],p.dot
+def _(p): return [dot(p,p.stop/2,0,p.stop)],p.stop
 @g('comma',44,uni=[44])
-def _(p): return [tail(p,0,0)],p.dot
+def _(p): return [tail(p,0,0)],p.comma
 @g('colon',50,uni=[58])
-def _(p): return [dot(p,p.dot/2,0),dot(p,p.dot/2,XH-p.dot)],p.dot
+def _(p): return [dot(p,p.stop/2,0,p.stop),dot(p,p.stop/2,XH-p.stop,p.stop)],p.stop
 @g('semicolon',50,uni=[59])
-def _(p): return [tail(p,0,0),dot(p,p.dot/2,XH-p.dot)],p.dot
+def _(p): return [tail(p,0,0),dot(p,p.stop/2,XH-p.stop,p.stop)],p.stop
 @g('periodcentered',60,uni=[0xB7,0x2219])
 def _(p): return [dot(p,p.dot/2,CAP*.5-p.dot/2)],p.dot
 @g('bullet',50,uni=[0x2022])
 def _(p): s=p.dot*1.9; return [oval(0,s,CAP*.5-s/2,CAP*.5+s/2)],s
 @g('ellipsis',44,uni=[0x2026])
-def _(p): d=p.dot*(1 if not p.mono else .86); s=(d+88) if not p.mono else 190; return [dot(p,d/2+i*s,0,d) for i in range(3)],d+2*s
-def bang(p): d=p.dot; t=p.C*.55; return [dot(p,d/2,0),poly((d/2-t,CAP),(d/2+t,CAP),(d/2+t*.80,CAP*.27),(d/2-t*.80,CAP*.27))],d
+def _(p): d=p.stop*(1 if not p.mono else .80); s=(d+88) if not p.mono else 190; return [dot(p,d/2+i*s,0,d) for i in range(3)],d+2*s
+def bang(p): d=p.stop; t=p.C*.55; return [dot(p,d/2,0),poly((d/2-t,CAP),(d/2+t,CAP),(d/2+t*.80,CAP*.27),(d/2-t*.80,CAP*.27))],d
 @g('exclam',58,uni=[33])
 def _(p): return bang(p)
 @g('exclamdown',58,uni=[0xA1])
@@ -336,7 +343,7 @@ def _(p): a,w=bang(p); return turn(a,w,XH),w
 def quest(p):
     w=p.W(424,.66,410); C,B=p.C*.97,p.B; T=CAP+p.o; cx=w*.49; yu=CAP*.735; tu=CAP*.66; x=w*.53
     ol=cut(arc((cx,T),(0,tu-60),'h'),tu)[0]; il=cut(arc((cx,T-B),(tv(C),tu-60),'h'),tu)[0]; yb=CAP*.27; k=CAP*.385
-    return [Path(*ol[3]).c(*rev(ol)).q(w,yu,'h').c((w,CAP*.52),(x+C*.5,CAP*.52),(x+C*.5,k)).l(x+C*.5,yb).l(x-C*.5,yb).l(x-C*.5,k).c((x-C*.5,CAP*.555),(w-C,CAP*.575),(w-C,yu)).q(cx,T-B,'v').c(*il),dot(p,x,0)],w
+    return [Path(*ol[3]).c(*rev(ol)).q(w,yu,'h').c((w,CAP*.52),(x+C*.5,CAP*.52),(x+C*.5,k)).l(x+C*.5,yb).l(x-C*.5,yb).l(x-C*.5,k).c((x-C*.5,CAP*.555),(w-C,CAP*.575),(w-C,yu)).q(cx,T-B,'v').c(*il),dot(p,x,0,p.stop)],w
 @g('question',30,uni=[63])
 def _(p): return quest(p)
 @g('questiondown',30,uni=[0xBF])
@@ -346,19 +353,20 @@ def qd(p): return p.dot*.92
 def _(p): t=p.V*1.02; return [poly((0,CAP),(t,CAP),(t*.86,CAP*.66),(t*.14,CAP*.66))],t
 @g('quotedbl',60,uni=[34])
 def _(p): t=p.V*1.02; s=t+62; return [poly((x,CAP),(x+t,CAP),(x+t*.86,CAP*.66),(x+t*.14,CAP*.66)) for x in(0,s)],t+s
-def quo(p,x): return tail(p,x,CAP-qd(p),qd(p))
+QT=1.34                                          # (DWF) curly quotes hang longer than the comma
+def quo(p,x): return tail(p,x,CAP-qd(p),qd(p),QT)
 @g('quoteright',46,uni=[0x2019])
 def _(p): return [quo(p,0)],qd(p)
 @g('quoteleft',46,uni=[0x2018])
-def _(p): d=qd(p); return turn([quo(p,0)],d,2*CAP-d*1.88),d
+def _(p): d=qd(p); return turn([quo(p,0)],d,2*CAP-d*(1+QT)),d
 @g('quotedblright',46,uni=[0x201D])
 def _(p): d=qd(p); s=d+52; return [quo(p,0),quo(p,s)],d+s
 @g('quotedblleft',46,uni=[0x201C])
-def _(p): d=qd(p); s=d+52; return turn([quo(p,0),quo(p,s)],d+s,2*CAP-d*1.88),d+s
+def _(p): d=qd(p); s=d+52; return turn([quo(p,0),quo(p,s)],d+s,2*CAP-d*(1+QT)),d+s
 @g('quotesinglbase',44,uni=[0x201A])
-def _(p): return [tail(p,0,0)],p.dot
+def _(p): return [tail(p,0,0)],p.comma
 @g('quotedblbase',44,uni=[0x201E])
-def _(p): d=p.dot; return [tail(p,0,0),tail(p,d+48,0)],2*d+48
+def _(p): d=p.comma; return [tail(p,0,0),tail(p,d+48,0)],2*d+48
 def bar(p,w,y=None): y=XH*.485 if y is None else y; return [rect(0,y-p.H*.5,w,y+p.H*.5)],w
 @g('hyphen',42,uni=[45,0x2010,0x2011,0xAD])
 def _(p): return bar(p,p.W(262,.5,380))
@@ -378,20 +386,21 @@ def _(p): w=440; t=p.V*.95; return [poly((0,0),(t,0),(w,CAP),(w-t,CAP))],w
 def _(p): t=p.V*.94; return [rect(0,-170,t,ASC+40)],t
 @g('brokenbar',80,uni=[0xA6])
 def _(p): t=p.V*.94; return [rect(0,-170,t,250),rect(0,370,t,ASC+40)],t
+BR=(.94,.90,.82)                                 # (DWF) brackets are lighter than any stem
 def paren(p):
-    w=p.W(196,.6,240); t=p.V*1.02; b,T=-150,ASC+10; m=(b+T)/2; h=T-b
+    w=p.W(196,.6,240); t=p.V*BR[p.m]*1.02; b,T=-150,ASC+10; m=(b+T)/2; h=T-b
     return [Path(w-t*1.08,T).c((w*.24,T-h*.18),(0,m+h*.18),(0,m)).c((0,m-h*.18),(w*.24,b+h*.18),(w-t*1.08,b)).l(w,b).c((w*.24+t,b+h*.20),(t,m-h*.17),(t,m)).c((t,m+h*.17),(w*.24+t,T-h*.20),(w,T))],w
 @g('parenleft',50,20,uni=[40])
 def _(p): return paren(p)
 @g('parenright',20,50,uni=[41])
 def _(p): a,w=paren(p); return mirror(a,w),w
-def brack(p): w=p.W(186,.7,230); return [rect(0,-150,p.V,ASC+10),slab(0,w,p.H*.92,-150),slab(0,w,p.H*.92,ASC+10-p.H*.92)],w
+def brack(p): w=p.W(186,.7,230); return [rect(0,-150,p.V*BR[p.m],ASC+10),slab(0,w,p.H*.92,-150),slab(0,w,p.H*.92,ASC+10-p.H*.92)],w
 @g('bracketleft',76,20,uni=[91])
 def _(p): return brack(p)
 @g('bracketright',20,76,uni=[93])
 def _(p): a,w=brack(p); return mirror(a,w),w
 def brace(p):
-    w=p.W(250,.6,300); V,H=p.V*.95,p.H*.92; b,T=-150,ASC+10; m=(b+T)/2; x=w*.42; r=90
+    w=p.W(250,.6,300); V,H=p.V*BR[p.m],p.H*.92; b,T=-150,ASC+10; m=(b+T)/2; x=w*.42; r=90
     up=lambda s:Path(w,m+s*(T-m)).l(w-24,m+s*(T-m)).c((x-V/2+20,m+s*(T-m)),(x-V/2,m+s*(T-m-40)),(x-V/2,m+s*(T-m-r-20))).l(x-V/2,m+s*(r+20)).c((x-V/2,m+s*46),(x-V/2-20,m+s*H*.5),(0,m+s*H*.5)).l(0,m-s*2).l(x-V/2,m-s*2).c((x+V/2-14,m+s*4),(x+V/2,m+s*50),(x+V/2,m+s*(r+34))).l(x+V/2,m+s*(T-m-r-34)).c((x+V/2,m+s*(T-m-H-14)),(x+V/2+14,m+s*(T-m-H)),(w-10,m+s*(T-m-H))).l(w,m+s*(T-m-H))
     return [up(1),up(-1)],w
 @g('braceleft',30,20,uni=[123])
@@ -463,11 +472,13 @@ def _(p): w=p.W(270,.5,280); V=p.V*.78; return ring(0,w,CAP+8-w,CAP+8,V,p.H*.84)
 @g('ampersand',30,14,uni=[38])
 def _(p):
     w=p.W(610,.72,520); V,H=p.C*.98,p.B*.98; T,b=CAP+p.o-H/2,-p.o+H/2; h=V/2; x=w*.40; ru=w*.185
-    s=stroke([(w-V*.62,0),(w*.265,CAP*.56),((w*.235,CAP*.61),(x-ru,CAP*.66),(x-ru,CAP*.755)),((x-ru,CAP*.755+(T-CAP*.755)*.6),(x-ru*.58,T),(x,T)),((x+ru*.58,T),(x+ru,CAP*.755+(T-CAP*.755)*.6),(x+ru,CAP*.77)),((x+ru,CAP*.60),(h,CAP*.50),(h,CAP*.235)),((h,CAP*.235-(CAP*.235-b)*.6),(w*.19,b),(w*.36,b)),((w*.60,b),(w*.80,CAP*.20),(w*.835,CAP*.475))],V,H,'h','h')
-    return [s],w
+    top=((x+ru*.58,T),(x+ru,CAP*.755+(T-CAP*.755)*.6),(x+ru,CAP*.77))
+    s=stroke([(w-V*.62,0),(w*.265,CAP*.56),((w*.235,CAP*.61),(x-ru,CAP*.66),(x-ru,CAP*.755)),((x-ru,CAP*.755+(T-CAP*.755)*.6),(x-ru*.58,T),(x,T)),top],V,H,'h',None)
+    s2=stroke([(x,T),top,((x+ru,CAP*.60),(h,CAP*.50),(h,CAP*.235)),((h,CAP*.235-(CAP*.235-b)*.6),(w*.19,b),(w*.36,b)),((w*.60,b),(w*.80,CAP*.20),(w*.835,CAP*.475))],V,H,None,'h')
+    return [s,s2],w      # two strokes that share the top right curve: one stroke would cross itself
 @g('at',30,uni=[64])
 def _(p):
-    w=p.W(860,.55,570,(-6,0,24)); k=(1,.78,.64)[p.m]*(.86 if p.mono else 1); V,H=p.V*k,p.H*k; T,b=CAP+10-H/2,-130+H/2; my=(T+b)/2; h=V/2; r=w*.235; cx=w*.485; ih=CAP*.52
+    w=p.W(860,.55,570,(-6,0,24)); k=(1,.78,.70)[p.m]*(.86 if p.mono else 1); V,H=p.V*k,p.H*k; T,b=CAP+10-H/2,-130+H/2; my=(T+b)/2; h=V/2; r=w*.235; cx=w*.485; ih=CAP*.52
     y0,y1=my-ih/2+4,my+ih/2+4; X=cx+r-h
     s=stroke([(X,y1-6),(X,my-ih*.18),((X,my-ih*.40),(X+w*.05,y0+H/2),(X+w*.095,y0+H/2)),((w-h-w*.05,y0+H/2),(w-h,my-60),(w-h,my+30)),((w-h,T-120),(w*.76,T),(w*.51,T)),((w*.22,T),(h,T-160),(h,my)),((h,b+160),(w*.23,b),(w*.52,b)),((w*.62,b),(w*.70,b+14),(w*.77,b+44))],V,H,'h',None)
     return [s]+ring(cx-r,cx+r,y0,y1,V,H),w
@@ -556,6 +567,12 @@ def _(p): a,w=G['O']['fn'](p); return a+[strike(p,w,CAP)],w
 def _(p):
     w=p.W(466,.74,450); V,H=p.V,p.H; T=ASC+6; cx=w*.47; yj=XH*.80; R=w*.90; yu=(T+yj)/2+10; yl=XH*.36; b=-p.o; xm=w*.45
     return [Path(0,0).l(0,T-210).q(cx,T,'v').q(R,yu,'h').c((R,yu-70),(R-w*.06,yj+20),(w*.72,yj-10)).c((w*.92,yj-50),(w,yl+110),(w,yl)).q(w*.50,b,'v').l(xm-V*.35,b).l(xm-V*.35,b+H).l(w*.50,b+H).q(w-V,yl,'h').c((w-V,yl+100),(w*.72,yj-H*1.0),(xm,yj-H*.95)).l(xm,yj+H*.02).c((w*.62,yj+4),(R-V,yu-60),(R-V,yu)).q(cx,T-H,'v').q(V,T-216,'h').l(V,0)],w
+@g('Germandbls','S',34,[0x1E9E])
+def _(p):
+    w=p.W(560,.70,470); C,B=p.C,p.B; T=CAP; b=-p.o; r=CAP*.30; xk=w*.40; yk=CAP*.565; R=w*.93; yl=(b+yk)/2; xm=w*.34; t=C*.92
+    top=Path(0,0).l(0,T-r).q(r*.98,T+p.o,'v').l(R,T+p.o).l(R,T+p.o-B*.96).l(xk+t*.98,yk-B*.10).l(xk,yk-B*.98).l(xk-t*.10,yk-B*.30).l(R-t*1.42,T+p.o-B).l(r*.98,T+p.o-B).q(C,T-r-6,'h').l(C,0)
+    bowl=Path(xk,yk).l(w*.52,yk).q(w,yl,'h').q(w*.50,b,'v').l(xm,b).l(xm,b+B).l(w*.50,b+B).q(w-C,yl,'h').q(w*.50,yk-B*.98,'v').l(xk,yk-B*.98)
+    return [top,bowl],w
 @g('eth','r',None,[0xF0])
 def _(p):
     w=p.W(482,.78,460); V,H=p.V,p.H; yt=XH*.96; ym=yt/2; t=p.H*.8
@@ -635,12 +652,14 @@ def _(p): t=MV(p)*1.0; y=Y0(p); h=MH(p); s=78+MV(p)*.36; o=[tf([poly((-46-t*.55,
 @mark('cedillacomb',0x327,('cedilla',0xB8))
 def _(p): V,H=MV(p)*.74,MV2(p)*.72; return [stroke([(6,10),(-14,-52),((30,-52),(74,-72),(74,-126)),((74,-178),(30,-204),(-20,-204)),((-52,-204),(-80,-198),(-100,-188))],V,H)]
 @mark('commaaccentcomb',0x326)
-def _(p): d=p.dot*.86; return [tail(p,-d*.52,-76-d,d)]
+def _(p): d=p.dot*(.86,.82,.60)[p.m]; return [tail(p,-d*.52,-(76,72,58)[p.m]-d,d)]
+@mark('commaturnedabovecomb',0x312)
+def _(p): d=p.dot*(.86,.82,.62)[p.m]; return turn([tail(p,-d*.52,0,d)],0,Y0(p)+d)
 @mark('ogonekcomb',0x328,('ogonek',0x2DB))
 def _(p): V,H=MV(p)*.74,MV2(p)*.74; return [stroke([(26,14),((-34,-40),(-62,-82),(-62,-128)),((-62,-178),(-30,-202),(14,-202)),((38,-202),(56,-198),(74,-190))],V,H)]
 
 # ---- assemble ------------------------------------------------------------------------------------------------------------
-ORDER_CP=list(range(0xC0,0x180))+[0x1E80,0x1E81,0x1E82,0x1E83,0x1E84,0x1E85,0x1EF2,0x1EF3,0x218,0x219,0x21A,0x21B,0x1E9E]
+ORDER_CP=list(range(0xC0,0x180))+[0x1E6,0x1E7,0x1E20,0x1E21,0x1EBC,0x1EBD,0x1EF8,0x1EF9,0x1E80,0x1E81,0x1E82,0x1E83,0x1E84,0x1E85,0x1EF2,0x1EF3,0x218,0x219,0x21A,0x21B]
 CEDCOMMA=set('ĢģĶķĻļŅņŖŗ')                       # these say cedilla in Unicode but are drawn with a comma
 def build(mono):
     Ps=[P(i,mono) for i in range(6)]; out={}; ink={}
@@ -653,7 +672,7 @@ def build(mono):
         for i,(paths,w) in enumerate(r):
             m=i%3
             if mono: l=(MONO_ADV-w)/2; a=MONO_ADV
-            elif d.get('fig'): a=FIG[m]; l=(a-w)/2
+            elif d.get('fig'): l,rr=[v*(1.15,1,.72)[m] for v in FSB.get(n,(36,34))]; a=l+w+rr
             else: l,rr=sb(d['l'],m),sb(d['r'],m); a=l+w+rr
             if mono and n in('emdash','underscore'): l=0
             if mono and n in('j','dotlessj'): l-=26
@@ -661,6 +680,7 @@ def build(mono):
             if not mono and n in('j','dotlessj'): a=l+w+SB['s'][m]
             masters.append(move(paths,l)); adv.append(round(a)); ink.setdefault(n,[]).append((l,w))
         out[n]=dict(u=d['u'],a=adv,c=compile_glyph(masters))
+        if d.get('fig') and not mono: out[n+'.tf']=dict(u=[],a=list(FIG)*2,k=[dict(g=n,x=[round((FIG[i%3]-w)/2-l) for i,(l,w) in enumerate(ink[n])],y=[0]*6)])
     # diamond dots, borrowed from the serif (stylistic set 1)
     def dia(p,cx,y,s): s*=1.26; r=s/2; c=y+s/1.26/2; return poly((cx,c+r),(cx+r,c),(cx,c-r),(cx-r,c))
     for n in('i','j','period','colon','exclam','question','ellipsis'):
@@ -671,7 +691,7 @@ def build(mono):
         else: out[n+'.ss01']=dict(u=[],a=[0]*6,c=compile_glyph([MARK[n]['fn'](p) for p in Ps]))
         dot=keep
     for n,d in MARK.items(): out[n]=dict(u=[d['cp']],a=[0]*6,c=compile_glyph([d['fn'](p) for p in Ps]))
-    sp=[230,226,216]*2 if not mono else [MONO_ADV]*6
+    sp=[250,232,208]*2 if not mono else [MONO_ADV]*6
     out['space']=dict(u=[32],a=sp,c=[]); out['nbspace']=dict(u=[0xA0],a=sp,c=[])
     by={d['cp']:n for n,d in MARK.items()}; cm={c:n for n,o in out.items() for c in o['u']}
     for n,d in MARK.items():
@@ -681,7 +701,7 @@ def build(mono):
         ch=chr(cp); dec=unicodedata.normalize('NFD',ch)
         if len(dec)!=2: continue
         b,mk=dec; mk=ord(mk)
-        if ch in CEDCOMMA: mk=0x326
+        if ch in CEDCOMMA: mk=0x312 if ch=='ģ' else 0x326
         if mk not in by: continue
         up=b.isupper(); bn=b
         if b=='i' and mk not in(0x328,): bn='dotlessi'
@@ -710,8 +730,16 @@ def build(mono):
             if o.get('fixed'): continue
             if o['a'][1]: o['a']=[MONO_ADV]*6
     order=['.notdef','space']+[n for n in out if n not in('.notdef','space')]
+    # where loose accents attach: x centre and height for each letter
+    anc={}
+    for ch in 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz':
+        n={'i':'dotlessi','j':'dotlessj'}.get(ch,ch); l,w=ink[n][1]
+        anc[n]=[round(l+w-Ps[1].V/2 if ch=='j' else l+w/2),round(CAP-XH-18 if ch.isupper() else ASC-XH-10 if ch in 'bdhkl' else 0),round(l+w*(.80 if ch not in 'iIuUeE' else .62 if ch in 'eE' else .5))]
+    for nm,o in list(out.items()):                 # a second accent stacks on top of the first
+        if o.get('k') and len(o['k'])==2 and o['k'][0]['g'] in anc and o['k'][1]['g'].endswith('comb') and nm not in anc:
+            x,y,g=anc[o['k'][0]['g']]; top=o['k'][1]['g'] not in('cedillacomb','commaaccentcomb','ogonekcomb'); anc[nm]=[x,y+(205 if top else 0),g]
     fam='Folio Mono' if mono else 'Folio Sans'
     fn=ROOT+'/src/%s.json'%('mono' if mono else 'sans')
-    json.dump(dict(id='mono' if mono else 'sans',family=fam,wght=[300,400,800],upm=1000,xh=XH,cap=CAP,asc=1000,desc=-250,order=order,glyphs=out),open(fn,'w'),separators=(',',':'))
+    json.dump(dict(id='mono' if mono else 'sans',family=fam,wght=[300,400,800],upm=1000,xh=XH,cap=CAP,asc=1060,desc=-290,anchors=anc,order=order,glyphs=out),open(fn,'w'),separators=(',',':'))
     print(fam,len(out),'glyphs',os.path.getsize(fn),'bytes')
 if __name__=='__main__': build(False); build(True)
