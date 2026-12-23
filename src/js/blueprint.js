@@ -4,13 +4,13 @@
   // one after the other, the words beside them moving over to make room, and only after a pause does the first word change.
   // To change, a word goes back to outlines and is rubbed out, its frame is pulled to the new size, then the new letters are traced
   // and filled in, all in the fire gradient, before they settle back to ink; the words beside it slide along. Reduced motion: frames and words, still.
+  // Everything is measured in em (parts of the type size), so resizing the window scales it as one piece: nothing is measured or built again.
   const BP = { on: true, hold: 1.6, speed: 1, settle: .5, slots: [
     { word: 'Creative', to: ['Experimental', 'Multidisciplinary', 'Magical'] },
     { word: 'founders', to: ['teams', 'ideas', 'startups', 'brands'] }] };
   const heroName = (() => {
     const NS = 'http://www.w3.org/2000/svg', OVER = 8, GUIDE = 12, EASE = 'cubic-bezier(.65,0,.35,1)';
-    let run = 0, key = '', last = '', rz = 0, stale = () => false;
-    addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (key) mount(last); }, 200); });   // a new type size needs new letter positions
+    let run = 0, key = '', last = '', stale = () => false;
     const make = (cls, parent, tag = 'span') => { const e = document.createElement(tag); e.className = cls; parent.appendChild(e); return e; };
     // letter positions are only right for the font they were measured in: if the headline font arrives late, measure again
     document.fonts.addEventListener('loadingdone', () => { if (key && stale()){ key = ''; mount(last); } });
@@ -19,11 +19,11 @@
       const fits = cut > 0 && BP.slots.every((s, n) => rows[n].split(' ').includes(s.word));
       if (!BP.on || !fits || !document.documentElement.classList.contains('hero-x')){ run++; key = ''; h.removeAttribute('aria-label'); h.classList.remove('bp', 'bp-on'); h.textContent = text; return; }
       h.classList.add('bp');
-      const k = text + getComputedStyle(h).fontSize;
-      if (key === k) return;                                   // already up: settings changes and theme switches leave it running
-      key = k; const me = ++run, live = () => me === run;
+      if (key === text) return;                                // already up: resizing, settings changes and theme switches leave it running
+      key = text; const me = ++run, live = () => me === run;
       h.textContent = ''; h.classList.remove('bp-on'); h.setAttribute('aria-label', text);
       const centreIn = () => document.getElementById('centre').classList.contains('in');
+      const em = () => parseFloat(getComputedStyle(h).fontSize);
       const t = s => s * 1000 / BP.speed;
       const go = (e, kf, dur, delay = 0, easing = EASE) => e.animate(kf, { duration: t(dur), delay: t(delay), easing, fill: 'both' }).finished.catch(() => {});
       const wait = s => new Promise(r => setTimeout(r, t(s)));
@@ -39,15 +39,15 @@
         // the fire for the letters themselves: hottest at the foot, rising (it slides upward while a word changes)
         svg.innerHTML = `<defs><linearGradient id="bpg${n}" gradientUnits="userSpaceOnUse" x1="0" y1="46" x2="8" y2="4" spreadMethod="reflect">${[5, 4, 3, 2, 1].map((c, k) => `<stop offset="${k / 4}" style="stop-color:var(--fire-${c})"/>`).join('')}</linearGradient></defs>`;
         svg.style.stroke = `url(#bpg${n})`; svg.style.setProperty('--g', `url(#bpg${n})`); const grad = svg.querySelector('linearGradient');
-        const words = [def.word, ...def.to], width = () => parseFloat(getComputedStyle(box).width);
+        const words = [def.word, ...def.to], width = () => parseFloat(getComputedStyle(box).width) / em();
 
         // one <text> per letter, so each outline can be traced on its own; positions come from the whole word, kerning included
         const letters = word => {
           const g = document.createElementNS(NS, 'g'), probe = document.createElementNS(NS, 'text'); svg.appendChild(g); g.appendChild(probe);
-          const y = foot.offsetTop; probe.setAttribute('x', ghost.offsetLeft); probe.setAttribute('y', y); probe.textContent = word;
+          const fs = em(), y = foot.getBoundingClientRect().bottom - box.getBoundingClientRect().top; probe.setAttribute('x', parseFloat(getComputedStyle(box).paddingLeft)); probe.setAttribute('y', y); probe.textContent = word;
           const xs = [...word].map((_, i) => probe.getStartPositionOfChar(i).x); probe.remove();
-          const at = [...word].flatMap((c, i) => { if (c === ' ') return []; const e = document.createElementNS(NS, 'text'); e.setAttribute('x', xs[i]); e.setAttribute('y', y); e.textContent = c; e._c = e.cloneNode(true); e._c.setAttribute('class', 'bp-c'); g.append(e._c, e); return [e]; });
-          const fs = parseFloat(getComputedStyle(h).fontSize); E.g1.style.top = y + 'px'; E.g2.style.top = (y - fs * .5) + 'px';   // baseline and x-height
+          const at = [...word].flatMap((c, i) => { if (c === ' ') return []; const e = document.createElementNS(NS, 'text'); e.setAttribute('x', xs[i] / fs + 'em'); e.setAttribute('y', y / fs + 'em'); e.textContent = c; e._c = e.cloneNode(true); e._c.setAttribute('class', 'bp-c'); g.append(e._c, e); return [e]; });
+          E.g1.style.top = y / fs + 'em'; E.g2.style.top = (y / fs - .5) + 'em';   // baseline and x-height
           return { g, at };
         };
         // colour is the transition: outlines, then the gradient, then ink (and the same way back)
@@ -66,20 +66,20 @@
         const wake = on => { if (on && !flowing){ fx = performance.now(); requestAnimationFrame(flow); } flowing = on; };
         const guides = on => [E.g1, E.g2].forEach(e => go(e, { opacity: on ? [0, 1] : [1, 0] }, .3, 0, 'ease-out'));
         // the frame is laid out at its new size at once, then each line starts from where it was (transforms only, no layout per frame)
-        const pull = (w0, w1) => { const dx = (w1 - w0) / 2, D = .7, s = (a, b) => ({ transform: [`scaleX(${a / b})`, 'scaleX(1)'] }), x = d => ({ transform: [`translateX(${d}px)`, 'none'] });
-          return Promise.all([go(lead, x(dx), D), tail && go(tail, x(-dx), D), go(box, x(dx), D), go(E.r, x(w0 - w1), D), go(E.t, s(w0 + 2*OVER, w1 + 2*OVER), D), go(E.b, s(w0 + 2*OVER, w1 + 2*OVER), D),
-            go(E.g1, s(w0 + 2*GUIDE, w1 + 2*GUIDE), D), go(E.g2, s(w0 + 2*GUIDE, w1 + 2*GUIDE), D)]); };
+        const pull = (w0, w1) => { const dx = (w1 - w0) / 2, D = .7, o = OVER / em(), gd = GUIDE / em(), s = (a, b) => ({ transform: [`scaleX(${a / b})`, 'scaleX(1)'] }), x = d => ({ transform: [`translateX(${d}em)`, 'none'] });
+          return Promise.all([go(lead, x(dx), D), tail && go(tail, x(-dx), D), go(box, x(dx), D), go(E.r, x(w0 - w1), D), go(E.t, s(w0 + 2*o, w1 + 2*o), D), go(E.b, s(w0 + 2*o, w1 + 2*o), D),
+            go(E.g1, s(w0 + 2*gd, w1 + 2*gd), D), go(E.g2, s(w0 + 2*gd, w1 + 2*gd), D)]); };
 
         let w, i = 0, L; const blank = l => l.at.forEach(e => { e.style.fillOpacity = 0; e.style.strokeDashoffset = 160; });
         return {
-          stale: () => Math.abs(width() - w) > .5,
+          stale: () => Math.abs(width() - w) > .03,
           set(){ if (L) L.g.remove(); ghost.textContent = words[0]; w = width(); L = letters(words[0]); },
           // until its frame forms, a word sits a normal space away from its neighbours: how far each part is moved in for that
           close(){ const m = make('', h); m.style.cssText = 'position:absolute;visibility:hidden;white-space:pre'; m.textContent = 'n n'; const a = m.getBoundingClientRect().width; m.textContent = 'nn';
-            const sp = a - m.getBoundingClientRect().width; m.remove(); const gap = parseFloat(getComputedStyle(lead).marginRight) + ghost.offsetLeft - sp, k = tail ? 1 : .5;
-            this.at = [[lead, gap * k], [box, tail ? 0 : -gap * k], [tail, -gap]].filter(([e, x]) => e && x); this.at.forEach(([e, x]) => { e.style.transform = `translateX(${x.toFixed(2)}px)`; }); },
+            const sp = a - m.getBoundingClientRect().width; m.remove(); const gap = (parseFloat(getComputedStyle(lead).marginRight) + parseFloat(getComputedStyle(box).paddingLeft) - sp) / em(), k = tail ? 1 : .5;
+            this.at = [[lead, gap * k], [box, tail ? 0 : -gap * k], [tail, -gap]].filter(([e, x]) => e && x); this.at.forEach(([e, x]) => { e.style.transform = `translateX(${x.toFixed(4)}em)`; }); },
           // started together with a delay for the second, so its lines are held back at nothing until their turn
-          draw(d){ return Promise.all([...this.at.map(([e, x]) => go(e, { transform: [`translateX(${x}px)`, 'none'] }, .8, d)),
+          draw(d){ return Promise.all([...this.at.map(([e, x]) => go(e, { transform: [`translateX(${x}em)`, 'none'] }, .8, d)),
             go(E.t, { transform: ['scaleX(0)', 'scaleX(1)'] }, .8, d), go(E.b, { transform: ['scaleX(0)', 'scaleX(1)'] }, .8, d + .12),
             go(E.l, { clipPath: ['inset(-9px -9px 100% -9px)', 'inset(-9px)'] }, .6, d + .2), go(E.r, { clipPath: ['inset(100% -9px -9px -9px)', 'inset(-9px)'] }, .6, d + .38)]); },
           async next(){

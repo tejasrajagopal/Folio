@@ -2,10 +2,10 @@
   .hero-x h1.bp{--bp:color-mix(in srgb,var(--ink) 20%,var(--bg));--bp-dot:color-mix(in srgb,var(--ink) 45%,var(--bg));   /* the frame is grey; colour belongs to the words as they change */
     white-space:nowrap;text-wrap:nowrap;
     font-size:min(calc(var(--name) * 1px),3.4vw)}   /* smaller on small laptops, so the longest word clears the ring */
-  .bp-row{display:block} .bp-row + .bp-row{margin-top:14px}
+  .bp-row{display:block} .bp-row + .bp-row{margin-top:.31em}
   .bp-lead,.bp-box,.bp-tail{display:inline-block;position:relative}
   .bp-lead{margin-right:.3em} .bp-tail{margin-left:.3em}
-  .bp-box{padding:2px 9px 4px}
+  .bp-box{padding:.045em .2em .09em}
   .bp-ghost{color:transparent}
   .bp-foot{display:inline-block;width:0;height:0}              /* sits on the baseline: tells the script where it is */
   .bp-box svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
