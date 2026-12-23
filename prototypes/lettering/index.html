@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lettering in motion</title>
+<meta name="claude:search" content="Three pieces of experimental lettering on black, each with a subtle looping animation drawn live in WebGL: green vines that sway, cracked white letters with a slow pulse, and molten letters with glowing ember edges.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+html{background:#000;color-scheme:dark}
+body{margin:0;min-height:100svh;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;background:#000}
+canvas{display:block;width:100%;aspect-ratio:1}
+@media(max-width:800px){body{grid-template-columns:minmax(0,1fr)}}
+/* index.html#1, #2 or #3 shows one piece on its own */
+body.solo{grid-template-columns:min(100vw,100svh);justify-content:center}
+body.solo canvas:not(.on){display:none}
+</style>
+</head>
+<body>
+<canvas data-piece="1" role="img" aria-label="White bone lettering wound with glowing green vines that sway slowly"></canvas>
+<canvas data-piece="2" role="img" aria-label="Cracked white lettering whose red wounds pulse like a slow heartbeat"></canvas>
+<canvas data-piece="3" role="img" aria-label="Molten white lettering with drifting threads and flickering ember edges"></canvas>
+<script>
+{
+const LOOP = 8                                   // seconds; every motion below repeats exactly on it
+const ART = i => [`art/${i}.webp`, `art/${i}-map.png`]
+const film = new URLSearchParams(location.search).has('film')   // full 2000px frame, stepped by hand (see film.cjs)
+
+const HEAD = `#version 300 es
+precision highp float;
+uniform sampler2D art, map;
+uniform vec4 view;      // x, y, w, h of the visible part of the 2000px frame
+uniform float t;        // 0..1 through the loop
+in vec2 uv; out vec4 o;
+const float TAU = 6.2831853;
+const vec4 CROP = vec4(300., 330., 1400., 1400.);   // same numbers as bake.py
+
+vec2 at(vec2 p){ return (p - CROP.xy) / CROP.zw; }
+vec3 ink(vec2 p){ return texture(art, at(p)).rgb; }
+vec4 m(vec2 p){ return texture(map, at(p)); }
+float hash(vec2 p){ p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+// value noise that repeats every 'per' cells down the page, so it can scroll upwards and still loop
+float rise(vec2 p, float per){
+  p += vec2(.6*sin(p.y*TAU/per*2.), .6*sin(p.x*1.3));      // bend the grid so its squares never show
+  vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f);
+  #define H(a) hash(vec2(i.x + a.x, mod(i.y + a.y, per)) + 7.)
+  return mix(mix(H(vec2(0,0)), H(vec2(1,0)), f.x), mix(H(vec2(0,1)), H(vec2(1,1)), f.x), f.y);
+}
+vec2 sway(vec2 p){      // slow, wide drift; whole turns per loop
+  float a = t * TAU;
+  return vec2(sin(p.y*.0105 + a) + .5*sin(p.x*.016 - p.y*.007 - a*2. + 1.3),
+              sin(p.x*.0120 - a + 2.1) + .5*sin(p.y*.017 + p.x*.006 + a*2.));
+}
+vec3 piece(vec2 p);
+void main(){
+  vec2 p = view.xy + uv * view.zw;
+  vec2 q = at(p);
+  bool inside = all(greaterThan(q, vec2(.005))) && all(lessThan(q, vec2(.995)));
+  vec3 c = inside ? piece(p) : vec3(0);
+  if (max(c.r, max(c.g, c.b)) > .004) c += (hash(gl_FragCoord.xy) - .5) / 255.;   // keeps the glows from banding
+  o = vec4(c, 1);
+}`
+
+const PIECES = {
+1: `// vine: the ribbons sway, a light runs along them, the bones hold still
+vec3 piece(vec2 p){
+  vec2 q = p - sway(p) * 5.5 * m(p).r;
+  vec3 c = ink(q), k = m(q).rgb;
+  float s = fract(k.g * 2.), d = abs(fract(s - t + step(.5, k.g)*.4 + .5) - .5);
+  float light = exp(-d*d / .0045);
+  float green = smoothstep(.02, .3, c.g - min(c.r, c.b)) * smoothstep(.1, .5, k.r);
+  float breath = .5 + .5*sin(t*TAU*2.);
+  c *= 1. + green * (light*.5 + breath*.10 - .05);
+  c += green * light * vec3(.06, .16, .05) * c.g;
+  c += k.b * vec3(.16, .42, .03) * (light*.32 + breath*.07);
+  return c;
+}`,
+2: `// wound: a slow double heartbeat opens the holes, floods the red and nudges the loose shards
+float beat(float x){    // lub-dub, one per unit
+  x = fract(x);
+  return smoothstep(0., .07, x)*exp(-max(x - .07, 0.)*9.) + .6*smoothstep(.24, .31, x)*exp(-max(x - .31, 0.)*7.)
+       - .6*exp(-.69*7.)*smoothstep(.5, 1., x);
+}
+vec2 hole(vec2 p, vec2 c, float b){
+  vec2 v = p - c; float r = length(v);
+  return v / max(r, 1.) * b * 7. * smoothstep(20., 85., r) * (1. - smoothstep(95., 230., r));
+}
+float shard(vec2 p){ return floor(texelFetch(map, ivec2(clamp(at(p), 0., .9999) * 1400.), 0).r * 255. / 16. + .5); }
+vec3 piece(vec2 p){
+  const vec2 A = vec2(1211, 706), B = vec2(878, 1162);
+  float near = min(distance(p, A), distance(p, B));
+  float b = beat(t*6. - near*.00022);           // the beat leaves the holes and reaches the edges late
+  float id = shard(p);
+  vec2 d = hole(p, A, b) + hole(p, B, b);
+  if (id > .5) {
+    float a = id * 2.4, w = t * TAU;
+    d = vec2(sin(w + a), cos(w + a*1.7)) * 2.2 + vec2(cos(a), sin(a)) * b * 2.5;
+  }
+  vec2 q = p - d;
+  if (shard(q) != id && id > .5) return min(ink(p), vec3(.1));   // opened gap: leave only the halo
+  vec3 c = ink(q);
+  float heat = m(q).g, paper = smoothstep(.25, .6, c.r);
+  c.gb *= 1. - paper * heat * b * .55;
+  c.r += paper * heat * b * .12;
+  c += vec3(.30, .0, .0) * heat * b * (1. - paper) * .7;
+  c *= 1. + paper * (hash(floor(q/1.5) + floor(t*64.)*17.) - .5) * .05;   // grain
+  return c;
+}`,
+3: `// ember: threads drift like smoke in water, burning edges flicker upwards, the letters stay solid
+vec3 piece(vec2 p){
+  float loose = m(p).r, a = t * TAU;
+  vec2 lick = vec2(rise(vec2(p.x*.018, p.y*.018 + t*8.), 8.), rise(vec2(p.x*.018 + 40., p.y*.018 + t*8.), 8.)) - .5;
+  vec2 q = p - loose * (sway(p*1.25) * 4. + lick * 11.) - sway(p*.6) * .8;
+  vec3 c = ink(q), k = m(q).rgb;
+  float f = rise(vec2(p.x*.011, p.y*.011 + t*8.), 8.) * .65 + rise(vec2(p.x*.031, p.y*.031 + t*32.), 32.) * .35;
+  f = smoothstep(.28, .72, f);
+  float edge = k.g * (1. - smoothstep(.75, 1., min(c.r, min(c.g, c.b))));
+  c *= 1. + edge * (f - .45) * .95;
+  c += vec3(.95, .42, .08) * (k.b * .16 + k.g * .12) * f * (1. - c);
+  return c;
+}`}
+
+const VERT = `#version 300 es
+in vec2 a; out vec2 uv; void main(){ uv = vec2(a.x, -a.y)*.5 + .5; gl_Position = vec4(a, 0, 1); }`
+
+const image = src => new Promise((ok, no) => { const i = new Image; i.onload = () => ok(i); i.onerror = no; i.src = src })
+
+async function start(cv) {
+  const n = +cv.dataset.piece
+  const gl = cv.getContext('webgl2', {alpha: false, antialias: false, preserveDrawingBuffer: film})
+  const pics = await Promise.all(ART(n).map(image))
+  if (!gl) { const i = pics[0]; i.style.width = '100%'; i.alt = cv.ariaLabel; cv.replaceWith(i); return null }
+  const pr = gl.createProgram()
+  for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, HEAD + '\n' + PIECES[n]]]) {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s)
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s))
+    gl.attachShader(pr, s)
+  }
+  gl.linkProgram(pr); gl.useProgram(pr)
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW)
+  const loc = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
+  gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE)
+  pics.forEach((img, i) => {
+    gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img)
+    for (const w of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, w, gl.CLAMP_TO_EDGE)
+    if (i) gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+    else { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR) }
+  })
+  const u = k => gl.getUniformLocation(pr, k)
+  gl.uniform1i(u('art'), 0); gl.uniform1i(u('map'), 1)
+  gl.uniform4f(u('view'), ...(film ? [0, 0, 2000, 2000] : [370, 400, 1260, 1260]))
+  const ut = u('t')
+  const p = {cv, seen: true, draw(t) {
+    const px = film ? 2000 : Math.min(1400, Math.round(cv.clientWidth * Math.min(devicePixelRatio, 2)))
+    if (px && cv.width !== px) { cv.width = cv.height = px; gl.viewport(0, 0, px, px) }
+    gl.uniform1f(ut, t); gl.drawArrays(gl.TRIANGLES, 0, 3)
+  }}
+  return p
+}
+
+const all = [...document.querySelectorAll('canvas')]
+const solo = () => {
+  const n = location.hash.slice(1), on = /^[123]$/.test(n)
+  document.body.classList.toggle('solo', on)
+  all.forEach(c => c.classList.toggle('on', c.dataset.piece === n))
+}
+addEventListener('hashchange', solo); solo()
+
+Promise.all(all.map(start)).then(list => {
+  list = list.filter(Boolean)
+  if (film) { window.step = (i, t) => { list[i - 1].draw(t); return list[i - 1].cv.toDataURL('image/png') }; return }
+  const io = new IntersectionObserver(es => es.forEach(e => { list.find(p => p.cv === e.target).seen = e.isIntersecting }))
+  list.forEach(p => io.observe(p.cv))
+  const still = matchMedia('(prefers-reduced-motion: reduce)')
+  const tick = ms => {
+    const t = still.matches ? 0 : ms / 1000 / LOOP % 1
+    for (const p of list) if (p.seen && p.cv.clientWidth) p.draw(t)
+    requestAnimationFrame(tick)
+  }
+  requestAnimationFrame(tick)
+})
+}
+</script>
+</body>
+</html>
