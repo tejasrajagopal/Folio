@@ -2,7 +2,8 @@
   function frame(now){
     requestAnimationFrame(frame);
     if (!V) return;
-    const dt = Math.min(0.05,(now-last)/1000); last = now;
+    const gap = now - last, dt = Math.min(0.05, gap/1000); last = now;
+    if (gap > 100 && !introDone && introStart > 0 && introStart < now - gap) introStart += gap - 34;   // the browser stalled (pictures uploading, tab hidden): the intro waits instead of jumping ahead
     if (lenis) lenis.raf(now);
     const S=V.Motion, Z=V["Size by position"], D=V.Depth, F=V.Frame, I=V.Intro;
     const MB = V.Mobile, isMob = isMobile(V), bK = isMob ? MB.blur : 1;      // phones: smaller ring, far less blur
@@ -13,15 +14,16 @@
     let it = I.play ? Math.max(0,(now - introStart)/1000) : 1e6;
     // reduced motion: same order, opacity only — no drawing, flying, blurring or gliding
     const stackRv = window.FOLIO_REVEAL === 'stack' && window.FOLIO_HERO === 'ring' && I.play && !reduce && !isMob;
+    const logoRv = window.FOLIO_HERO === 'ring' && I.play && !reduce;   // the drafted logo reveal (logo-reveal.js)
     if (stage._rv !== stackRv){ stage._rv = stackRv; document.documentElement.classList.toggle('rv-stack', stackRv); }
-    const LD = reduce ? 0.0001 : stackRv ? RV.logoDraw : I.logoDraw, LH = reduce ? 0 : stackRv ? RV.hold : I.logoHold;
+    const LD = reduce ? 0.0001 : stackRv ? RV.logo : I.logoDraw, LH = reduce ? 0 : stackRv ? RV.hold : I.logoHold;
     const listMode = isList(V);                                   // phones: no orbit on screen, so no card stagger to wait for
     const flight = reduce || listMode ? 0.5 : stackRv ? RV.open : I.flight, stag = reduce || listMode ? 0 : stackRv ? RV.spread/Math.max(1, N-1) : I.stagger/1000;
     const tReveal = LD + LH;
     const stagSpan = Math.max(0,N-1)*stag;
     const flyDelay = r => N > 1 ? stagSpan * easeOutQuad(r/(N-1)) : 0;   // shrinking gaps: first cards clearly one by one
     const tHold = stackRv ? LD : tReveal;                        // the stack shows the pictures, so it waits for them too
-    if ((!imagesReady || (stackRv && !stage._warm)) && !introSkipped && I.play && it > tHold && introStart > 0){ introStart += (it - tHold) * 1000; }   // hold on the logo
+    if ((!imagesReady || (stackRv && !stage._warm)) && !introSkipped && I.play && it > tHold && introStart > 0){ introStart += (it - tHold) * 1000; it = tHold; }   // hold on the logo
     const doRipple = !reduce && !listMode && !stackRv && I.settleScale > 1.001;
     const tR0 = tReveal + stagSpan + flight*0.8;                 // ripple starts as the last cards land
     const tSettled = doRipple ? tR0 + I.rippleSpread + I.rippleDur : tReveal + stagSpan + flight;
@@ -324,7 +326,7 @@
     // ---- text + chrome
     if (it >= tText && !centre.classList.contains('in')){ centre.classList.add('in'); stage.classList.add('in');
       setTimeout(() => document.documentElement.classList.add('ui-in'), reduce ? 0 : 650); }   // the switch follows the hero text in
-    if (stackRv && !stage._rf !== !(it >= tReveal + stagSpan)){ stage._rf = it >= tReveal + stagSpan; document.documentElement.classList.toggle('rv-frame', stage._rf); }   // hero frame draws as the last cards leave the stack
+    if (stackRv && !stage._rf !== !(it >= logoReveal.openEnd(tReveal))){ stage._rf = !stage._rf; document.documentElement.classList.toggle('rv-frame', stage._rf); }   // the logo's frame has opened out to here: the page's own frame takes over
     const away = clamp(g*2.5) , exAway = clamp(exP*2.5);
     if (isList(V)){
       put(centre, 'opacity', '1'); put(centre, 'filter', 'none'); put(centre, 'pointerEvents', '');
@@ -348,20 +350,21 @@
     if (!markRect) measureMark();
     // logo appears: Tide — the oval is drawn by two pens from the left tip that meet on the right, the wave writes
     // itself left to right and, as its pen passes the crest, a second pen peels off and winds the curl into its eye
-    const appear = clamp(it / LD), settle = 1, tk = LD / 1.35;
-    const pen = (el, t0, dur, ez) => put(el, 'strokeDashoffset', (1 - ez(clamp((it - t0*tk) / (dur*tk)))).toFixed(4));
+    const appear = clamp(it / LD), settle = 1, tk = LD / 1.35, pit = logoRv ? logoReveal.time(it, LD) : it, logoS = logoRv ? LR.size * Math.min(1, innerWidth / 560) : I.logoScale;
+    const pen = (el, t0, dur, ez) => put(el, 'strokeDashoffset', (1 - ez(clamp((pit - t0*tk) / (dur*tk)))).toFixed(4));
     pen(penTop, 0.05, 1.0, easeDraw); pen(penBot, 0.05, 1.0, easeDraw);
     pen(penWave, 0.14, 0.9, easeDraw); pen(penCurl, T_FORK, 0.64, easeCurl);
     const glideDur = Math.max(0.5, tText - tReveal - 0.15);
     const glide = stackRv ? ease(clamp((it - LD + 0.1) / 0.5)) : ease(clamp((it - tReveal - 0.1) / glideDur));         // lands just before the text rises
     const tx = lerp(0, markRect.cx, glide), ty = lerp(0, markRect.cy, glide);
-    const msc = lerp(I.logoScale*settle, (markRect.w/97.55) || 1, glide);
+    const msc = lerp(logoS*settle, (markRect.w/97.55) || 1, glide);
     introMark.classList.toggle('drawn', appear >= 1);   // fully drawn: the masks come off, so what holds on screen is the clean vector
-    const mk = Math.max(I.logoScale, markRect.w/97.55, 1); put(introMark, 'width', (97.55*mk).toFixed(2) + 'px');   // laid out at its largest size and only ever scaled down: scaling up stretched a small picture and looked pixelated
+    const mk = Math.max(logoS, markRect.w/97.55, 1); put(introMark, 'width', (97.55*mk).toFixed(2) + 'px');   // laid out at its largest size and only ever scaled down: scaling up stretched a small picture and looked pixelated
     let mOp = I.logoStays ? 1 : 1 - ease(clamp((it - tReveal) / 0.4));
     if (glide >= 1 || reduce) mOp = 0;
     introMark.style.transform = `translate(calc(-50% + ${tx.toFixed(1)}px), calc(-50% + ${ty.toFixed(1)}px)) scale(${(msc/mk).toFixed(4)})`;
     put(introMark, 'opacity', mOp.toFixed(3));
+    logoReveal.tick(logoRv, it, LD, tReveal, stackRv, { x: tx, y: ty, s: msc }, now);
     put(centreMark, 'opacity', (glide >= 1 || reduce) ? '1' : '0');
 
 

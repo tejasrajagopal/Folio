@@ -22,7 +22,7 @@
       Blueprint: { on: BP.on, hold: [BP.hold, .5, 8, .1], speed: [BP.speed, .3, 2, .05] },   // the framed words in the headline: pause between changes (s), drawing speed
       Reveal: {
         style: sel([{ value: 'stack', label: 'Stack to ring' }, { value: 'fly', label: 'Fly in (current)' }], window.FOLIO_REVEAL || 'stack'),
-        logoDraw: [RV.logoDraw, 0.3, 2, 0.05],            // the logo draws itself, seconds
+        logo: [RV.logo, 0.5, 3, 0.05],                    // the logo is drafted and drawn, seconds
         hold: [RV.hold, 0, 1.5, 0.05],                    // how long the stack is seen before it opens
         spread: [RV.spread, 0, 1.5, 0.05],                // time between the first and the last card leaving
         open: [RV.open, 0.3, 2.5, 0.05],                  // each card's travel time

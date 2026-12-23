@@ -108,6 +108,7 @@
   /* the hero's colour pool only appears with the text, so it never hides the intro logo */
   .centre::before{opacity:0;transition:opacity .6s ease} .centre.in::before{opacity:1}
   .mark{width:97.55px;height:auto;display:block}
+  .centre .mark{opacity:0}   /* shown by the script once the intro logo has landed on it: without this the finished logo flashed before the reveal */
   .mark path{fill:var(--ink)}
   h1{font-family:var(--font-display);font-weight:400;font-size:min(calc(var(--name) * 1px),11vw);line-height:108%;letter-spacing:-.03em;text-transform:capitalize;color:var(--ink);white-space:nowrap}
   .sub{font-family:var(--font-body);font-weight:300;font-size:var(--text-md);line-height:130%;text-align:center;text-transform:capitalize;
@@ -147,6 +148,20 @@
   /* Tide: centre-line pens inside masks write the mark (oval: two pens meet on the right; wave, then the curl peels off the crest) */
   .intro-mark .pen{fill:none;stroke:#fff;stroke-width:5;stroke-linejoin:round;stroke-dasharray:1 1;stroke-dashoffset:1}
   .intro-mark #penTop,.intro-mark #penBot{stroke-width:7}
+  /* logo reveal (js/logo-reveal.js): grey drafting lines, the logo itself in the fire gradient until it cools to ink */
+  .lr{position:absolute;left:50%;top:50%;z-index:79;pointer-events:none;visibility:hidden}
+  .lr.on{visibility:visible}
+  .lr b,.lr i{position:absolute;left:0;top:0;will-change:transform}
+  .lr b{width:1px;height:1px;transform-origin:0 0;background:color-mix(in srgb,var(--ink) 16%,var(--bg))}
+  .lr i{width:5px;height:5px;border-radius:50%;background:color-mix(in srgb,var(--ink) 45%,var(--bg))}
+  .intro-mark.fire > path{fill:url(#lrFire)}
+  .lr-ink{stop-color:var(--ink)} .lr-1{stop-color:var(--fire-1)} .lr-2{stop-color:var(--fire-2)} .lr-3{stop-color:var(--fire-3)} .lr-4{stop-color:var(--fire-4)} .lr-5{stop-color:var(--fire-5)}
+  html[data-theme="dark"] .lr-1{stop-color:var(--fire-5)} html[data-theme="dark"] .lr-2{stop-color:var(--fire-4)}
+  html[data-theme="dark"] .lr-4{stop-color:var(--fire-2)} html[data-theme="dark"] .lr-5{stop-color:var(--fire-1)}   /* on black it cools through the light end into white */
+  .lr-pen{opacity:0} .intro-mark:not(.fire) .lr-pen{display:none}
+  .lr-pen line{stroke:color-mix(in srgb,var(--ink) 40%,var(--bg));stroke-width:.5}
+  .lr-pen circle{fill:color-mix(in srgb,var(--ink) 55%,var(--bg))}
+  .lr-pen .p{fill:var(--bg);stroke:var(--orange-500);stroke-width:.8}
   /* text entrance: one orchestrated, staggered rise (CSS transitions, not per-frame JS) */
   /* hero: four blocks arrive top to bottom — the logo mark lands first (it glides up from the intro), then the name with its
      subtitle, then "5+ years working at" with the logos, then Get in touch — 120ms apart, each rising a little less, on the

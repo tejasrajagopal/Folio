@@ -228,7 +228,7 @@
   .rv-stack .hf-line rect{x:.5px;y:.5px;width:calc(100% - 1px);height:calc(100% - 1px);rx:calc(var(--radius-lg) - .5px);fill:none;stroke:var(--color-hairline);stroke-width:1px;
     stroke-dasharray:.5 1;stroke-dashoffset:.502}
   .rv-stack .hf-line rect + rect{transform:rotate(180deg);transform-box:fill-box;transform-origin:center}
-  .rv-stack.rv-frame .hf-line rect{stroke-dashoffset:0;transition:stroke-dashoffset .8s cubic-bezier(.65,0,.35,1)}
+  .rv-stack.rv-frame .hf-line rect{stroke-dashoffset:0;transition:none}
   .rv-stack .hf-strip{clip-path:inset(100% 0 0 0)}
   .rv-stack.rv-frame .hf-strip{clip-path:inset(0);transition:clip-path .5s cubic-bezier(.22,1,.36,1) .35s,opacity .4s ease}
 

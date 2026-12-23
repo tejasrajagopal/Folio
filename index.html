@@ -227,6 +227,7 @@
   /* the hero's colour pool only appears with the text, so it never hides the intro logo */
   .centre::before{opacity:0;transition:opacity .6s ease} .centre.in::before{opacity:1}
   .mark{width:97.55px;height:auto;display:block}
+  .centre .mark{opacity:0}   /* shown by the script once the intro logo has landed on it: without this the finished logo flashed before the reveal */
   .mark path{fill:var(--ink)}
   h1{font-family:var(--font-display);font-weight:400;font-size:min(calc(var(--name) * 1px),11vw);line-height:108%;letter-spacing:-.03em;text-transform:capitalize;color:var(--ink);white-space:nowrap}
   .sub{font-family:var(--font-body);font-weight:300;font-size:var(--text-md);line-height:130%;text-align:center;text-transform:capitalize;
@@ -266,6 +267,20 @@
   /* Tide: centre-line pens inside masks write the mark (oval: two pens meet on the right; wave, then the curl peels off the crest) */
   .intro-mark .pen{fill:none;stroke:#fff;stroke-width:5;stroke-linejoin:round;stroke-dasharray:1 1;stroke-dashoffset:1}
   .intro-mark #penTop,.intro-mark #penBot{stroke-width:7}
+  /* logo reveal (js/logo-reveal.js): grey drafting lines, the logo itself in the fire gradient until it cools to ink */
+  .lr{position:absolute;left:50%;top:50%;z-index:79;pointer-events:none;visibility:hidden}
+  .lr.on{visibility:visible}
+  .lr b,.lr i{position:absolute;left:0;top:0;will-change:transform}
+  .lr b{width:1px;height:1px;transform-origin:0 0;background:color-mix(in srgb,var(--ink) 16%,var(--bg))}
+  .lr i{width:5px;height:5px;border-radius:50%;background:color-mix(in srgb,var(--ink) 45%,var(--bg))}
+  .intro-mark.fire > path{fill:url(#lrFire)}
+  .lr-ink{stop-color:var(--ink)} .lr-1{stop-color:var(--fire-1)} .lr-2{stop-color:var(--fire-2)} .lr-3{stop-color:var(--fire-3)} .lr-4{stop-color:var(--fire-4)} .lr-5{stop-color:var(--fire-5)}
+  html[data-theme="dark"] .lr-1{stop-color:var(--fire-5)} html[data-theme="dark"] .lr-2{stop-color:var(--fire-4)}
+  html[data-theme="dark"] .lr-4{stop-color:var(--fire-2)} html[data-theme="dark"] .lr-5{stop-color:var(--fire-1)}   /* on black it cools through the light end into white */
+  .lr-pen{opacity:0} .intro-mark:not(.fire) .lr-pen{display:none}
+  .lr-pen line{stroke:color-mix(in srgb,var(--ink) 40%,var(--bg));stroke-width:.5}
+  .lr-pen circle{fill:color-mix(in srgb,var(--ink) 55%,var(--bg))}
+  .lr-pen .p{fill:var(--bg);stroke:var(--orange-500);stroke-width:.8}
   /* text entrance: one orchestrated, staggered rise (CSS transitions, not per-frame JS) */
   /* hero: four blocks arrive top to bottom — the logo mark lands first (it glides up from the intro), then the name with its
      subtitle, then "5+ years working at" with the logos, then Get in touch — 120ms apart, each rising a little less, on the
@@ -600,7 +615,7 @@
   .rv-stack .hf-line rect{x:.5px;y:.5px;width:calc(100% - 1px);height:calc(100% - 1px);rx:calc(var(--radius-lg) - .5px);fill:none;stroke:var(--color-hairline);stroke-width:1px;
     stroke-dasharray:.5 1;stroke-dashoffset:.502}
   .rv-stack .hf-line rect + rect{transform:rotate(180deg);transform-box:fill-box;transform-origin:center}
-  .rv-stack.rv-frame .hf-line rect{stroke-dashoffset:0;transition:stroke-dashoffset .8s cubic-bezier(.65,0,.35,1)}
+  .rv-stack.rv-frame .hf-line rect{stroke-dashoffset:0;transition:none}
   .rv-stack .hf-strip{clip-path:inset(100% 0 0 0)}
   .rv-stack.rv-frame .hf-strip{clip-path:inset(0);transition:clip-path .5s cubic-bezier(.22,1,.36,1) .35s,opacity .4s ease}
 
@@ -1213,7 +1228,7 @@
   // the framed hero's ring: sized so every picture stays whole, between the frame's edges, the logo strip and the headline
   const RING = { cards: 12, radius: 0, tilt: 0, cardWidth: 260, front: 1.12, sides: 1, back: .9, blur: 0, offsetY: -38 };
   // stack reveal (ring hero, preview): the logo draws, the cards gather as a small stack under it, then open out into the ring
-  const RV = { logoDraw: 0.7, hold: 0.3, spread: 0.4, open: 0.9, stackWidth: 0.17, fan: 44, swirl: 18, textAt: 0.5 };
+  const RV = { logo: 1.35, hold: 0.3, spread: 0.4, open: 0.9, stackWidth: 0.17, fan: 44, swirl: 18, textAt: 0.5 };
   if (tuneOn || previewOn) DialKit.createDialRoot({ position:"top-right", theme:"light", defaultOpen: innerWidth > 800 });
   const kit = tuneOn
     ? DialKit.createDialKit("Orbit", cfg, { id:"orbit-hero-v34", persist:true,
@@ -2151,11 +2166,63 @@
       rows.forEach((l, i) => set(el[i + 2], (head - l.from) / (l.to - l.from + 6)));
     };
   })();
+  // ---- logo reveal (framed hero): the logo is drafted like the headline's words. Guide lines cross the screen and pull in to a
+  // frame round it, two pen handles lead the oval as it is drawn in the fire gradient, then it cools to ink from left to right.
+  // On desktop that same frame opens out with the pictures and becomes the page's frame; on phones it fades as the logo lifts.
+  // While the pictures are still loading the gradient drifts gently. Everything is a function of the intro clock (`it`).
+  const LR = { lead: .24, size: 1.9, pad: 18 };   // share of the drawing time given to the guides; logo size while drawn; room inside the frame, px
+  const logoReveal = (() => {
+    const NS = 'http://www.w3.org/2000/svg', grads = [], box = document.createElement('div');
+    box.className = 'lr'; box.setAttribute('aria-hidden', 'true'); box.innerHTML = '<b></b><b></b><b></b><b></b><i></i><i></i><i></i><i></i>'; introMark.before(box);
+    const [T, B, L, R, ...dots] = box.children, hf = document.getElementById('heroFrame');
+    const add = (tag, a, parent) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); parent.appendChild(e); return e; };
+    const grad = add('linearGradient', { id: 'lrFire', gradientUnits: 'userSpaceOnUse', x1: 0, y1: 0, x2: 100, y2: 16 }, introMark.querySelector('defs'));
+    ['ink', 1, 2, 3, 4, 5].forEach((c, k) => add('stop', { offset: k / 5, class: 'lr-' + c }, grad));
+    // a pen handle: the point being drawn, with its two direction handles
+    const handles = [penTop, penBot].map(path => { const g = add('g', { class: 'lr-pen' }, introMark);
+      add('line', { x1: -9, x2: 9 }, g); add('circle', { cx: -9, r: 1 }, g); add('circle', { cx: 9, r: 1 }, g); add('circle', { r: 1.7, class: 'p' }, g);
+      return { g, path, len: 0 }; });
+    let on = null, held = 0, was = 0, target = null, tk = '';
+    const line = (e, x, y, len, flat) => { e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale${flat ? 'X' : 'Y'}(${Math.max(0, len).toFixed(1)})`; };
+    return {
+      // the drawing starts once the guides are out
+      time: (it, LD) => Math.max(0, it - LD * LR.lead) / (1 - LR.lead),
+      openEnd: tReveal => tReveal + .85,
+      tick(act, it, LD, tReveal, opens, m, now){
+        const end = opens ? this.openEnd(tReveal) : tReveal + .5; act = act && it < end + .3;
+        if (act !== on){ on = act; box.classList.toggle('on', act); introMark.classList.toggle('fire', act); held = 0; }
+        if (!act) return;
+        // colour: all fire until the logo is drawn, then the ink front runs across it
+        const dt = Math.min(.05, (now - was) / 1000); was = now; held = it >= LD - .02 && it <= LD + .02 ? held + dt : held;
+        const cool = clamp((it - LD) / .42), sway = Math.sin(held * 2.2) * 16 * (1 - cool);
+        grad.setAttribute('gradientTransform', `translate(${(lerp(-24, 118, easeInOutCubic(cool)) + sway).toFixed(1)} 0)`);
+        // pens
+        const k = easeDraw(clamp((this.time(it, LD) - .05 * LD / 1.35) / (LD / 1.35))), pv = clamp(k * 14) * clamp((1 - k) * 9);
+        handles.forEach(h => { put(h.g, 'opacity', pv.toFixed(3)); if (!pv) return;
+          h.len = h.len || h.path.getTotalLength(); const d = k * h.len, p = h.path.getPointAtLength(d), q0 = h.path.getPointAtLength(Math.max(0, d - .5)), q1 = h.path.getPointAtLength(d + .5);
+          h.g.setAttribute('transform', `translate(${p.x.toFixed(2)} ${p.y.toFixed(2)}) rotate(${(Math.atan2(q1.y - q0.y, q1.x - q0.x) * 180 / Math.PI).toFixed(1)})`); });
+        // frame: guides run out across the screen, pull in to the frame, and (desktop) the frame opens to the page's own
+        const W = innerWidth, H = innerHeight, out = easeInOutCubic(clamp(it / (LD * .34))), pull = easeInOutCubic(clamp((it - LD * .34) / (LD * .5)));
+        const open = opens ? easeInOutCubic(clamp((it - tReveal) / (end - tReveal))) : 0;
+        if (opens && tk !== W + 'x' + H){ tk = W + 'x' + H; const r = hf.getBoundingClientRect(), s = stage.getBoundingClientRect();
+          target = { l: r.left - s.left - s.width / 2, r: r.right - s.left - s.width / 2 - 1, t: r.top - s.top - s.height / 2, b: r.bottom - s.top - s.height / 2 - 1 }; }
+        const pad = LR.pad * Math.min(1, m.s / 1.4), hw = 48.77 * m.s + pad, hh = 24.97 * m.s + pad, f = { l: m.x - hw, r: m.x + hw, t: m.y - hh, b: m.y + hh };
+        if (open) for (const e in f) f[e] = lerp(f[e], target[e], open);
+        const over = 10 * (1 - open), w = f.r - f.l, h = f.b - f.t, cx = (f.l + f.r) / 2, cy = (f.t + f.b) / 2;
+        const lx = lerp(W * 1.1, w + 2 * over, pull) * out, ly = lerp(H * 1.1, h + 2 * over, pull) * out;
+        line(T, cx - lx / 2, f.t, lx, 1); line(B, cx - lx / 2, f.b, lx, 1); line(L, f.l, cy - ly / 2, ly); line(R, f.r, cy - ly / 2, ly);
+        const ds = easeOut(clamp((it - LD * .3) / .3)) * (1 - open);
+        [[f.l, f.t], [f.r, f.t], [f.l, f.b], [f.r, f.b]].forEach(([x, y], n) => { dots[n].style.transform = `translate(${(x - 2).toFixed(1)}px,${(y - 2).toFixed(1)}px) scale(${ds.toFixed(3)})`; });
+        put(box, 'opacity', (opens ? 1 - clamp((it - end) / .25) : 1 - clamp((it - LD) / .35)).toFixed(3));
+      },
+    };
+  })();
   const clrMark = { l:0, r:0, t:0, b:0, a:1, wt:1.6 }, clrMarkL = [clrMark];
   function frame(now){
     requestAnimationFrame(frame);
     if (!V) return;
-    const dt = Math.min(0.05,(now-last)/1000); last = now;
+    const gap = now - last, dt = Math.min(0.05, gap/1000); last = now;
+    if (gap > 100 && !introDone && introStart > 0 && introStart < now - gap) introStart += gap - 34;   // the browser stalled (pictures uploading, tab hidden): the intro waits instead of jumping ahead
     if (lenis) lenis.raf(now);
     const S=V.Motion, Z=V["Size by position"], D=V.Depth, F=V.Frame, I=V.Intro;
     const MB = V.Mobile, isMob = isMobile(V), bK = isMob ? MB.blur : 1;      // phones: smaller ring, far less blur
@@ -2166,15 +2233,16 @@
     let it = I.play ? Math.max(0,(now - introStart)/1000) : 1e6;
     // reduced motion: same order, opacity only — no drawing, flying, blurring or gliding
     const stackRv = window.FOLIO_REVEAL === 'stack' && window.FOLIO_HERO === 'ring' && I.play && !reduce && !isMob;
+    const logoRv = window.FOLIO_HERO === 'ring' && I.play && !reduce;   // the drafted logo reveal (logo-reveal.js)
     if (stage._rv !== stackRv){ stage._rv = stackRv; document.documentElement.classList.toggle('rv-stack', stackRv); }
-    const LD = reduce ? 0.0001 : stackRv ? RV.logoDraw : I.logoDraw, LH = reduce ? 0 : stackRv ? RV.hold : I.logoHold;
+    const LD = reduce ? 0.0001 : stackRv ? RV.logo : I.logoDraw, LH = reduce ? 0 : stackRv ? RV.hold : I.logoHold;
     const listMode = isList(V);                                   // phones: no orbit on screen, so no card stagger to wait for
     const flight = reduce || listMode ? 0.5 : stackRv ? RV.open : I.flight, stag = reduce || listMode ? 0 : stackRv ? RV.spread/Math.max(1, N-1) : I.stagger/1000;
     const tReveal = LD + LH;
     const stagSpan = Math.max(0,N-1)*stag;
     const flyDelay = r => N > 1 ? stagSpan * easeOutQuad(r/(N-1)) : 0;   // shrinking gaps: first cards clearly one by one
     const tHold = stackRv ? LD : tReveal;                        // the stack shows the pictures, so it waits for them too
-    if ((!imagesReady || (stackRv && !stage._warm)) && !introSkipped && I.play && it > tHold && introStart > 0){ introStart += (it - tHold) * 1000; }   // hold on the logo
+    if ((!imagesReady || (stackRv && !stage._warm)) && !introSkipped && I.play && it > tHold && introStart > 0){ introStart += (it - tHold) * 1000; it = tHold; }   // hold on the logo
     const doRipple = !reduce && !listMode && !stackRv && I.settleScale > 1.001;
     const tR0 = tReveal + stagSpan + flight*0.8;                 // ripple starts as the last cards land
     const tSettled = doRipple ? tR0 + I.rippleSpread + I.rippleDur : tReveal + stagSpan + flight;
@@ -2477,7 +2545,7 @@
     // ---- text + chrome
     if (it >= tText && !centre.classList.contains('in')){ centre.classList.add('in'); stage.classList.add('in');
       setTimeout(() => document.documentElement.classList.add('ui-in'), reduce ? 0 : 650); }   // the switch follows the hero text in
-    if (stackRv && !stage._rf !== !(it >= tReveal + stagSpan)){ stage._rf = it >= tReveal + stagSpan; document.documentElement.classList.toggle('rv-frame', stage._rf); }   // hero frame draws as the last cards leave the stack
+    if (stackRv && !stage._rf !== !(it >= logoReveal.openEnd(tReveal))){ stage._rf = !stage._rf; document.documentElement.classList.toggle('rv-frame', stage._rf); }   // the logo's frame has opened out to here: the page's own frame takes over
     const away = clamp(g*2.5) , exAway = clamp(exP*2.5);
     if (isList(V)){
       put(centre, 'opacity', '1'); put(centre, 'filter', 'none'); put(centre, 'pointerEvents', '');
@@ -2501,20 +2569,21 @@
     if (!markRect) measureMark();
     // logo appears: Tide — the oval is drawn by two pens from the left tip that meet on the right, the wave writes
     // itself left to right and, as its pen passes the crest, a second pen peels off and winds the curl into its eye
-    const appear = clamp(it / LD), settle = 1, tk = LD / 1.35;
-    const pen = (el, t0, dur, ez) => put(el, 'strokeDashoffset', (1 - ez(clamp((it - t0*tk) / (dur*tk)))).toFixed(4));
+    const appear = clamp(it / LD), settle = 1, tk = LD / 1.35, pit = logoRv ? logoReveal.time(it, LD) : it, logoS = logoRv ? LR.size * Math.min(1, innerWidth / 560) : I.logoScale;
+    const pen = (el, t0, dur, ez) => put(el, 'strokeDashoffset', (1 - ez(clamp((pit - t0*tk) / (dur*tk)))).toFixed(4));
     pen(penTop, 0.05, 1.0, easeDraw); pen(penBot, 0.05, 1.0, easeDraw);
     pen(penWave, 0.14, 0.9, easeDraw); pen(penCurl, T_FORK, 0.64, easeCurl);
     const glideDur = Math.max(0.5, tText - tReveal - 0.15);
     const glide = stackRv ? ease(clamp((it - LD + 0.1) / 0.5)) : ease(clamp((it - tReveal - 0.1) / glideDur));         // lands just before the text rises
     const tx = lerp(0, markRect.cx, glide), ty = lerp(0, markRect.cy, glide);
-    const msc = lerp(I.logoScale*settle, (markRect.w/97.55) || 1, glide);
+    const msc = lerp(logoS*settle, (markRect.w/97.55) || 1, glide);
     introMark.classList.toggle('drawn', appear >= 1);   // fully drawn: the masks come off, so what holds on screen is the clean vector
-    const mk = Math.max(I.logoScale, markRect.w/97.55, 1); put(introMark, 'width', (97.55*mk).toFixed(2) + 'px');   // laid out at its largest size and only ever scaled down: scaling up stretched a small picture and looked pixelated
+    const mk = Math.max(logoS, markRect.w/97.55, 1); put(introMark, 'width', (97.55*mk).toFixed(2) + 'px');   // laid out at its largest size and only ever scaled down: scaling up stretched a small picture and looked pixelated
     let mOp = I.logoStays ? 1 : 1 - ease(clamp((it - tReveal) / 0.4));
     if (glide >= 1 || reduce) mOp = 0;
     introMark.style.transform = `translate(calc(-50% + ${tx.toFixed(1)}px), calc(-50% + ${ty.toFixed(1)}px)) scale(${(msc/mk).toFixed(4)})`;
     put(introMark, 'opacity', mOp.toFixed(3));
+    logoReveal.tick(logoRv, it, LD, tReveal, stackRv, { x: tx, y: ty, s: msc }, now);
     put(centreMark, 'opacity', (glide >= 1 || reduce) ? '1' : '0');
 
 
@@ -3175,7 +3244,7 @@
       Blueprint: { on: BP.on, hold: [BP.hold, .5, 8, .1], speed: [BP.speed, .3, 2, .05] },   // the framed words in the headline: pause between changes (s), drawing speed
       Reveal: {
         style: sel([{ value: 'stack', label: 'Stack to ring' }, { value: 'fly', label: 'Fly in (current)' }], window.FOLIO_REVEAL || 'stack'),
-        logoDraw: [RV.logoDraw, 0.3, 2, 0.05],            // the logo draws itself, seconds
+        logo: [RV.logo, 0.5, 3, 0.05],                    // the logo is drafted and drawn, seconds
         hold: [RV.hold, 0, 1.5, 0.05],                    // how long the stack is seen before it opens
         spread: [RV.spread, 0, 1.5, 0.05],                // time between the first and the last card leaving
         open: [RV.open, 0.3, 2.5, 0.05],                  // each card's travel time
