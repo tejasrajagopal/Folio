@@ -3,7 +3,7 @@
     python3 bake.py <folder with 1.jpg 2.jpg 3.jpg, each 2000x2000>
 
 Writes art/<n>.webp (the artwork, cropped to CROP) and art/<n>-map.png, whose channels the shader reads:
-  1 vine   R sway weight   G distance along the ribbon   B ribbon glow
+  1 vine   R sway weight   G distance along the ribbon   B which pixels are ribbon, not bone
   2 wound  R shard id      G red heat, spread out        B unused
   3 ember  R how loose     G ember edge, spread out      B glow
 """
@@ -13,6 +13,7 @@ from PIL import Image
 from scipy import ndimage as nd
 from scipy.interpolate import splprep, splev
 from scipy.spatial import cKDTree
+from skimage.segmentation import watershed
 
 SRC = sys.argv[1]
 X, Y, N = 300, 330, 1400  # crop of the 2000px frame; the shader has the same numbers
@@ -55,7 +56,21 @@ dist, idx = cKDTree(np.vstack(pts)).query(np.c_[xx.ravel(), yy.ravel()])
 along = np.concatenate(val)[idx].reshape(N, N)
 near = np.clip(1.6 - dist.reshape(N, N) / 26, 0, 1)
 green = np.clip((im[..., 1] - np.minimum(im[..., 0], im[..., 2])) * 3, 0, 1) * near
-save(1, norm(blur(np.maximum(green, near * .7), 14)), along, norm(blur(green, 20)))
+# ribbon or bone: flood from the centrelines and from the pure white, meeting in the dark gaps between them
+lum = blur(im.max(2), 1)
+far = dist.reshape(N, N)
+line = np.vstack(pts).round().astype(int)
+seed = np.zeros((N, N), int)
+seed[(im.min(2) > .7) & (far > 30)] = 2
+seed[(lum < .02) & (far > 60)] = 2
+seed[line[:, 1], line[:, 0]] = 1
+kind = watershed(-lum, seed)
+split = (kind == 1).astype(float)
+body = lum > .22                                       # crisp by the letters themselves, feathered out in their glow
+clear = nd.distance_transform_edt(~(body & (kind == 1))), nd.distance_transform_edt(~(body & (kind == 2)))
+soft = np.clip((clear[0] - 10) / 30, 0, 1) * np.clip((clear[1] - 1) / 10, 0, 1)
+split = blur(split, 1.2) * (1 - soft) + blur(split, 22) * soft
+save(1, norm(blur(np.maximum(green, near * .7), 14)), along, split)
 
 # 2 wound: the loose shards get an id each, grown into the gaps; the joined mass is 0 and stays put
 im = load(2)

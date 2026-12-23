@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Lettering in motion</title>
-<meta name="claude:search" content="Three pieces of experimental lettering on black, each with a subtle looping animation drawn live in WebGL: green vines that sway, cracked white letters with a slow pulse, and molten letters with glowing ember edges.">
+<meta name="claude:search" content="Three pieces of experimental lettering on black, each with a subtle looping animation drawn live in WebGL: green vines that pour out of a black hole, cracked white letters with a slow pulse, and molten letters with glowing ember edges.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}
@@ -17,12 +17,12 @@ body.solo canvas:not(.on){display:none}
 </style>
 </head>
 <body>
-<canvas data-piece="1" role="img" aria-label="White bone lettering wound with glowing green vines that sway slowly"></canvas>
+<canvas data-piece="1" role="img" aria-label="White bone lettering with glowing green vines that pour out of a black hole and are pulled back in"></canvas>
 <canvas data-piece="2" role="img" aria-label="Cracked white lettering whose red wounds pulse like a slow heartbeat"></canvas>
 <canvas data-piece="3" role="img" aria-label="Molten white lettering with drifting threads and flickering ember edges"></canvas>
 <script>
 {
-const LOOP = 8                                   // seconds; every motion below repeats exactly on it
+const LOOP = {1: 12, 2: 8, 3: 8}                 // seconds; every motion in a piece repeats exactly on its loop
 const ART = i => [`art/${i}.webp`, `art/${i}-map.png`]
 const film = new URLSearchParams(location.search).has('film')   // full 2000px frame, stepped by hand (see film.cjs)
 
@@ -62,17 +62,44 @@ void main(){
 }`
 
 const PIECES = {
-1: `// vine: the ribbons sway, a light runs along them, the bones hold still
+1: `// vine: a black hole opens in the loop of the Y, the ribbons pour out of it, sway a while, and are pulled back in
+const vec2 C = vec2(971, 1033);     // middle of the Y's loop
+const float FAR = 580.;             // the furthest ribbon tip from C
+float ramp(float a, float b, float x){ x = clamp((x - a)/(b - a), 0., 1.); return x*x*x*(x*(x*6. - 15.) + 10.); }
 vec3 piece(vec2 p){
-  vec2 q = p - sway(p) * 5.5 * m(p).r;
-  vec3 c = ink(q), k = m(q).rgb;
-  float s = fract(k.g * 2.), d = abs(fract(s - t + step(.5, k.g)*.4 + .5) - .5);
-  float light = exp(-d*d / .0045);
-  float green = smoothstep(.02, .3, c.g - min(c.r, c.b)) * smoothstep(.1, .5, k.r);
-  float breath = .5 + .5*sin(t*TAU*2.);
-  c *= 1. + green * (light*.5 + breath*.10 - .05);
+  float s = t * 12.;                                                   // seconds
+  float open = ramp(.3, 1.5, s) * (1. - ramp(3.7, 4.9, s)) + ramp(8.3, 9.3, s) * (1. - ramp(11., 11.8, s));
+  float born = ramp(.7, 4.6, s), gone = ramp(8.7, 11.4, s);
+  float away = (1. - born) + gone, turn = (1. - born) - gone;          // away: 1 = all inside the hole
+  float H = 74. * open;                                                // horizon
+  vec2 v = p - C; float r = length(v);
+
+  // bones: they stay, but light bends round the hole
+  vec2 b = p - v * min(H*H*1.5 / max(r*r, 1.), 1.) * smoothstep(420., 90., r);
+  vec3 bone = ink(b) * (1. - m(b).b);
+
+  // ribbons: whatever sat at radius R is now 'away' nearer the hole, so it leaves as a thin stream, tips first
+  float R = r + away * FAR, w = turn * (1.3 + 300. / (r + 70.));
+  vec2 q = C + mat2(cos(w), -sin(w), sin(w), cos(w)) * v / max(r, .01) * R;
+  q -= sway(q) * 5.5 * m(q).r * (1. - away);
+  vec3 k = m(q).rgb, c = ink(q) * k.b;
+  float d = abs(fract(fract(k.g*2.) - t*2. + step(.5, k.g)*.4 + .5) - .5);
+  float light = exp(-d*d / .0045), hot = smoothstep(0., .25, away), breath = .5 + .5*sin(t*TAU*3.);
+  float green = smoothstep(.02, .3, c.g - min(c.r, c.b)), glow = k.r*k.r;
+  c *= 1. + green * (light*.5 + breath*.10 - .05 + hot*.5);
   c += green * light * vec3(.06, .16, .05) * c.g;
-  c += k.b * vec3(.16, .42, .03) * (light*.32 + breath*.07);
+  c += glow * vec3(.16, .42, .03) * (light*.28 + breath*.06 + hot*.12);
+  c *= step(R, FAR + 60.);
+  float calm = (1. - smoothstep(0., .15, open)) * (1. - smoothstep(0., .004, away));   // settled: back to the artwork as one layer
+  bone = mix(bone, ink(q) * (1. - k.b), calm);
+  c += bone * (1. - .85*max(c.g, 0.) * hot);
+
+  // the hole: black disc, thin bright ring, swirling haze
+  float th = atan(v.y, v.x), rim = r - H*1.06;
+  c *= mix(1., smoothstep(-2., 3., r - H), step(.5, H));
+  float side = .62 + .38*sin(th - s*2.2);
+  float haze = exp(-max(rim, 0.) / (6. + H*.8)) * (.7 + .3*sin(th*3. + log(r + 1.)*9. - s*5.)) * smoothstep(-3., 3., r - H);
+  c += open * side * (exp(-rim*rim / 7.) * vec3(.80, 1., .55) + haze * vec3(.26, .66, .05) * .95);
   return c;
 }`,
 2: `// wound: a slow double heartbeat opens the holes, floods the red and nudges the loose shards
@@ -152,7 +179,7 @@ async function start(cv) {
   gl.uniform1i(u('art'), 0); gl.uniform1i(u('map'), 1)
   gl.uniform4f(u('view'), ...(film ? [0, 0, 2000, 2000] : [370, 400, 1260, 1260]))
   const ut = u('t')
-  const p = {cv, seen: true, draw(t) {
+  const p = {cv, loop: LOOP[n], seen: true, draw(t) {
     const px = film ? 2000 : Math.min(1400, Math.round(cv.clientWidth * Math.min(devicePixelRatio, 2)))
     if (px && cv.width !== px) { cv.width = cv.height = px; gl.viewport(0, 0, px, px) }
     gl.uniform1f(ut, t); gl.drawArrays(gl.TRIANGLES, 0, 3)
@@ -170,13 +197,12 @@ addEventListener('hashchange', solo); solo()
 
 Promise.all(all.map(start)).then(list => {
   list = list.filter(Boolean)
-  if (film) { window.step = (i, t) => { list[i - 1].draw(t); return list[i - 1].cv.toDataURL('image/png') }; return }
+  if (film) { window.LOOP = LOOP; window.step = (i, t) => { list[i - 1].draw(t); return list[i - 1].cv.toDataURL('image/png') }; return }
   const io = new IntersectionObserver(es => es.forEach(e => { list.find(p => p.cv === e.target).seen = e.isIntersecting }))
   list.forEach(p => io.observe(p.cv))
   const still = matchMedia('(prefers-reduced-motion: reduce)')
   const tick = ms => {
-    const t = still.matches ? 0 : ms / 1000 / LOOP % 1
-    for (const p of list) if (p.seen && p.cv.clientWidth) p.draw(t)
+    for (const p of list) if (p.seen && p.cv.clientWidth) p.draw(still.matches ? .5 : ms / 1000 / p.loop % 1)
     requestAnimationFrame(tick)
   }
   requestAnimationFrame(tick)
