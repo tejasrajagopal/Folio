@@ -102,7 +102,7 @@ All in `src/css/tokens.css`, in two layers. Components use **semantic** tokens o
 
 **Primitives** (raw values)
 - Neutrals: `--neutral-0` #fff · `-50` · `-100` #ececec · `-200` #d9d9d9 · `-300` · `-500` #7a766f · `-700` · `-800` #2a2a2a · `-850` · `-900` #141414 · `-950` #0f0f0f · `-1000` #000; `--paper` #f0eee9 (dark-mode text), `--paper-500`
-- Brand (fire): `--ember-700` #B81D02 · `--ember-600` #DE3206 · `--orange-500` #F94C0D (the brand orange) · `--orange-400` #FF7A1A · `--amber-400` #FFA62B · `--amber-300` #FFD66B. Components use `--fire-1`…`--fire-5` (coolest → hottest; dark mode runs one step hotter), `--gradient-brand` and `--blaze` (animated flames for text).
+- Brand (fire): `--ember-700` #B81D02 · `--ember-600` #DE3206 · `--orange-500` #F94C0D (the brand orange) · `--orange-400` #FF6A24 · `--orange-300` #FF8A4C · `--orange-200` #FFA67A. Components use `--fire-1`…`--fire-5` (coolest → hottest; dark mode runs one step hotter), `--gradient-brand` and `--blaze` (animated flames for text).
 - Type: `--font-display` Faculty Glyphic · `--font-body` Google Sans Flex · `--font-ui` Google Sans Code · `--font-label` Geist Pixel; sizes `--text-xs` 12 · `sm` 14 · `md` 16 · `lg` 18 · `xl` 20 · `2xl` 24 · `3xl` 34 · `4xl` 40 · `display` 45
 - Shape and time: `--radius-sm` 4 · `md` 8 · `lg` 12 · `full`; `--dur-instant` 100 · `fast` 150 · `base` 250 · `slow` 500 ms; easing `--ease-out-expo`, `--ease-out-quad`, `--ease-in-out-cubic`
 

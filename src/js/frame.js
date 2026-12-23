@@ -361,7 +361,7 @@
 
     // ---- statement: words read in with scroll (opacity only); the opening sentence starts already read
     const y = getScrollY(), vh = innerHeight;
-    // letters wave in: unread grey → the fire (hottest yellow → orange → ember) → ink, one after another
+    // letters wave in: unread grey → the fire (light orange → orange → ember) → ink, one after another
     if (statementWords.length && !listMode0){
       // desktop: black letters, each one clearing out of a blur as the reading front passes it (tied to the scroll, so it
       // plays backwards on the way up; only the few letters mid-reveal carry a filter). The brand gradient rides the front:
