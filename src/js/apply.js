@@ -15,6 +15,54 @@
       return { ...v, Text: { ...v.Text, ...HERO_TEXT }, Layout: { ...v.Layout, radius: n(RING.radius, v.Layout.radius), tilt: n(RING.tilt, v.Layout.tilt) },
         Cards: { ...v.Cards, width: n(RING.cardWidth, v.Cards.width) }, 'Size by position': { ...z, front: n(RING.front, z.front), sides: n(RING.sides, z.sides), back: n(RING.back, z.back) } }; }
   }
+  // the work grid under the statement (also redrawn on its own when the filter changes)
+  function renderWorks(v){
+    const wg = document.getElementById('worksGrid');
+    // masonry (the default; window.FOLIO_WORKS = 'grid' brings back the old grid): every picture is a tile and each opens its
+    // project. So that no shape looks small beside another, the wide ones get more width: a band of 16:9 tiles (two side by
+    // side; one on phones), then a band of columns that each stack a 4:5 and a 1:1 in alternating order, so every column in
+    // the band ends on the same line. Tiles keep their reading order.
+    const masonry = window.FOLIO_WORKS !== 'grid', rows = masonry && window.FOLIO_WORKS !== 'masonry';   // rows is the default
+    wg.classList.toggle('wg-masonry', masonry);
+    const shown = workFilter.pick(cards.filter(c => !c.dummy && c.show && (masonry || GRID.has(c.id) || EXPERIMENTS.has(c.id))));
+    const tile = (c, ar) => { if (c.sample) return workFilter.sample(c, ar || '16/9'); const project = c.title.split('—')[0].trim();
+      if (masonry) return `<article class="wcell" data-cat="projects" data-id="${c.id}"><div class="wframe" style="--ar:${ar}"><div class="wimg"><img data-src="works/${c.id}.webp" alt="${c.title}" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-${pvSlug(project)}">${project}<span> — ${(c.title.split('—')[1] || '').trim()}</span></a></h3></article>`;
+      return `<article class="wcell" data-cat="projects" data-id="${c.id}"><div class="wframe"><div class="wimg"><img data-src="works/${c.id}.webp" alt="${c.title}" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-${pvSlug(project)}">${project}</a></h3></article>`; };
+    const empty = '<p class="wempty" hidden>No experiments here yet.</p>';
+    if (rows){
+      // two shapes in rows that line up: a row of 16:9 tiles (two; one on phones), a row of 4:5 tiles (three; two on phones),
+      // by turns. The number of each kind of row is chosen so the pictures fill the rows exactly whenever that is possible.
+      const n = innerWidth < 700 ? 2 : 3, wide = n === 3 ? 2 : 1, N = shown.length; let best = null;
+      for (let b = 0; b * n <= N; b++){ const a = (N - b * n) / wide; if (Number.isInteger(a) && (!best || Math.abs(a - b) < Math.abs(best[0] - best[1]))) best = [a, b]; }
+      let [a, b] = best || [Math.ceil(N / wide), 0], k = 0, html = '', w = a >= b;
+      while (a + b > 0){
+        if (w ? !a : !b) w = !w;
+        const take = w ? wide : n, part = shown.slice(k, k + take); k += take; w ? a-- : b--;
+        html += `<div class="wg-band ${w ? 'wg-wide' : 'wg-tall'}">${part.map(c => tile(c, w ? '16/9' : '4/5')).join('')}${part.length < take ? '<div class="wg-fill" aria-hidden="true"></div>' : ''}</div>`;
+        w = !w;
+      }
+      wg.dataset.cols = n;
+      wg.innerHTML = html + empty;
+    } else if (masonry){
+      const n = innerWidth < 700 ? 2 : 3, wide = n === 3 ? 2 : 1, stack = n * 2; let k = 0, html = '';
+      while (k < shown.length){
+        const a = shown.slice(k, k + wide); k += a.length;
+        html += `<div class="wg-band wg-wide">${a.map(c => tile(c, '16/9')).join('')}${a.length < wide ? '<div class="wg-fill" aria-hidden="true"></div>' : ''}</div>`;
+        if (shown.length - k < stack) continue;                        // not enough left for a full band of columns: the rest go wide
+        const b = shown.slice(k, k + stack); k += stack;
+        html += `<div class="wg-band wg-stack">${Array.from({ length: n }, (_, col) => `<div class="wg-col">${b.filter((_, i) => i % n === col).map((c, row) => tile(c, (col + row) % 2 ? '1/1' : '4/5')).join('')}</div>`).join('')}</div>`;
+      }
+      wg.dataset.cols = n;
+      wg.innerHTML = html + empty;
+    } else wg.innerHTML = shown.map(c => tile(c)).join('') + empty;
+    // grid images load just before they scroll into view (native lazy-load fetched them all on phones,
+    // where the grid starts right under the first screen)
+    gridIO && gridIO.disconnect();
+    gridIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => {
+      if (en.isIntersecting){ const im = en.target; im.src = im.dataset.src; gridIO.unobserve(im); }
+    }), { rootMargin: '300px 0px' }) : null;
+    wg.querySelectorAll('img[data-src]').forEach(im => gridIO ? gridIO.observe(im) : (im.src = im.dataset.src));
+  }
   function applyStatic(v){
     { const raw = v._raw || v; v = heroVariant(raw); if (v !== raw) v._raw = raw; }
     wasMobile = isMobile(v);
@@ -77,52 +125,7 @@
     });
     refreshFar(v);
 
-    // the next section: a plain grid of the visible works
-    const wg = document.getElementById('worksGrid');
-    // masonry (the default; window.FOLIO_WORKS = 'grid' brings back the old grid): every picture is a tile and each opens its
-    // project. So that no shape looks small beside another, the wide ones get more width: a band of 16:9 tiles (two side by
-    // side; one on phones), then a band of columns that each stack a 4:5 and a 1:1 in alternating order, so every column in
-    // the band ends on the same line. Tiles keep their reading order.
-    const masonry = window.FOLIO_WORKS !== 'grid', rows = masonry && window.FOLIO_WORKS !== 'masonry';   // rows is the default
-    wg.classList.toggle('wg-masonry', masonry);
-    const shown = cards.filter(c => !c.dummy && c.show && (masonry || GRID.has(c.id)));
-    const tile = (c, ar) => { const project = c.title.split('—')[0].trim();
-      if (masonry) return `<article class="wcell" data-cat="projects" data-id="${c.id}"><div class="wframe" style="--ar:${ar}"><div class="wimg"><img data-src="works/${c.id}.webp" alt="${c.title}" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-${pvSlug(project)}">${project}<span> — ${(c.title.split('—')[1] || '').trim()}</span></a></h3></article>`;
-      return `<article class="wcell" data-cat="projects" data-id="${c.id}"><div class="wframe"><div class="wimg"><img data-src="works/${c.id}.webp" alt="${c.title}" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-${pvSlug(project)}">${project}</a></h3></article>`; };
-    const empty = '<p class="wempty" hidden>No experiments here yet.</p>';
-    if (rows){
-      // two shapes in rows that line up: a row of 16:9 tiles (two; one on phones), a row of 4:5 tiles (three; two on phones),
-      // by turns. The number of each kind of row is chosen so the pictures fill the rows exactly whenever that is possible.
-      const n = innerWidth < 700 ? 2 : 3, wide = n === 3 ? 2 : 1, N = shown.length; let best = null;
-      for (let b = 0; b * n <= N; b++){ const a = (N - b * n) / wide; if (Number.isInteger(a) && (!best || Math.abs(a - b) < Math.abs(best[0] - best[1]))) best = [a, b]; }
-      let [a, b] = best || [Math.ceil(N / wide), 0], k = 0, html = '', w = a >= b;
-      while (a + b > 0){
-        if (w ? !a : !b) w = !w;
-        const take = w ? wide : n, part = shown.slice(k, k + take); k += take; w ? a-- : b--;
-        html += `<div class="wg-band ${w ? 'wg-wide' : 'wg-tall'}">${part.map(c => tile(c, w ? '16/9' : '4/5')).join('')}${part.length < take ? '<div class="wg-fill" aria-hidden="true"></div>' : ''}</div>`;
-        w = !w;
-      }
-      wg.dataset.cols = n;
-      wg.innerHTML = html + empty;
-    } else if (masonry){
-      const n = innerWidth < 700 ? 2 : 3, wide = n === 3 ? 2 : 1, stack = n * 2; let k = 0, html = '';
-      while (k < shown.length){
-        const a = shown.slice(k, k + wide); k += a.length;
-        html += `<div class="wg-band wg-wide">${a.map(c => tile(c, '16/9')).join('')}${a.length < wide ? '<div class="wg-fill" aria-hidden="true"></div>' : ''}</div>`;
-        if (shown.length - k < stack) continue;                        // not enough left for a full band of columns: the rest go wide
-        const b = shown.slice(k, k + stack); k += stack;
-        html += `<div class="wg-band wg-stack">${Array.from({ length: n }, (_, col) => `<div class="wg-col">${b.filter((_, i) => i % n === col).map((c, row) => tile(c, (col + row) % 2 ? '1/1' : '4/5')).join('')}</div>`).join('')}</div>`;
-      }
-      wg.dataset.cols = n;
-      wg.innerHTML = html + empty;
-    } else wg.innerHTML = shown.map(c => tile(c)).join('') + empty;
-    // grid images load just before they scroll into view (native lazy-load fetched them all on phones,
-    // where the grid starts right under the first screen)
-    gridIO && gridIO.disconnect();
-    gridIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => {
-      if (en.isIntersecting){ const im = en.target; im.src = im.dataset.src; gridIO.unobserve(im); }
-    }), { rootMargin: '300px 0px' }) : null;
-    wg.querySelectorAll('img[data-src]').forEach(im => gridIO ? gridIO.observe(im) : (im.src = im.dataset.src));
+    renderWorks(v);
     // statement: one span per word so it can read in with scroll
     const list = isList(v);
     // phones (Figma): every word capitalised (done here: the letters are split, so CSS capitalize would hit each one)

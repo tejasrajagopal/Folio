@@ -357,6 +357,27 @@
     @media (hover:hover) and (pointer:fine){ html:not(.m-list) .dock-works:hover,html:not(.m-list) .dock-about:hover,html:not(.m-list) .dock-more:not([aria-disabled]):hover{color:var(--ink)} }
     html:not(.m-list) .dock-cta{margin:0 0 0 auto}
 
+    /* the work filter: a quiet second row the bar grows upward to show (src/js/work-filter.js). The choice in use is full ink
+       with an orange dot; the row never sets the bar's width */
+    html:not(.m-list) .dock.has-filter{display:grid;gap:0}
+    .dock-filter{display:grid;grid-template-rows:0fr;width:0;min-width:100%;transition:grid-template-rows .3s var(--ease-out-expo)}
+    .filter-open .dock-filter{grid-template-rows:1fr}
+    .dock-filter > div{overflow:hidden;min-height:0}
+    .df-in{display:flex;gap:var(--s-1);margin-bottom:var(--s-1);border-bottom:.5px solid color-mix(in srgb,var(--ink) 12%,transparent);opacity:0;transition:opacity .15s ease}
+    .filter-open .df-in{opacity:1;transition:opacity .25s ease .08s}
+    .df-in button{position:relative;min-height:42px;padding:0 var(--s-3);background:none;border:0;cursor:pointer;
+      font-family:var(--font-ui);font-size:var(--text-md);line-height:1.38;letter-spacing:-.03em;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 70%,transparent);transition:color .15s ease}
+    .df-in button:first-child{padding-left:var(--s-5)}
+    .df-in button::before{content:"";position:absolute;left:1px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:var(--color-accent);transform:scale(0);transition:transform .25s var(--ease-out-expo)}
+    .df-in button:first-child::before{left:9px}
+    .df-in button[aria-pressed="true"]{color:var(--ink)} .df-in button[aria-pressed="true"]::before{transform:none}
+    .dock .df-in button:focus-visible{outline-offset:-6px}
+    @media (hover:hover) and (pointer:fine){ .df-in button:hover{color:var(--ink)} }
+    html:not(.m-list) .dock.filter-open .dock-works{color:var(--ink)}
+    .works.filtering{min-height:100vh}   /* a short list still leaves room to scroll, so the bar stays put */
+    .wsample{cursor:default !important} .wsample .wimg{background:var(--dummy)}
+    @media (prefers-reduced-motion: reduce){ .dock-filter,.df-in button::before{transition:none} }
+
     /* the work: two columns of bordered tiles inside an 18.5px margin; a grey dot near each corner; the image with a hairline
        edge, the title under it; hovering draws a thin frame round the image */
     html:not(.m-list) .wg{padding:0 var(--grid-margin)}

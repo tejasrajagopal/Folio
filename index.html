@@ -387,6 +387,27 @@
     @media (hover:hover) and (pointer:fine){ html:not(.m-list) .dock-works:hover,html:not(.m-list) .dock-about:hover,html:not(.m-list) .dock-more:not([aria-disabled]):hover{color:var(--ink)} }
     html:not(.m-list) .dock-cta{margin:0 0 0 auto}
 
+    /* the work filter: a quiet second row the bar grows upward to show (src/js/work-filter.js). The choice in use is full ink
+       with an orange dot; the row never sets the bar's width */
+    html:not(.m-list) .dock.has-filter{display:grid;gap:0}
+    .dock-filter{display:grid;grid-template-rows:0fr;width:0;min-width:100%;transition:grid-template-rows .3s var(--ease-out-expo)}
+    .filter-open .dock-filter{grid-template-rows:1fr}
+    .dock-filter > div{overflow:hidden;min-height:0}
+    .df-in{display:flex;gap:var(--s-1);margin-bottom:var(--s-1);border-bottom:.5px solid color-mix(in srgb,var(--ink) 12%,transparent);opacity:0;transition:opacity .15s ease}
+    .filter-open .df-in{opacity:1;transition:opacity .25s ease .08s}
+    .df-in button{position:relative;min-height:42px;padding:0 var(--s-3);background:none;border:0;cursor:pointer;
+      font-family:var(--font-ui);font-size:var(--text-md);line-height:1.38;letter-spacing:-.03em;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 70%,transparent);transition:color .15s ease}
+    .df-in button:first-child{padding-left:var(--s-5)}
+    .df-in button::before{content:"";position:absolute;left:1px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:var(--color-accent);transform:scale(0);transition:transform .25s var(--ease-out-expo)}
+    .df-in button:first-child::before{left:9px}
+    .df-in button[aria-pressed="true"]{color:var(--ink)} .df-in button[aria-pressed="true"]::before{transform:none}
+    .dock .df-in button:focus-visible{outline-offset:-6px}
+    @media (hover:hover) and (pointer:fine){ .df-in button:hover{color:var(--ink)} }
+    html:not(.m-list) .dock.filter-open .dock-works{color:var(--ink)}
+    .works.filtering{min-height:100vh}   /* a short list still leaves room to scroll, so the bar stays put */
+    .wsample{cursor:default !important} .wsample .wimg{background:var(--dummy)}
+    @media (prefers-reduced-motion: reduce){ .dock-filter,.df-in button::before{transition:none} }
+
     /* the work: two columns of bordered tiles inside an 18.5px margin; a grey dot near each corner; the image with a hairline
        edge, the title under it; hovering draws a thin frame round the image */
     html:not(.m-list) .wg{padding:0 var(--grid-margin)}
@@ -943,6 +964,7 @@
     ["avant-6","Avant — Packaging"],["river-6","River — Sign in"]
   ];
   const GRID = new Set(["nyuway-1","avant-1","river-1"]);
+  const EXPERIMENTS = new Set([]);   // ids from WORKS that are experiments; with any here, the menu bar gets its All / Projects / Experiments row (work-filter.js)
   const HIDDEN = {}, SIZES = {};
   // what the project view says about each project (descriptions as on enframe.studio; `_default` is the Figma placeholder)
   const PROJECT_INFO = {
@@ -1448,6 +1470,54 @@
       return { ...v, Text: { ...v.Text, ...HERO_TEXT }, Layout: { ...v.Layout, radius: n(RING.radius, v.Layout.radius), tilt: n(RING.tilt, v.Layout.tilt) },
         Cards: { ...v.Cards, width: n(RING.cardWidth, v.Cards.width) }, 'Size by position': { ...z, front: n(RING.front, z.front), sides: n(RING.sides, z.sides), back: n(RING.back, z.back) } }; }
   }
+  // the work grid under the statement (also redrawn on its own when the filter changes)
+  function renderWorks(v){
+    const wg = document.getElementById('worksGrid');
+    // masonry (the default; window.FOLIO_WORKS = 'grid' brings back the old grid): every picture is a tile and each opens its
+    // project. So that no shape looks small beside another, the wide ones get more width: a band of 16:9 tiles (two side by
+    // side; one on phones), then a band of columns that each stack a 4:5 and a 1:1 in alternating order, so every column in
+    // the band ends on the same line. Tiles keep their reading order.
+    const masonry = window.FOLIO_WORKS !== 'grid', rows = masonry && window.FOLIO_WORKS !== 'masonry';   // rows is the default
+    wg.classList.toggle('wg-masonry', masonry);
+    const shown = workFilter.pick(cards.filter(c => !c.dummy && c.show && (masonry || GRID.has(c.id) || EXPERIMENTS.has(c.id))));
+    const tile = (c, ar) => { if (c.sample) return workFilter.sample(c, ar || '16/9'); const project = c.title.split('—')[0].trim();
+      if (masonry) return `<article class="wcell" data-cat="projects" data-id="${c.id}"><div class="wframe" style="--ar:${ar}"><div class="wimg"><img data-src="works/${c.id}.webp" alt="${c.title}" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-${pvSlug(project)}">${project}<span> — ${(c.title.split('—')[1] || '').trim()}</span></a></h3></article>`;
+      return `<article class="wcell" data-cat="projects" data-id="${c.id}"><div class="wframe"><div class="wimg"><img data-src="works/${c.id}.webp" alt="${c.title}" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-${pvSlug(project)}">${project}</a></h3></article>`; };
+    const empty = '<p class="wempty" hidden>No experiments here yet.</p>';
+    if (rows){
+      // two shapes in rows that line up: a row of 16:9 tiles (two; one on phones), a row of 4:5 tiles (three; two on phones),
+      // by turns. The number of each kind of row is chosen so the pictures fill the rows exactly whenever that is possible.
+      const n = innerWidth < 700 ? 2 : 3, wide = n === 3 ? 2 : 1, N = shown.length; let best = null;
+      for (let b = 0; b * n <= N; b++){ const a = (N - b * n) / wide; if (Number.isInteger(a) && (!best || Math.abs(a - b) < Math.abs(best[0] - best[1]))) best = [a, b]; }
+      let [a, b] = best || [Math.ceil(N / wide), 0], k = 0, html = '', w = a >= b;
+      while (a + b > 0){
+        if (w ? !a : !b) w = !w;
+        const take = w ? wide : n, part = shown.slice(k, k + take); k += take; w ? a-- : b--;
+        html += `<div class="wg-band ${w ? 'wg-wide' : 'wg-tall'}">${part.map(c => tile(c, w ? '16/9' : '4/5')).join('')}${part.length < take ? '<div class="wg-fill" aria-hidden="true"></div>' : ''}</div>`;
+        w = !w;
+      }
+      wg.dataset.cols = n;
+      wg.innerHTML = html + empty;
+    } else if (masonry){
+      const n = innerWidth < 700 ? 2 : 3, wide = n === 3 ? 2 : 1, stack = n * 2; let k = 0, html = '';
+      while (k < shown.length){
+        const a = shown.slice(k, k + wide); k += a.length;
+        html += `<div class="wg-band wg-wide">${a.map(c => tile(c, '16/9')).join('')}${a.length < wide ? '<div class="wg-fill" aria-hidden="true"></div>' : ''}</div>`;
+        if (shown.length - k < stack) continue;                        // not enough left for a full band of columns: the rest go wide
+        const b = shown.slice(k, k + stack); k += stack;
+        html += `<div class="wg-band wg-stack">${Array.from({ length: n }, (_, col) => `<div class="wg-col">${b.filter((_, i) => i % n === col).map((c, row) => tile(c, (col + row) % 2 ? '1/1' : '4/5')).join('')}</div>`).join('')}</div>`;
+      }
+      wg.dataset.cols = n;
+      wg.innerHTML = html + empty;
+    } else wg.innerHTML = shown.map(c => tile(c)).join('') + empty;
+    // grid images load just before they scroll into view (native lazy-load fetched them all on phones,
+    // where the grid starts right under the first screen)
+    gridIO && gridIO.disconnect();
+    gridIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => {
+      if (en.isIntersecting){ const im = en.target; im.src = im.dataset.src; gridIO.unobserve(im); }
+    }), { rootMargin: '300px 0px' }) : null;
+    wg.querySelectorAll('img[data-src]').forEach(im => gridIO ? gridIO.observe(im) : (im.src = im.dataset.src));
+  }
   function applyStatic(v){
     { const raw = v._raw || v; v = heroVariant(raw); if (v !== raw) v._raw = raw; }
     wasMobile = isMobile(v);
@@ -1510,52 +1580,7 @@
     });
     refreshFar(v);
 
-    // the next section: a plain grid of the visible works
-    const wg = document.getElementById('worksGrid');
-    // masonry (the default; window.FOLIO_WORKS = 'grid' brings back the old grid): every picture is a tile and each opens its
-    // project. So that no shape looks small beside another, the wide ones get more width: a band of 16:9 tiles (two side by
-    // side; one on phones), then a band of columns that each stack a 4:5 and a 1:1 in alternating order, so every column in
-    // the band ends on the same line. Tiles keep their reading order.
-    const masonry = window.FOLIO_WORKS !== 'grid', rows = masonry && window.FOLIO_WORKS !== 'masonry';   // rows is the default
-    wg.classList.toggle('wg-masonry', masonry);
-    const shown = cards.filter(c => !c.dummy && c.show && (masonry || GRID.has(c.id)));
-    const tile = (c, ar) => { const project = c.title.split('—')[0].trim();
-      if (masonry) return `<article class="wcell" data-cat="projects" data-id="${c.id}"><div class="wframe" style="--ar:${ar}"><div class="wimg"><img data-src="works/${c.id}.webp" alt="${c.title}" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-${pvSlug(project)}">${project}<span> — ${(c.title.split('—')[1] || '').trim()}</span></a></h3></article>`;
-      return `<article class="wcell" data-cat="projects" data-id="${c.id}"><div class="wframe"><div class="wimg"><img data-src="works/${c.id}.webp" alt="${c.title}" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-${pvSlug(project)}">${project}</a></h3></article>`; };
-    const empty = '<p class="wempty" hidden>No experiments here yet.</p>';
-    if (rows){
-      // two shapes in rows that line up: a row of 16:9 tiles (two; one on phones), a row of 4:5 tiles (three; two on phones),
-      // by turns. The number of each kind of row is chosen so the pictures fill the rows exactly whenever that is possible.
-      const n = innerWidth < 700 ? 2 : 3, wide = n === 3 ? 2 : 1, N = shown.length; let best = null;
-      for (let b = 0; b * n <= N; b++){ const a = (N - b * n) / wide; if (Number.isInteger(a) && (!best || Math.abs(a - b) < Math.abs(best[0] - best[1]))) best = [a, b]; }
-      let [a, b] = best || [Math.ceil(N / wide), 0], k = 0, html = '', w = a >= b;
-      while (a + b > 0){
-        if (w ? !a : !b) w = !w;
-        const take = w ? wide : n, part = shown.slice(k, k + take); k += take; w ? a-- : b--;
-        html += `<div class="wg-band ${w ? 'wg-wide' : 'wg-tall'}">${part.map(c => tile(c, w ? '16/9' : '4/5')).join('')}${part.length < take ? '<div class="wg-fill" aria-hidden="true"></div>' : ''}</div>`;
-        w = !w;
-      }
-      wg.dataset.cols = n;
-      wg.innerHTML = html + empty;
-    } else if (masonry){
-      const n = innerWidth < 700 ? 2 : 3, wide = n === 3 ? 2 : 1, stack = n * 2; let k = 0, html = '';
-      while (k < shown.length){
-        const a = shown.slice(k, k + wide); k += a.length;
-        html += `<div class="wg-band wg-wide">${a.map(c => tile(c, '16/9')).join('')}${a.length < wide ? '<div class="wg-fill" aria-hidden="true"></div>' : ''}</div>`;
-        if (shown.length - k < stack) continue;                        // not enough left for a full band of columns: the rest go wide
-        const b = shown.slice(k, k + stack); k += stack;
-        html += `<div class="wg-band wg-stack">${Array.from({ length: n }, (_, col) => `<div class="wg-col">${b.filter((_, i) => i % n === col).map((c, row) => tile(c, (col + row) % 2 ? '1/1' : '4/5')).join('')}</div>`).join('')}</div>`;
-      }
-      wg.dataset.cols = n;
-      wg.innerHTML = html + empty;
-    } else wg.innerHTML = shown.map(c => tile(c)).join('') + empty;
-    // grid images load just before they scroll into view (native lazy-load fetched them all on phones,
-    // where the grid starts right under the first screen)
-    gridIO && gridIO.disconnect();
-    gridIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => {
-      if (en.isIntersecting){ const im = en.target; im.src = im.dataset.src; gridIO.unobserve(im); }
-    }), { rootMargin: '300px 0px' }) : null;
-    wg.querySelectorAll('img[data-src]').forEach(im => gridIO ? gridIO.observe(im) : (im.src = im.dataset.src));
+    renderWorks(v);
     // statement: one span per word so it can read in with scroll
     const list = isList(v);
     // phones (Figma): every word capitalised (done here: the letters are split, so CSS capitalize would hit each one)
@@ -2511,6 +2536,7 @@
       if (hide !== uiHide){ uiHide = hide; document.documentElement.classList.toggle('ui-hide', hide); } }
     const showDock = !pvOpen && y + vh*0.6 > secs.wkTop;   // project pages have their own back button instead of the bar
     if (dock._on !== showDock){ dock._on = showDock; dock.classList.toggle('show', showDock); document.documentElement.classList.toggle('bar-on', showDock); if (exId === -1) dock.inert = !showDock; }
+    workFilter.tick(y, vh, showDock);
     if (F.gradient && F.gradientSpin){ gAngle = ((gAngle ?? F.gradientAngle) + F.gradientSpin*dt) % 360; paintFrame(gAngle); } else gAngle = null;
   }
 
@@ -2631,6 +2657,40 @@
     addEventListener('scroll', ask, { passive: true });
     document.addEventListener('mouseleave', () => { mx = my = -1e4; ask(); });
     window.FOLIO_HOVER_SET = v => { window.FOLIO_HOVER = v; ask(); };
+  })();
+  // ---- work filter (desktop): while the work is on screen, the menu bar grows a second row — All / Projects / Experiments.
+  // It only exists once some of the work is an experiment (EXPERIMENTS in config.js). Until then the preview shows it with
+  // empty sample tiles, so it can be tried; the site itself stays as it is.
+  const workFilter = (() => {
+    const dock = $('dock'), wg = $('worksGrid'), row = document.createElement('div');
+    row.className = 'dock-filter'; row.inert = true;
+    row.innerHTML = '<div><div class="df-in" role="group" aria-label="Show">' + ['All', 'Projects', 'Experiments'].map((l, i) =>
+      `<button type="button" data-filter="${l.toLowerCase()}" aria-pressed="${!i}">${l}</button>`).join('') + '</div></div>';
+    let cat = 'all', open = false, run = 0;
+    const samples = () => window.FOLIO_FILTER && !EXPERIMENTS.size ? Array.from({ length: 5 }, (_, i) => ({ sample: i + 1 })) : [];
+    const active = () => !!V && !isList(V) && (EXPERIMENTS.size > 0 || !!window.FOLIO_FILTER);
+    const kind = c => c.sample || EXPERIMENTS.has(c.id) ? 'experiments' : 'projects';
+
+    row.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.filter === cat) return;
+      cat = b.dataset.filter; row.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      const me = ++run, fade = (to, ms) => { const a = wg.animate({ opacity: to }, { duration: reduce ? 0 : ms, easing: 'ease-out', fill: 'forwards' }); return a.finished.then(() => a).catch(() => a); };
+      fade([getComputedStyle(wg).opacity, 0], 140).then(() => { if (me !== run) return;
+        renderWorks(V); measureSections();
+        if (scrollY > secs.wkTop) lenis ? lenis.scrollTo(secs.wkTop, { immediate: true, force: true }) : scrollTo({ top: secs.wkTop, behavior: 'instant' });   // the new set starts from its first row
+        return fade([0, 1], 260).then(() => { if (me === run) wg.getAnimations().forEach(a => a.cancel()); }); }); });
+
+    return {
+      // the tiles to show: everything on phones and tablets, the chosen kind on desktop
+      pick(list){
+        const on = active();
+        dock.classList.toggle('has-filter', on); worksEl.classList.toggle('filtering', on);
+        if (on && !row.isConnected) dock.prepend(row); else if (!on && row.isConnected) row.remove();
+        return on ? list.concat(samples()).filter(c => cat === 'all' || kind(c) === cat) : list; },
+      sample: (c, ar) => `<article class="wcell wsample" data-cat="experiments"><div class="wframe" style="--ar:${ar}"><div class="wimg"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle">Experiment ${c.sample}<span> — Sample</span></h3></article>`,
+      // opens once the work has settled in, closes on the way back up to the statement
+      tick(y, vh, bar){ const want = bar && row.isConnected && y + vh * .3 > secs.wkTop;
+        if (want !== open){ open = want; dock.classList.toggle('filter-open', want); row.inert = !want; } },
+    };
   })();
   // ---- main button (.btn): draws the rails, dots and inner frame, and runs the hover. Styles and states: src/css/button.css.
   // The colour wave follows the pointer: it runs in from the side the pointer comes from, sits under it, and leaves by the side it exits.
@@ -2977,6 +3037,7 @@
       Work: {
         layout: sel([{ value: 'rows', label: 'Rows' }, { value: 'masonry', label: 'Masonry' }, { value: 'grid', label: 'Grid' }], window.FOLIO_WORKS || 'rows'),
         hover: sel([{ value: 'lines', label: 'Lines' }, { value: 'scrub', label: 'Scrub' }, { value: 'both', label: 'Both' }, { value: 'off', label: 'Off' }], window.FOLIO_HOVER || 'lines'),
+        filter: window.FOLIO_FILTER !== false,            // the All / Projects / Experiments row in the menu bar
         replayDrawing: { type: 'action' },
         phoneView: { type: 'action' },
       },
@@ -2995,7 +3056,7 @@
         try { localStorage.setItem('heroReveal', style); } catch(e){}
         if (rvKey && rvKey !== key){ clearTimeout(rvT); rvT = setTimeout(startIntro, 350); }     // a changed setting plays the reveal again
         rvKey = key; }
-      window.FOLIO_HERO = p.Hero.version; Object.assign(RING, p.Ring); window.FOLIO_WORKS = p.Work.layout;
+      window.FOLIO_HERO = p.Hero.version; Object.assign(RING, p.Ring); window.FOLIO_WORKS = p.Work.layout; window.FOLIO_FILTER = p.Work.filter ?? true;
       window.FOLIO_HOVER = p.Work.hover; window.FOLIO_HOVER_SET && window.FOLIO_HOVER_SET(p.Work.hover);
       try { localStorage.setItem('heroVar5', p.Hero.version); localStorage.setItem('workLayout2', p.Work.layout); localStorage.setItem('workHover2', p.Work.hover); } catch(e){}
       if (V) applyStatic(V);
