@@ -66,8 +66,8 @@
     border:.5px solid var(--color-border);border-radius:var(--radius-md);opacity:0;transform:translateY(8px);transition:opacity .2s ease,transform .3s var(--ease-out-expo)}
   .menu-open .dock-panel-links{opacity:1;transform:none;transition-delay:.06s}
   .dock-panel-links a{font-family:var(--font-ui);font-size:var(--text-lg);line-height:1.38;letter-spacing:-.03em;text-transform:uppercase;text-decoration:none;
-    color:color-mix(in srgb,var(--ink) 70%,transparent);min-height:44px;display:flex;align-items:center;padding:0 var(--s-4)}
-  .dock-panel-links a[aria-current="true"]{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+    color:color-mix(in srgb,var(--ink) 62%,transparent);min-height:44px;display:flex;align-items:center;padding:0 var(--s-4)}
+  .dock-panel-links a[aria-current="true"]{color:var(--ink)}
   .dock-panel-links a[aria-disabled="true"]{cursor:default}
   .dock-panel-links a:active{opacity:.6}
   /* the page behind blurs while the menu is open; tapping it closes the menu */
