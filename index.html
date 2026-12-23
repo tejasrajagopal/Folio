@@ -813,7 +813,7 @@
   @media (forced-colors: active){ .btn.live > .btn-l > i{color:LinkText;background:none} .btn-blur{display:none !important} .btn.cta,.btn.dock-cta{border:1px solid} }
   /* ---- blueprint headline (js/blueprint.js): two words of the hero headline, each in a drafted frame ---- */
   .hero-x h1.bp{--bp:color-mix(in srgb,var(--ink) 20%,var(--bg));--bp-dot:color-mix(in srgb,var(--ink) 45%,var(--bg));   /* the frame is grey; colour belongs to the words as they change */
-    white-space:nowrap;text-wrap:nowrap;margin:14px 0;   /* the measures stick out 22px above and below: this keeps logo and subtitle equally clear of them */
+    white-space:nowrap;text-wrap:nowrap;
     font-size:min(calc(var(--name) * 1px),3.4vw)}   /* smaller on small laptops, so the longest word clears the ring */
   .bp-row{display:block} .bp-row + .bp-row{margin-top:14px}
   .bp-lead,.bp-box,.bp-tail{display:inline-block;position:relative}
@@ -828,25 +828,18 @@
   .bp-box svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
   .bp-box text{fill:var(--ink);stroke-width:1px;stroke-opacity:0;stroke-dasharray:160}
   .bp-box text.bp-c{fill:var(--g);fill-opacity:0;stroke:none}         /* the gradient copy under each letter, seen only during a change */
-  .bp-t,.bp-b,.bp-d,.bp-g1,.bp-g2,.bp-l,.bp-r{pointer-events:none}
-  .bp-t,.bp-b,.bp-d,.bp-g1,.bp-g2,.bp-box > .bp-l,.bp-r,.bp-n{position:absolute}
-  .bp-t,.bp-b,.bp-d,.bp-g1,.bp-g2{height:1px;transform-origin:0 50%}
+  .bp-t,.bp-b,.bp-g1,.bp-g2,.bp-l,.bp-r{pointer-events:none}
+  .bp-t,.bp-b,.bp-g1,.bp-g2,.bp-box > .bp-l,.bp-r{position:absolute}
+  .bp-t,.bp-b,.bp-g1,.bp-g2{height:1px;transform-origin:0 50%}
   .bp-t,.bp-b{left:-8px;width:calc(100% + 16px);background:var(--bp)} .bp-t{top:0} .bp-b{bottom:0}
   .bp-g1,.bp-g2{left:-12px;width:calc(100% + 24px);opacity:0;background:var(--bp);
     -webkit-mask:repeating-linear-gradient(90deg,#000 0 4px,transparent 4px 8px);mask:repeating-linear-gradient(90deg,#000 0 4px,transparent 4px 8px)}
-  .bp-box > .bp-l,.bp-r{margin:0;top:-6px;bottom:-22px;width:1px;background:var(--bp)}
+  .bp-box > .bp-l,.bp-r{margin:0;top:-6px;bottom:-6px;width:1px;background:var(--bp)}
   .bp-box > .bp-l{left:0} .bp-r{right:0}
   .bp-box i{position:absolute;left:-1.5px;width:4px;height:4px;border-radius:50%;background:var(--bp-dot)}
-  .bp-box i:first-child{top:4.5px} .bp-box i:last-child{bottom:20.5px}
-  .bp-d{left:0;width:100%;bottom:-15px;background:var(--bp)}
-  .bp-n{left:50%;bottom:-22px;transform:translateX(-50%);padding:0 6px;background:var(--bg);color:color-mix(in srgb,var(--ink) 70%,transparent);
-    font-family:var(--font-ui);font-size:11px;line-height:14px;letter-spacing:0;font-variant-numeric:tabular-nums}
-  /* the first line's measure sits above it, clear of the second line */
-  .bp-up .bp-d{bottom:auto;top:-15px} .bp-up .bp-n{bottom:auto;top:-22px}
-  .bp-up > .bp-l,.bp-up .bp-r{top:-22px;bottom:-6px} .bp-up i:first-child{top:20.5px} .bp-up i:last-child{bottom:4.5px}
-  .bp-nosize .bp-d,.bp-nosize .bp-n{display:none} .bp-nosize .bp-box > .bp-l,.bp-nosize .bp-r{top:-6px;bottom:-6px} .bp-nosize .bp-box i:first-child{top:4.5px} .bp-nosize .bp-box i:last-child{bottom:4.5px}
+  .bp-box i:first-child{top:4.5px} .bp-box i:last-child{bottom:4.5px}
   .bp:not(.bp-on) .bp-box > :not(.bp-ghost,.bp-foot,.bp-glow,.bp-dust,svg){visibility:hidden}
-  @media (forced-colors:active){ .bp-box text{fill:CanvasText} .bp-t,.bp-b,.bp-d,.bp-box > .bp-l,.bp-r{background:CanvasText} }
+  @media (forced-colors:active){ .bp-box text{fill:CanvasText} .bp-t,.bp-b,.bp-box > .bp-l,.bp-r{background:CanvasText} }
 </style>
 </head>
 <body>
@@ -2830,14 +2823,14 @@
   ctaButton.opt = { press: .3, pull: 24, bounce: .35, hold: .9, glow: 1 };   // s to hold before the letters come loose · magnet strength · how springy a hit is · s stuck before they give up · blur strength
   document.querySelectorAll('.cta,.dock-cta').forEach(ctaButton);
   // ---- blueprint headline (framed hero, desktop): two words of the headline each sit in a drafted frame and take turns changing.
-  // Lines cross at the corners with a dot on each crossing, and a measure gives the width (above the first line, below the second).
+  // Lines cross at the corners with a dot on each crossing.
   // To change, a word goes back to outlines and is rubbed out, its frame is pulled to the new size, then the new letters are traced
   // and filled in, all in the brand gradient, before they settle back to ink; the words beside it slide along. Reduced motion: frames and words, still.
-  const BP = { on: true, hold: 1.6, speed: 1, measure: true, magic: 1, slots: [
+  const BP = { on: true, hold: 1.6, speed: 1, magic: 1, slots: [
     { word: 'Creative', to: ['Experimental', 'Multidisciplinary', 'Magical'] },
     { word: 'founders', to: ['teams', 'ideas', 'startups', 'brands'] }] };
   const heroName = (() => {
-    const NS = 'http://www.w3.org/2000/svg', OVER = 8, GUIDE = 12, EASE = 'cubic-bezier(.65,0,.35,1)', OUT = 'cubic-bezier(.22,1,.36,1)';
+    const NS = 'http://www.w3.org/2000/svg', OVER = 8, GUIDE = 12, EASE = 'cubic-bezier(.65,0,.35,1)';
     let run = 0, key = '', last = '', rz = 0, stale = () => false;
     addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (key) mount(last); }, 200); });   // a new type size needs new letter positions
     const make = (cls, parent, tag = 'span') => { const e = document.createElement(tag); e.className = cls; parent.appendChild(e); return e; };
@@ -2847,7 +2840,7 @@
       last = text; const h = document.getElementById('name'), cut = text.indexOf(' for '), rows = [text.slice(0, cut), text.slice(cut + 1)];
       const fits = cut > 0 && BP.slots.every((s, n) => rows[n].split(' ').includes(s.word));
       if (!BP.on || !fits || !document.documentElement.classList.contains('hero-x')){ run++; key = ''; h.removeAttribute('aria-label'); h.classList.remove('bp', 'bp-on'); h.textContent = text; return; }
-      h.classList.add('bp'); h.classList.toggle('bp-nosize', !BP.measure);
+      h.classList.add('bp');
       const k = text + getComputedStyle(h).fontSize;
       if (key === k) return;                                   // already up: settings changes and theme switches leave it running
       key = k; const me = ++run, live = () => me === run;
@@ -2859,10 +2852,10 @@
 
       const slot = (def, n) => {
         const line = make('bp-row', h), [pre, post] = rows[n].split(def.word).map(x => x.trim()); line.ariaHidden = 'true';
-        const lead = make('bp-lead', line), box = make('bp-box' + (n ? '' : ' bp-up'), line), tail = post ? make('bp-tail', line) : null;
+        const lead = make('bp-lead', line), box = make('bp-box', line), tail = post ? make('bp-tail', line) : null;
         lead.textContent = pre; if (tail) tail.textContent = post;
         const ghost = make('bp-ghost', box), foot = make('bp-foot', box);
-        const E = {}; for (const c of ['g1', 'g2', 't', 'b', 'd', 'l', 'r', 'n']) E[c] = make('bp-' + c, box);
+        const E = {}; for (const c of ['g1', 'g2', 't', 'b', 'l', 'r']) E[c] = make('bp-' + c, box);
         for (const e of [E.l, E.r]){ make('', e, 'i'); make('', e, 'i'); }
         const svg = document.createElementNS(NS, 'svg'); box.appendChild(svg);
         // the brand gradient for the letter outlines, spread over the whole word (same stops as --gradient-brand)
@@ -2922,27 +2915,20 @@
                 t0: now + t(gather ? i * .028 + Math.random() * .25 : .4 + i * .014 + Math.random() * .3), life: t(.7 + Math.random() * .6) }); } }); };
         const halo = (kf, dur, delay) => go(glow, { opacity: kf.map(o => Math.min(1, o * BP.magic)) }, dur, delay, 'ease-in-out');
         const guides = on => [E.g1, E.g2].forEach(e => go(e, { opacity: on ? [0, 1] : [1, 0] }, .3, 0, 'ease-out'));
-        const count = (a, b, dur) => { const t0 = performance.now(); (function step(){ if (!live()) return;
-          const p = Math.min(1, (performance.now() - t0) / t(dur)), q = p < .5 ? 4*p*p*p : 1 - Math.pow(-2*p + 2, 3) / 2;
-          E.n.textContent = Math.round(a + (b - a) * q); if (p < 1) requestAnimationFrame(step); })(); };
-
         // the frame is laid out at its new size at once, then each line starts from where it was (transforms only, no layout per frame)
         const pull = (w0, w1) => { const dx = (w1 - w0) / 2, D = .7, s = (a, b) => ({ transform: [`scaleX(${a / b})`, 'scaleX(1)'] }), x = d => ({ transform: [`translateX(${d}px)`, 'none'] });
-          count(w0, w1, D);
           return Promise.all([go(lead, x(dx), D), tail && go(tail, x(-dx), D), go(box, x(dx), D), go(E.r, x(w0 - w1), D), go(E.t, s(w0 + 2*OVER, w1 + 2*OVER), D), go(E.b, s(w0 + 2*OVER, w1 + 2*OVER), D),
-            go(E.d, s(w0, w1), D), go(E.g1, s(w0 + 2*GUIDE, w1 + 2*GUIDE), D), go(E.g2, s(w0 + 2*GUIDE, w1 + 2*GUIDE), D),
-            go(E.n, { transform: [`translateX(calc(-50% + ${(w0 - w1) / 2}px))`, 'translateX(-50%)'] }, D)]); };
+            go(E.g1, s(w0 + 2*GUIDE, w1 + 2*GUIDE), D), go(E.g2, s(w0 + 2*GUIDE, w1 + 2*GUIDE), D)]); };
 
         let w, i = 0, L; const blank = l => l.at.forEach(e => { e.style.fillOpacity = 0; e.style.strokeDashoffset = 160; });
         return {
           stale: () => Math.abs(width() - w) > .5,
-          set(){ if (L) L.g.remove(); ghost.textContent = words[0]; w = width(); room(); L = letters(words[0]); E.n.textContent = Math.round(w); },
+          set(){ if (L) L.g.remove(); ghost.textContent = words[0]; w = width(); room(); L = letters(words[0]); },
           blank(){ blank(L); },
           async draw(){
             guides(true);
             go(E.t, { transform: ['scaleX(0)', 'scaleX(1)'] }, .7); go(E.b, { transform: ['scaleX(0)', 'scaleX(1)'] }, .7, .1);
             go(E.l, { clipPath: ['inset(-9px -9px 100% -9px)', 'inset(-9px)'] }, .5, .15); go(E.r, { clipPath: ['inset(100% -9px -9px -9px)', 'inset(-9px)'] }, .5, .3);
-            go(E.d, { transform: ['scaleX(0)', 'scaleX(1)'] }, .5, .5, OUT); go(E.n, { opacity: [0, 1] }, .3, .7, 'ease-out');
             await wait(.4); wake(true); sprinkle(L, true); halo([0, .7, 0], 1.7, .3); await trace(L); wake(false); guides(false);
           },
           async next(){
@@ -2994,7 +2980,7 @@
       },
       Glass: { strip: [72, 0, 100, 1], menuBar: [74, 0, 100, 1], blur: [18, 0, 60, 1] },   // how solid the logo strip and the menu bar are (%), and the blur behind both (px)
       Button: { press: [.3, .1, 1, .05], pull: [24, 4, 80, 1], bounce: [.35, 0, .95, .05], hold: [.9, .1, 3, .1], glow: [1, 0, 2, .1], disabled: false },                       // shows Get in touch in its disabled state
-      Blueprint: { on: BP.on, hold: [BP.hold, .5, 8, .1], speed: [BP.speed, .3, 2, .05], measure: BP.measure, magic: [BP.magic, 0, 2, .1] },   // the framed words in the headline: pause between changes (s), drawing speed, the width measure, how much glow and sparkle
+      Blueprint: { on: BP.on, hold: [BP.hold, .5, 8, .1], speed: [BP.speed, .3, 2, .05], magic: [BP.magic, 0, 2, .1] },   // the framed words in the headline: pause between changes (s), drawing speed, how much glow and sparkle
       Reveal: {
         style: sel([{ value: 'stack', label: 'Stack to ring' }, { value: 'fly', label: 'Fly in (current)' }], window.FOLIO_REVEAL || 'stack'),
         logoDraw: [RV.logoDraw, 0.3, 2, 0.05],            // the logo draws itself, seconds
