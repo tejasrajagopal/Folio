@@ -22,7 +22,9 @@
       Blueprint: { on: BP.on, hold: [BP.hold, .5, 8, .1], speed: [BP.speed, .3, 2, .05] },   // the framed words in the headline: pause between changes (s), drawing speed
       Reveal: {
         style: sel([{ value: 'stack', label: 'Stack to ring' }, { value: 'fly', label: 'Fly in (current)' }], window.FOLIO_REVEAL || 'stack'),
-        logo: [RV.logo, 0.5, 3, 0.05],                    // the logo is drafted and drawn, seconds
+        draw: [RV.draw, 0.5, 5, 0.05],                    // the logo is drawn by hand, seconds
+        fps: [LR.fps, 4, 60, 1],                          // drawings per second: low = hand-drawn animation, 60 = smooth
+        wobble: [LR.wobble, 0, 4, .1],                    // how unsteady the hand is
         hold: [RV.hold, 0, 1.5, 0.05],                    // how long the stack is seen before it opens
         spread: [RV.spread, 0, 1.5, 0.05],                // time between the first and the last card leaving
         open: [RV.open, 0.3, 2.5, 0.05],                  // each card's travel time
@@ -51,7 +53,7 @@
       for (const k in ctaButton.opt) ctaButton.opt[k] = p.Button[k];
       ['cta', 'dockCta'].forEach(id => p.Button.disabled ? $(id).setAttribute('aria-disabled', 'true') : $(id).removeAttribute('aria-disabled'));
       { const st = document.documentElement.style; st.setProperty('--glass-tint', p.Glass.strip + '%'); st.setProperty('--glass-blur', p.Glass.blur + 'px'); }
-      { const { playAgain, style, ...n } = p.Reveal, key = JSON.stringify([style, n]); window.FOLIO_REVEAL = style; Object.assign(RV, n);
+      { const { playAgain, style, ...n } = p.Reveal, key = JSON.stringify([style, n]); window.FOLIO_REVEAL = style; Object.assign(RV, n); LR.fps = n.fps ?? LR.fps; LR.wobble = n.wobble ?? LR.wobble;
         try { localStorage.setItem('heroReveal', style); } catch(e){}
         if (rvKey && rvKey !== key){ clearTimeout(rvT); rvT = setTimeout(startIntro, 350); }     // a changed setting plays the reveal again
         rvKey = key; }

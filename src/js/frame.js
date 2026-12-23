@@ -16,13 +16,13 @@
     const stackRv = window.FOLIO_REVEAL === 'stack' && window.FOLIO_HERO === 'ring' && I.play && !reduce && !isMob;
     const logoRv = window.FOLIO_HERO === 'ring' && I.play && !reduce;   // the drafted logo reveal (logo-reveal.js)
     if (stage._rv !== stackRv){ stage._rv = stackRv; document.documentElement.classList.toggle('rv-stack', stackRv); }
-    const LD = reduce ? 0.0001 : stackRv ? RV.logo : I.logoDraw, LH = reduce ? 0 : stackRv ? RV.hold : I.logoHold;
+    const LD = reduce ? 0.0001 : logoRv ? RV.draw : I.logoDraw, LH = reduce ? 0 : stackRv ? RV.hold : I.logoHold;
     const listMode = isList(V);                                   // phones: no orbit on screen, so no card stagger to wait for
     const flight = reduce || listMode ? 0.5 : stackRv ? RV.open : I.flight, stag = reduce || listMode ? 0 : stackRv ? RV.spread/Math.max(1, N-1) : I.stagger/1000;
     const tReveal = LD + LH;
     const stagSpan = Math.max(0,N-1)*stag;
     const flyDelay = r => N > 1 ? stagSpan * easeOutQuad(r/(N-1)) : 0;   // shrinking gaps: first cards clearly one by one
-    const tHold = stackRv ? LD : tReveal;                        // the stack shows the pictures, so it waits for them too
+    const tHold = stackRv ? LD - .14 : tReveal;                        // the stack shows the pictures, so it waits for them too
     if ((!imagesReady || (stackRv && !stage._warm)) && !introSkipped && I.play && it > tHold && introStart > 0){ introStart += (it - tHold) * 1000; it = tHold; }   // hold on the logo
     const doRipple = !reduce && !listMode && !stackRv && I.settleScale > 1.001;
     const tR0 = tReveal + stagSpan + flight*0.8;                 // ripple starts as the last cards land
@@ -180,7 +180,7 @@
         if (reduce){ op *= e; }
         else if (stackRv){
           // waiting: a neat deck under the logo, each card further back a little higher and smaller; opening: each card travels out along a slight curve to its (moving) place
-          const ez = easeInOutCubic(e), rk01 = N > 1 ? flightRank.rank[o.ci]/(N-1) : 0, pin = easeOut(clamp((it - LD - 0.12) / 0.3));
+          const ez = easeInOutCubic(e), rk01 = N > 1 ? flightRank.rank[o.ci]/(N-1) : 0, pin = easeOut(clamp((it - LD - 0.18) / 0.3));
           const ra = -(1 - ez)*RV.swirl*Math.PI/180, cr = Math.cos(ra), sr = Math.sin(ra);
           const px = o.sx*ez, py = o.sy*ez;
           sx = px*cr - py*sr; sy = px*sr + py*cr - rk01*RV.fan*pin*(1 - ez);
@@ -350,12 +350,12 @@
     if (!markRect) measureMark();
     // logo appears: Tide — the oval is drawn by two pens from the left tip that meet on the right, the wave writes
     // itself left to right and, as its pen passes the crest, a second pen peels off and winds the curl into its eye
-    const appear = clamp(it / LD), settle = 1, tk = LD / 1.35, pit = logoRv ? logoReveal.time(it, LD) : it, logoS = logoRv ? LR.size * Math.min(1, innerWidth / 560) : I.logoScale;
-    const pen = (el, t0, dur, ez) => put(el, 'strokeDashoffset', (1 - ez(clamp((pit - t0*tk) / (dur*tk)))).toFixed(4));
-    pen(penTop, 0.05, 1.0, easeDraw); pen(penBot, 0.05, 1.0, easeDraw);
-    pen(penWave, 0.14, 0.9, easeDraw); pen(penCurl, T_FORK, 0.64, easeCurl);
+    const appear = clamp(it / LD), settle = 1, tk = LD / 1.35, logoS = logoRv ? LR.size * Math.min(1, innerWidth / 560) : I.logoScale;
+    const pen = (el, t0, dur, ez) => put(el, 'strokeDashoffset', (1 - ez(clamp((it - t0*tk) / (dur*tk)))).toFixed(4));
+    if (!logoRv){ pen(penTop, 0.05, 1.0, easeDraw); pen(penBot, 0.05, 1.0, easeDraw);
+      pen(penWave, 0.14, 0.9, easeDraw); pen(penCurl, T_FORK, 0.64, easeCurl); }
     const glideDur = Math.max(0.5, tText - tReveal - 0.15);
-    const glide = stackRv ? ease(clamp((it - LD + 0.1) / 0.5)) : ease(clamp((it - tReveal - 0.1) / glideDur));         // lands just before the text rises
+    const glide = logoRv ? ease(clamp((it - LD + 0.14) / 0.5)) : ease(clamp((it - tReveal - 0.1) / glideDur));         // lands just before the text rises
     const tx = lerp(0, markRect.cx, glide), ty = lerp(0, markRect.cy, glide);
     const msc = lerp(logoS*settle, (markRect.w/97.55) || 1, glide);
     introMark.classList.toggle('drawn', appear >= 1);   // fully drawn: the masks come off, so what holds on screen is the clean vector
@@ -364,7 +364,7 @@
     if (glide >= 1 || reduce) mOp = 0;
     introMark.style.transform = `translate(calc(-50% + ${tx.toFixed(1)}px), calc(-50% + ${ty.toFixed(1)}px)) scale(${(msc/mk).toFixed(4)})`;
     put(introMark, 'opacity', mOp.toFixed(3));
-    logoReveal.tick(logoRv, it, LD, tReveal, stackRv, { x: tx, y: ty, s: msc }, now);
+    logoReveal.tick(logoRv, it, LD - .14, tReveal, stackRv, { x: tx, y: ty, s: msc }, now);
     put(centreMark, 'opacity', (glide >= 1 || reduce) ? '1' : '0');
 
 
