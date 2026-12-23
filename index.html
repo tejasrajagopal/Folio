@@ -989,7 +989,7 @@
     ["avant-6","Avant — Packaging"],["river-6","River — Sign in"]
   ];
   const GRID = new Set(["nyuway-1","avant-1","river-1"]);
-  const EXPERIMENTS = new Set([]);   // ids from WORKS that are experiments; with any here, an All / Projects / Experiments toggle appears beside the menu bar (work-filter.js)
+  const LAB = new Set([]);   // ids from WORKS that belong in the Lab; with any here, an All / Projects / Lab toggle appears beside the menu bar (work-filter.js)
   const HIDDEN = {}, SIZES = {};
   // what the project view says about each project (descriptions as on enframe.studio; `_default` is the Figma placeholder)
   const PROJECT_INFO = {
@@ -1502,11 +1502,11 @@
     // the band ends on the same line. Tiles keep their reading order.
     const masonry = window.FOLIO_WORKS !== 'grid', rows = masonry && window.FOLIO_WORKS !== 'masonry';   // rows is the default
     wg.classList.toggle('wg-masonry', masonry);
-    const shown = workFilter.pick(cards.filter(c => !c.dummy && c.show && (masonry || GRID.has(c.id) || EXPERIMENTS.has(c.id))));
+    const shown = workFilter.pick(cards.filter(c => !c.dummy && c.show && (masonry || GRID.has(c.id) || LAB.has(c.id))));
     const tile = (c, ar) => { if (c.sample) return workFilter.sample(c, ar || '16/9'); const project = c.title.split('—')[0].trim();
       if (masonry) return `<article class="wcell" data-cat="projects" data-id="${c.id}"><div class="wframe" style="--ar:${ar}"><div class="wimg"><img data-src="works/${c.id}.webp" alt="${c.title}" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-${pvSlug(project)}">${project}<span> — ${(c.title.split('—')[1] || '').trim()}</span></a></h3></article>`;
       return `<article class="wcell" data-cat="projects" data-id="${c.id}"><div class="wframe"><div class="wimg"><img data-src="works/${c.id}.webp" alt="${c.title}" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-${pvSlug(project)}">${project}</a></h3></article>`; };
-    const empty = '<p class="wempty" hidden>No experiments here yet.</p>';
+    const empty = '<p class="wempty" hidden>Nothing in the lab yet.</p>';
     if (rows){
       // two shapes in rows that line up: a row of 16:9 tiles (two; one on phones), a row of 4:5 tiles (three; two on phones),
       // by turns. The number of each kind of row is chosen so the pictures fill the rows exactly whenever that is possible.
@@ -2799,20 +2799,20 @@
         if (row && bar) to(into > (goal ? -.05 : LQ.showAt) ? 1 : 0); else if (goal && !bar) to(0); },
     };
   })();
-  // ---- work filter (desktop): a toggle beside the menu bar — All / Projects / Experiments. liquid-bar.js moves it.
-  // It only exists once some of the work is an experiment (EXPERIMENTS in config.js). Until then the preview shows it with
+  // ---- work filter (desktop): a toggle beside the menu bar — All / Projects / Lab. liquid-bar.js moves it.
+  // It only exists once some of the work belongs in the Lab (LAB in config.js). Until then the preview shows it with
   // empty sample tiles, so it can be tried; the site itself stays as it is.
   const workFilter = (() => {
     const wg = $('worksGrid'), row = document.createElement('div');
     row.className = 'work-toggle'; row.id = 'workToggle'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Show');
-    row.innerHTML = '<i aria-hidden="true"></i>' + ['All', 'Projects', 'Experiments'].map((l, i) => `<button type="button" data-filter="${l.toLowerCase()}" aria-pressed="${!i}">${l}</button>`).join('');
+    row.innerHTML = '<i aria-hidden="true"></i>' + ['All', 'Projects', 'Lab'].map((l, i) => `<button type="button" data-filter="${l.toLowerCase()}" aria-pressed="${!i}">${l}</button>`).join('');
     // the block under the choice in use: the edge in front moves faster than the one behind, so it stretches on the way
     const slide = () => { const b = row.querySelector('[aria-pressed="true"]'), i = row.firstElementChild, l = b.offsetLeft, r = row.clientWidth - l - b.offsetWidth;
       i.classList.toggle('back', l < (i._l || 0)); i._l = l; i.style.left = l + 'px'; i.style.right = r + 'px'; };
     let cat = 'all', run = 0;
-    const samples = () => window.FOLIO_FILTER && !EXPERIMENTS.size ? Array.from({ length: 5 }, (_, i) => ({ sample: i + 1 })) : [];
-    const active = () => !!V && !isList(V) && (EXPERIMENTS.size > 0 || !!window.FOLIO_FILTER);
-    const kind = c => c.sample || EXPERIMENTS.has(c.id) ? 'experiments' : 'projects';
+    const samples = () => window.FOLIO_FILTER && !LAB.size ? Array.from({ length: 5 }, (_, i) => ({ sample: i + 1 })) : [];
+    const active = () => !!V && !isList(V) && (LAB.size > 0 || !!window.FOLIO_FILTER);
+    const kind = c => c.sample || LAB.has(c.id) ? 'lab' : 'projects';
 
     row.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.filter === cat) return;
       cat = b.dataset.filter; row.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); slide();
@@ -2829,7 +2829,7 @@
         worksEl.classList.toggle('filtering', on);
         if (on !== row.isConnected){ liquidBar.toggle(on ? row : null); if (on) slide(); }
         return on ? list.concat(samples()).filter(c => cat === 'all' || kind(c) === cat) : list; },
-      sample: (c, ar) => `<article class="wcell wsample" data-cat="experiments"><div class="wframe" style="--ar:${ar}"><div class="wimg"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle">Experiment ${c.sample}<span> — Sample</span></h3></article>`,
+      sample: (c, ar) => `<article class="wcell wsample" data-cat="lab"><div class="wframe" style="--ar:${ar}"><div class="wimg"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle">Lab ${c.sample}<span> — Sample</span></h3></article>`,
     };
   })();
   // ---- main button (.btn): draws the rails, dots and inner frame, and runs the hover. Styles and states: src/css/button.css.
@@ -3179,7 +3179,7 @@
       Work: {
         layout: sel([{ value: 'rows', label: 'Rows' }, { value: 'masonry', label: 'Masonry' }, { value: 'grid', label: 'Grid' }], window.FOLIO_WORKS || 'rows'),
         hover: sel([{ value: 'lines', label: 'Lines' }, { value: 'scrub', label: 'Scrub' }, { value: 'both', label: 'Both' }, { value: 'off', label: 'Off' }], window.FOLIO_HOVER || 'lines'),
-        filter: window.FOLIO_FILTER !== false,            // the All / Projects / Experiments toggle beside the menu bar
+        filter: window.FOLIO_FILTER !== false,            // the All / Projects / Lab toggle beside the menu bar
         replayDrawing: { type: 'action' },
         phoneView: { type: 'action' },
       },

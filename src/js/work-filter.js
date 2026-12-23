@@ -1,17 +1,17 @@
-  // ---- work filter (desktop): a toggle beside the menu bar — All / Projects / Experiments. liquid-bar.js moves it.
-  // It only exists once some of the work is an experiment (EXPERIMENTS in config.js). Until then the preview shows it with
+  // ---- work filter (desktop): a toggle beside the menu bar — All / Projects / Lab. liquid-bar.js moves it.
+  // It only exists once some of the work belongs in the Lab (LAB in config.js). Until then the preview shows it with
   // empty sample tiles, so it can be tried; the site itself stays as it is.
   const workFilter = (() => {
     const wg = $('worksGrid'), row = document.createElement('div');
     row.className = 'work-toggle'; row.id = 'workToggle'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Show');
-    row.innerHTML = '<i aria-hidden="true"></i>' + ['All', 'Projects', 'Experiments'].map((l, i) => `<button type="button" data-filter="${l.toLowerCase()}" aria-pressed="${!i}">${l}</button>`).join('');
+    row.innerHTML = '<i aria-hidden="true"></i>' + ['All', 'Projects', 'Lab'].map((l, i) => `<button type="button" data-filter="${l.toLowerCase()}" aria-pressed="${!i}">${l}</button>`).join('');
     // the block under the choice in use: the edge in front moves faster than the one behind, so it stretches on the way
     const slide = () => { const b = row.querySelector('[aria-pressed="true"]'), i = row.firstElementChild, l = b.offsetLeft, r = row.clientWidth - l - b.offsetWidth;
       i.classList.toggle('back', l < (i._l || 0)); i._l = l; i.style.left = l + 'px'; i.style.right = r + 'px'; };
     let cat = 'all', run = 0;
-    const samples = () => window.FOLIO_FILTER && !EXPERIMENTS.size ? Array.from({ length: 5 }, (_, i) => ({ sample: i + 1 })) : [];
-    const active = () => !!V && !isList(V) && (EXPERIMENTS.size > 0 || !!window.FOLIO_FILTER);
-    const kind = c => c.sample || EXPERIMENTS.has(c.id) ? 'experiments' : 'projects';
+    const samples = () => window.FOLIO_FILTER && !LAB.size ? Array.from({ length: 5 }, (_, i) => ({ sample: i + 1 })) : [];
+    const active = () => !!V && !isList(V) && (LAB.size > 0 || !!window.FOLIO_FILTER);
+    const kind = c => c.sample || LAB.has(c.id) ? 'lab' : 'projects';
 
     row.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.filter === cat) return;
       cat = b.dataset.filter; row.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); slide();
@@ -28,6 +28,6 @@
         worksEl.classList.toggle('filtering', on);
         if (on !== row.isConnected){ liquidBar.toggle(on ? row : null); if (on) slide(); }
         return on ? list.concat(samples()).filter(c => cat === 'all' || kind(c) === cat) : list; },
-      sample: (c, ar) => `<article class="wcell wsample" data-cat="experiments"><div class="wframe" style="--ar:${ar}"><div class="wimg"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle">Experiment ${c.sample}<span> — Sample</span></h3></article>`,
+      sample: (c, ar) => `<article class="wcell wsample" data-cat="lab"><div class="wframe" style="--ar:${ar}"><div class="wimg"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle">Lab ${c.sample}<span> — Sample</span></h3></article>`,
     };
   })();
