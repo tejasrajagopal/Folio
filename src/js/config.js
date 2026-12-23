@@ -9,7 +9,7 @@
     ["avant-6","Avant — Packaging"],["river-6","River — Sign in"]
   ];
   const GRID = new Set(["nyuway-1","avant-1","river-1"]);
-  const EXPERIMENTS = new Set([]);   // ids from WORKS that are experiments; with any here, the menu bar gets its All / Projects / Experiments row (work-filter.js)
+  const EXPERIMENTS = new Set([]);   // ids from WORKS that are experiments; with any here, an All / Projects / Experiments toggle appears beside the menu bar (work-filter.js)
   const HIDDEN = {}, SIZES = {};
   // what the project view says about each project (descriptions as on enframe.studio; `_default` is the Figma placeholder)
   const PROJECT_INFO = {

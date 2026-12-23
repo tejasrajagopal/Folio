@@ -14,7 +14,7 @@
   const scrollCueEl = document.querySelector('.scroll-cue');
   // while a piece is open, everything else is inert: focus stays in the view and screen readers only see it
   function setInertOutside(on, keep){
-    ['works','dock','themeToggle','centre','statementText'].forEach(id => { const e = document.getElementById(id); if (e) e.inert = on; });
+    ['works','dock','workToggle','themeToggle','centre','statementText'].forEach(id => { const e = document.getElementById(id); if (e) e.inert = on; });
     cards.forEach((c, j) => { c.el.inert = on && j !== keep; });
   }
   function openCase(i){

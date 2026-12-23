@@ -387,26 +387,22 @@
     @media (hover:hover) and (pointer:fine){ html:not(.m-list) .dock-works:hover,html:not(.m-list) .dock-about:hover,html:not(.m-list) .dock-more:not([aria-disabled]):hover{color:var(--ink)} }
     html:not(.m-list) .dock-cta{margin:0 0 0 auto}
 
-    /* the work filter: a quiet second row the bar grows upward to show (src/js/work-filter.js). The choice in use is full ink
-       with an orange dot; the row never sets the bar's width */
-    html:not(.m-list) .dock.has-filter{display:grid;gap:0}
-    .dock-filter{display:grid;grid-template-rows:0fr;width:0;min-width:100%;transition:grid-template-rows .3s var(--ease-out-expo)}
-    .filter-open .dock-filter{grid-template-rows:1fr}
-    .dock-filter > div{overflow:hidden;min-height:0}
-    .df-in{display:flex;gap:var(--s-1);margin-bottom:var(--s-1);border-bottom:.5px solid color-mix(in srgb,var(--ink) 12%,transparent);opacity:0;transition:opacity .15s ease}
-    .filter-open .df-in{opacity:1;transition:opacity .25s ease .08s}
-    .df-in button{position:relative;min-height:42px;padding:0 var(--s-3);background:none;border:0;cursor:pointer;
+    /* the work filter: a toggle beside the menu bar, same glass and height; the pair is centred together (src/js/work-filter.js
+       sets --pair, how far the bar moves over, and --pf, where the toggle starts). A soft block slides to the choice in use. */
+    html:not(.m-list) .dock.paired{margin-left:var(--pair,0px)}
+    .work-toggle{position:fixed;left:50%;bottom:var(--s-5);z-index:200;margin-left:var(--pf,0px);display:flex;box-sizing:border-box;padding:var(--s-1);
+      background:var(--color-surface);border:.5px solid var(--color-border-subtle);border-radius:var(--radius-lg);box-shadow:var(--shadow-bar);
+      opacity:0;visibility:hidden;pointer-events:none;transform:translateY(12px);transition:opacity .15s ease,transform .15s ease,visibility 0s .15s}
+    .work-toggle.show{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .2s ease,transform .3s var(--ease-out-expo)}
+    .work-toggle button{position:relative;flex:none;height:51px;padding:0 var(--s-4);background:none;border:0;border-radius:var(--radius-md);cursor:pointer;white-space:nowrap;
       font-family:var(--font-ui);font-size:var(--text-md);line-height:1.38;letter-spacing:-.03em;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 70%,transparent);transition:color .15s ease}
-    .df-in button:first-child{padding-left:var(--s-5)}
-    .df-in button::before{content:"";position:absolute;left:1px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:var(--color-accent);transform:scale(0);transition:transform .25s var(--ease-out-expo)}
-    .df-in button:first-child::before{left:9px}
-    .df-in button[aria-pressed="true"]{color:var(--ink)} .df-in button[aria-pressed="true"]::before{transform:none}
-    .dock .df-in button:focus-visible{outline-offset:-6px}
-    @media (hover:hover) and (pointer:fine){ .df-in button:hover{color:var(--ink)} }
-    html:not(.m-list) .dock.filter-open .dock-works{color:var(--ink)}
+    .work-toggle button[aria-pressed="true"]{color:var(--ink)}
+    .work-toggle button:focus-visible{outline:1px solid var(--ink);outline-offset:-3px}
+    @media (hover:hover) and (pointer:fine){ .work-toggle button:hover{color:var(--ink)} }
+    .work-toggle i{position:absolute;left:0;top:var(--s-1);height:51px;border-radius:var(--radius-md);background:color-mix(in srgb,var(--ink) 9%,transparent);transition:transform .35s var(--ease-out-expo),width .35s var(--ease-out-expo)}
     .works.filtering{min-height:100vh}   /* a short list still leaves room to scroll, so the bar stays put */
     .wsample{cursor:default !important} .wsample .wimg{background:var(--dummy)}
-    @media (prefers-reduced-motion: reduce){ .dock-filter,.df-in button::before{transition:none} }
+    @media (prefers-reduced-motion: reduce){ .work-toggle i{transition:none} .work-toggle{transform:none} }
 
     /* the work: two columns of bordered tiles inside an 18.5px margin; a grey dot near each corner; the image with a hairline
        edge, the title under it; hovering draws a thin frame round the image */
@@ -618,10 +614,10 @@
   /* menu bar (desktop): the same frosted glass. Phones keep the solid bar: a live blur cost every scroll frame there. */
   @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
     @media not (prefers-reduced-transparency: reduce){
-      html:not(.m-list) .dock{background:color-mix(in srgb,var(--color-surface) var(--glass-bar,74%),transparent);
+      html:not(.m-list) .dock,.work-toggle{background:color-mix(in srgb,var(--color-surface) var(--glass-bar,74%),transparent);
         -webkit-backdrop-filter:blur(var(--glass-blur,18px)) saturate(1.8);backdrop-filter:blur(var(--glass-blur,18px)) saturate(1.8);
         box-shadow:var(--shadow-bar),inset 0 1px 0 color-mix(in srgb,#fff 45%,transparent)}
-      html[data-theme="dark"]:not(.m-list) .dock{box-shadow:var(--shadow-bar),inset 0 1px 0 color-mix(in srgb,#fff 7%,transparent)}
+      html[data-theme="dark"]:not(.m-list) .dock,html[data-theme="dark"] .work-toggle{box-shadow:var(--shadow-bar),inset 0 1px 0 color-mix(in srgb,#fff 7%,transparent)}
       html:not(.m-list) .dock :is(.dock-works,.dock-about,.dock-more:not([aria-disabled])){color:color-mix(in srgb,var(--ink) 88%,transparent)}   /* a little stronger: pictures pass behind now */
     }
   }
@@ -964,7 +960,7 @@
     ["avant-6","Avant — Packaging"],["river-6","River — Sign in"]
   ];
   const GRID = new Set(["nyuway-1","avant-1","river-1"]);
-  const EXPERIMENTS = new Set([]);   // ids from WORKS that are experiments; with any here, the menu bar gets its All / Projects / Experiments row (work-filter.js)
+  const EXPERIMENTS = new Set([]);   // ids from WORKS that are experiments; with any here, an All / Projects / Experiments toggle appears beside the menu bar (work-filter.js)
   const HIDDEN = {}, SIZES = {};
   // what the project view says about each project (descriptions as on enframe.studio; `_default` is the Figma placeholder)
   const PROJECT_INFO = {
@@ -1764,7 +1760,7 @@
   const scrollCueEl = document.querySelector('.scroll-cue');
   // while a piece is open, everything else is inert: focus stays in the view and screen readers only see it
   function setInertOutside(on, keep){
-    ['works','dock','themeToggle','centre','statementText'].forEach(id => { const e = document.getElementById(id); if (e) e.inert = on; });
+    ['works','dock','workToggle','themeToggle','centre','statementText'].forEach(id => { const e = document.getElementById(id); if (e) e.inert = on; });
     cards.forEach((c, j) => { c.el.inert = on && j !== keep; });
   }
   function openCase(i){
@@ -2535,8 +2531,7 @@
     if (y < 60 || Math.abs(sdy) > 6){ const hide = y >= 60 && sdy > 0; uiLastY = y;
       if (hide !== uiHide){ uiHide = hide; document.documentElement.classList.toggle('ui-hide', hide); } }
     const showDock = !pvOpen && y + vh*0.6 > secs.wkTop;   // project pages have their own back button instead of the bar
-    if (dock._on !== showDock){ dock._on = showDock; dock.classList.toggle('show', showDock); document.documentElement.classList.toggle('bar-on', showDock); if (exId === -1) dock.inert = !showDock; }
-    workFilter.tick(y, vh, showDock);
+    if (dock._on !== showDock){ dock._on = showDock; dock.classList.toggle('show', showDock); workFilter.show(showDock); document.documentElement.classList.toggle('bar-on', showDock); if (exId === -1) dock.inert = !showDock; }
     if (F.gradient && F.gradientSpin){ gAngle = ((gAngle ?? F.gradientAngle) + F.gradientSpin*dt) % 360; paintFrame(gAngle); } else gAngle = null;
   }
 
@@ -2658,21 +2653,28 @@
     document.addEventListener('mouseleave', () => { mx = my = -1e4; ask(); });
     window.FOLIO_HOVER_SET = v => { window.FOLIO_HOVER = v; ask(); };
   })();
-  // ---- work filter (desktop): while the work is on screen, the menu bar grows a second row — All / Projects / Experiments.
+  // ---- work filter (desktop): a toggle beside the menu bar — All / Projects / Experiments. It comes and goes with the bar.
   // It only exists once some of the work is an experiment (EXPERIMENTS in config.js). Until then the preview shows it with
   // empty sample tiles, so it can be tried; the site itself stays as it is.
   const workFilter = (() => {
-    const dock = $('dock'), wg = $('worksGrid'), row = document.createElement('div');
-    row.className = 'dock-filter'; row.inert = true;
-    row.innerHTML = '<div><div class="df-in" role="group" aria-label="Show">' + ['All', 'Projects', 'Experiments'].map((l, i) =>
-      `<button type="button" data-filter="${l.toLowerCase()}" aria-pressed="${!i}">${l}</button>`).join('') + '</div></div>';
-    let cat = 'all', open = false, run = 0;
+    const dock = $('dock'), wg = $('worksGrid'), row = document.createElement('div'), GAP = 8;
+    row.className = 'work-toggle'; row.id = 'workToggle'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Show');
+    row.innerHTML = '<i aria-hidden="true"></i>' + ['All', 'Projects', 'Experiments'].map((l, i) => `<button type="button" data-filter="${l.toLowerCase()}" aria-pressed="${!i}">${l}</button>`).join('');
+    // centres the toggle and the bar as a pair, on whole pixels, and puts the block under the choice in use
+    const place = () => { if (!row.isConnected) return;
+      row.style.width = ''; const w = Math.ceil(row.getBoundingClientRect().width / 2) * 2; row.style.width = w + 'px';
+      const d = dock.offsetWidth, shift = (w + GAP) / 2, st = document.documentElement.style;
+      st.setProperty('--pair', shift + 'px'); st.setProperty('--pf', Math.round(shift - d / 2 - GAP - w) + 'px'); slide(); };
+    const slide = () => { const b = row.querySelector('[aria-pressed="true"]'), i = row.firstElementChild; i.style.width = b.offsetWidth + 'px'; i.style.transform = `translateX(${b.offsetLeft}px)`; };
+    'ResizeObserver' in window && new ResizeObserver(place).observe(dock);
+    document.fonts && document.fonts.ready.then(place);
+    let cat = 'all', run = 0;
     const samples = () => window.FOLIO_FILTER && !EXPERIMENTS.size ? Array.from({ length: 5 }, (_, i) => ({ sample: i + 1 })) : [];
     const active = () => !!V && !isList(V) && (EXPERIMENTS.size > 0 || !!window.FOLIO_FILTER);
     const kind = c => c.sample || EXPERIMENTS.has(c.id) ? 'experiments' : 'projects';
 
     row.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.filter === cat) return;
-      cat = b.dataset.filter; row.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      cat = b.dataset.filter; row.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); slide();
       const me = ++run, fade = (to, ms) => { const a = wg.animate({ opacity: to }, { duration: reduce ? 0 : ms, easing: 'ease-out', fill: 'forwards' }); return a.finished.then(() => a).catch(() => a); };
       fade([getComputedStyle(wg).opacity, 0], 140).then(() => { if (me !== run) return;
         renderWorks(V); measureSections();
@@ -2683,13 +2685,11 @@
       // the tiles to show: everything on phones and tablets, the chosen kind on desktop
       pick(list){
         const on = active();
-        dock.classList.toggle('has-filter', on); worksEl.classList.toggle('filtering', on);
-        if (on && !row.isConnected) dock.prepend(row); else if (!on && row.isConnected) row.remove();
+        dock.classList.toggle('paired', on); worksEl.classList.toggle('filtering', on);
+        if (on && !row.isConnected) { dock.before(row); place(); } else if (!on && row.isConnected) row.remove();
         return on ? list.concat(samples()).filter(c => cat === 'all' || kind(c) === cat) : list; },
       sample: (c, ar) => `<article class="wcell wsample" data-cat="experiments"><div class="wframe" style="--ar:${ar}"><div class="wimg"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle">Experiment ${c.sample}<span> — Sample</span></h3></article>`,
-      // opens once the work has settled in, closes on the way back up to the statement
-      tick(y, vh, bar){ const want = bar && row.isConnected && y + vh * .3 > secs.wkTop;
-        if (want !== open){ open = want; dock.classList.toggle('filter-open', want); row.inert = !want; } },
+      show(on){ row.classList.toggle('show', on); },
     };
   })();
   // ---- main button (.btn): draws the rails, dots and inner frame, and runs the hover. Styles and states: src/css/button.css.
@@ -3037,7 +3037,7 @@
       Work: {
         layout: sel([{ value: 'rows', label: 'Rows' }, { value: 'masonry', label: 'Masonry' }, { value: 'grid', label: 'Grid' }], window.FOLIO_WORKS || 'rows'),
         hover: sel([{ value: 'lines', label: 'Lines' }, { value: 'scrub', label: 'Scrub' }, { value: 'both', label: 'Both' }, { value: 'off', label: 'Off' }], window.FOLIO_HOVER || 'lines'),
-        filter: window.FOLIO_FILTER !== false,            // the All / Projects / Experiments row in the menu bar
+        filter: window.FOLIO_FILTER !== false,            // the All / Projects / Experiments toggle beside the menu bar
         replayDrawing: { type: 'action' },
         phoneView: { type: 'action' },
       },

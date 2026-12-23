@@ -357,26 +357,22 @@
     @media (hover:hover) and (pointer:fine){ html:not(.m-list) .dock-works:hover,html:not(.m-list) .dock-about:hover,html:not(.m-list) .dock-more:not([aria-disabled]):hover{color:var(--ink)} }
     html:not(.m-list) .dock-cta{margin:0 0 0 auto}
 
-    /* the work filter: a quiet second row the bar grows upward to show (src/js/work-filter.js). The choice in use is full ink
-       with an orange dot; the row never sets the bar's width */
-    html:not(.m-list) .dock.has-filter{display:grid;gap:0}
-    .dock-filter{display:grid;grid-template-rows:0fr;width:0;min-width:100%;transition:grid-template-rows .3s var(--ease-out-expo)}
-    .filter-open .dock-filter{grid-template-rows:1fr}
-    .dock-filter > div{overflow:hidden;min-height:0}
-    .df-in{display:flex;gap:var(--s-1);margin-bottom:var(--s-1);border-bottom:.5px solid color-mix(in srgb,var(--ink) 12%,transparent);opacity:0;transition:opacity .15s ease}
-    .filter-open .df-in{opacity:1;transition:opacity .25s ease .08s}
-    .df-in button{position:relative;min-height:42px;padding:0 var(--s-3);background:none;border:0;cursor:pointer;
+    /* the work filter: a toggle beside the menu bar, same glass and height; the pair is centred together (src/js/work-filter.js
+       sets --pair, how far the bar moves over, and --pf, where the toggle starts). A soft block slides to the choice in use. */
+    html:not(.m-list) .dock.paired{margin-left:var(--pair,0px)}
+    .work-toggle{position:fixed;left:50%;bottom:var(--s-5);z-index:200;margin-left:var(--pf,0px);display:flex;box-sizing:border-box;padding:var(--s-1);
+      background:var(--color-surface);border:.5px solid var(--color-border-subtle);border-radius:var(--radius-lg);box-shadow:var(--shadow-bar);
+      opacity:0;visibility:hidden;pointer-events:none;transform:translateY(12px);transition:opacity .15s ease,transform .15s ease,visibility 0s .15s}
+    .work-toggle.show{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .2s ease,transform .3s var(--ease-out-expo)}
+    .work-toggle button{position:relative;flex:none;height:51px;padding:0 var(--s-4);background:none;border:0;border-radius:var(--radius-md);cursor:pointer;white-space:nowrap;
       font-family:var(--font-ui);font-size:var(--text-md);line-height:1.38;letter-spacing:-.03em;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 70%,transparent);transition:color .15s ease}
-    .df-in button:first-child{padding-left:var(--s-5)}
-    .df-in button::before{content:"";position:absolute;left:1px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:var(--color-accent);transform:scale(0);transition:transform .25s var(--ease-out-expo)}
-    .df-in button:first-child::before{left:9px}
-    .df-in button[aria-pressed="true"]{color:var(--ink)} .df-in button[aria-pressed="true"]::before{transform:none}
-    .dock .df-in button:focus-visible{outline-offset:-6px}
-    @media (hover:hover) and (pointer:fine){ .df-in button:hover{color:var(--ink)} }
-    html:not(.m-list) .dock.filter-open .dock-works{color:var(--ink)}
+    .work-toggle button[aria-pressed="true"]{color:var(--ink)}
+    .work-toggle button:focus-visible{outline:1px solid var(--ink);outline-offset:-3px}
+    @media (hover:hover) and (pointer:fine){ .work-toggle button:hover{color:var(--ink)} }
+    .work-toggle i{position:absolute;left:0;top:var(--s-1);height:51px;border-radius:var(--radius-md);background:color-mix(in srgb,var(--ink) 9%,transparent);transition:transform .35s var(--ease-out-expo),width .35s var(--ease-out-expo)}
     .works.filtering{min-height:100vh}   /* a short list still leaves room to scroll, so the bar stays put */
     .wsample{cursor:default !important} .wsample .wimg{background:var(--dummy)}
-    @media (prefers-reduced-motion: reduce){ .dock-filter,.df-in button::before{transition:none} }
+    @media (prefers-reduced-motion: reduce){ .work-toggle i{transition:none} .work-toggle{transform:none} }
 
     /* the work: two columns of bordered tiles inside an 18.5px margin; a grey dot near each corner; the image with a hairline
        edge, the title under it; hovering draws a thin frame round the image */
@@ -588,10 +584,10 @@
   /* menu bar (desktop): the same frosted glass. Phones keep the solid bar: a live blur cost every scroll frame there. */
   @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
     @media not (prefers-reduced-transparency: reduce){
-      html:not(.m-list) .dock{background:color-mix(in srgb,var(--color-surface) var(--glass-bar,74%),transparent);
+      html:not(.m-list) .dock,.work-toggle{background:color-mix(in srgb,var(--color-surface) var(--glass-bar,74%),transparent);
         -webkit-backdrop-filter:blur(var(--glass-blur,18px)) saturate(1.8);backdrop-filter:blur(var(--glass-blur,18px)) saturate(1.8);
         box-shadow:var(--shadow-bar),inset 0 1px 0 color-mix(in srgb,#fff 45%,transparent)}
-      html[data-theme="dark"]:not(.m-list) .dock{box-shadow:var(--shadow-bar),inset 0 1px 0 color-mix(in srgb,#fff 7%,transparent)}
+      html[data-theme="dark"]:not(.m-list) .dock,html[data-theme="dark"] .work-toggle{box-shadow:var(--shadow-bar),inset 0 1px 0 color-mix(in srgb,#fff 7%,transparent)}
       html:not(.m-list) .dock :is(.dock-works,.dock-about,.dock-more:not([aria-disabled])){color:color-mix(in srgb,var(--ink) 88%,transparent)}   /* a little stronger: pictures pass behind now */
     }
   }
