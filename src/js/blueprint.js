@@ -1,7 +1,7 @@
   // ---- blueprint headline (framed hero, desktop): two words of the headline each sit in a drafted frame and take turns changing.
   // Lines cross at the corners with a dot on each crossing.
-  // On load the headline arrives whole, in ink, with no frames. Once the pictures have settled the frames form round the two words,
-  // one after the other, and only after a pause does the first word change.
+  // On load the headline rises in whole, in ink, set like any sentence. Once the pictures have settled the frames form round the two words,
+  // one after the other, the words beside them moving over to make room, and only after a pause does the first word change.
   // To change, a word goes back to outlines and is rubbed out, its frame is pulled to the new size, then the new letters are traced
   // and filled in, all in the fire gradient, before they settle back to ink; the words beside it slide along. Reduced motion: frames and words, still.
   const BP = { on: true, hold: 1.6, speed: 1, settle: .5, slots: [
@@ -74,10 +74,14 @@
         return {
           stale: () => Math.abs(width() - w) > .5,
           set(){ if (L) L.g.remove(); ghost.textContent = words[0]; w = width(); L = letters(words[0]); },
+          // until its frame forms, a word sits a normal space away from its neighbours: how far each part is moved in for that
+          close(){ const m = make('', h); m.style.cssText = 'position:absolute;visibility:hidden;white-space:pre'; m.textContent = 'n n'; const a = m.getBoundingClientRect().width; m.textContent = 'nn';
+            const sp = a - m.getBoundingClientRect().width; m.remove(); const gap = parseFloat(getComputedStyle(lead).marginRight) + ghost.offsetLeft - sp, k = tail ? 1 : .5;
+            this.at = [[lead, gap * k], [box, tail ? 0 : -gap * k], [tail, -gap]].filter(([e, x]) => e && x); this.at.forEach(([e, x]) => { e.style.transform = `translateX(${x.toFixed(2)}px)`; }); },
           // started together with a delay for the second, so its lines are held back at nothing until their turn
-          draw: d => Promise.all([
+          draw(d){ return Promise.all([...this.at.map(([e, x]) => go(e, { transform: [`translateX(${x}px)`, 'none'] }, .8, d)),
             go(E.t, { transform: ['scaleX(0)', 'scaleX(1)'] }, .8, d), go(E.b, { transform: ['scaleX(0)', 'scaleX(1)'] }, .8, d + .12),
-            go(E.l, { clipPath: ['inset(-9px -9px 100% -9px)', 'inset(-9px)'] }, .6, d + .2), go(E.r, { clipPath: ['inset(100% -9px -9px -9px)', 'inset(-9px)'] }, .6, d + .38)]),
+            go(E.l, { clipPath: ['inset(-9px -9px 100% -9px)', 'inset(-9px)'] }, .6, d + .2), go(E.r, { clipPath: ['inset(100% -9px -9px -9px)', 'inset(-9px)'] }, .6, d + .38)]); },
           async next(){
             i = (i + 1) % words.length; const old = L, w0 = w;
             guides(true); wake(true); await rub(old); if (!live()) return; old.g.remove();
@@ -94,9 +98,10 @@
         await document.fonts.load(getComputedStyle(h).font, text).catch(() => {}); if (!live()) return;
         slots.forEach(s => s.set());
         if (reduce){ h.classList.add('bp-on'); return; }
+        slots.forEach(s => s.close());
         const until = async ok => { while (live() && !ok()) await new Promise(r => setTimeout(r, 60)); };
         await until(centreIn); if (!live()) return;
-        slots.forEach(s => s.set());                               // measured again: the font may have come in during the intro
+        slots.forEach(s => { s.set(); s.close(); });               // measured again: the font may have come in during the intro
         await until(() => stage.classList.contains('ready')); if (!live()) return;
         await wait(BP.settle); if (!live()) return;
         h.classList.add('bp-on');

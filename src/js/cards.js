@@ -56,9 +56,10 @@
       if (c.img.complete && c.img.naturalWidth) go(); else c.img.addEventListener('load', go, { once:true }); });
   }
   const cards = [];
-  WORKS.forEach(([id]) => {
+  const works = WORKS.map(([id, title]) => ({ id, title, show: true }));   // the work section's tiles; the orbit has its own pictures
+  ORBIT.forEach(id => {
     const i = cards.length;
-    const el = makeCard(`<img data-src="works/${id}.webp" alt="" draggable="false" decoding="async"><canvas class="far"></canvas>`, i);
+    const el = makeCard(`<img data-src="works/orbit/${id}.webp" alt="" draggable="false" decoding="async"><canvas class="far"></canvas>`, i);
     const card = { el, img:el.querySelector('img'), far:el.querySelector('canvas.far'), lbl:el.querySelector('.frame span'), id, fig:String(i + 1).padStart(2, '0'), dummy:false };
     cards.push(card);
   });

@@ -6,10 +6,10 @@
     const pk = DialKit.createDialKit('Preview', {
       Hero: { version: sel([{ value: 'ring', label: 'Ring' }, { value: 'current', label: 'Current site' }], 'ring') },
       Orbit: {
-        cards: [RING.cards, 6, 17, 1],                     // how many pictures are in the ring
+        pictures: [RING.cards, 6, 16, 1],                     // how many pictures are in the ring
         radius: [RING.radius, 0, 1.6, 0.01],               // size of the ring (0: fits itself to the window)
         tilt: [RING.tilt, 0, 70, 1],                       // how far the ring leans back (0: fits itself to the window)
-        cardWidth: [RING.cardWidth, 80, 720, 1],           // the widest a card gets on a 1440 screen, px
+        pictureWidth: [RING.cardWidth, 80, 720, 1],           // the widest a card gets on a 1440 screen, px
         front: [RING.front, 0.3, 3, 0.01],                 // card size at the front, sides and back of the ring
         sides: [RING.sides, 0.3, 3, 0.01],
         back: [RING.back, 0.1, 2, 0.01],
@@ -56,7 +56,7 @@
         if (rvKey && rvKey !== key){ clearTimeout(rvT); rvT = setTimeout(startIntro, 350); }     // a changed setting plays the reveal again
         rvKey = key; }
       if (p.Liquid){ const st = document.documentElement.style; st.setProperty('--lq-tint', p.Liquid.tint + '%'); st.setProperty('--lq-blur', p.Liquid.blur + 'px'); LQ.showAt = p.Liquid.showAt; if (LQ.bend !== p.Liquid.bend){ LQ.bend = p.Liquid.bend; liquidBar.refresh(); } }
-      window.FOLIO_HERO = p.Hero.version; Object.assign(RING, p.Orbit); window.FOLIO_WORKS = p.Work.layout; window.FOLIO_GUIDES = p.Statement?.guides ?? true; window.FOLIO_FILTER = p.Work.filter ?? true;
+      window.FOLIO_HERO = p.Hero.version; Object.assign(RING, p.Orbit); RING.cards = p.Orbit.pictures ?? RING.cards; RING.cardWidth = p.Orbit.pictureWidth ?? RING.cardWidth; window.FOLIO_WORKS = p.Work.layout; window.FOLIO_GUIDES = p.Statement?.guides ?? true; window.FOLIO_FILTER = p.Work.filter ?? true;
       window.FOLIO_HOVER = p.Work.hover; window.FOLIO_HOVER_SET && window.FOLIO_HOVER_SET(p.Work.hover);
       try { localStorage.setItem('heroVar5', p.Hero.version); localStorage.setItem('workLayout2', p.Work.layout); localStorage.setItem('workHover2', p.Work.hover); } catch(e){}
       if (V) applyStatic(V);

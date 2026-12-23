@@ -33,7 +33,7 @@
   const previewOn = !!window.FOLIO_PREVIEW && typeof DialKit !== 'undefined';
   // ring hero (preview): the ring's own sizes; null = use the site's value
   // the framed hero's ring: sized so every picture stays whole, between the frame's edges, the logo strip and the headline
-  const RING = { cards: 12, radius: 0, tilt: 0, cardWidth: 260, front: 1.12, sides: 1, back: .9, blur: 0, offsetY: -38 };
+  const RING = { cards: 16, radius: 0, tilt: 0, cardWidth: 224, front: 1.12, sides: 1, back: .9, blur: 0, offsetY: -38 };
   // stack reveal (ring hero, preview): the logo draws, the cards gather as a small stack under it, then open out into the ring
   const RV = { build: 2.8, hold: 0.3, spread: 0.4, open: 0.9, stackWidth: 0.17, fan: 44, swirl: 18, textAt: 0.5 };
   if (tuneOn || previewOn) DialKit.createDialRoot({ position:"top-right", theme:"light", defaultOpen: innerWidth > 800 });

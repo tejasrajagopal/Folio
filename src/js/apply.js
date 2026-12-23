@@ -29,7 +29,7 @@
     // the band ends on the same line. Tiles keep their reading order.
     const masonry = window.FOLIO_WORKS !== 'grid', rows = masonry && window.FOLIO_WORKS !== 'masonry';   // rows is the default
     wg.classList.toggle('wg-masonry', masonry);
-    const shown = workFilter.pick(cards.filter(c => !c.dummy && c.show && (masonry || GRID.has(c.id) || LAB.has(c.id))));
+    const shown = workFilter.pick(works.filter(c => c.show && (masonry || GRID.has(c.id) || LAB.has(c.id))));
     const tile = (c, ar) => { if (c.sample) return workFilter.sample(c, ar || '16/9'); const project = c.title.split('—')[0].trim();
       if (masonry) return `<article class="wcell" data-cat="projects" data-id="${c.id}"><div class="wframe" style="--ar:${ar}"><div class="wimg"><img data-src="works/${c.id}.webp" alt="${c.title}" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-${pvSlug(project)}">${project}<span> — ${(c.title.split('—')[1] || '').trim()}</span></a></h3></article>`;
       return `<article class="wcell" data-cat="projects" data-id="${c.id}"><div class="wframe"><div class="wimg"><img data-src="works/${c.id}.webp" alt="${c.title}" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-${pvSlug(project)}">${project}</a></h3></article>`; };
@@ -112,14 +112,14 @@
     $('hint').hidden = !v.Text.showHint;
 
     const ar = ASPECT[v.Cards.aspect] || 9/16;
+    works.forEach(w => { const wv = v.Works[w.id]; w.show = wv.show; w.title = wv.title; });
     cards.forEach((c, i) => {
       if (c.dummy){
-        const k = i - WORKS.length;
+        const k = i - ORBIT.length;
         c.show = k < Dm.count; c.size = Dm.size;
         c.dl.style.display = Dm.showLabel ? '' : 'none';
       } else {
-        const wv = v.Works[c.id];
-        c.show = wv.show; c.size = wv.size; c.title = wv.title;
+        c.show = true; c.size = 1; c.title = c.id;
         c.img.style.objectFit = v.Cards.fit;
         if (c.show && !isList(v) && !c.img.src) c.img.src = c.img.dataset.src;   // load only shown cards, only when the orbit is on screen
       }

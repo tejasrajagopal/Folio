@@ -1,5 +1,9 @@
-  // The work: Nyuway, Avant and River. Every entry is a card in the orbit (works/<id>.webp, 1280×720); the first image of
-  // each project (GRID) is also its tile in the work grid. A tile opens the project's gallery (GALLERIES, works/<project>/).
+  // The hero's orbit: its own pictures (works/orbit/<id>.webp, 1024×576, made by tools/orbit-images.py), in ring order. Neighbours
+  // are chosen so that no two from the same project, and no two of the same colour, sit side by side.
+  const ORBIT = ["doud","river-spend","paw","nyuway-shelter","cotravelin-stickers","then","wayfind","avant-vault",
+    "onli-logo","bento","nyuway-code","cotravelin-map","booking","health","onli-cards","ideas"];
+  // The work: Nyuway, Avant and River. Every entry is a tile in the work section (works/<id>.webp, 1280×720); GRID is the short
+  // selection the old grid layout shows. A tile opens the project's gallery (GALLERIES, works/<project>/).
   const WORKS = [
     ["nyuway-1","Nyuway — Wordmark"],["avant-1","Avant — Identity"],["river-1","River — AI agent for e-commerce"],
     ["nyuway-2","Nyuway — Website"],["avant-2","Avant — Vault"],["river-2","River — Marketing spend"],

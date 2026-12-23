@@ -899,6 +899,16 @@
   .bp-box > .bp-l{left:0} .bp-r{right:0}
   .bp-box i{position:absolute;left:-1.5px;width:4px;height:4px;border-radius:50%;background:var(--bp-dot)}
   .bp-box i:first-child{top:4.5px} .bp-box i:last-child{bottom:4.5px}
+  /* on load the lines rise into view one after the other, solid all the way (a fade looked washed out); the subtitle follows */
+  @media (prefers-reduced-motion:no-preference){
+    .hero-x .c-name.rise:has(h1.bp){opacity:1;transform:none;transition:none}
+    .bp:not(.bp-on) .bp-row{clip-path:inset(-.2em -1em -.12em)}
+    .bp-row > span{translate:0 1.5em}
+    .hero-x .centre.in .bp-row > span{translate:none;transition:translate .95s cubic-bezier(.22,1,.36,1)}
+    .hero-x .centre.in .bp-row + .bp-row > span{transition-delay:.1s}
+    .hero-x .bp + .sub{opacity:0;transform:translateY(8px)}
+    .hero-x .centre.in .bp + .sub{opacity:1;transform:none;transition:opacity .6s ease .35s,transform .8s cubic-bezier(.22,1,.36,1) .35s}
+  }
   .bp:not(.bp-on) .bp-box > :not(.bp-ghost,.bp-foot,svg){visibility:hidden}
   @media (forced-colors:active){ .bp-box text{fill:CanvasText} .bp-t,.bp-b,.bp-box > .bp-l,.bp-r{background:CanvasText} }
 </style>
@@ -986,8 +996,12 @@
 </script>
 <script>
 (() => {
-  // The work: Nyuway, Avant and River. Every entry is a card in the orbit (works/<id>.webp, 1280×720); the first image of
-  // each project (GRID) is also its tile in the work grid. A tile opens the project's gallery (GALLERIES, works/<project>/).
+  // The hero's orbit: its own pictures (works/orbit/<id>.webp, 1024×576, made by tools/orbit-images.py), in ring order. Neighbours
+  // are chosen so that no two from the same project, and no two of the same colour, sit side by side.
+  const ORBIT = ["doud","river-spend","paw","nyuway-shelter","cotravelin-stickers","then","wayfind","avant-vault",
+    "onli-logo","bento","nyuway-code","cotravelin-map","booking","health","onli-cards","ideas"];
+  // The work: Nyuway, Avant and River. Every entry is a tile in the work section (works/<id>.webp, 1280×720); GRID is the short
+  // selection the old grid layout shows. A tile opens the project's gallery (GALLERIES, works/<project>/).
   const WORKS = [
     ["nyuway-1","Nyuway — Wordmark"],["avant-1","Avant — Identity"],["river-1","River — AI agent for e-commerce"],
     ["nyuway-2","Nyuway — Website"],["avant-2","Avant — Vault"],["river-2","River — Marketing spend"],
@@ -1219,7 +1233,7 @@
   const previewOn = !!window.FOLIO_PREVIEW && typeof DialKit !== 'undefined';
   // ring hero (preview): the ring's own sizes; null = use the site's value
   // the framed hero's ring: sized so every picture stays whole, between the frame's edges, the logo strip and the headline
-  const RING = { cards: 12, radius: 0, tilt: 0, cardWidth: 260, front: 1.12, sides: 1, back: .9, blur: 0, offsetY: -38 };
+  const RING = { cards: 16, radius: 0, tilt: 0, cardWidth: 224, front: 1.12, sides: 1, back: .9, blur: 0, offsetY: -38 };
   // stack reveal (ring hero, preview): the logo draws, the cards gather as a small stack under it, then open out into the ring
   const RV = { build: 2.8, hold: 0.3, spread: 0.4, open: 0.9, stackWidth: 0.17, fan: 44, swirl: 18, textAt: 0.5 };
   if (tuneOn || previewOn) DialKit.createDialRoot({ position:"top-right", theme:"light", defaultOpen: innerWidth > 800 });
@@ -1415,9 +1429,10 @@
       if (c.img.complete && c.img.naturalWidth) go(); else c.img.addEventListener('load', go, { once:true }); });
   }
   const cards = [];
-  WORKS.forEach(([id]) => {
+  const works = WORKS.map(([id, title]) => ({ id, title, show: true }));   // the work section's tiles; the orbit has its own pictures
+  ORBIT.forEach(id => {
     const i = cards.length;
-    const el = makeCard(`<img data-src="works/${id}.webp" alt="" draggable="false" decoding="async"><canvas class="far"></canvas>`, i);
+    const el = makeCard(`<img data-src="works/orbit/${id}.webp" alt="" draggable="false" decoding="async"><canvas class="far"></canvas>`, i);
     const card = { el, img:el.querySelector('img'), far:el.querySelector('canvas.far'), lbl:el.querySelector('.frame span'), id, fig:String(i + 1).padStart(2, '0'), dummy:false };
     cards.push(card);
   });
@@ -1517,7 +1532,7 @@
     // the band ends on the same line. Tiles keep their reading order.
     const masonry = window.FOLIO_WORKS !== 'grid', rows = masonry && window.FOLIO_WORKS !== 'masonry';   // rows is the default
     wg.classList.toggle('wg-masonry', masonry);
-    const shown = workFilter.pick(cards.filter(c => !c.dummy && c.show && (masonry || GRID.has(c.id) || LAB.has(c.id))));
+    const shown = workFilter.pick(works.filter(c => c.show && (masonry || GRID.has(c.id) || LAB.has(c.id))));
     const tile = (c, ar) => { if (c.sample) return workFilter.sample(c, ar || '16/9'); const project = c.title.split('—')[0].trim();
       if (masonry) return `<article class="wcell" data-cat="projects" data-id="${c.id}"><div class="wframe" style="--ar:${ar}"><div class="wimg"><img data-src="works/${c.id}.webp" alt="${c.title}" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-${pvSlug(project)}">${project}<span> — ${(c.title.split('—')[1] || '').trim()}</span></a></h3></article>`;
       return `<article class="wcell" data-cat="projects" data-id="${c.id}"><div class="wframe"><div class="wimg"><img data-src="works/${c.id}.webp" alt="${c.title}" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-${pvSlug(project)}">${project}</a></h3></article>`; };
@@ -1600,14 +1615,14 @@
     $('hint').hidden = !v.Text.showHint;
 
     const ar = ASPECT[v.Cards.aspect] || 9/16;
+    works.forEach(w => { const wv = v.Works[w.id]; w.show = wv.show; w.title = wv.title; });
     cards.forEach((c, i) => {
       if (c.dummy){
-        const k = i - WORKS.length;
+        const k = i - ORBIT.length;
         c.show = k < Dm.count; c.size = Dm.size;
         c.dl.style.display = Dm.showLabel ? '' : 'none';
       } else {
-        const wv = v.Works[c.id];
-        c.show = wv.show; c.size = wv.size; c.title = wv.title;
+        c.show = true; c.size = 1; c.title = c.id;
         c.img.style.objectFit = v.Cards.fit;
         if (c.show && !isList(v) && !c.img.src) c.img.src = c.img.dataset.src;   // load only shown cards, only when the orbit is on screen
       }
@@ -1843,7 +1858,7 @@
   const pvEl = $('projectView');
   const pvSlug = n => n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const pvProjects = () => { const m = new Map();
-    cards.filter(c => !c.dummy && c.show).forEach(c => { const n = c.title.split('—')[0].trim(); (m.get(n) || m.set(n, []).get(n)).push(c); });
+    works.filter(c => c.show).forEach(c => { const n = c.title.split('—')[0].trim(); (m.get(n) || m.set(n, []).get(n)).push(c); });
     return m; };
   // the gallery rhythm from the design; a row that can't be filled falls back to what the remaining images allow
   function pvRows(imgs){
@@ -3134,8 +3149,8 @@
   document.querySelectorAll('.cta,.dock-cta').forEach(ctaButton);
   // ---- blueprint headline (framed hero, desktop): two words of the headline each sit in a drafted frame and take turns changing.
   // Lines cross at the corners with a dot on each crossing.
-  // On load the headline arrives whole, in ink, with no frames. Once the pictures have settled the frames form round the two words,
-  // one after the other, and only after a pause does the first word change.
+  // On load the headline rises in whole, in ink, set like any sentence. Once the pictures have settled the frames form round the two words,
+  // one after the other, the words beside them moving over to make room, and only after a pause does the first word change.
   // To change, a word goes back to outlines and is rubbed out, its frame is pulled to the new size, then the new letters are traced
   // and filled in, all in the fire gradient, before they settle back to ink; the words beside it slide along. Reduced motion: frames and words, still.
   const BP = { on: true, hold: 1.6, speed: 1, settle: .5, slots: [
@@ -3208,10 +3223,14 @@
         return {
           stale: () => Math.abs(width() - w) > .5,
           set(){ if (L) L.g.remove(); ghost.textContent = words[0]; w = width(); L = letters(words[0]); },
+          // until its frame forms, a word sits a normal space away from its neighbours: how far each part is moved in for that
+          close(){ const m = make('', h); m.style.cssText = 'position:absolute;visibility:hidden;white-space:pre'; m.textContent = 'n n'; const a = m.getBoundingClientRect().width; m.textContent = 'nn';
+            const sp = a - m.getBoundingClientRect().width; m.remove(); const gap = parseFloat(getComputedStyle(lead).marginRight) + ghost.offsetLeft - sp, k = tail ? 1 : .5;
+            this.at = [[lead, gap * k], [box, tail ? 0 : -gap * k], [tail, -gap]].filter(([e, x]) => e && x); this.at.forEach(([e, x]) => { e.style.transform = `translateX(${x.toFixed(2)}px)`; }); },
           // started together with a delay for the second, so its lines are held back at nothing until their turn
-          draw: d => Promise.all([
+          draw(d){ return Promise.all([...this.at.map(([e, x]) => go(e, { transform: [`translateX(${x}px)`, 'none'] }, .8, d)),
             go(E.t, { transform: ['scaleX(0)', 'scaleX(1)'] }, .8, d), go(E.b, { transform: ['scaleX(0)', 'scaleX(1)'] }, .8, d + .12),
-            go(E.l, { clipPath: ['inset(-9px -9px 100% -9px)', 'inset(-9px)'] }, .6, d + .2), go(E.r, { clipPath: ['inset(100% -9px -9px -9px)', 'inset(-9px)'] }, .6, d + .38)]),
+            go(E.l, { clipPath: ['inset(-9px -9px 100% -9px)', 'inset(-9px)'] }, .6, d + .2), go(E.r, { clipPath: ['inset(100% -9px -9px -9px)', 'inset(-9px)'] }, .6, d + .38)]); },
           async next(){
             i = (i + 1) % words.length; const old = L, w0 = w;
             guides(true); wake(true); await rub(old); if (!live()) return; old.g.remove();
@@ -3228,9 +3247,10 @@
         await document.fonts.load(getComputedStyle(h).font, text).catch(() => {}); if (!live()) return;
         slots.forEach(s => s.set());
         if (reduce){ h.classList.add('bp-on'); return; }
+        slots.forEach(s => s.close());
         const until = async ok => { while (live() && !ok()) await new Promise(r => setTimeout(r, 60)); };
         await until(centreIn); if (!live()) return;
-        slots.forEach(s => s.set());                               // measured again: the font may have come in during the intro
+        slots.forEach(s => { s.set(); s.close(); });               // measured again: the font may have come in during the intro
         await until(() => stage.classList.contains('ready')); if (!live()) return;
         await wait(BP.settle); if (!live()) return;
         h.classList.add('bp-on');
@@ -3254,10 +3274,10 @@
     const pk = DialKit.createDialKit('Preview', {
       Hero: { version: sel([{ value: 'ring', label: 'Ring' }, { value: 'current', label: 'Current site' }], 'ring') },
       Orbit: {
-        cards: [RING.cards, 6, 17, 1],                     // how many pictures are in the ring
+        pictures: [RING.cards, 6, 16, 1],                     // how many pictures are in the ring
         radius: [RING.radius, 0, 1.6, 0.01],               // size of the ring (0: fits itself to the window)
         tilt: [RING.tilt, 0, 70, 1],                       // how far the ring leans back (0: fits itself to the window)
-        cardWidth: [RING.cardWidth, 80, 720, 1],           // the widest a card gets on a 1440 screen, px
+        pictureWidth: [RING.cardWidth, 80, 720, 1],           // the widest a card gets on a 1440 screen, px
         front: [RING.front, 0.3, 3, 0.01],                 // card size at the front, sides and back of the ring
         sides: [RING.sides, 0.3, 3, 0.01],
         back: [RING.back, 0.1, 2, 0.01],
@@ -3304,7 +3324,7 @@
         if (rvKey && rvKey !== key){ clearTimeout(rvT); rvT = setTimeout(startIntro, 350); }     // a changed setting plays the reveal again
         rvKey = key; }
       if (p.Liquid){ const st = document.documentElement.style; st.setProperty('--lq-tint', p.Liquid.tint + '%'); st.setProperty('--lq-blur', p.Liquid.blur + 'px'); LQ.showAt = p.Liquid.showAt; if (LQ.bend !== p.Liquid.bend){ LQ.bend = p.Liquid.bend; liquidBar.refresh(); } }
-      window.FOLIO_HERO = p.Hero.version; Object.assign(RING, p.Orbit); window.FOLIO_WORKS = p.Work.layout; window.FOLIO_GUIDES = p.Statement?.guides ?? true; window.FOLIO_FILTER = p.Work.filter ?? true;
+      window.FOLIO_HERO = p.Hero.version; Object.assign(RING, p.Orbit); RING.cards = p.Orbit.pictures ?? RING.cards; RING.cardWidth = p.Orbit.pictureWidth ?? RING.cardWidth; window.FOLIO_WORKS = p.Work.layout; window.FOLIO_GUIDES = p.Statement?.guides ?? true; window.FOLIO_FILTER = p.Work.filter ?? true;
       window.FOLIO_HOVER = p.Work.hover; window.FOLIO_HOVER_SET && window.FOLIO_HOVER_SET(p.Work.hover);
       try { localStorage.setItem('heroVar5', p.Hero.version); localStorage.setItem('workLayout2', p.Work.layout); localStorage.setItem('workHover2', p.Work.hover); } catch(e){}
       if (V) applyStatic(V);

@@ -4,7 +4,7 @@
   const pvEl = $('projectView');
   const pvSlug = n => n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const pvProjects = () => { const m = new Map();
-    cards.filter(c => !c.dummy && c.show).forEach(c => { const n = c.title.split('—')[0].trim(); (m.get(n) || m.set(n, []).get(n)).push(c); });
+    works.filter(c => c.show).forEach(c => { const n = c.title.split('—')[0].trim(); (m.get(n) || m.set(n, []).get(n)).push(c); });
     return m; };
   // the gallery rhythm from the design; a row that can't be filled falls back to what the remaining images allow
   function pvRows(imgs){
