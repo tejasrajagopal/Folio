@@ -7,10 +7,6 @@
   .bp-lead{margin-right:.3em} .bp-tail{margin-left:.3em}
   .bp-box{padding:2px 9px 4px}
   .bp-ghost{color:transparent}
-  /* a blurred copy of the word: the glow behind it while it changes */
-  .bp-glow{position:absolute;left:0;top:0;width:100%;height:100%;padding:inherit;box-sizing:border-box;opacity:0;pointer-events:none;color:transparent;
-    background:var(--gradient-brand);-webkit-background-clip:text;background-clip:text;filter:blur(9px)}
-  .bp-dust{position:absolute;left:-48px;top:-48px;pointer-events:none}      /* sparkles; the script sizes it 48px past the frame */
   .bp-foot{display:inline-block;width:0;height:0}              /* sits on the baseline: tells the script where it is */
   .bp-box svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
   .bp-box text{fill:var(--ink);stroke-width:1px;stroke-opacity:0;stroke-dasharray:160}
@@ -25,5 +21,5 @@
   .bp-box > .bp-l{left:0} .bp-r{right:0}
   .bp-box i{position:absolute;left:-1.5px;width:4px;height:4px;border-radius:50%;background:var(--bp-dot)}
   .bp-box i:first-child{top:4.5px} .bp-box i:last-child{bottom:4.5px}
-  .bp:not(.bp-on) .bp-box > :not(.bp-ghost,.bp-foot,.bp-glow,.bp-dust,svg){visibility:hidden}
+  .bp:not(.bp-on) .bp-box > :not(.bp-ghost,.bp-foot,svg){visibility:hidden}
   @media (forced-colors:active){ .bp-box text{fill:CanvasText} .bp-t,.bp-b,.bp-box > .bp-l,.bp-r{background:CanvasText} }
