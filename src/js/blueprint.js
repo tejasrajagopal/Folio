@@ -1,8 +1,10 @@
   // ---- blueprint headline (framed hero, desktop): two words of the headline each sit in a drafted frame and take turns changing.
   // Lines cross at the corners with a dot on each crossing.
+  // On load the headline arrives whole, in ink, with no frames. Once the pictures have settled the frames form round the two words,
+  // one after the other, and only after a pause does the first word change.
   // To change, a word goes back to outlines and is rubbed out, its frame is pulled to the new size, then the new letters are traced
   // and filled in, all in the fire gradient, before they settle back to ink; the words beside it slide along. Reduced motion: frames and words, still.
-  const BP = { on: true, hold: 1.6, speed: 1, slots: [
+  const BP = { on: true, hold: 1.6, speed: 1, settle: .5, slots: [
     { word: 'Creative', to: ['Experimental', 'Multidisciplinary', 'Magical'] },
     { word: 'founders', to: ['teams', 'ideas', 'startups', 'brands'] }] };
   const heroName = (() => {
@@ -72,13 +74,10 @@
         return {
           stale: () => Math.abs(width() - w) > .5,
           set(){ if (L) L.g.remove(); ghost.textContent = words[0]; w = width(); L = letters(words[0]); },
-          blank(){ blank(L); },
-          async draw(){
-            guides(true);
-            go(E.t, { transform: ['scaleX(0)', 'scaleX(1)'] }, .7); go(E.b, { transform: ['scaleX(0)', 'scaleX(1)'] }, .7, .1);
-            go(E.l, { clipPath: ['inset(-9px -9px 100% -9px)', 'inset(-9px)'] }, .5, .15); go(E.r, { clipPath: ['inset(100% -9px -9px -9px)', 'inset(-9px)'] }, .5, .3);
-            await wait(.4); wake(true); await trace(L); wake(false); guides(false);
-          },
+          // started together with a delay for the second, so its lines are held back at nothing until their turn
+          draw: d => Promise.all([
+            go(E.t, { transform: ['scaleX(0)', 'scaleX(1)'] }, .8, d), go(E.b, { transform: ['scaleX(0)', 'scaleX(1)'] }, .8, d + .12),
+            go(E.l, { clipPath: ['inset(-9px -9px 100% -9px)', 'inset(-9px)'] }, .6, d + .2), go(E.r, { clipPath: ['inset(100% -9px -9px -9px)', 'inset(-9px)'] }, .6, d + .38)]),
           async next(){
             i = (i + 1) % words.length; const old = L, w0 = w;
             guides(true); wake(true); await rub(old); if (!live()) return; old.g.remove();
@@ -95,15 +94,18 @@
         await document.fonts.load(getComputedStyle(h).font, text).catch(() => {}); if (!live()) return;
         slots.forEach(s => s.set());
         if (reduce){ h.classList.add('bp-on'); return; }
-        while (live() && !centreIn()) await new Promise(r => setTimeout(r, 60));
-        if (!live()) return;
-        slots.forEach(s => { s.set(); s.blank(); });               // measured again: the font may have come in during the intro
+        const until = async ok => { while (live() && !ok()) await new Promise(r => setTimeout(r, 60)); };
+        await until(centreIn); if (!live()) return;
+        slots.forEach(s => s.set());                               // measured again: the font may have come in during the intro
+        await until(() => stage.classList.contains('ready')); if (!live()) return;
+        await wait(BP.settle); if (!live()) return;
         h.classList.add('bp-on');
-        await Promise.all([slots[0].draw(), wait(.25).then(() => slots[1].draw())]);
+        await Promise.all(slots.map((s, n) => s.draw(n * .9))); await wait(BP.settle);
         for (let n = 0; ; n = 1 - n){
           await new Promise(r => setTimeout(r, BP.hold * 1000));     // the pause between words doesn't scale with speed
           while (live() && (document.hidden || stage.classList.contains('exiting') || !centreIn())) await new Promise(r => setTimeout(r, 250));
           if (!live()) return;
+          if (!stage.classList.contains('ready')){ key = ''; mount(last); return; }   // the intro is playing again: start over with it
           await slots[n].next(); if (!live()) return;
         }
       })();
