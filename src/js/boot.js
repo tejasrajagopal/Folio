@@ -29,6 +29,7 @@
         textAt: [RV.textAt, 0, 1, 0.05],                  // when the headline comes in: lower = sooner
         playAgain: { type: 'action' },
       },
+      Statement: { guides: true },                         // the guide lines behind the paragraph
       Work: {
         layout: sel([{ value: 'rows', label: 'Rows' }, { value: 'masonry', label: 'Masonry' }, { value: 'grid', label: 'Grid' }], window.FOLIO_WORKS || 'rows'),
         hover: sel([{ value: 'lines', label: 'Lines' }, { value: 'scrub', label: 'Scrub' }, { value: 'both', label: 'Both' }, { value: 'off', label: 'Off' }], window.FOLIO_HOVER || 'lines'),
@@ -51,7 +52,7 @@
         try { localStorage.setItem('heroReveal', style); } catch(e){}
         if (rvKey && rvKey !== key){ clearTimeout(rvT); rvT = setTimeout(startIntro, 350); }     // a changed setting plays the reveal again
         rvKey = key; }
-      window.FOLIO_HERO = p.Hero.version; Object.assign(RING, p.Ring); window.FOLIO_WORKS = p.Work.layout; window.FOLIO_FILTER = p.Work.filter ?? true;
+      window.FOLIO_HERO = p.Hero.version; Object.assign(RING, p.Ring); window.FOLIO_WORKS = p.Work.layout; window.FOLIO_GUIDES = p.Statement?.guides ?? true; window.FOLIO_FILTER = p.Work.filter ?? true;
       window.FOLIO_HOVER = p.Work.hover; window.FOLIO_HOVER_SET && window.FOLIO_HOVER_SET(p.Work.hover);
       try { localStorage.setItem('heroVar5', p.Hero.version); localStorage.setItem('workLayout2', p.Work.layout); localStorage.setItem('workHover2', p.Work.hover); } catch(e){}
       if (V) applyStatic(V);

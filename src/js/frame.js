@@ -430,6 +430,7 @@
     const inkOut = 0;   // once read, the statement simply scrolls up with the page
     put(statementEl, 'opacity', stIn > 0 ? q(1 - easeInOutCubic(inkOut), 0.01).toFixed(2) : '0');
     put(statementEl, 'filter', 'none');
+    statementGuides(stIn > 0, waveHead);
     put(statementEl, 'transform', 'translate(-50%,-50%)');
     }
     // work cells: each one fades and rises in from below as it enters the screen (compositor-only: no filter)

@@ -542,6 +542,17 @@
   /* ---- hero variations (preview: window.FOLIO_HERO = 'ring' | 'arc'; desktop only). A hairline frame 16px in from the screen
      edge with a strip along its bottom: years label, the logos, the scroll note. The frame's wide shadow masks the cards
      outside it. Headline on two lines, a short line under it, a solid button. */
+  /* guide lines behind the statement (src/js/statement-guides.js): margins and dashed baselines that run out past the text and
+     fade; under the words themselves they are lightest, so they don't read as underlines */
+  .st-guides{position:absolute;left:50%;top:50%;z-index:149;transform:translate(-50%,-50%);pointer-events:none;opacity:0;transition:opacity .25s ease;--g:color-mix(in srgb,var(--ink) 24%,transparent)}
+  .st-guides.on{opacity:1} .m-list .st-guides{display:none}
+  .st-guides i{position:absolute;--k:0}
+  .st-guides .m{left:-12px;top:-56px;bottom:-56px;border-left:1px solid var(--g);clip-path:inset(0 -1px calc(100% - var(--k)*100%) -1px);
+    -webkit-mask-image:linear-gradient(transparent,#000 56px,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(transparent,#000 56px,#000 calc(100% - 56px),transparent)}
+  .st-guides .m.r{left:calc(var(--r) + 12px)}
+  .st-guides .b{left:-132px;width:calc(var(--r) + 264px);height:1px;background:repeating-linear-gradient(90deg,var(--g) 0 4px,transparent 4px 8px);clip-path:inset(0 calc(100% - var(--k)*100%) 0 0);
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 112px,rgba(0,0,0,.4) 140px,rgba(0,0,0,.4) calc(100% - 140px),#000 calc(100% - 112px),transparent);
+    mask-image:linear-gradient(90deg,transparent,#000 112px,rgba(0,0,0,.4) 140px,rgba(0,0,0,.4) calc(100% - 140px),#000 calc(100% - 112px),transparent)}
   .hero-frame{display:none}
   .hero-x .hero-frame{display:block;position:absolute;inset:var(--s-4);z-index:45;border:1px solid var(--color-hairline);border-radius:var(--radius-lg);
     box-shadow:0 0 0 48px var(--bg);pointer-events:none;transition:opacity .4s ease;
@@ -2089,6 +2100,32 @@
     return api;
   })();
 
+  // ---- behind the statement (desktop): drafting guides like the ones round the headline's words. The two margins come in first,
+  // then each line's baseline is drawn as that line is read. All of it follows the reading front, so it un-draws on the way up.
+  const statementGuides = (() => {
+    const box = document.createElement('div'); box.className = 'st-guides'; box.setAttribute('aria-hidden', 'true');
+    let words = null, vw = 0, rows = [], on = null;
+    const measure = () => {
+      words = statementWords; vw = innerWidth; rows = [];
+      const st = statementEl.querySelector('.st'), o = statementEl.getBoundingClientRect(), probe = document.createElement('b');
+      probe.style.cssText = 'display:inline-block;width:0;height:0'; st.prepend(probe); const base = probe.getBoundingClientRect().bottom - o.top; probe.remove();   // an empty box sits on the baseline
+      let right = 0; words.forEach((c, i) => { const r = c.getBoundingClientRect(), y = r.top - o.top; right = Math.max(right, r.right - o.left);
+        const l = rows[rows.length - 1]; if (!l || y - l.y > r.height / 2) rows.push({ y, from: i, to: i }); else l.to = i; });
+      box.style.width = Math.ceil(o.width) + 'px'; box.style.height = Math.round(o.height) + 'px'; box.style.setProperty('--r', Math.ceil(right) + 'px');
+      box.innerHTML = '<i class="m"></i><i class="m r"></i>' + rows.map(l => `<i class="b" style="top:${Math.round(base + l.y - rows[0].y)}px"></i>`).join('');
+      if (!box.isConnected) statementEl.before(box);
+    };
+    document.fonts && document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', () => { words = null; });
+    return (show, head) => {
+      show = show && window.FOLIO_GUIDES !== false;
+      if (show && (words !== statementWords || vw !== innerWidth)) measure();
+      if (show !== on){ on = show; box.classList.toggle('on', show); }
+      if (!show) return;
+      const el = box.children, set = (e, k) => { k = reduce ? 1 : Math.round(easeOutQuad(clamp(k)) * 250) / 250; if (e._k !== k){ e._k = k; e.style.setProperty('--k', k); } };
+      set(el[0], head / 14); set(el[1], (head - 5) / 14);
+      rows.forEach((l, i) => set(el[i + 2], (head - l.from) / (l.to - l.from + 6)));
+    };
+  })();
   const clrMark = { l:0, r:0, t:0, b:0, a:1, wt:1.6 }, clrMarkL = [clrMark];
   function frame(now){
     requestAnimationFrame(frame);
@@ -2521,6 +2558,7 @@
     const inkOut = 0;   // once read, the statement simply scrolls up with the page
     put(statementEl, 'opacity', stIn > 0 ? q(1 - easeInOutCubic(inkOut), 0.01).toFixed(2) : '0');
     put(statementEl, 'filter', 'none');
+    statementGuides(stIn > 0, waveHead);
     put(statementEl, 'transform', 'translate(-50%,-50%)');
     }
     // work cells: each one fades and rises in from below as it enters the screen (compositor-only: no filter)
@@ -3033,6 +3071,7 @@
         textAt: [RV.textAt, 0, 1, 0.05],                  // when the headline comes in: lower = sooner
         playAgain: { type: 'action' },
       },
+      Statement: { guides: true },                         // the guide lines behind the paragraph
       Work: {
         layout: sel([{ value: 'rows', label: 'Rows' }, { value: 'masonry', label: 'Masonry' }, { value: 'grid', label: 'Grid' }], window.FOLIO_WORKS || 'rows'),
         hover: sel([{ value: 'lines', label: 'Lines' }, { value: 'scrub', label: 'Scrub' }, { value: 'both', label: 'Both' }, { value: 'off', label: 'Off' }], window.FOLIO_HOVER || 'lines'),
@@ -3055,7 +3094,7 @@
         try { localStorage.setItem('heroReveal', style); } catch(e){}
         if (rvKey && rvKey !== key){ clearTimeout(rvT); rvT = setTimeout(startIntro, 350); }     // a changed setting plays the reveal again
         rvKey = key; }
-      window.FOLIO_HERO = p.Hero.version; Object.assign(RING, p.Ring); window.FOLIO_WORKS = p.Work.layout; window.FOLIO_FILTER = p.Work.filter ?? true;
+      window.FOLIO_HERO = p.Hero.version; Object.assign(RING, p.Ring); window.FOLIO_WORKS = p.Work.layout; window.FOLIO_GUIDES = p.Statement?.guides ?? true; window.FOLIO_FILTER = p.Work.filter ?? true;
       window.FOLIO_HOVER = p.Work.hover; window.FOLIO_HOVER_SET && window.FOLIO_HOVER_SET(p.Work.hover);
       try { localStorage.setItem('heroVar5', p.Hero.version); localStorage.setItem('workLayout2', p.Work.layout); localStorage.setItem('workHover2', p.Work.hover); } catch(e){}
       if (V) applyStatic(V);

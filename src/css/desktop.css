@@ -170,6 +170,17 @@
   /* ---- hero variations (preview: window.FOLIO_HERO = 'ring' | 'arc'; desktop only). A hairline frame 16px in from the screen
      edge with a strip along its bottom: years label, the logos, the scroll note. The frame's wide shadow masks the cards
      outside it. Headline on two lines, a short line under it, a solid button. */
+  /* guide lines behind the statement (src/js/statement-guides.js): margins and dashed baselines that run out past the text and
+     fade; under the words themselves they are lightest, so they don't read as underlines */
+  .st-guides{position:absolute;left:50%;top:50%;z-index:149;transform:translate(-50%,-50%);pointer-events:none;opacity:0;transition:opacity .25s ease;--g:color-mix(in srgb,var(--ink) 24%,transparent)}
+  .st-guides.on{opacity:1} .m-list .st-guides{display:none}
+  .st-guides i{position:absolute;--k:0}
+  .st-guides .m{left:-12px;top:-56px;bottom:-56px;border-left:1px solid var(--g);clip-path:inset(0 -1px calc(100% - var(--k)*100%) -1px);
+    -webkit-mask-image:linear-gradient(transparent,#000 56px,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(transparent,#000 56px,#000 calc(100% - 56px),transparent)}
+  .st-guides .m.r{left:calc(var(--r) + 12px)}
+  .st-guides .b{left:-132px;width:calc(var(--r) + 264px);height:1px;background:repeating-linear-gradient(90deg,var(--g) 0 4px,transparent 4px 8px);clip-path:inset(0 calc(100% - var(--k)*100%) 0 0);
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 112px,rgba(0,0,0,.4) 140px,rgba(0,0,0,.4) calc(100% - 140px),#000 calc(100% - 112px),transparent);
+    mask-image:linear-gradient(90deg,transparent,#000 112px,rgba(0,0,0,.4) 140px,rgba(0,0,0,.4) calc(100% - 140px),#000 calc(100% - 112px),transparent)}
   .hero-frame{display:none}
   .hero-x .hero-frame{display:block;position:absolute;inset:var(--s-4);z-index:45;border:1px solid var(--color-hairline);border-radius:var(--radius-lg);
     box-shadow:0 0 0 48px var(--bg);pointer-events:none;transition:opacity .4s ease;
