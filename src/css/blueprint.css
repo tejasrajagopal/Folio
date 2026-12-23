@@ -1,30 +1,30 @@
   /* ---- blueprint headline (js/blueprint.js): two words of the hero headline, each in a drafted frame ---- */
-  .hero-x h1.bp{--bp:color-mix(in srgb,var(--blue-500) 55%,transparent);--bp-ink:var(--blue-500);white-space:nowrap;text-wrap:nowrap;margin-top:14px;
+  .hero-x h1.bp{white-space:nowrap;text-wrap:nowrap;margin:14px 0;   /* the measures stick out 22px above and below: this keeps logo and subtitle equally clear of them */
     font-size:min(calc(var(--name) * 1px),3.4vw)}   /* smaller on small laptops, so the longest word clears the ring */
-  html[data-theme="dark"].hero-x h1.bp{--bp-ink:color-mix(in srgb,var(--blue-500) 55%,#fff);--bp:color-mix(in srgb,var(--bp-ink) 60%,transparent)}
-  .bp-row{display:block} .bp-row + .bp-row{margin-top:18px}
+  .bp-row{display:block} .bp-row + .bp-row{margin-top:14px}
   .bp-lead,.bp-box,.bp-tail{display:inline-block;position:relative}
-  .bp-lead{margin-right:.44em} .bp-tail{margin-left:.44em}
-  .bp-box{padding:3px 12px 5px}
+  .bp-lead{margin-right:.3em} .bp-tail{margin-left:.3em}
+  .bp-box{padding:2px 9px 4px}
   .bp-ghost{color:transparent}
   .bp-foot{display:inline-block;width:0;height:0}              /* sits on the baseline: tells the script where it is */
   .bp-box svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-  .bp-box text{fill:var(--ink);stroke:var(--bp-ink);stroke-width:.9px;stroke-opacity:0;stroke-dasharray:160}
+  .bp-box text{fill:var(--ink);stroke-width:1px;stroke-opacity:0;stroke-dasharray:160}
   .bp-t,.bp-b,.bp-d,.bp-g1,.bp-g2,.bp-l,.bp-r{pointer-events:none}
   .bp-t,.bp-b,.bp-d,.bp-g1,.bp-g2,.bp-box > .bp-l,.bp-r,.bp-n{position:absolute}
   .bp-t,.bp-b,.bp-d,.bp-g1,.bp-g2{height:1px;transform-origin:0 50%}
-  .bp-t,.bp-b{left:-12px;width:calc(100% + 24px);background:var(--bp)} .bp-t{top:0} .bp-b{bottom:0}
-  .bp-g1,.bp-g2{left:-16px;width:calc(100% + 32px);opacity:0;background:repeating-linear-gradient(90deg,var(--bp) 0 4px,transparent 4px 8px)}
-  .bp-box > .bp-l,.bp-r{margin:0;top:-10px;bottom:-22px;width:1px;background:var(--bp)}
-  .bp-box > .bp-l{left:0} .bp-r{right:0}
-  .bp-box i{position:absolute;left:-1.5px;width:4px;height:4px;border-radius:50%;background:var(--bp-ink)}
-  .bp-box i:first-child{top:8.5px} .bp-box i:last-child{bottom:20.5px}
-  .bp-d{left:0;width:100%;bottom:-15px;background:var(--bp)}
-  .bp-n{left:50%;bottom:-22px;transform:translateX(-50%);padding:0 6px;background:var(--bg);color:var(--bp-ink);
+  .bp-t,.bp-b{left:-8px;width:calc(100% + 16px);background:var(--gradient-brand)} .bp-t{top:0} .bp-b{bottom:0}
+  .bp-g1,.bp-g2{left:-12px;width:calc(100% + 24px);opacity:0;background:var(--gradient-brand);
+    -webkit-mask:repeating-linear-gradient(90deg,#000 0 4px,transparent 4px 8px);mask:repeating-linear-gradient(90deg,#000 0 4px,transparent 4px 8px)}
+  .bp-box > .bp-l,.bp-r{margin:0;top:-6px;bottom:-22px;width:1px;background:var(--c)}
+  .bp-box > .bp-l{left:0;--c:var(--orange-500)} .bp-r{right:0;--c:var(--blue-500)}   /* the two ends of the gradient */
+  .bp-box i{position:absolute;left:-1.5px;width:4px;height:4px;border-radius:50%;background:var(--c)}
+  .bp-box i:first-child{top:4.5px} .bp-box i:last-child{bottom:20.5px}
+  .bp-d{left:0;width:100%;bottom:-15px;background:var(--gradient-brand)}
+  .bp-n{left:50%;bottom:-22px;transform:translateX(-50%);padding:0 6px;background:var(--bg);color:color-mix(in srgb,var(--ink) 70%,transparent);
     font-family:var(--font-ui);font-size:11px;line-height:14px;letter-spacing:0;font-variant-numeric:tabular-nums}
   /* the first line's measure sits above it, clear of the second line */
   .bp-up .bp-d{bottom:auto;top:-15px} .bp-up .bp-n{bottom:auto;top:-22px}
-  .bp-up > .bp-l,.bp-up .bp-r{top:-22px;bottom:-10px} .bp-up i:first-child{top:20.5px} .bp-up i:last-child{bottom:8.5px}
-  .bp-nosize .bp-d,.bp-nosize .bp-n{display:none} .bp-nosize .bp-box > .bp-l,.bp-nosize .bp-r{top:-10px;bottom:-10px} .bp-nosize .bp-box i:first-child{top:8.5px} .bp-nosize .bp-box i:last-child{bottom:8.5px}
+  .bp-up > .bp-l,.bp-up .bp-r{top:-22px;bottom:-6px} .bp-up i:first-child{top:20.5px} .bp-up i:last-child{bottom:4.5px}
+  .bp-nosize .bp-d,.bp-nosize .bp-n{display:none} .bp-nosize .bp-box > .bp-l,.bp-nosize .bp-r{top:-6px;bottom:-6px} .bp-nosize .bp-box i:first-child{top:4.5px} .bp-nosize .bp-box i:last-child{bottom:4.5px}
   .bp:not(.bp-on) .bp-box > :not(.bp-ghost,.bp-foot,svg){visibility:hidden}
   @media (forced-colors:active){ .bp-box text{fill:CanvasText} .bp-t,.bp-b,.bp-d,.bp-box > .bp-l,.bp-r{background:CanvasText} }

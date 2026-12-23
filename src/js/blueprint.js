@@ -6,10 +6,12 @@
     { word: 'Creative', to: ['Experimental', 'Multidisciplinary', 'Magical'] },
     { word: 'founders', to: ['teams', 'ideas', 'startups', 'brands'] }] };
   const heroName = (() => {
-    const NS = 'http://www.w3.org/2000/svg', OVER = 12, GUIDE = 16, EASE = 'cubic-bezier(.65,0,.35,1)', OUT = 'cubic-bezier(.22,1,.36,1)';
-    let run = 0, key = '', last = '', rz = 0;
+    const NS = 'http://www.w3.org/2000/svg', OVER = 8, GUIDE = 12, EASE = 'cubic-bezier(.65,0,.35,1)', OUT = 'cubic-bezier(.22,1,.36,1)';
+    let run = 0, key = '', last = '', rz = 0, stale = () => false;
     addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (key) mount(last); }, 200); });   // a new type size needs new letter positions
     const make = (cls, parent, tag = 'span') => { const e = document.createElement(tag); e.className = cls; parent.appendChild(e); return e; };
+    // letter positions are only right for the font they were measured in: if the headline font arrives late, measure again
+    document.fonts.addEventListener('loadingdone', () => { if (key && stale()){ key = ''; mount(last); } });
     const mount = text => {
       last = text; const h = document.getElementById('name'), cut = text.indexOf(' for '), rows = [text.slice(0, cut), text.slice(cut + 1)];
       const fits = cut > 0 && BP.slots.every((s, n) => rows[n].split(' ').includes(s.word));
@@ -32,12 +34,15 @@
         const E = {}; for (const c of ['g1', 'g2', 't', 'b', 'd', 'l', 'r', 'n']) E[c] = make('bp-' + c, box);
         for (const e of [E.l, E.r]){ make('', e, 'i'); make('', e, 'i'); }
         const svg = document.createElementNS(NS, 'svg'); box.appendChild(svg);
+        // the brand gradient for the letter outlines, spread over the whole word (same stops as --gradient-brand)
+        svg.innerHTML = `<defs><linearGradient id="bpg${n}" gradientUnits="userSpaceOnUse" x1="0" y1="0" y2="0">${[['orange', 0], ['red', .29], ['pink', .51], ['purple', .63], ['blue', 1]].map(([c, o]) => `<stop offset="${o}" style="stop-color:var(--${c}-500)"/>`).join('')}</linearGradient></defs>`;
+        svg.style.stroke = `url(#bpg${n})`; const grad = svg.querySelector('linearGradient');
         const words = [def.word, ...def.to], width = () => parseFloat(getComputedStyle(box).width);
 
         // one <text> per letter, so each outline can be traced on its own; positions come from the whole word, kerning included
         const letters = word => {
           const g = document.createElementNS(NS, 'g'), probe = document.createElementNS(NS, 'text'); svg.appendChild(g); g.appendChild(probe);
-          const y = foot.offsetTop; probe.setAttribute('x', ghost.offsetLeft); probe.setAttribute('y', y); probe.textContent = word;
+          const y = foot.offsetTop; grad.setAttribute('x2', width()); probe.setAttribute('x', ghost.offsetLeft); probe.setAttribute('y', y); probe.textContent = word;
           const xs = [...word].map((_, i) => probe.getStartPositionOfChar(i).x); probe.remove();
           const at = [...word].flatMap((c, i) => { if (c === ' ') return []; const e = document.createElementNS(NS, 'text'); e.setAttribute('x', xs[i]); e.setAttribute('y', y); e.textContent = c; g.appendChild(e); return [e]; });
           const fs = parseFloat(getComputedStyle(h).fontSize); E.g1.style.top = y + 'px'; E.g2.style.top = (y - fs * .5) + 'px';   // baseline and x-height
@@ -63,7 +68,8 @@
 
         let w, i = 0, L; const blank = l => l.at.forEach(e => { e.style.fillOpacity = 0; e.style.strokeDashoffset = 160; });
         return {
-          set(){ ghost.textContent = words[0]; w = width(); L = letters(words[0]); E.n.textContent = Math.round(w); },
+          stale: () => Math.abs(width() - w) > .5,
+          set(){ if (L) L.g.remove(); ghost.textContent = words[0]; w = width(); L = letters(words[0]); E.n.textContent = Math.round(w); },
           blank(){ blank(L); },
           async draw(){
             guides(true);
@@ -82,14 +88,15 @@
         };
       };
 
-      const slots = BP.slots.map(slot);
+      const slots = BP.slots.map(slot); stale = () => slots.some(s => s.stale());
       (async () => {
         await document.fonts.ready; if (!live()) return;
+        await document.fonts.load(getComputedStyle(h).font, text).catch(() => {}); if (!live()) return;
         slots.forEach(s => s.set());
         if (reduce){ h.classList.add('bp-on'); return; }
-        slots.forEach(s => s.blank());
         while (live() && !centreIn()) await new Promise(r => setTimeout(r, 60));
         if (!live()) return;
+        slots.forEach(s => { s.set(); s.blank(); });               // measured again: the font may have come in during the intro
         h.classList.add('bp-on');
         await Promise.all([slots[0].draw(), wait(.25).then(() => slots[1].draw())]);
         for (let n = 0; ; n = 1 - n){
