@@ -148,12 +148,13 @@
   /* Tide: centre-line pens inside masks write the mark (oval: two pens meet on the right; wave, then the curl peels off the crest) */
   .intro-mark .pen{fill:none;stroke:#fff;stroke-width:5;stroke-linejoin:round;stroke-dasharray:1 1;stroke-dashoffset:1}
   .intro-mark #penTop,.intro-mark #penBot{stroke-width:7}
-  /* logo reveal (js/logo-reveal.js): the grey frame drawn round the logo */
-  .lr{position:absolute;left:50%;top:50%;z-index:79;pointer-events:none;visibility:hidden}
-  .lr.on{visibility:visible}
-  .lr b,.lr i{position:absolute;left:0;top:0;will-change:transform}
-  .lr b{width:1px;height:1px;transform-origin:0 0;background:color-mix(in srgb,var(--ink) 16%,var(--bg))}
-  .lr i{width:5px;height:5px;border-radius:50%;background:color-mix(in srgb,var(--ink) 45%,var(--bg))}
+  /* logo reveal (js/logo-reveal.js): the construction drawing. Three weights of grey: ruled lines, golden circles, the logo's outline */
+  .intro-mark .lr :is(path,line,circle){fill:none;stroke:color-mix(in srgb,var(--ink) var(--w,16%),var(--bg));stroke-width:.37}
+  .intro-mark .lr .f{--w:15%} .intro-mark .lr .k{--w:38%} .intro-mark .lr .t{--w:26%} .intro-mark .lr .m{--w:42%} .intro-mark .lr .o{--w:92%;stroke-width:.45}
+  .intro-mark .lr .c{--w:24%;stroke-dasharray:7 1.4 1.4 1.4} .intro-mark .lr .g{--w:28%;stroke-dasharray:1.6 1.6}
+  .intro-mark .lr .p{--w:70%;fill:var(--bg)}
+  .intro-mark .lr text{font:400 3.7px var(--font-ui);fill:color-mix(in srgb,var(--ink) 55%,var(--bg))}
+  @media (max-width:699px){ .intro-mark .lr text{display:none} .intro-mark .lr :is(path,line,circle){stroke-width:.55} }
   /* text entrance: one orchestrated, staggered rise (CSS transitions, not per-frame JS) */
   /* hero: four blocks arrive top to bottom — the logo mark lands first (it glides up from the intro), then the name with its
      subtitle, then "5+ years working at" with the logos, then Get in touch — 120ms apart, each rising a little less, on the

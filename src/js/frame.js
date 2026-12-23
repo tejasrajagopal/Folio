@@ -18,7 +18,7 @@
     const stackRv = window.FOLIO_REVEAL === 'stack' && window.FOLIO_HERO === 'ring' && I.play && !reduce && !isMob;
     const logoRv = window.FOLIO_HERO === 'ring' && I.play && !reduce;   // the drafted logo reveal (logo-reveal.js)
     if (stage._rv !== stackRv){ stage._rv = stackRv; document.documentElement.classList.toggle('rv-stack', stackRv); }
-    const LD = reduce ? 0.0001 : logoRv ? RV.draw : I.logoDraw, LH = reduce ? 0 : stackRv ? RV.hold : I.logoHold;
+    const LD = reduce ? 0.0001 : logoRv ? RV.build : I.logoDraw, LH = reduce ? 0 : stackRv ? RV.hold : I.logoHold;
     const listMode = isList(V);                                   // phones: no orbit on screen, so no card stagger to wait for
     const flight = reduce || listMode ? 0.5 : stackRv ? RV.open : I.flight, stag = reduce || listMode ? 0 : stackRv ? RV.spread/Math.max(1, N-1) : I.stagger/1000;
     const tReveal = LD + LH;
@@ -328,7 +328,7 @@
     // ---- text + chrome
     if (it >= tText && !centre.classList.contains('in')){ centre.classList.add('in'); stage.classList.add('in');
       setTimeout(() => document.documentElement.classList.add('ui-in'), reduce ? 0 : 650); }   // the switch follows the hero text in
-    if (stackRv && !stage._rf !== !(it >= logoReveal.openEnd(tReveal))){ stage._rf = !stage._rf; document.documentElement.classList.toggle('rv-frame', stage._rf); }   // the logo's frame has opened out to here: the page's own frame takes over
+    if (stackRv && !stage._rf !== !(it >= tReveal + stagSpan)){ stage._rf = !stage._rf; document.documentElement.classList.toggle('rv-frame', stage._rf); }   // hero frame draws as the last cards leave the stack
     const away = clamp(g*2.5) , exAway = clamp(exP*2.5);
     if (isList(V)){
       put(centre, 'opacity', '1'); put(centre, 'filter', 'none'); put(centre, 'pointerEvents', '');
@@ -366,7 +366,7 @@
     if (glide >= 1 || reduce) mOp = 0;
     introMark.style.transform = `translate(calc(-50% + ${tx.toFixed(1)}px), calc(-50% + ${ty.toFixed(1)}px)) scale(${(msc/mk).toFixed(4)})`;
     put(introMark, 'opacity', mOp.toFixed(3));
-    logoReveal.tick(logoRv, it, LD - .14, tReveal, stackRv, { x: tx, y: ty, s: msc }, now);
+    logoReveal.tick(logoRv, it, LD - .14);
     put(centreMark, 'opacity', (glide >= 1 || reduce) ? '1' : '0');
 
 
