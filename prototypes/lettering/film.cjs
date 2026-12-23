@@ -5,7 +5,7 @@
 const http = require('http'), fs = require('fs'), path = require('path'), { spawn } = require('child_process')
 const { chromium } = require('playwright')
 const out = process.argv[2], stills = process.argv.includes('stills'), FPS = 30, N = 14 * FPS
-const type = { '.html': 'text/html', '.webp': 'image/webp', '.png': 'image/png' }
+const type = { '.html': 'text/html', '.webp': 'image/webp', '.png': 'image/png', '.json': 'application/json' }
 const server = http.createServer((q, r) => {
   const f = path.join(__dirname, path.normalize(new URL(q.url, 'http://x').pathname))
   if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) return r.writeHead(404).end()
