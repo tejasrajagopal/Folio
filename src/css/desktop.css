@@ -164,8 +164,9 @@
   /* the frame stays through the statement; only the strip along its bottom leaves with the hero */
   .hf-strip{transition:opacity .4s ease}
   .hero-x .stage.exiting .hf-strip{opacity:0;transition:opacity .2s ease-out}
-  .hf-strip{position:absolute;left:0;right:0;bottom:0;height:76px;display:grid;grid-template-columns:222px minmax(0,1fr) 229px;
-    border-top:1px solid var(--color-hairline);border-radius:0 0 11px 11px;background:var(--bg);pointer-events:auto}
+  /* it reaches under the frame's line and draws that stretch itself: the line is see-through, so the cards would show sharp beneath it */
+  .hf-strip{position:absolute;left:-1px;right:-1px;bottom:-1px;height:77px;box-sizing:border-box;display:grid;grid-template-columns:222px minmax(0,1fr) 229px;
+    border:1px solid var(--color-hairline);border-radius:0 0 var(--radius-lg) var(--radius-lg);background:var(--bg);pointer-events:auto}
   .hf-cell{display:flex;align-items:center;justify-content:center;min-width:0;
     background:radial-gradient(circle,var(--color-hairline) 1.8px,transparent 2.3px) 11px 9px/6px 6px no-repeat,
                radial-gradient(circle,var(--color-hairline) 1.8px,transparent 2.3px) calc(100% - 11px) 9px/6px 6px no-repeat,
@@ -208,6 +209,13 @@
       .hf-strip{background:color-mix(in srgb,var(--bg) var(--glass-tint,72%),transparent);
         -webkit-backdrop-filter:blur(var(--glass-blur,18px)) saturate(1.8);backdrop-filter:blur(var(--glass-blur,18px)) saturate(1.8);
         box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 45%,transparent)}
+      /* browsers read nothing past the screen's edge, 16px below, so the wide blur thins out towards the bottom and the cards
+         show through it. This lighter blur fits in that space and sits underneath, so what shows through is already soft. */
+      .hero-x .hero-frame::before{content:"";position:absolute;left:-1px;right:-1px;bottom:-1px;height:77px;border-radius:0 0 var(--radius-lg) var(--radius-lg);
+        -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:opacity .4s ease}
+      .hero-x .stage.exiting .hero-frame::before{opacity:0;transition:opacity .2s ease-out}
+      .rv-stack.hero-x .hero-frame::before{clip-path:inset(100% 0 0 0)}
+      .rv-stack.rv-frame.hero-x .hero-frame::before{clip-path:inset(0);transition:clip-path .5s cubic-bezier(.22,1,.36,1) .35s,opacity .4s ease}
       html[data-theme="dark"] .hf-strip{box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 7%,transparent)}
     }
   }
