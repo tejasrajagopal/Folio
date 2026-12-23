@@ -1,7 +1,7 @@
   // ---- blueprint headline (framed hero, desktop): two words of the headline each sit in a drafted frame and take turns changing.
   // Lines cross at the corners with a dot on each crossing, and a measure gives the width (above the first line, below the second).
   // To change, a word goes back to outlines and is rubbed out, its frame is pulled to the new size, then the new letters are traced
-  // and filled in; the words beside it slide along. Reduced motion: frames and words, still.
+  // and filled in, all in the brand gradient, before they settle back to ink; the words beside it slide along. Reduced motion: frames and words, still.
   const BP = { on: true, hold: 1.6, speed: 1, measure: true, slots: [
     { word: 'Creative', to: ['Experimental', 'Multidisciplinary', 'Magical'] },
     { word: 'founders', to: ['teams', 'ideas', 'startups', 'brands'] }] };
@@ -36,7 +36,7 @@
         const svg = document.createElementNS(NS, 'svg'); box.appendChild(svg);
         // the brand gradient for the letter outlines, spread over the whole word (same stops as --gradient-brand)
         svg.innerHTML = `<defs><linearGradient id="bpg${n}" gradientUnits="userSpaceOnUse" x1="0" y1="0" y2="0">${[['orange', 0], ['red', .29], ['pink', .51], ['purple', .63], ['blue', 1]].map(([c, o]) => `<stop offset="${o}" style="stop-color:var(--${c}-500)"/>`).join('')}</linearGradient></defs>`;
-        svg.style.stroke = `url(#bpg${n})`; const grad = svg.querySelector('linearGradient');
+        svg.style.stroke = `url(#bpg${n})`; svg.style.setProperty('--g', `url(#bpg${n})`); const grad = svg.querySelector('linearGradient');
         const words = [def.word, ...def.to], width = () => parseFloat(getComputedStyle(box).width);
 
         // one <text> per letter, so each outline can be traced on its own; positions come from the whole word, kerning included
@@ -44,16 +44,19 @@
           const g = document.createElementNS(NS, 'g'), probe = document.createElementNS(NS, 'text'); svg.appendChild(g); g.appendChild(probe);
           const y = foot.offsetTop; grad.setAttribute('x2', width()); probe.setAttribute('x', ghost.offsetLeft); probe.setAttribute('y', y); probe.textContent = word;
           const xs = [...word].map((_, i) => probe.getStartPositionOfChar(i).x); probe.remove();
-          const at = [...word].flatMap((c, i) => { if (c === ' ') return []; const e = document.createElementNS(NS, 'text'); e.setAttribute('x', xs[i]); e.setAttribute('y', y); e.textContent = c; g.appendChild(e); return [e]; });
+          const at = [...word].flatMap((c, i) => { if (c === ' ') return []; const e = document.createElementNS(NS, 'text'); e.setAttribute('x', xs[i]); e.setAttribute('y', y); e.textContent = c; e._c = e.cloneNode(true); e._c.setAttribute('class', 'bp-c'); g.append(e._c, e); return [e]; });
           const fs = parseFloat(getComputedStyle(h).fontSize); E.g1.style.top = y + 'px'; E.g2.style.top = (y - fs * .5) + 'px';   // baseline and x-height
           return { g, at };
         };
-        const trace = L => Promise.all(L.at.flatMap((e, i) => [
-          go(e, { strokeDashoffset: [160, 0] }, .8, i * .028),
-          go(e, { fillOpacity: [0, 1], strokeOpacity: [1, 0] }, .45, .62 + i * .028, 'ease-out')]));
-        const rub = L => Promise.all(L.at.flatMap((e, i) => [
-          go(e, { fillOpacity: [1, 0], strokeOpacity: [0, 1] }, .25, i * .012, 'ease-out'),
-          go(e, { strokeDashoffset: [0, -160] }, .5, .22 + i * .016)]));
+        // colour is the transition: outlines, then the gradient, then ink (and the same way back)
+        const trace = L => Promise.all(L.at.flatMap((e, i) => { const d = i * .028; return [
+          go(e, { strokeDashoffset: [160, 0] }, .8, d),
+          go(e._c, { fillOpacity: [0, 1] }, .4, .5 + d, 'ease-out'),
+          go(e, { fillOpacity: [0, 1], strokeOpacity: [1, 0] }, .6, 1.05 + d, 'ease-in-out').then(() => { e._c.getAnimations().forEach(a => a.cancel()); })]; }));   // the copy goes once covered, so no colour fringes the letter
+        const rub = L => Promise.all(L.at.flatMap((e, i) => { const d = i * .014; return [
+          go(e._c, { fillOpacity: [1, 1, 0] }, .75, d, 'linear'),
+          go(e, { fillOpacity: [1, 0], strokeOpacity: [0, 1] }, .35, d, 'ease-in-out'),
+          go(e, { strokeDashoffset: [0, -160] }, .5, .55 + d)]; }));
         const guides = on => [E.g1, E.g2].forEach(e => go(e, { opacity: on ? [0, 1] : [1, 0] }, .3, 0, 'ease-out'));
         const count = (a, b, dur) => { const t0 = performance.now(); (function step(){ if (!live()) return;
           const p = Math.min(1, (performance.now() - t0) / t(dur)), q = p < .5 ? 4*p*p*p : 1 - Math.pow(-2*p + 2, 3) / 2;
