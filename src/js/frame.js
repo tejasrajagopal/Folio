@@ -1,9 +1,11 @@
   const clrMark = { l:0, r:0, t:0, b:0, a:1, wt:1.6 }, clrMarkL = [clrMark];
+  let stallMs = 0;
   function frame(now){
     requestAnimationFrame(frame);
     if (!V) return;
     const gap = now - last, dt = Math.min(0.05, gap/1000); last = now;
-    if (gap > 100 && !introDone && introStart > 0 && introStart < now - gap) introStart += gap - 34;   // the browser stalled (pictures uploading, tab hidden): the intro waits instead of jumping ahead
+    if (gap > 250 && !introDone && introStart > 0 && introStart < now - gap){   // the browser stalled (pictures uploading, tab hidden): the intro waits instead of jumping ahead
+      const wait = document.hidden || gap > 5000 ? gap - 34 : Math.min(gap - 100, 3000 - stallMs); if (wait > 0){ introStart += wait; if (gap <= 5000) stallMs += wait; } }   // 3 s of waiting at most, so a slow computer still gets through it
     if (lenis) lenis.raf(now);
     const S=V.Motion, Z=V["Size by position"], D=V.Depth, F=V.Frame, I=V.Intro;
     const MB = V.Mobile, isMob = isMobile(V), bK = isMob ? MB.blur : 1;      // phones: smaller ring, far less blur
