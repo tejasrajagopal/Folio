@@ -10,3 +10,5 @@
   Content-Type: text/markdown; charset=utf-8
 /*.jxl
   Content-Type: image/jxl
+/*.avif
+  Content-Type: image/avif

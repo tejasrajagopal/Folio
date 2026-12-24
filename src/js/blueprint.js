@@ -15,12 +15,12 @@
     // letter positions are only right for the font they were measured in: if the headline font arrives late, measure again
     document.fonts.addEventListener('loadingdone', () => { if (key && stale()){ key = ''; mount(last); } });
     const mount = text => {
-      last = text; const h = document.getElementById('name'), cut = text.indexOf(' for '), rows = [text.slice(0, cut), text.slice(cut + 1)];
+      last = text; const h = document.getElementById('name'), cut = text.indexOf(' for '), rows = [text.slice(0, cut), text.slice(cut + 1)], cl = document.documentElement.classList, phone = cl.contains('hero-m') && innerWidth < 700, id = text + (phone ? '|3' : '');
       const fits = cut > 0 && BP.slots.every((s, n) => rows[n].split(' ').includes(s.word));
-      if (!BP.on || !fits || !document.documentElement.classList.contains('hero-x')){ run++; key = ''; h.removeAttribute('aria-label'); h.classList.remove('bp', 'bp-on'); h.textContent = text; return; }
+      if (!BP.on || !fits || !(cl.contains('hero-x') || cl.contains('hero-m'))){ run++; key = ''; h.removeAttribute('aria-label'); h.classList.remove('bp', 'bp-on'); h.textContent = text; return; }
       h.classList.add('bp');
-      if (key === text) return;                                // already up: resizing, settings changes and theme switches leave it running
-      key = text; const me = ++run, live = () => me === run;
+      if (key === id) return;                                // already up: resizing, settings changes and theme switches leave it running
+      key = id; const me = ++run, live = () => me === run;
       h.textContent = ''; h.classList.remove('bp-on'); h.setAttribute('aria-label', text);
       const centreIn = () => document.getElementById('centre').classList.contains('in');
       const em = () => parseFloat(getComputedStyle(h).fontSize);
@@ -28,8 +28,13 @@
       const go = (e, kf, dur, delay = 0, easing = EASE) => e.animate(kf, { duration: t(dur), delay: t(delay), easing, fill: 'both' }).finished.catch(() => {});
       const wait = s => new Promise(r => setTimeout(r, t(s)));
 
+      // two lines; on phones three, broken after the first changing word, so the longest word still fits at a good size
+      if (phone){ const [a, b] = rows, e = a.indexOf(BP.slots[0].word) + BP.slots[0].word.length, f = b.indexOf(' '); rows.splice(0, 2, a.slice(0, e), a.slice(e + 1) + ' ' + b.slice(0, f), b.slice(f + 1)); }
       const slot = (def, n) => {
-        const line = make('bp-row', h), [pre, post] = rows[n].split(def.word).map(x => x.trim()); line.ariaHidden = 'true';
+        const line = make('bp-row', h); if (n && phone){ line.ariaHidden = 'true'; make('', line).textContent = rows[1]; }
+        return part(def, n, n && phone ? make('bp-row', h) : line, rows[n && phone ? 2 : n]); };
+      const part = (def, n, line, text) => {
+        const [pre, post] = text.split(def.word).map(x => x.trim()); line.ariaHidden = 'true';
         const lead = make('bp-lead', line), box = make('bp-box', line), tail = post ? make('bp-tail', line) : null;
         lead.textContent = pre; if (tail) tail.textContent = post;
         const ghost = make('bp-ghost', box), foot = make('bp-foot', box);

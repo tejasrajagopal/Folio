@@ -18,7 +18,7 @@
     const stackRv = window.FOLIO_REVEAL === 'stack' && window.FOLIO_HERO === 'ring' && I.play && !reduce && !isMob;
     const logoRv = window.FOLIO_HERO === 'ring' && I.play && !reduce;   // the drafted logo reveal (logo-reveal.js)
     if (stage._rv !== stackRv){ stage._rv = stackRv; document.documentElement.classList.toggle('rv-stack', stackRv); }
-    const LD = reduce ? 0.0001 : logoRv ? RV.build : I.logoDraw, LH = reduce ? 0 : stackRv ? RV.hold : I.logoHold;
+    const LD = reduce ? 0.0001 : logoRv ? RV.build : I.logoDraw, LH = reduce ? 0 : logoRv ? RV.hold : I.logoHold;
     const listMode = isList(V);                                   // phones: no orbit on screen, so no card stagger to wait for
     const flight = reduce || listMode ? 0.5 : stackRv ? RV.open : I.flight, stag = reduce || listMode ? 0 : stackRv ? RV.spread/Math.max(1, N-1) : I.stagger/1000;
     const tReveal = LD + LH;
@@ -337,6 +337,7 @@
     if (isList(V)){
       put(centre, 'opacity', '1'); put(centre, 'filter', 'none'); put(centre, 'pointerEvents', '');
       put(centre, 'transform', 'none');
+      if (document.documentElement.classList.contains('hero-m')) heroRow.tick(dt);
     } else {
       put(centre, 'opacity', q((1-heroE)*(1-exAway), 0.005).toFixed(3));
       put(heroCue, '--co', q(1-clamp(heroAway*1.6), 0.005).toFixed(3));
@@ -430,6 +431,7 @@
       put(statementEl, 'opacity', q(k, 0.01).toFixed(2));
       put(statementEl, 'transform', k >= 1 ? 'none' : `translateY(${((1-k)*20).toFixed(1)}px)`);   // through put, so the desktop layout knows it moved
       // and the line + "Scroll down for works" under it, the same way
+      statementGuides(document.documentElement.classList.contains('hero-m') && k > .5, readP * statementWords.length);
       const k2 = reduce ? 1 : easeOutQuint(clamp((cvh*0.95 - ((secs.scTop || 0) - wy)) / (cvh*0.3)));
       put(scrollCueEl, 'opacity', q(k2, 0.01).toFixed(2));
       put(scrollCueEl, 'transform', k2 >= 1 ? 'none' : `translateY(${((1-k2)*20).toFixed(1)}px)`);

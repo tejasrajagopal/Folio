@@ -1,4 +1,5 @@
-  // ---- work filter (desktop): a toggle beside the menu bar — All / Projects / Lab. liquid-bar.js moves it.
+  // ---- work filter: All / Projects / Lab. On desktop a toggle beside the menu bar (liquid-bar.js moves it); on phones and tablets
+  // with the framed hero, three cells across the top of the work.
   // It only exists once some of the work belongs in the Lab (LAB in config.js). Until then the preview shows it with
   // empty sample tiles, so it can be tried; the site itself stays as it is.
   const workFilter = (() => {
@@ -8,9 +9,10 @@
     // the block under the choice in use: the edge in front moves faster than the one behind, so it stretches on the way
     const slide = () => { const b = row.querySelector('[aria-pressed="true"]'), i = row.firstElementChild, l = b.offsetLeft, r = row.clientWidth - l - b.offsetWidth;
       i.classList.toggle('back', l < (i._l || 0)); i._l = l; i.style.left = l + 'px'; i.style.right = r + 'px'; };
-    let cat = 'all', run = 0;
+    let cat = 'all', run = 0, at = '';
+    addEventListener('resize', () => { if (at === 'page') slide(); });
     const samples = () => window.FOLIO_FILTER && !LAB.size ? Array.from({ length: 5 }, (_, i) => ({ sample: i + 1 })) : [];
-    const active = () => !!V && !isList(V) && (LAB.size > 0 || !!window.FOLIO_FILTER);
+    const active = () => !!V && (!isList(V) || document.documentElement.classList.contains('hero-m')) && (LAB.size > 0 || !!window.FOLIO_FILTER);
     const kind = c => c.sample || LAB.has(c.id) ? 'lab' : 'projects';
 
     row.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.filter === cat) return;
@@ -22,11 +24,12 @@
         return fade([0, 1], 260).then(() => { if (me === run) wg.getAnimations().forEach(a => a.cancel()); }); }); });
 
     return {
-      // the tiles to show: everything on phones and tablets, the chosen kind on desktop
+      // the tiles to show: the chosen kind, or everything where there is no toggle
       pick(list){
         const on = active();
         worksEl.classList.toggle('filtering', on);
-        if (on !== row.isConnected){ liquidBar.toggle(on ? row : null); if (on) slide(); }
+        const place = !on ? '' : isList(V) ? 'page' : 'bar';
+        if (place !== at){ at = place; liquidBar.toggle(null); row.remove(); row.style.cssText = ''; if (on && place === 'page') wg.before(row); else if (on) liquidBar.toggle(row); if (on) slide(); }
         return on ? list.concat(samples()).filter(c => cat === 'all' || kind(c) === cat) : list; },
       sample: (c, ar) => `<article class="wcell wsample" data-cat="lab"><div class="wframe" style="--ar:${ar}"><div class="wimg"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle">Lab ${c.sample}<span> — Sample</span></h3></article>`,
     };

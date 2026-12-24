@@ -1,0 +1,53 @@
+  /* ---- framed hero on phones and tablets (js/hero-mobile.js): text, a line of pictures, the logos; one hairline frame round all three ---- */
+  .hm-row,.hm-strip{display:none}
+  .hero-m{--edge:var(--s-3);--hm-dot:radial-gradient(circle,var(--color-hairline) 1.8px,transparent 2.3px);
+    --hm-w:clamp(200px,(100vh - 506px)*16/9,min(78vw,600px))}                        /* a picture: as wide as the height left under the text allows */
+  @supports (height:1svh){ .hero-m{--hm-w:clamp(200px,(100svh - 506px)*16/9,min(78vw,600px))} }
+  .hero-m.m-list .stage{flex-direction:column;align-items:stretch;justify-content:flex-start;padding:var(--edge);box-sizing:border-box}
+  .hero-m .hero-frame{display:block;position:absolute;inset:var(--edge);z-index:45;border-radius:var(--radius-lg);pointer-events:none;
+    background:var(--hm-dot) 8px 8px/6px 6px no-repeat;opacity:0;transition:opacity .3s ease-out}
+  .hero-m .stage.in .hero-frame{opacity:1}
+  .hero-m .theme-toggle{top:calc(max(0px,env(safe-area-inset-top)) + 15px);right:15px}      /* inside the frame's corner, clear of its line */
+  .hero-m .hf-strip,.hero-m .hf-row{display:none}
+  /* its line is drawn by two pens from opposite corners, like on desktop */
+  .hero-m .hf-line{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .hero-m .hf-line rect{x:.5px;y:.5px;width:calc(100% - 1px);height:calc(100% - 1px);rx:calc(var(--radius-lg) - .5px);fill:none;stroke:var(--color-hairline);stroke-width:1px;stroke-dasharray:.5 1;stroke-dashoffset:.502}
+  .hero-m .hf-line rect + rect{transform:rotate(180deg);transform-box:fill-box;transform-origin:center}
+  .hero-m .stage.in .hf-line rect{stroke-dashoffset:0;transition:stroke-dashoffset .9s cubic-bezier(.65,0,.35,1)}
+
+  .hero-m .centre{flex:1;justify-content:center;align-self:center;width:100%;gap:var(--s-6);padding:var(--s-5) var(--s-3);box-sizing:border-box}
+  .hero-m .centre .years{display:none} .hero-m .centre > .cta{margin-top:0}
+  .hero-m .c-top{gap:var(--s-5)} .hero-m .c-text,.hero-m .c-name{width:100%;max-width:none} .hero-m .c-name{gap:20px}
+  .hero-m h1.bp{font-size:min(8.8vw,45px);width:auto;text-transform:none;line-height:1.12}
+  .hero-m .bp-row + .bp-row{margin-top:.16em}
+  .hero-m.m-list .sub{width:min(300px,80vw);text-transform:none}
+
+  .hero-m .hm-row{display:block;position:relative;overflow:hidden;height:calc(var(--hm-w)*9/16 + 2*var(--s-3));touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+    border-top:1px solid var(--color-hairline);clip-path:inset(0 0 0 100%)}
+  .hero-m .stage.in .hm-row{clip-path:inset(0);transition:clip-path 1s cubic-bezier(.65,0,.35,1) .15s}
+  .hm-row ul{margin:0;padding:0;list-style:none}
+  .hm-row li{position:absolute;left:0;top:0;height:100%;width:calc(var(--hm-w) + 2*var(--s-3));padding:var(--s-3);box-sizing:border-box;border-left:1px solid var(--color-hairline);transform:translate3d(-9999px,0,0);will-change:transform;
+    background:var(--hm-dot) 4px 4px/6px 6px no-repeat,var(--hm-dot) calc(100% - 4px) 4px/6px 6px no-repeat,var(--hm-dot) 4px calc(100% - 4px)/6px 6px no-repeat,var(--hm-dot) calc(100% - 4px) calc(100% - 4px)/6px 6px no-repeat}
+  .hm-row img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+  .hero-m .hm-strip{display:flex;align-items:center;height:56px;border-top:1px solid var(--color-hairline);clip-path:inset(100% 0 0 0)}
+  .hero-m .stage.in .hm-strip{clip-path:inset(0);transition:clip-path .5s cubic-bezier(.22,1,.36,1) .5s}
+  .hm-strip small{flex:none;align-self:stretch;display:flex;align-items:center;padding:0 var(--s-4);border-right:1px solid var(--color-hairline);
+    font-family:var(--font-ui);font-size:var(--text-xs);line-height:1.35;letter-spacing:.02em;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 70%,transparent)}
+  .hm-strip > div{flex:1;min-width:0} .hero-m .hm-strip .logos-win{width:100%}
+  @media (prefers-reduced-motion:reduce){ .hero-m .stage .hm-row,.hero-m .stage .hm-strip,.hero-m .stage .hf-line rect{transition:none!important} }
+
+  /* All / Projects / Lab: three cells across the top of the work, the block under the one in use */
+  .m-list .work-toggle{position:relative;left:auto;bottom:auto;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);visibility:visible;padding:0;height:52px;border:0;border-top:1px solid var(--color-border);border-radius:0}
+  .m-list .work-toggle::after{display:none}
+  .m-list .work-toggle button{position:relative;height:auto;padding:0;border:0;border-radius:0;background:none;font-family:var(--font-ui);font-size:var(--text-sm);letter-spacing:.02em;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 70%,transparent)} .m-list .work-toggle button[aria-pressed="true"]{color:var(--ink)}
+  .m-list .work-toggle button + button{border-left:1px solid var(--color-border)}
+  .m-list .work-toggle button:focus-visible{outline:1px solid var(--ink);outline-offset:-3px}
+  .m-list .work-toggle i{position:absolute;transition:right .24s var(--ease-out-quad),left .5s var(--ease-out-expo) .04s;top:0;bottom:0;height:auto;border-radius:0;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+  .m-list .work-toggle i.back{transition:left .24s var(--ease-out-quad),right .5s var(--ease-out-expo) .04s}
+  @media (prefers-reduced-motion:reduce){ .m-list .work-toggle i{transition:none} }
+  .m-list .works.filtering{min-height:100vh}
+  /* guide lines round the paragraph, kept clear of the screen's edges */
+  .hero-m.m-list .st-guides{display:block;z-index:0}
+  .hero-m .st-guides .m{top:-40px;bottom:-40px}
+  .hero-m .st-guides .b{left:-52px;width:calc(var(--r) + 104px);-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px,rgba(0,0,0,.4) 56px,rgba(0,0,0,.4) calc(100% - 56px),#000 calc(100% - 36px),transparent);
+    mask-image:linear-gradient(90deg,transparent,#000 36px,rgba(0,0,0,.4) 56px,rgba(0,0,0,.4) calc(100% - 56px),#000 calc(100% - 36px),transparent)}

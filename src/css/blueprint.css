@@ -1,9 +1,9 @@
   /* ---- blueprint headline (js/blueprint.js): two words of the hero headline, each in a drafted frame ---- */
-  .hero-x h1.bp{--bp:color-mix(in srgb,var(--ink) 20%,var(--bg));--bp-dot:color-mix(in srgb,var(--ink) 45%,var(--bg));   /* the frame is grey; colour belongs to the words as they change */
+  :is(.hero-x,.hero-m) h1.bp{--bp:color-mix(in srgb,var(--ink) 20%,var(--bg));--bp-dot:color-mix(in srgb,var(--ink) 45%,var(--bg));   /* the frame is grey; colour belongs to the words as they change */
     white-space:nowrap;text-wrap:nowrap;
     font-size:min(calc(var(--name) * 1px),3.4vw)}   /* smaller on small laptops, so the longest word clears the ring */
   .bp-row{display:block} .bp-row + .bp-row{margin-top:.31em}
-  .bp-lead,.bp-box,.bp-tail{display:inline-block;position:relative}
+  .bp-row > span{display:inline-block;position:relative}
   .bp-lead{margin-right:.3em} .bp-tail{margin-left:.3em}
   .bp-box{padding:.045em .2em .09em}
   .bp-ghost{color:transparent}
@@ -23,13 +23,13 @@
   .bp-box i:first-child{top:4.5px} .bp-box i:last-child{bottom:4.5px}
   /* on load the lines rise into view one after the other, solid all the way (a fade looked washed out); the subtitle follows */
   @media (prefers-reduced-motion:no-preference){
-    .hero-x .c-name.rise:has(h1.bp){opacity:1;transform:none;transition:none}
+    :is(.hero-x,.hero-m) .c-name.rise:has(h1.bp){opacity:1;transform:none;transition:none}
     .bp:not(.bp-on) .bp-row{clip-path:inset(-.2em -1em -.12em)}
     .bp-row > span{translate:0 1.5em}
-    .hero-x .centre.in .bp-row > span{translate:none;transition:translate .95s cubic-bezier(.22,1,.36,1)}
-    .hero-x .centre.in .bp-row + .bp-row > span{transition-delay:.1s}
-    .hero-x .bp + .sub{opacity:0;transform:translateY(8px)}
-    .hero-x .centre.in .bp + .sub{opacity:1;transform:none;transition:opacity .6s ease .35s,transform .8s cubic-bezier(.22,1,.36,1) .35s}
+    :is(.hero-x,.hero-m) .centre.in .bp-row > span{translate:none;transition:translate .95s cubic-bezier(.22,1,.36,1)}
+    :is(.hero-x,.hero-m) .centre.in .bp-row + .bp-row > span{transition-delay:.1s} .hero-m .centre.in .bp-row + .bp-row + .bp-row > span{transition-delay:.2s}
+    :is(.hero-x,.hero-m) .bp + .sub{opacity:0;transform:translateY(8px)}
+    :is(.hero-x,.hero-m) .centre.in .bp + .sub{opacity:1;transform:none;transition:opacity .6s ease .35s,transform .8s cubic-bezier(.22,1,.36,1) .35s}
   }
   .bp:not(.bp-on) .bp-box > :not(.bp-ghost,.bp-foot,svg){visibility:hidden}
   @media (forced-colors:active){ .bp-box text{fill:CanvasText} .bp-t,.bp-b,.bp-box > .bp-l,.bp-r{background:CanvasText} }

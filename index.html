@@ -905,11 +905,11 @@
   @media (prefers-reduced-motion: reduce){ .btn.on .pulse,.btn.no > .btn-l{animation:none} }
   @media (forced-colors: active){ .btn.live > .btn-l > i{color:LinkText;background:none} .btn-blur{display:none !important} .btn.cta,.btn.dock-cta{border:1px solid} }
   /* ---- blueprint headline (js/blueprint.js): two words of the hero headline, each in a drafted frame ---- */
-  .hero-x h1.bp{--bp:color-mix(in srgb,var(--ink) 20%,var(--bg));--bp-dot:color-mix(in srgb,var(--ink) 45%,var(--bg));   /* the frame is grey; colour belongs to the words as they change */
+  :is(.hero-x,.hero-m) h1.bp{--bp:color-mix(in srgb,var(--ink) 20%,var(--bg));--bp-dot:color-mix(in srgb,var(--ink) 45%,var(--bg));   /* the frame is grey; colour belongs to the words as they change */
     white-space:nowrap;text-wrap:nowrap;
     font-size:min(calc(var(--name) * 1px),3.4vw)}   /* smaller on small laptops, so the longest word clears the ring */
   .bp-row{display:block} .bp-row + .bp-row{margin-top:.31em}
-  .bp-lead,.bp-box,.bp-tail{display:inline-block;position:relative}
+  .bp-row > span{display:inline-block;position:relative}
   .bp-lead{margin-right:.3em} .bp-tail{margin-left:.3em}
   .bp-box{padding:.045em .2em .09em}
   .bp-ghost{color:transparent}
@@ -929,16 +929,69 @@
   .bp-box i:first-child{top:4.5px} .bp-box i:last-child{bottom:4.5px}
   /* on load the lines rise into view one after the other, solid all the way (a fade looked washed out); the subtitle follows */
   @media (prefers-reduced-motion:no-preference){
-    .hero-x .c-name.rise:has(h1.bp){opacity:1;transform:none;transition:none}
+    :is(.hero-x,.hero-m) .c-name.rise:has(h1.bp){opacity:1;transform:none;transition:none}
     .bp:not(.bp-on) .bp-row{clip-path:inset(-.2em -1em -.12em)}
     .bp-row > span{translate:0 1.5em}
-    .hero-x .centre.in .bp-row > span{translate:none;transition:translate .95s cubic-bezier(.22,1,.36,1)}
-    .hero-x .centre.in .bp-row + .bp-row > span{transition-delay:.1s}
-    .hero-x .bp + .sub{opacity:0;transform:translateY(8px)}
-    .hero-x .centre.in .bp + .sub{opacity:1;transform:none;transition:opacity .6s ease .35s,transform .8s cubic-bezier(.22,1,.36,1) .35s}
+    :is(.hero-x,.hero-m) .centre.in .bp-row > span{translate:none;transition:translate .95s cubic-bezier(.22,1,.36,1)}
+    :is(.hero-x,.hero-m) .centre.in .bp-row + .bp-row > span{transition-delay:.1s} .hero-m .centre.in .bp-row + .bp-row + .bp-row > span{transition-delay:.2s}
+    :is(.hero-x,.hero-m) .bp + .sub{opacity:0;transform:translateY(8px)}
+    :is(.hero-x,.hero-m) .centre.in .bp + .sub{opacity:1;transform:none;transition:opacity .6s ease .35s,transform .8s cubic-bezier(.22,1,.36,1) .35s}
   }
   .bp:not(.bp-on) .bp-box > :not(.bp-ghost,.bp-foot,svg){visibility:hidden}
   @media (forced-colors:active){ .bp-box text{fill:CanvasText} .bp-t,.bp-b,.bp-box > .bp-l,.bp-r{background:CanvasText} }
+  /* ---- framed hero on phones and tablets (js/hero-mobile.js): text, a line of pictures, the logos; one hairline frame round all three ---- */
+  .hm-row,.hm-strip{display:none}
+  .hero-m{--edge:var(--s-3);--hm-dot:radial-gradient(circle,var(--color-hairline) 1.8px,transparent 2.3px);
+    --hm-w:clamp(200px,(100vh - 506px)*16/9,min(78vw,600px))}                        /* a picture: as wide as the height left under the text allows */
+  @supports (height:1svh){ .hero-m{--hm-w:clamp(200px,(100svh - 506px)*16/9,min(78vw,600px))} }
+  .hero-m.m-list .stage{flex-direction:column;align-items:stretch;justify-content:flex-start;padding:var(--edge);box-sizing:border-box}
+  .hero-m .hero-frame{display:block;position:absolute;inset:var(--edge);z-index:45;border-radius:var(--radius-lg);pointer-events:none;
+    background:var(--hm-dot) 8px 8px/6px 6px no-repeat;opacity:0;transition:opacity .3s ease-out}
+  .hero-m .stage.in .hero-frame{opacity:1}
+  .hero-m .theme-toggle{top:calc(max(0px,env(safe-area-inset-top)) + 15px);right:15px}      /* inside the frame's corner, clear of its line */
+  .hero-m .hf-strip,.hero-m .hf-row{display:none}
+  /* its line is drawn by two pens from opposite corners, like on desktop */
+  .hero-m .hf-line{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .hero-m .hf-line rect{x:.5px;y:.5px;width:calc(100% - 1px);height:calc(100% - 1px);rx:calc(var(--radius-lg) - .5px);fill:none;stroke:var(--color-hairline);stroke-width:1px;stroke-dasharray:.5 1;stroke-dashoffset:.502}
+  .hero-m .hf-line rect + rect{transform:rotate(180deg);transform-box:fill-box;transform-origin:center}
+  .hero-m .stage.in .hf-line rect{stroke-dashoffset:0;transition:stroke-dashoffset .9s cubic-bezier(.65,0,.35,1)}
+
+  .hero-m .centre{flex:1;justify-content:center;align-self:center;width:100%;gap:var(--s-6);padding:var(--s-5) var(--s-3);box-sizing:border-box}
+  .hero-m .centre .years{display:none} .hero-m .centre > .cta{margin-top:0}
+  .hero-m .c-top{gap:var(--s-5)} .hero-m .c-text,.hero-m .c-name{width:100%;max-width:none} .hero-m .c-name{gap:20px}
+  .hero-m h1.bp{font-size:min(8.8vw,45px);width:auto;text-transform:none;line-height:1.12}
+  .hero-m .bp-row + .bp-row{margin-top:.16em}
+  .hero-m.m-list .sub{width:min(300px,80vw);text-transform:none}
+
+  .hero-m .hm-row{display:block;position:relative;overflow:hidden;height:calc(var(--hm-w)*9/16 + 2*var(--s-3));touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+    border-top:1px solid var(--color-hairline);clip-path:inset(0 0 0 100%)}
+  .hero-m .stage.in .hm-row{clip-path:inset(0);transition:clip-path 1s cubic-bezier(.65,0,.35,1) .15s}
+  .hm-row ul{margin:0;padding:0;list-style:none}
+  .hm-row li{position:absolute;left:0;top:0;height:100%;width:calc(var(--hm-w) + 2*var(--s-3));padding:var(--s-3);box-sizing:border-box;border-left:1px solid var(--color-hairline);transform:translate3d(-9999px,0,0);will-change:transform;
+    background:var(--hm-dot) 4px 4px/6px 6px no-repeat,var(--hm-dot) calc(100% - 4px) 4px/6px 6px no-repeat,var(--hm-dot) 4px calc(100% - 4px)/6px 6px no-repeat,var(--hm-dot) calc(100% - 4px) calc(100% - 4px)/6px 6px no-repeat}
+  .hm-row img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+  .hero-m .hm-strip{display:flex;align-items:center;height:56px;border-top:1px solid var(--color-hairline);clip-path:inset(100% 0 0 0)}
+  .hero-m .stage.in .hm-strip{clip-path:inset(0);transition:clip-path .5s cubic-bezier(.22,1,.36,1) .5s}
+  .hm-strip small{flex:none;align-self:stretch;display:flex;align-items:center;padding:0 var(--s-4);border-right:1px solid var(--color-hairline);
+    font-family:var(--font-ui);font-size:var(--text-xs);line-height:1.35;letter-spacing:.02em;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 70%,transparent)}
+  .hm-strip > div{flex:1;min-width:0} .hero-m .hm-strip .logos-win{width:100%}
+  @media (prefers-reduced-motion:reduce){ .hero-m .stage .hm-row,.hero-m .stage .hm-strip,.hero-m .stage .hf-line rect{transition:none!important} }
+
+  /* All / Projects / Lab: three cells across the top of the work, the block under the one in use */
+  .m-list .work-toggle{position:relative;left:auto;bottom:auto;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);visibility:visible;padding:0;height:52px;border:0;border-top:1px solid var(--color-border);border-radius:0}
+  .m-list .work-toggle::after{display:none}
+  .m-list .work-toggle button{position:relative;height:auto;padding:0;border:0;border-radius:0;background:none;font-family:var(--font-ui);font-size:var(--text-sm);letter-spacing:.02em;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 70%,transparent)} .m-list .work-toggle button[aria-pressed="true"]{color:var(--ink)}
+  .m-list .work-toggle button + button{border-left:1px solid var(--color-border)}
+  .m-list .work-toggle button:focus-visible{outline:1px solid var(--ink);outline-offset:-3px}
+  .m-list .work-toggle i{position:absolute;transition:right .24s var(--ease-out-quad),left .5s var(--ease-out-expo) .04s;top:0;bottom:0;height:auto;border-radius:0;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+  .m-list .work-toggle i.back{transition:left .24s var(--ease-out-quad),right .5s var(--ease-out-expo) .04s}
+  @media (prefers-reduced-motion:reduce){ .m-list .work-toggle i{transition:none} }
+  .m-list .works.filtering{min-height:100vh}
+  /* guide lines round the paragraph, kept clear of the screen's edges */
+  .hero-m.m-list .st-guides{display:block;z-index:0}
+  .hero-m .st-guides .m{top:-40px;bottom:-40px}
+  .hero-m .st-guides .b{left:-52px;width:calc(var(--r) + 104px);-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px,rgba(0,0,0,.4) 56px,rgba(0,0,0,.4) calc(100% - 56px),#000 calc(100% - 36px),transparent);
+    mask-image:linear-gradient(90deg,transparent,#000 36px,rgba(0,0,0,.4) 56px,rgba(0,0,0,.4) calc(100% - 56px),#000 calc(100% - 36px),transparent)}
 </style>
 </head>
 <body>
@@ -984,6 +1037,7 @@
       </div>
       <a class="cta rise" id="cta" href="#" style="--d:.24s;--y:8px;--dur:.8s"><span class="btn-l">Get in touch</span></a>
     </div>
+    <div class="hm-row" id="hmRow" aria-hidden="true"><ul></ul></div><div class="hm-strip"><small>5+ Years<br>working at</small><div id="hmLogos"></div></div>
     <div class="hero-frame" id="heroFrame"><svg class="hf-line" aria-hidden="true"><rect pathLength="1"/><rect pathLength="1"/></svg><div class="hf-row" aria-hidden="true"><i class="hf-cells"></i></div><div class="hf-strip"><div class="hf-cell hf-l"><small>5+ Years working at</small></div><div class="hf-cell hf-m" id="hfLogos"></div><div class="hf-cell hf-c"></div><div class="hf-cell hf-r" aria-hidden="true"><small>Scroll down for work</small></div></div></div>
     <span class="hero-cue" id="heroCue" aria-hidden="true"><span class="line"><i></i></span></span>
     <div class="ring" id="ring"></div>
@@ -1625,6 +1679,36 @@
       lines(x){ put(lines, 'transform', `translateX(${(((x - 15 + S.pitch / 2) % S.pitch + S.pitch) % S.pitch - S.pitch).toFixed(2)}px)`); },
     };
   })();
+  // ---- framed hero on phones and tablets (html.hero-m): the headline over one endless line of pictures, in the same frame as on desktop.
+  // The line drifts by itself and follows a sideways swipe; an up or down swipe on it still scrolls the page. Plain images, no WebGL:
+  // only the three or so on screen are moved, and a picture's file is fetched when it is about to come into view (its blurred copy shows until then).
+  const HM = { drift: 26, friction: 2.6, max: 2600 };       // px/s when left alone · how fast a throw slows down · fastest throw, px/s
+  const heroRow = (() => {
+    const row = document.getElementById('hmRow'), line = row.firstElementChild;
+    let items = [], x = 0, v = -HM.drift, dir = -1, pitch = 0, W = 0, grab = null;
+    const build = () => { line.innerHTML = ORBIT.map(id => `<li><img src="${blurSrc('orbit', id)}" alt="" draggable="false" decoding="async"></li>`).join('');
+      items = [...line.children].map((el, i) => ({ el, id: ORBIT[i], img: el.firstElementChild }));
+      const ro = new ResizeObserver(() => { const p = items[0].el.offsetWidth; if (!p) return; x = pitch ? x * p / pitch : (row.clientWidth - p) / 2; pitch = p; W = row.clientWidth; }); ro.observe(row); ro.observe(items[0].el, { box: 'border-box' }); };
+    const load = async o => { o.got = true;
+      for (const f of [FILES.s, FILES.m]){ const im = new Image(); im.src = `works/orbit/${o.id}${f}`; try { await im.decode(); } catch(e){ continue; } o.img.src = im.src; return; } };
+    row.addEventListener('pointerdown', e => { if (e.button) return; grab = { id: e.pointerId, x: e.clientX, t: performance.now(), v: 0 }; });
+    row.addEventListener('pointermove', e => { if (!grab || e.pointerId !== grab.id) return;
+      if (!grab.on){ if (Math.abs(e.clientX - grab.x) < 4) return; grab.on = true; grab.x = e.clientX; try { row.setPointerCapture(e.pointerId); } catch(err){} }
+      const now = performance.now(), dx = e.clientX - grab.x, dt = Math.max(1, now - grab.t) / 1000; x += dx; grab.v = lerp(grab.v, clamp(dx / dt, -HM.max, HM.max), .5); grab.x = e.clientX; grab.t = now; });
+    const drop = e => { if (!grab || e.pointerId !== grab.id) return;
+      if (grab.on){ v = e.type === 'pointerup' && performance.now() - grab.t < 90 ? grab.v : 0; if (Math.abs(v) > 40) dir = Math.sign(v); } grab = null; };
+    ['pointerup', 'pointercancel'].forEach(t => row.addEventListener(t, drop));
+    return { tick(dt){
+      if (scrollY > innerHeight) return;
+      if (!items.length) build();
+      if (!pitch) return;
+      if (grab) v = 0; else { v = lerp(v, reduce ? 0 : HM.drift * dir, 1 - Math.exp(-HM.friction * dt)); x += v * dt; }
+      const total = pitch * items.length;
+      items.forEach((o, i) => { const at = (((x + i * pitch + pitch) % total) + total) % total - pitch, seen = at < W;       // wraps while off screen
+        if (seen || o.seen) put(o.el, 'transform', `translate3d(${seen ? at.toFixed(1) : -9999}px,0,0)`); o.seen = seen;
+        if (!o.got && at < W + pitch) load(o); });
+    } };
+  })();
   // ---- hero variations (preview: window.FOLIO_HERO = 'ring' | 'arc'; desktop only). Both put the hero in a hairline frame with
   // a strip along the bottom (years label, logos, scroll note), a two-line headline and a solid button. 'ring' keeps the full
   // orbit round the text; 'arc' sets the text at the top over a shallow curve of separate cards that shift with the pointer by depth.
@@ -1634,9 +1718,11 @@
     const hv = !isMobile(v) && window.FOLIO_HERO === 'ring' ? 'ring' : '';
     const de = document.documentElement; de.classList.toggle('hero-x', !!hv); document.getElementById('cta').classList.toggle('btn', !!hv);   // framed hero: a solid button; otherwise a text link
    
-    const win = document.querySelector('.logos-win'), slot = document.getElementById('hfLogos'), home = document.getElementById('logos');
-    if (win && slot && home && win.parentNode !== (hv ? slot : home)) (hv ? slot : home).appendChild(win);
+    const hm = !hv && isList(v) && window.FOLIO_HERO === 'ring'; de.classList.toggle('hero-m', hm); if (hm) document.getElementById('cta').classList.add('btn');   // phones and tablets: hero-mobile.js
+    const win = document.querySelector('.logos-win'), slot = document.getElementById(hm ? 'hmLogos' : 'hfLogos'), home = document.getElementById('logos');
+    if (win && slot && home && win.parentNode !== (hv || hm ? slot : home)) (hv || hm ? slot : home).appendChild(win);
     heroDY = hv === 'ring' ? () => RING.offsetY : () => 0;      // ring: the strip takes 76px off the bottom
+    if (hm) return { ...v, Text: { ...v.Text, ...HERO_TEXT } };
     if (!hv) return v;
     { const z = v['Size by position'], n = (a, b) => a == null ? b : a;
       // fitted to the window: cards as tall as the room above and below the text allows (cardWidth is the most a card gets, on a
@@ -2280,7 +2366,7 @@
     return api;
   })();
 
-  // ---- behind the statement (desktop): drafting guides like the ones round the headline's words. The two margins come in first,
+  // ---- behind the statement: drafting guides like the ones round the headline's words. The two margins come in first,
   // then each line's baseline is drawn as that line is read. All of it follows the reading front, so it un-draws on the way up.
   const statementGuides = (() => {
     const box = document.createElement('div'); box.className = 'st-guides'; box.setAttribute('aria-hidden', 'true');
@@ -2291,9 +2377,10 @@
       probe.style.cssText = 'display:inline-block;width:0;height:0'; st.prepend(probe); const base = probe.getBoundingClientRect().bottom - o.top; probe.remove();   // an empty box sits on the baseline
       let right = 0; words.forEach((c, i) => { const r = c.getBoundingClientRect(), y = r.top - o.top; right = Math.max(right, r.right - o.left);
         const l = rows[rows.length - 1]; if (!l || y - l.y > r.height / 2) rows.push({ y, from: i, to: i }); else l.to = i; });
-      box.style.width = Math.ceil(o.width) + 'px'; box.style.height = Math.round(o.height) + 'px'; box.style.setProperty('--r', Math.ceil(right) + 'px');
+      box.style.width = Math.ceil(o.width) + 'px'; box.style.height = Math.round(o.height) + 'px'; box.style.setProperty('--r', Math.ceil(document.documentElement.classList.contains('hero-m') ? o.width : right) + 'px');
+      box.style.top = isList(V) ? statementEl.offsetTop + statementEl.offsetHeight / 2 + 'px' : '';      // phones: the text is part of the page, not centred on the screen
       box.innerHTML = '<i class="m"></i><i class="m r"></i>' + rows.map(l => `<i class="b" style="top:${Math.round(base + l.y - rows[0].y)}px"></i>`).join('');
-      if (!box.isConnected) statementEl.before(box);
+      if (box.nextSibling !== statementEl) statementEl.before(box);      // it moves with the text between the two layouts
     };
     document.fonts && document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', () => { words = null; });
     return (show, head) => {
@@ -2406,7 +2493,7 @@
     const stackRv = window.FOLIO_REVEAL === 'stack' && window.FOLIO_HERO === 'ring' && I.play && !reduce && !isMob;
     const logoRv = window.FOLIO_HERO === 'ring' && I.play && !reduce;   // the drafted logo reveal (logo-reveal.js)
     if (stage._rv !== stackRv){ stage._rv = stackRv; document.documentElement.classList.toggle('rv-stack', stackRv); }
-    const LD = reduce ? 0.0001 : logoRv ? RV.build : I.logoDraw, LH = reduce ? 0 : stackRv ? RV.hold : I.logoHold;
+    const LD = reduce ? 0.0001 : logoRv ? RV.build : I.logoDraw, LH = reduce ? 0 : logoRv ? RV.hold : I.logoHold;
     const listMode = isList(V);                                   // phones: no orbit on screen, so no card stagger to wait for
     const flight = reduce || listMode ? 0.5 : stackRv ? RV.open : I.flight, stag = reduce || listMode ? 0 : stackRv ? RV.spread/Math.max(1, N-1) : I.stagger/1000;
     const tReveal = LD + LH;
@@ -2725,6 +2812,7 @@
     if (isList(V)){
       put(centre, 'opacity', '1'); put(centre, 'filter', 'none'); put(centre, 'pointerEvents', '');
       put(centre, 'transform', 'none');
+      if (document.documentElement.classList.contains('hero-m')) heroRow.tick(dt);
     } else {
       put(centre, 'opacity', q((1-heroE)*(1-exAway), 0.005).toFixed(3));
       put(heroCue, '--co', q(1-clamp(heroAway*1.6), 0.005).toFixed(3));
@@ -2818,6 +2906,7 @@
       put(statementEl, 'opacity', q(k, 0.01).toFixed(2));
       put(statementEl, 'transform', k >= 1 ? 'none' : `translateY(${((1-k)*20).toFixed(1)}px)`);   // through put, so the desktop layout knows it moved
       // and the line + "Scroll down for works" under it, the same way
+      statementGuides(document.documentElement.classList.contains('hero-m') && k > .5, readP * statementWords.length);
       const k2 = reduce ? 1 : easeOutQuint(clamp((cvh*0.95 - ((secs.scTop || 0) - wy)) / (cvh*0.3)));
       put(scrollCueEl, 'opacity', q(k2, 0.01).toFixed(2));
       put(scrollCueEl, 'transform', k2 >= 1 ? 'none' : `translateY(${((1-k2)*20).toFixed(1)}px)`);
@@ -3051,7 +3140,8 @@
         if (row && bar) to(into > (goal ? -.05 : LQ.showAt) ? 1 : 0); else if (goal && !bar) to(0); },
     };
   })();
-  // ---- work filter (desktop): a toggle beside the menu bar — All / Projects / Lab. liquid-bar.js moves it.
+  // ---- work filter: All / Projects / Lab. On desktop a toggle beside the menu bar (liquid-bar.js moves it); on phones and tablets
+  // with the framed hero, three cells across the top of the work.
   // It only exists once some of the work belongs in the Lab (LAB in config.js). Until then the preview shows it with
   // empty sample tiles, so it can be tried; the site itself stays as it is.
   const workFilter = (() => {
@@ -3061,9 +3151,10 @@
     // the block under the choice in use: the edge in front moves faster than the one behind, so it stretches on the way
     const slide = () => { const b = row.querySelector('[aria-pressed="true"]'), i = row.firstElementChild, l = b.offsetLeft, r = row.clientWidth - l - b.offsetWidth;
       i.classList.toggle('back', l < (i._l || 0)); i._l = l; i.style.left = l + 'px'; i.style.right = r + 'px'; };
-    let cat = 'all', run = 0;
+    let cat = 'all', run = 0, at = '';
+    addEventListener('resize', () => { if (at === 'page') slide(); });
     const samples = () => window.FOLIO_FILTER && !LAB.size ? Array.from({ length: 5 }, (_, i) => ({ sample: i + 1 })) : [];
-    const active = () => !!V && !isList(V) && (LAB.size > 0 || !!window.FOLIO_FILTER);
+    const active = () => !!V && (!isList(V) || document.documentElement.classList.contains('hero-m')) && (LAB.size > 0 || !!window.FOLIO_FILTER);
     const kind = c => c.sample || LAB.has(c.id) ? 'lab' : 'projects';
 
     row.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.filter === cat) return;
@@ -3075,11 +3166,12 @@
         return fade([0, 1], 260).then(() => { if (me === run) wg.getAnimations().forEach(a => a.cancel()); }); }); });
 
     return {
-      // the tiles to show: everything on phones and tablets, the chosen kind on desktop
+      // the tiles to show: the chosen kind, or everything where there is no toggle
       pick(list){
         const on = active();
         worksEl.classList.toggle('filtering', on);
-        if (on !== row.isConnected){ liquidBar.toggle(on ? row : null); if (on) slide(); }
+        const place = !on ? '' : isList(V) ? 'page' : 'bar';
+        if (place !== at){ at = place; liquidBar.toggle(null); row.remove(); row.style.cssText = ''; if (on && place === 'page') wg.before(row); else if (on) liquidBar.toggle(row); if (on) slide(); }
         return on ? list.concat(samples()).filter(c => cat === 'all' || kind(c) === cat) : list; },
       sample: (c, ar) => `<article class="wcell wsample" data-cat="lab"><div class="wframe" style="--ar:${ar}"><div class="wimg"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle">Lab ${c.sample}<span> — Sample</span></h3></article>`,
     };
@@ -3300,12 +3392,12 @@
     // letter positions are only right for the font they were measured in: if the headline font arrives late, measure again
     document.fonts.addEventListener('loadingdone', () => { if (key && stale()){ key = ''; mount(last); } });
     const mount = text => {
-      last = text; const h = document.getElementById('name'), cut = text.indexOf(' for '), rows = [text.slice(0, cut), text.slice(cut + 1)];
+      last = text; const h = document.getElementById('name'), cut = text.indexOf(' for '), rows = [text.slice(0, cut), text.slice(cut + 1)], cl = document.documentElement.classList, phone = cl.contains('hero-m') && innerWidth < 700, id = text + (phone ? '|3' : '');
       const fits = cut > 0 && BP.slots.every((s, n) => rows[n].split(' ').includes(s.word));
-      if (!BP.on || !fits || !document.documentElement.classList.contains('hero-x')){ run++; key = ''; h.removeAttribute('aria-label'); h.classList.remove('bp', 'bp-on'); h.textContent = text; return; }
+      if (!BP.on || !fits || !(cl.contains('hero-x') || cl.contains('hero-m'))){ run++; key = ''; h.removeAttribute('aria-label'); h.classList.remove('bp', 'bp-on'); h.textContent = text; return; }
       h.classList.add('bp');
-      if (key === text) return;                                // already up: resizing, settings changes and theme switches leave it running
-      key = text; const me = ++run, live = () => me === run;
+      if (key === id) return;                                // already up: resizing, settings changes and theme switches leave it running
+      key = id; const me = ++run, live = () => me === run;
       h.textContent = ''; h.classList.remove('bp-on'); h.setAttribute('aria-label', text);
       const centreIn = () => document.getElementById('centre').classList.contains('in');
       const em = () => parseFloat(getComputedStyle(h).fontSize);
@@ -3313,8 +3405,13 @@
       const go = (e, kf, dur, delay = 0, easing = EASE) => e.animate(kf, { duration: t(dur), delay: t(delay), easing, fill: 'both' }).finished.catch(() => {});
       const wait = s => new Promise(r => setTimeout(r, t(s)));
 
+      // two lines; on phones three, broken after the first changing word, so the longest word still fits at a good size
+      if (phone){ const [a, b] = rows, e = a.indexOf(BP.slots[0].word) + BP.slots[0].word.length, f = b.indexOf(' '); rows.splice(0, 2, a.slice(0, e), a.slice(e + 1) + ' ' + b.slice(0, f), b.slice(f + 1)); }
       const slot = (def, n) => {
-        const line = make('bp-row', h), [pre, post] = rows[n].split(def.word).map(x => x.trim()); line.ariaHidden = 'true';
+        const line = make('bp-row', h); if (n && phone){ line.ariaHidden = 'true'; make('', line).textContent = rows[1]; }
+        return part(def, n, n && phone ? make('bp-row', h) : line, rows[n && phone ? 2 : n]); };
+      const part = (def, n, line, text) => {
+        const [pre, post] = text.split(def.word).map(x => x.trim()); line.ariaHidden = 'true';
         const lead = make('bp-lead', line), box = make('bp-box', line), tail = post ? make('bp-tail', line) : null;
         lead.textContent = pre; if (tail) tail.textContent = post;
         const ghost = make('bp-ghost', box), foot = make('bp-foot', box);

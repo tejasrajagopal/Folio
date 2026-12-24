@@ -1,4 +1,4 @@
-  // ---- behind the statement (desktop): drafting guides like the ones round the headline's words. The two margins come in first,
+  // ---- behind the statement: drafting guides like the ones round the headline's words. The two margins come in first,
   // then each line's baseline is drawn as that line is read. All of it follows the reading front, so it un-draws on the way up.
   const statementGuides = (() => {
     const box = document.createElement('div'); box.className = 'st-guides'; box.setAttribute('aria-hidden', 'true');
@@ -9,9 +9,10 @@
       probe.style.cssText = 'display:inline-block;width:0;height:0'; st.prepend(probe); const base = probe.getBoundingClientRect().bottom - o.top; probe.remove();   // an empty box sits on the baseline
       let right = 0; words.forEach((c, i) => { const r = c.getBoundingClientRect(), y = r.top - o.top; right = Math.max(right, r.right - o.left);
         const l = rows[rows.length - 1]; if (!l || y - l.y > r.height / 2) rows.push({ y, from: i, to: i }); else l.to = i; });
-      box.style.width = Math.ceil(o.width) + 'px'; box.style.height = Math.round(o.height) + 'px'; box.style.setProperty('--r', Math.ceil(right) + 'px');
+      box.style.width = Math.ceil(o.width) + 'px'; box.style.height = Math.round(o.height) + 'px'; box.style.setProperty('--r', Math.ceil(document.documentElement.classList.contains('hero-m') ? o.width : right) + 'px');
+      box.style.top = isList(V) ? statementEl.offsetTop + statementEl.offsetHeight / 2 + 'px' : '';      // phones: the text is part of the page, not centred on the screen
       box.innerHTML = '<i class="m"></i><i class="m r"></i>' + rows.map(l => `<i class="b" style="top:${Math.round(base + l.y - rows[0].y)}px"></i>`).join('');
-      if (!box.isConnected) statementEl.before(box);
+      if (box.nextSibling !== statementEl) statementEl.before(box);      // it moves with the text between the two layouts
     };
     document.fonts && document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', () => { words = null; });
     return (show, head) => {

@@ -7,9 +7,11 @@
     const hv = !isMobile(v) && window.FOLIO_HERO === 'ring' ? 'ring' : '';
     const de = document.documentElement; de.classList.toggle('hero-x', !!hv); document.getElementById('cta').classList.toggle('btn', !!hv);   // framed hero: a solid button; otherwise a text link
    
-    const win = document.querySelector('.logos-win'), slot = document.getElementById('hfLogos'), home = document.getElementById('logos');
-    if (win && slot && home && win.parentNode !== (hv ? slot : home)) (hv ? slot : home).appendChild(win);
+    const hm = !hv && isList(v) && window.FOLIO_HERO === 'ring'; de.classList.toggle('hero-m', hm); if (hm) document.getElementById('cta').classList.add('btn');   // phones and tablets: hero-mobile.js
+    const win = document.querySelector('.logos-win'), slot = document.getElementById(hm ? 'hmLogos' : 'hfLogos'), home = document.getElementById('logos');
+    if (win && slot && home && win.parentNode !== (hv || hm ? slot : home)) (hv || hm ? slot : home).appendChild(win);
     heroDY = hv === 'ring' ? () => RING.offsetY : () => 0;      // ring: the strip takes 76px off the bottom
+    if (hm) return { ...v, Text: { ...v.Text, ...HERO_TEXT } };
     if (!hv) return v;
     { const z = v['Size by position'], n = (a, b) => a == null ? b : a;
       // fitted to the window: cards as tall as the room above and below the text allows (cardWidth is the most a card gets, on a
