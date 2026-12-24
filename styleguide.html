@@ -570,6 +570,7 @@
   .hc button{position:relative;display:grid;place-items:center;flex:none;width:38px;height:32px;padding:0;border:0;border-radius:calc(var(--radius-md) - 3px);background:none;cursor:pointer;color:color-mix(in srgb,var(--ink) 55%,transparent);transition:color .2s ease}
   .hc button::after{content:"";position:absolute;inset:-6px 0}   /* a taller target than the track */
   .hc button svg{display:block;width:18px;height:18px}
+  .hc .io{transform-origin:12px 12px} .hc .io rect{transform-box:fill-box;transform-origin:center} .hc .ir{clip-path:inset(0 .75px)}
   .hc button[aria-pressed="true"]{color:var(--bg)} .hc button:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
   @media (hover:hover) and (pointer:fine){ .hc:hover button[aria-pressed="false"]{color:var(--ink)} }
   .hc i{position:absolute;top:3px;bottom:3px;border-radius:calc(var(--radius-md) - 3px);background:var(--ink);transition:right .24s var(--ease-out-quad),left .5s var(--ease-out-expo) .04s}

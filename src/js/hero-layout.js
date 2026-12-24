@@ -5,8 +5,8 @@
   const HL = { dur: 1.15, stagger: .3, pad: 16 };       // seconds to change over · how much later the furthest pictures leave · space between a picture and its lines, px
   const heroLayout = (() => {
     const ICON = {
-      orbit: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="10.1" y="1.5" width="3.8" height="3.8" rx=".6"/><rect x="17.5" y="5.8" width="3.8" height="3.8" rx=".6"/><rect x="17.5" y="14.4" width="3.8" height="3.8" rx=".6"/><rect x="10.1" y="18.7" width="3.8" height="3.8" rx=".6"/><rect x="2.7" y="14.4" width="3.8" height="3.8" rx=".6"/><rect x="2.7" y="5.8" width="3.8" height="3.8" rx=".6"/></svg>',
-      row: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7.5" y="7.5" width="9" height="9" rx=".8"/><path d="M1 7.5h3.7q.8 0 .8.8v7.4q0 .8-.8.8H1zM23 7.5h-3.7q-.8 0-.8.8v7.4q0 .8.8.8H23z"/></svg>',
+      orbit: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><g class="io"><rect x="10.1" y="1.5" width="3.8" height="3.8" rx=".6"/><rect x="17.5" y="5.8" width="3.8" height="3.8" rx=".6"/><rect x="17.5" y="14.4" width="3.8" height="3.8" rx=".6"/><rect x="10.1" y="18.7" width="3.8" height="3.8" rx=".6"/><rect x="2.7" y="14.4" width="3.8" height="3.8" rx=".6"/><rect x="2.7" y="5.8" width="3.8" height="3.8" rx=".6"/></g></svg>',
+      row: '<svg class="ir" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><g><rect x="-3.5" y="7.5" width="9" height="9" rx=".8"/><rect x="7.5" y="7.5" width="9" height="9" rx=".8"/><rect x="18.5" y="7.5" width="9" height="9" rx=".8"/><rect x="29.5" y="7.5" width="9" height="9" rx=".8"/></g></svg>',
       light: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>',
       dark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2z"/></svg>' };
     let mode = 'orbit', t = 0;
@@ -29,6 +29,15 @@
       set(b.dataset.layout);
     });
     document.querySelectorAll('.hf-c').forEach(e => { e.innerHTML = html(); }); mark();
+    // under the cursor, each layout icon does what its layout does: the dots circle round (staying upright), the pictures run past.
+    // One turn of the loop ends exactly where it began, so on leaving it plays to the end of that turn and rests in place.
+    if (!reduce) document.querySelectorAll('.hc [data-layout]').forEach(b => {
+      const g = b.querySelector('g'), orbit = b.dataset.layout === 'orbit'; let run = [];
+      const parts = orbit ? [[g, 'rotate(60deg)'], ...[...g.children].map(d => [d, 'rotate(-60deg)'])] : [[g, 'translateX(-11px)']];
+      b.addEventListener('pointerenter', e => { if (e.pointerType === 'touch') return;
+        if (run.some(a => a.playState === 'running')) return run.forEach(a => a.effect.updateTiming({ iterations: Infinity }));
+        run = parts.map(([el, to]) => el.animate({ transform: ['none', to] }, { duration: orbit ? 700 : 900, iterations: Infinity })); });
+      b.addEventListener('pointerleave', () => run.forEach(a => { const n = a.effect.getComputedTiming().currentIteration; if (n != null) a.effect.updateTiming({ iterations: n + 1 }); })); });
 
     // sizes: the text keeps its height, the row gets what is left (up to a share of the window), and the text is centred above it
     const S = { cell: 0, card: 0, pitch: 1, total: 1, y: 0, lift: 0 }, rowEl = document.querySelector('.hf-row'), lines = document.querySelector('.hf-cells');
