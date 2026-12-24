@@ -6,22 +6,27 @@
   const heroLayout = (() => {
     const ICON = {
       orbit: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="10.1" y="1.5" width="3.8" height="3.8" rx=".6"/><rect x="17.5" y="5.8" width="3.8" height="3.8" rx=".6"/><rect x="17.5" y="14.4" width="3.8" height="3.8" rx=".6"/><rect x="10.1" y="18.7" width="3.8" height="3.8" rx=".6"/><rect x="2.7" y="14.4" width="3.8" height="3.8" rx=".6"/><rect x="2.7" y="5.8" width="3.8" height="3.8" rx=".6"/></svg>',
-      row: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7.5" y="7.5" width="9" height="9" rx=".8"/><path d="M1 7.5h3.7q.8 0 .8.8v7.4q0 .8-.8.8H1zM23 7.5h-3.7q-.8 0-.8.8v7.4q0 .8.8.8H23z"/></svg>' };
-    let mode = 'orbit', t = 0, wait = 0;
+      row: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7.5" y="7.5" width="9" height="9" rx=".8"/><path d="M1 7.5h3.7q.8 0 .8.8v7.4q0 .8-.8.8H1zM23 7.5h-3.7q-.8 0-.8.8v7.4q0 .8.8.8H23z"/></svg>',
+      light: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>',
+      dark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2z"/></svg>' };
+    let mode = 'orbit', t = 0;
     try { if (sessionStorage.getItem('heroLayout') === 'row'){ mode = 'row'; t = 1; } } catch(e){}
     const root = document.documentElement, on = () => root.classList.contains('hero-x');
-    // the same controls sit in the hero's strip and in the panel beside the menu bar
-    const html = () => `<span class="hc" role="group" aria-label="Hero layout">${[['orbit', 'Orbit'], ['row', 'Row']].map(([k, l]) => `<button type="button" data-layout="${k}" aria-label="${l} layout" title="${l}" aria-pressed="${mode === k}">${ICON[k]}</button>`).join('')}</span><span class="hc"><button type="button" class="hc-theme" data-theme-flip></button></span>`;
-    const mark = () => { root.classList.toggle('hl-row', mode === 'row'); document.querySelectorAll('[data-layout]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.layout === mode))); };
+    // two switches, Orbit / Row and Light / Dark: in the hero's strip
+    const seg = (label, name, items) => `<span class="hc" role="group" aria-label="${label}"><i aria-hidden="true"></i>${items.map(([k, l, icon]) => `<button type="button" data-${name}="${k}" aria-label="${l}">${icon}<span>${l}</span></button>`).join('')}</span>`;
+    const html = () => seg('Hero layout', 'layout', [['orbit', 'Orbit', ICON.orbit], ['row', 'Row', ICON.row]]) + seg('Colour mode', 'mode', [['light', 'Light', ICON.light], ['dark', 'Dark', ICON.dark]]);
+    // the block under the choice in use: the edge in front moves faster than the one behind, so it stretches on the way
+    const slide = () => document.querySelectorAll('.hc').forEach(h => { const b = h.querySelector('[aria-pressed="true"]'), i = h.firstElementChild; if (!b || !b.offsetWidth) return;
+      const l = b.offsetLeft, r = h.clientWidth - l - b.offsetWidth; i.classList.toggle('back', l < (i._l || 0)); i._l = l; i.style.left = l + 'px'; i.style.right = r + 'px'; });
+    const mark = () => { root.classList.toggle('hl-row', mode === 'row'); const dark = root.dataset.theme === 'dark';
+      document.querySelectorAll('[data-layout]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.layout === mode)));
+      document.querySelectorAll('.hc [data-mode]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.mode === 'dark') === dark))); slide(); };
+    addEventListener('resize', () => requestAnimationFrame(slide)); document.fonts && document.fonts.ready.then(slide);
     const set = m => { if (m === mode) return; mode = m; try { sessionStorage.setItem('heroLayout', m); } catch(e){} mark(); if (reduce) t = m === 'row' ? 1 : 0; };
     document.addEventListener('click', e => {
-      const b = e.target.closest('[data-layout],[data-theme-flip]'); if (!b) return;
-      if (b.hasAttribute('data-theme-flip')) return flipTheme();
-      clearInterval(wait);
-      if (scrollY < innerHeight * .2) return set(b.dataset.layout);
-      // chosen from further down: go up to the hero first, so the change is seen
-      lenis ? lenis.scrollTo(0, { duration: 1.1, force: true }) : scrollTo({ top: 0, behavior: reduce ? 'instant' : 'smooth' });
-      const m = b.dataset.layout, t0 = performance.now(); wait = setInterval(() => { if (scrollY < innerHeight * .2 || performance.now() - t0 > 3000){ clearInterval(wait); set(m); } }, 60);
+      const b = e.target.closest('.hc button'); if (!b) return;
+      if (b.dataset.mode){ if (b.getAttribute('aria-pressed') !== 'true') flipTheme(); return; }
+      set(b.dataset.layout);
     });
     document.querySelectorAll('.hf-c').forEach(e => { e.innerHTML = html(); }); mark();
 
@@ -41,7 +46,7 @@
       rowEl.style.height = S.cell + 'px'; lines.style.setProperty('--p', S.pitch + 'px');
       return S; };
     return {
-      html, k: 0,
+      mark, k: 0,
       ease: x => easeInOutCubic(clamp(x)),
       // one picture's share of the change: those at the front go first, the ones at the back of the ring last
       at(a){ return t <= 0 ? 0 : t >= 1 ? 1 : easeInOutCubic(clamp(t * (1 + HL.stagger) - HL.stagger * Math.abs(a) / Math.PI)); },

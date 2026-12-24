@@ -123,7 +123,7 @@
   .logos{display:flex;align-items:center;width:max-content;list-style:none;margin:0;padding:0;color:var(--ink);animation:logoLoop 24s linear infinite}
   .logos li{display:flex;align-items:center;padding-right:var(--s-7)}
   @media (hover:hover) and (pointer:fine){ .logos-win:hover .logos{animation-play-state:paused} }
-  @keyframes logoLoop{to{transform:translateX(-50%)}}
+  @keyframes logoLoop{to{transform:translateX(calc(-100%/var(--n,2)))}}
   @media (prefers-reduced-motion: reduce){ .logos-win{-webkit-mask-image:none;mask-image:none} .logos{animation:none;flex-wrap:wrap;justify-content:center;width:auto;gap:12px 0} .logos li[aria-hidden]{display:none} }
   .logos svg{height:var(--h);width:auto;display:block}
   .cta{font-family:var(--font-ui);font-weight:500;font-size:var(--text-md);line-height:130%;letter-spacing:-.03em;text-align:center;text-decoration:underline;

@@ -242,7 +242,7 @@
   .logos{display:flex;align-items:center;width:max-content;list-style:none;margin:0;padding:0;color:var(--ink);animation:logoLoop 24s linear infinite}
   .logos li{display:flex;align-items:center;padding-right:var(--s-7)}
   @media (hover:hover) and (pointer:fine){ .logos-win:hover .logos{animation-play-state:paused} }
-  @keyframes logoLoop{to{transform:translateX(-50%)}}
+  @keyframes logoLoop{to{transform:translateX(calc(-100%/var(--n,2)))}}
   @media (prefers-reduced-motion: reduce){ .logos-win{-webkit-mask-image:none;mask-image:none} .logos{animation:none;flex-wrap:wrap;justify-content:center;width:auto;gap:12px 0} .logos li[aria-hidden]{display:none} }
   .logos svg{height:var(--h);width:auto;display:block}
   .cta{font-family:var(--font-ui);font-weight:500;font-size:var(--text-md);line-height:130%;letter-spacing:-.03em;text-align:center;text-decoration:underline;
@@ -593,17 +593,21 @@
   html.hero-x:not(.m-list) .sub{width:400px;max-width:none;text-transform:none}
   html.hero-x:not(.m-list) .theme-toggle{display:none}   /* it sits in the strip, with the layout switch */
 
-  /* layout and theme controls (src/js/hero-layout.js): in the hero's strip and in the panel beside the menu bar. The choice in use sits on the
-     same soft block as the work toggle's. */
-  .hc{display:flex;gap:2px} .hc[role]{padding-right:var(--s-2);margin-right:var(--s-2);border-right:1px solid var(--color-hairline)}
-  .hc button{display:grid;place-items:center;flex:none;width:40px;height:40px;padding:0;border:0;border-radius:var(--radius-md);background:none;cursor:pointer;color:color-mix(in srgb,var(--ink) 62%,transparent);transition:color .15s ease,background-color .2s ease}
-  .hc button svg{width:20px;height:20px;display:block} .hc button[aria-pressed="true"]{color:var(--ink);background:color-mix(in srgb,var(--ink) 9%,transparent)}
-  .hc button:focus-visible{outline:1px solid var(--ink);outline-offset:-3px}
+  /* Orbit / Row and Light / Dark (src/js/hero-layout.js): in the hero's strip, labelled (icons on small laptops, to leave room for
+     the logos). A soft block slides to the choice in use. */
+  .hc{position:relative;display:flex} .hc + .hc{margin-left:var(--s-2);padding-left:var(--s-2)}
+  .hc + .hc::before{content:"";position:absolute;left:0;top:50%;height:27px;margin-top:-13.5px;border-left:1px solid var(--color-hairline)}
+  .hc button{position:relative;display:grid;place-items:center;flex:none;height:36px;padding:0 var(--s-3);border:0;border-radius:var(--radius-md);background:none;cursor:pointer;white-space:nowrap;
+    font-family:var(--font-ui);font-size:var(--text-sm);line-height:1.38;letter-spacing:.02em;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 74%,transparent);transition:color .15s ease}
+  .hc button svg{display:none;width:20px;height:20px}
+  .hc button[aria-pressed="true"]{color:var(--ink)} .hc button:focus-visible{outline:1px solid var(--ink);outline-offset:-3px}
   @media (hover:hover) and (pointer:fine){ .hc button:hover{color:var(--ink)} }
-  .hf-c{padding:0 var(--s-5)}
-  .work-toggle .hc{align-items:center} .work-toggle .hc[role]{margin-left:var(--s-2);padding-left:var(--s-2);border-left:1px solid var(--color-hairline);height:27px;align-self:center}
-  .work-toggle .hc button{width:40px;height:51px;padding:0} .work-toggle .hc[role] button{height:40px}
-  html:not(.hero-x) .work-toggle .hc[role]{display:none}
+  .hc i{position:absolute;top:0;bottom:0;border-radius:var(--radius-md);background:color-mix(in srgb,var(--ink) 9%,transparent);transition:right .24s var(--ease-out-quad),left .5s var(--ease-out-expo) .04s}
+  .hc i.back{transition:left .24s var(--ease-out-quad),right .5s var(--ease-out-expo) .04s}
+  html[data-theme="dark"] .hc button{color:color-mix(in srgb,var(--ink) 80%,transparent)} html[data-theme="dark"] .hc button[aria-pressed="true"]{color:var(--ink)}
+  @media (prefers-reduced-motion: reduce){ .hc i{transition:none} }
+  .hf-c{padding:0 var(--s-6)}
+  @media (max-width:1279px){ .hf-c .hc button{width:38px;padding:0} .hf-c .hc button svg{display:block} .hf-c .hc button span{display:none} }
 
   /* the row (html.hl-row): a cell of the hero's frame above the logo strip, drawn with the frame's own line and corner dots */
   .hf-row{position:absolute;left:-1px;right:-1px;bottom:76px;overflow:hidden;clip-path:inset(0 100% 0 0);transition:clip-path .45s cubic-bezier(.65,0,.35,1),opacity .2s ease-out}
@@ -1535,22 +1539,27 @@
   const heroLayout = (() => {
     const ICON = {
       orbit: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="10.1" y="1.5" width="3.8" height="3.8" rx=".6"/><rect x="17.5" y="5.8" width="3.8" height="3.8" rx=".6"/><rect x="17.5" y="14.4" width="3.8" height="3.8" rx=".6"/><rect x="10.1" y="18.7" width="3.8" height="3.8" rx=".6"/><rect x="2.7" y="14.4" width="3.8" height="3.8" rx=".6"/><rect x="2.7" y="5.8" width="3.8" height="3.8" rx=".6"/></svg>',
-      row: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7.5" y="7.5" width="9" height="9" rx=".8"/><path d="M1 7.5h3.7q.8 0 .8.8v7.4q0 .8-.8.8H1zM23 7.5h-3.7q-.8 0-.8.8v7.4q0 .8.8.8H23z"/></svg>' };
-    let mode = 'orbit', t = 0, wait = 0;
+      row: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7.5" y="7.5" width="9" height="9" rx=".8"/><path d="M1 7.5h3.7q.8 0 .8.8v7.4q0 .8-.8.8H1zM23 7.5h-3.7q-.8 0-.8.8v7.4q0 .8.8.8H23z"/></svg>',
+      light: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>',
+      dark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2z"/></svg>' };
+    let mode = 'orbit', t = 0;
     try { if (sessionStorage.getItem('heroLayout') === 'row'){ mode = 'row'; t = 1; } } catch(e){}
     const root = document.documentElement, on = () => root.classList.contains('hero-x');
-    // the same controls sit in the hero's strip and in the panel beside the menu bar
-    const html = () => `<span class="hc" role="group" aria-label="Hero layout">${[['orbit', 'Orbit'], ['row', 'Row']].map(([k, l]) => `<button type="button" data-layout="${k}" aria-label="${l} layout" title="${l}" aria-pressed="${mode === k}">${ICON[k]}</button>`).join('')}</span><span class="hc"><button type="button" class="hc-theme" data-theme-flip></button></span>`;
-    const mark = () => { root.classList.toggle('hl-row', mode === 'row'); document.querySelectorAll('[data-layout]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.layout === mode))); };
+    // two switches, Orbit / Row and Light / Dark: in the hero's strip
+    const seg = (label, name, items) => `<span class="hc" role="group" aria-label="${label}"><i aria-hidden="true"></i>${items.map(([k, l, icon]) => `<button type="button" data-${name}="${k}" aria-label="${l}">${icon}<span>${l}</span></button>`).join('')}</span>`;
+    const html = () => seg('Hero layout', 'layout', [['orbit', 'Orbit', ICON.orbit], ['row', 'Row', ICON.row]]) + seg('Colour mode', 'mode', [['light', 'Light', ICON.light], ['dark', 'Dark', ICON.dark]]);
+    // the block under the choice in use: the edge in front moves faster than the one behind, so it stretches on the way
+    const slide = () => document.querySelectorAll('.hc').forEach(h => { const b = h.querySelector('[aria-pressed="true"]'), i = h.firstElementChild; if (!b || !b.offsetWidth) return;
+      const l = b.offsetLeft, r = h.clientWidth - l - b.offsetWidth; i.classList.toggle('back', l < (i._l || 0)); i._l = l; i.style.left = l + 'px'; i.style.right = r + 'px'; });
+    const mark = () => { root.classList.toggle('hl-row', mode === 'row'); const dark = root.dataset.theme === 'dark';
+      document.querySelectorAll('[data-layout]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.layout === mode)));
+      document.querySelectorAll('.hc [data-mode]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.mode === 'dark') === dark))); slide(); };
+    addEventListener('resize', () => requestAnimationFrame(slide)); document.fonts && document.fonts.ready.then(slide);
     const set = m => { if (m === mode) return; mode = m; try { sessionStorage.setItem('heroLayout', m); } catch(e){} mark(); if (reduce) t = m === 'row' ? 1 : 0; };
     document.addEventListener('click', e => {
-      const b = e.target.closest('[data-layout],[data-theme-flip]'); if (!b) return;
-      if (b.hasAttribute('data-theme-flip')) return flipTheme();
-      clearInterval(wait);
-      if (scrollY < innerHeight * .2) return set(b.dataset.layout);
-      // chosen from further down: go up to the hero first, so the change is seen
-      lenis ? lenis.scrollTo(0, { duration: 1.1, force: true }) : scrollTo({ top: 0, behavior: reduce ? 'instant' : 'smooth' });
-      const m = b.dataset.layout, t0 = performance.now(); wait = setInterval(() => { if (scrollY < innerHeight * .2 || performance.now() - t0 > 3000){ clearInterval(wait); set(m); } }, 60);
+      const b = e.target.closest('.hc button'); if (!b) return;
+      if (b.dataset.mode){ if (b.getAttribute('aria-pressed') !== 'true') flipTheme(); return; }
+      set(b.dataset.layout);
     });
     document.querySelectorAll('.hf-c').forEach(e => { e.innerHTML = html(); }); mark();
 
@@ -1570,7 +1579,7 @@
       rowEl.style.height = S.cell + 'px'; lines.style.setProperty('--p', S.pitch + 'px');
       return S; };
     return {
-      html, k: 0,
+      mark, k: 0,
       ease: x => easeInOutCubic(clamp(x)),
       // one picture's share of the change: those at the front go first, the ones at the back of the ring last
       at(a){ return t <= 0 ? 0 : t >= 1 ? 1 : easeInOutCubic(clamp(t * (1 + HL.stagger) - HL.stagger * Math.abs(a) / Math.PI)); },
@@ -1676,7 +1685,7 @@
     ['themeToggle','dockTheme'].forEach(id => { const tt = document.getElementById(id);
     tt.innerHTML = dark ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6Z"/></svg>';
     tt.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode'); tt.hidden = !T.showToggle; });
-    document.querySelectorAll('.hc-theme').forEach(b => { b.innerHTML = $('themeToggle').innerHTML; b.title = dark ? 'Light mode' : 'Dark mode'; b.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode'); });
+    heroLayout.mark();
     set('--radius', v.Cards.cornerRadius+'px'); set('--name', v.Text.nameSize); set('--hover', v.Cards.hoverZoom);
     set('--fbw', F.borderWidth); set('--hs', F.handleSize);
     paintFrame(F.gradientAngle);
@@ -3013,17 +3022,17 @@
   const workFilter = (() => {
     const wg = $('worksGrid'), row = document.createElement('div');
     row.className = 'work-toggle'; row.id = 'workToggle'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Show');
-    row.innerHTML = '<i aria-hidden="true"></i>' + ['All', 'Projects', 'Lab'].map((l, i) => `<button type="button" data-filter="${l.toLowerCase()}" aria-pressed="${!i}">${l}</button>`).join('') + heroLayout.html();
+    row.innerHTML = '<i aria-hidden="true"></i>' + ['All', 'Projects', 'Lab'].map((l, i) => `<button type="button" data-filter="${l.toLowerCase()}" aria-pressed="${!i}">${l}</button>`).join('');
     // the block under the choice in use: the edge in front moves faster than the one behind, so it stretches on the way
-    const slide = () => { const b = row.querySelector('[data-filter][aria-pressed="true"]'), i = row.firstElementChild, l = b.offsetLeft, r = row.clientWidth - l - b.offsetWidth;
+    const slide = () => { const b = row.querySelector('[aria-pressed="true"]'), i = row.firstElementChild, l = b.offsetLeft, r = row.clientWidth - l - b.offsetWidth;
       i.classList.toggle('back', l < (i._l || 0)); i._l = l; i.style.left = l + 'px'; i.style.right = r + 'px'; };
     let cat = 'all', run = 0;
     const samples = () => window.FOLIO_FILTER && !LAB.size ? Array.from({ length: 5 }, (_, i) => ({ sample: i + 1 })) : [];
     const active = () => !!V && !isList(V) && (LAB.size > 0 || !!window.FOLIO_FILTER);
     const kind = c => c.sample || LAB.has(c.id) ? 'lab' : 'projects';
 
-    row.addEventListener('click', e => { const b = e.target.closest('[data-filter]'); if (!b || b.dataset.filter === cat) return;
-      cat = b.dataset.filter; row.querySelectorAll('[data-filter]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); slide();
+    row.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.filter === cat) return;
+      cat = b.dataset.filter; row.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); slide();
       const me = ++run, fade = (to, ms) => { const a = wg.animate({ opacity: to }, { duration: reduce ? 0 : ms, easing: 'ease-out', fill: 'forwards' }); return a.finished.then(() => a).catch(() => a); };
       fade([getComputedStyle(wg).opacity, 0], 140).then(() => { if (me !== run) return;
         renderWorks(V); measureSections();
@@ -3439,10 +3448,11 @@
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', begin); else begin();
   requestAnimationFrame(frame);
   requestAnimationFrame(pvSync);   // a shared #project-… link opens straight on that project
-  // client logos: a second copy (hidden from screen readers) so the loop runs without a seam
+  // client logos: copied (hidden from screen readers) until the line is a set longer than the widest screen, so the loop has no seam and no gap
   { const tr = document.getElementById('logoTrack');
     if (tr && !tr.dataset.looped){ tr.dataset.looped = '1';
-      [...tr.children].forEach(li => { const c = li.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.querySelector('.sr-only')?.remove(); tr.appendChild(c); }); } }
+      const set = [...tr.children], n = 1 + Math.ceil(Math.max(screen.width, innerWidth) / 700); tr.style.setProperty('--n', n);   // a set is a little over 700px
+      for (let k = 1; k < n; k++) set.forEach(li => { const c = li.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.querySelector('.sr-only')?.remove(); tr.appendChild(c); }); } }
 })();
 </script>
 </body>

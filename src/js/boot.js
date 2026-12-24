@@ -79,7 +79,8 @@
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', begin); else begin();
   requestAnimationFrame(frame);
   requestAnimationFrame(pvSync);   // a shared #project-… link opens straight on that project
-  // client logos: a second copy (hidden from screen readers) so the loop runs without a seam
+  // client logos: copied (hidden from screen readers) until the line is a set longer than the widest screen, so the loop has no seam and no gap
   { const tr = document.getElementById('logoTrack');
     if (tr && !tr.dataset.looped){ tr.dataset.looped = '1';
-      [...tr.children].forEach(li => { const c = li.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.querySelector('.sr-only')?.remove(); tr.appendChild(c); }); } }
+      const set = [...tr.children], n = 1 + Math.ceil(Math.max(screen.width, innerWidth) / 700); tr.style.setProperty('--n', n);   // a set is a little over 700px
+      for (let k = 1; k < n; k++) set.forEach(li => { const c = li.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.querySelector('.sr-only')?.remove(); tr.appendChild(c); }); } }
