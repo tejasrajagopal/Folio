@@ -61,7 +61,7 @@ async function run(browser, base, name, opts){
   const all = await cells();
   // the work: every picture is a tile, in rows of 16:9 (two) and rows of 4:5 (three) by turns; on phones one 16:9 tile to a row;
   // the rows are filled exactly and every tile in a row is the same height
-  const mas = await ev(() => { const bands = [...document.querySelectorAll('#worksGrid .wg-band')], n = innerWidth < 700 ? 2 : 3;
+  const mas = await ev(() => { const bands = [...document.querySelectorAll('#worksGrid .wg-band')], n = innerWidth < 600 ? 2 : 3;
     return { want: n === 2 ? '16/9' : '16/9 4/5', projects: new Set([...document.querySelectorAll('.wcell:not([hidden]) .wtitle a')].map(a => a.getAttribute('href'))).size,
       ratios: [...new Set([...document.querySelectorAll('.wcell:not([hidden]) .wframe')].map(f => f.style.getPropertyValue('--ar')))].sort().join(' '),
       full: bands.every(b => !b.querySelector('.wg-fill') && b.children.length === (b.classList.contains('wg-wide') ? (n === 3 ? 2 : 1) : n)),

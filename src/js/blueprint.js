@@ -15,7 +15,7 @@
     // letter positions are only right for the font they were measured in: if the headline font arrives late, measure again
     document.fonts.addEventListener('loadingdone', () => { if (key && stale()){ key = ''; mount(last); } });
     const mount = text => {
-      last = text; const h = document.getElementById('name'), cut = text.indexOf(' for '), rows = [text.slice(0, cut), text.slice(cut + 1)], cl = document.documentElement.classList, phone = cl.contains('hero-m') && innerWidth < 700, id = text + (phone ? '|3' : '');
+      last = text; const h = document.getElementById('name'), cut = text.indexOf(' for '), rows = [text.slice(0, cut), text.slice(cut + 1)], cl = document.documentElement.classList, phone = cl.contains('hero-m') && (duo ? duo.l : innerWidth) < 600, id = text + (phone ? '|3' : '');
       const fits = cut > 0 && BP.slots.every((s, n) => rows[n].split(' ').includes(s.word));
       if (!BP.on || !fits || !(cl.contains('hero-x') || cl.contains('hero-m'))){ run++; key = ''; h.removeAttribute('aria-label'); h.classList.remove('bp', 'bp-on'); h.textContent = text; return; }
       h.classList.add('bp');

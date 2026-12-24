@@ -4,7 +4,7 @@
   // On phones there is one picture to a row, and each comes in by itself as it is reached instead.
   let oneIO = null;
   function oneByOne(){
-    oneIO && oneIO.disconnect(); if (innerWidth >= 700 || reduce || !('IntersectionObserver' in window)) return;
+    oneIO && oneIO.disconnect(); if (innerWidth >= 600 || duo || reduce || !('IntersectionObserver' in window)) return;
     oneIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('go'); oneIO.unobserve(e.target); } }), { rootMargin: '20000px 0px -14% 0px' });   // anything already passed counts as seen
     $('worksGrid').querySelectorAll('.wcell').forEach(c => { c.classList.add('one'); oneIO.observe(c); });
   }
@@ -14,7 +14,7 @@
     let seen = false; try { seen = sessionStorage.getItem('gridBuilt') === '1'; } catch(e){}
     let t = 0;
     function play(){
-      if (window.FOLIO_HILL || innerWidth < 700){ wg.classList.remove('wg-pre', 'wg-go'); return; }   // style 11 reveals the cards itself
+      if (window.FOLIO_HILL || innerWidth < 600){ wg.classList.remove('wg-pre', 'wg-go'); return; }   // style 11 reveals the cards itself
       clearTimeout(t);
       wg.classList.remove('wg-go'); wg.classList.add('wg-pre');
       const cells = [...wg.querySelectorAll('.wcell:not([hidden])')];
@@ -30,7 +30,7 @@
       try { sessionStorage.setItem('gridBuilt', '1'); } catch(e){}
     }
     window.FOLIO_GRID_REPLAY = play;
-    if (seen || innerWidth < 700) return;
+    if (seen || innerWidth < 600) return;
     wg.classList.add('wg-pre');                                        // bare until it's seen
     const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)){ io.disconnect(); play(); } }, { rootMargin: '0px 0px -30% 0px' });
     io.observe(wg);

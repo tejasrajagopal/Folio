@@ -1,8 +1,10 @@
   /* ---- framed hero on phones and tablets (js/hero-mobile.js): text, a line of pictures, the logos; one hairline frame round all three ---- */
   .hm-row,.hm-strip{display:none}
-  .hero-m{--edge:var(--s-3);--hm-dot:radial-gradient(circle,var(--color-hairline) 1.8px,transparent 2.3px);
-    --hm-w:clamp(200px,(100vh - 506px)*16/9,min(78vw,600px))}                        /* a picture: as wide as the height left under the text allows */
-  @supports (height:1svh){ .hero-m{--hm-w:clamp(200px,(100svh - 506px)*16/9,min(78vw,600px))} }
+  .hero-m{--hm-text:506px;--edge:var(--s-3);--hm-dot:radial-gradient(circle,var(--color-hairline) 1.8px,transparent 2.3px);
+    --hm-w:clamp(200px,(100vh - var(--hm-text))*16/9,min(78vw,600px))}                        /* a picture: as wide as the height left under the text allows */
+  @supports (height:1svh){ .hero-m{--hm-w:clamp(200px,(100svh - var(--hm-text))*16/9,min(78vw,600px))} }
+  @media (min-width:440px){ .hero-m{--hm-text:566px} } @media (min-width:600px){ .hero-m{--hm-text:518px} }      /* what the text, the logos and the edges take: three lines at full size, then two */
+  .hm-wall{display:none}
   .hero-m.m-list .stage{flex-direction:column;align-items:stretch;justify-content:flex-start;padding:var(--edge);box-sizing:border-box}
   .hero-m .hero-frame{display:block;position:absolute;inset:var(--edge);z-index:45;border-radius:var(--radius-lg);pointer-events:none;
     background:var(--hm-dot) 8px 8px/6px 6px no-repeat;opacity:0;transition:opacity .3s ease-out}

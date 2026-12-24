@@ -58,8 +58,8 @@
     --font-label:"Geist Pixel","Geist Mono",monospace;            /* the small "5+ years working at" */
     --text-xs:12px; --text-sm:14px; --text-md:16px; --text-lg:18px; --text-xl:20px; --text-2xl:24px; --text-3xl:34px; --text-4xl:40px; --text-display:45px;
     /* -- layout grid. Breakpoints (media queries can't read variables, so these are the numbers used everywhere):
-          phone  < 700px      one column of work, the phone layout
-          tablet 700–1023px   the phone layout (no orbit), work two to a row
+          phone  < 600px      one column of work, the phone layout
+          tablet 600–1023px   the phone layout (no orbit), work two to a row
           desktop ≥ 1024px    the orbit layout (the switch is Mobile.breakpoint in config.js; CSS keys off html.m-list)
        Columns: 12 on desktop, 8 on tablet, 4 on phones, with a 16px gutter and margin. ?grid in the URL shows them.        */
     --grid-columns:12; --grid-gutter:16px; --grid-margin:16px;
@@ -111,7 +111,7 @@
     --shadow-bar:0 1px 2px rgba(0,0,0,.5), 0 8px 24px rgba(0,0,0,.5), inset 0 0 0 .5px rgba(255,255,255,.07); --shadow-control:0 1px 2px rgba(0,0,0,.4);
   }
   @media (max-width:1023px){ :root{--grid-columns:8} }
-  @media (max-width:699px){ :root{--grid-columns:4} }
+  @media (max-width:599px){ :root{--grid-columns:4} }
   /* the column overlay (?grid): checks alignment against the grid */
   .grid-overlay{position:fixed;inset:0;z-index:9000;pointer-events:none;display:grid;grid-template-columns:repeat(var(--grid-columns),1fr);
     gap:var(--grid-gutter);padding:0 var(--grid-margin)}
@@ -273,7 +273,7 @@
   .intro-mark .lr .c{--w:24%;stroke-dasharray:7 1.4 1.4 1.4} .intro-mark .lr .g{--w:28%;stroke-dasharray:1.6 1.6}
   .intro-mark .lr .p{--w:70%;fill:var(--bg)}
   .intro-mark .lr text{font:400 3.7px var(--font-ui);fill:color-mix(in srgb,var(--ink) 55%,var(--bg))}
-  @media (max-width:699px){ .intro-mark .lr text{display:none} .intro-mark .lr :is(path,line,circle,ellipse){stroke-width:.55} }
+  @media (max-width:599px){ .intro-mark .lr text{display:none} .intro-mark .lr :is(path,line,circle,ellipse){stroke-width:.55} }
   /* text entrance: one orchestrated, staggered rise (CSS transitions, not per-frame JS) */
   /* hero: four blocks arrive top to bottom — the logo mark lands first (it glides up from the intro), then the name with its
      subtitle, then "5+ years working at" with the logos, then Get in touch — 120ms apart, each rising a little less, on the
@@ -351,7 +351,7 @@
   .works-end{height:200px}
   /* phone layout: one work per row on phones, two on tablets */
   .m-list .wg{grid-template-columns:1fr} .m-list .wcell:nth-child(odd)::before{display:none}
-  @media (min-width:700px){ .m-list .wg{grid-template-columns:1fr 1fr} .m-list .wcell:nth-child(even){margin-left:-.5px} }
+  @media (min-width:600px){ .m-list .wg{grid-template-columns:1fr 1fr} .m-list .wcell:nth-child(even){margin-left:-.5px} }
   /* dock */
   .dock{position:fixed;left:50%;bottom:77px;z-index:200;display:flex;align-items:stretch;height:60px;background:var(--bg);border:1px solid var(--wframe);
     transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:opacity .15s ease,transform .15s ease}   /* leaving: quick */
@@ -380,7 +380,7 @@
 
   /* ---- desktop (Figma "Section 1"): no top bar. The navigation floats at the bottom of the screen once the work is on
      screen: Works / About / Process / Studio and a black Get in touch, in a white bar with a thin orange edge */
-  @media (min-width:700px){
+  @media (min-width:600px){
     html:not(.m-list) .dock{left:50%;bottom:var(--s-5);height:auto;align-items:center;gap:var(--s-1);padding:var(--s-1);background:var(--color-surface);border:.5px solid var(--color-border-subtle);border-radius:var(--radius-lg);
       box-shadow:var(--shadow-bar)}
     html:not(.m-list) .dock-logo,html:not(.m-list) .dock-theme{display:none}
@@ -454,7 +454,7 @@
     transform:translateY(-100%);animation:heroCue 2.2s cubic-bezier(.45,.05,.55,.95) 1s infinite}
   @keyframes heroCue{0%{transform:translateY(-85%)} 100%{transform:translateY(152%)}}
   @media (prefers-reduced-motion: reduce){ .hero-cue .line i{animation:none;transform:translateY(30%)} }
-  @media (max-width:699px){ .hero-cue{display:none} }
+  @media (max-width:599px){ .hero-cue{display:none} }
   /* soft fade at the bottom edge while the work is on screen (a gradient, not a backdrop blur: no per-frame re-blur while scrolling) */
   /* small UI text sits on a solid chip so it stays readable over whatever picture passes behind */
   .caption,.hint,.theme-toggle{background:var(--bg)!important}
@@ -544,7 +544,7 @@
   .m-list .wg.wg-masonry{padding:0}
   .m-list .wg-masonry .wcell{--wp:var(--s-3);border-width:.5px;margin:0 -.5px -.5px 0 !important;gap:var(--s-2)}
   .m-list .wg-masonry .wtitle{font-size:var(--text-xs);text-align:center} .m-list .wg-masonry .wtitle span{display:none}
-  @media (min-width:700px){ .m-list .wg-masonry .wtitle{font-size:var(--text-sm)} }
+  @media (min-width:600px){ .m-list .wg-masonry .wtitle{font-size:var(--text-sm)} }
 
   /* ---- hero variations (preview: window.FOLIO_HERO = 'ring' | 'arc'; desktop only). A hairline frame 16px in from the screen
      edge with a strip along its bottom: years label, the logos, the scroll note. The frame's wide shadow masks the cards
@@ -660,7 +660,7 @@
   /* menu bar and toggle (desktop): liquid glass. One sheet, clipped to their outline by src/js/liquid-bar.js; the bars themselves are
      clear. Phones keep the solid bar: a live blur cost every scroll frame there. */
   .lq{display:none}
-  @media (min-width:700px){
+  @media (min-width:600px){
     html:not(.m-list) .dock{background:none;border-color:transparent;transition:opacity .2s ease,transform .3s var(--ease-out-expo),box-shadow .35s ease}
     html:not(.m-list) .dock.melt{box-shadow:none;transition:opacity .2s ease,transform .3s var(--ease-out-expo),box-shadow .1s ease}   /* one piece of glass: no edge inside it */
     html:not(.m-list) .lq{display:block;position:fixed;left:50%;bottom:var(--s-5);z-index:199;pointer-events:none;transform:translateY(12px);transition:transform .15s ease}
@@ -687,7 +687,7 @@
     }
   }
   /* ---- phones */
-  @media (max-width:699px){
+  @media (max-width:599px){
     /* iPhone 16 frames: logo → 47 → [name/sub → 35 → years → 35 → cta] */
     h1{font-size:var(--text-4xl)}
     .mark{width:75.38px}
@@ -712,7 +712,7 @@
   .m-list .statement-text{position:relative;left:auto;top:auto;z-index:1;transform:none}
   /* Figma "iPhone 16 – 24": the name on two lines at 34px, the subtitle in a 216px column */
   .m-list h1{font-size:var(--text-3xl)}
-  @media (max-width:699px){ .m-list h1{white-space:normal;width:5em;margin:0 auto} }   /* two lines on phones only */
+  @media (max-width:599px){ .m-list h1{white-space:normal;width:5em;margin:0 auto} }   /* two lines on phones only */
   .m-list .sub{font-size:var(--text-md);width:216px;align-self:center}
   .m-list .scroll-cue{display:flex;flex-direction:column;align-items:center;gap:var(--s-4);
     font-family:var(--font-ui);font-weight:300;font-size:var(--text-sm);text-transform:uppercase;color:color-mix(in srgb,var(--ink) 70%,transparent);white-space:nowrap}
@@ -941,9 +941,11 @@
   @media (forced-colors:active){ .bp-box text{fill:CanvasText} .bp-t,.bp-b,.bp-box > .bp-l,.bp-r{background:CanvasText} }
   /* ---- framed hero on phones and tablets (js/hero-mobile.js): text, a line of pictures, the logos; one hairline frame round all three ---- */
   .hm-row,.hm-strip{display:none}
-  .hero-m{--edge:var(--s-3);--hm-dot:radial-gradient(circle,var(--color-hairline) 1.8px,transparent 2.3px);
-    --hm-w:clamp(200px,(100vh - 506px)*16/9,min(78vw,600px))}                        /* a picture: as wide as the height left under the text allows */
-  @supports (height:1svh){ .hero-m{--hm-w:clamp(200px,(100svh - 506px)*16/9,min(78vw,600px))} }
+  .hero-m{--hm-text:506px;--edge:var(--s-3);--hm-dot:radial-gradient(circle,var(--color-hairline) 1.8px,transparent 2.3px);
+    --hm-w:clamp(200px,(100vh - var(--hm-text))*16/9,min(78vw,600px))}                        /* a picture: as wide as the height left under the text allows */
+  @supports (height:1svh){ .hero-m{--hm-w:clamp(200px,(100svh - var(--hm-text))*16/9,min(78vw,600px))} }
+  @media (min-width:440px){ .hero-m{--hm-text:566px} } @media (min-width:600px){ .hero-m{--hm-text:518px} }      /* what the text, the logos and the edges take: three lines at full size, then two */
+  .hm-wall{display:none}
   .hero-m.m-list .stage{flex-direction:column;align-items:stretch;justify-content:flex-start;padding:var(--edge);box-sizing:border-box}
   .hero-m .hero-frame{display:block;position:absolute;inset:var(--edge);z-index:45;border-radius:var(--radius-lg);pointer-events:none;
     background:var(--hm-dot) 8px 8px/6px 6px no-repeat;opacity:0;transition:opacity .3s ease-out}
@@ -1030,6 +1032,39 @@
   .wcell.one .wframe{opacity:0;transform:translateY(28px) scale(.965)} .wcell.one .wtitle{opacity:0;transform:translateY(10px)}
   .wcell.one.go .wframe{opacity:1;transform:none;transition:opacity .5s ease,transform .9s cubic-bezier(.22,1,.36,1)}
   .wcell.one.go .wtitle{opacity:1;transform:none;transition:opacity .5s ease .18s,transform .8s cubic-bezier(.22,1,.36,1) .18s}
+  /* ---- folding phones ---- */
+  /* the narrowest cover screens (280px): the bar's parts give way so the menu button stays inside it */
+  @media (max-width:339px){
+    .m-list .dock-logo{padding-left:var(--s-1)} .m-list .dock-logo svg{width:44px} .m-list .btn.dock-cta{width:134px;font-size:var(--text-sm)} .m-list .dock-menu{width:46px}
+  }
+  /* two screens with a hinge between them (cards.js, readFold): --hl is the width of the left screen, --hw the hinge. Nothing sits on the hinge */
+  .duo{--right:calc(var(--hl) + var(--hw));--mid-r:calc(var(--right) + (100vw - var(--right))/2)}
+  .duo.hero-m.m-list .stage{padding-right:calc(100vw - var(--hl) + var(--edge))}
+  .duo.hero-m .hero-frame{right:calc(100vw - var(--hl) + var(--edge))}
+  .duo .intro-mark{left:calc(var(--hl)/2)}
+  .duo.hero-m .theme-toggle{right:calc(100vw - var(--hl) + 15px)}
+  .duo.hero-m .stage > .hm-row{display:none}
+  .duo.hero-m h1.bp{font-size:min(calc(var(--hl)*.088),45px)}
+  /* the second screen: a wall of three lines of pictures in a frame of its own */
+  .duo.hero-m .hm-wall{--hm-w:calc(((100vh - 2*var(--edge))/3 - 2*var(--s-3))*16/9);position:absolute;top:var(--edge);bottom:var(--edge);left:calc(var(--right) + var(--edge));right:var(--edge);display:flex;flex-direction:column;
+    border:1px solid var(--color-hairline);border-radius:var(--radius-lg);overflow:hidden}
+  .duo.hero-m .hm-wall .hm-row{flex:1;height:auto} .duo.hero-m .hm-wall .hm-row:first-child{border-top:0}
+  .duo.hero-m .stage.in .hm-wall .hm-row:nth-child(2){transition-delay:.3s} .duo.hero-m .stage.in .hm-wall .hm-row:nth-child(3){transition-delay:.45s}
+  @supports (height:1svh){ .duo.hero-m .hm-wall{--hm-w:calc(((100svh - 2*var(--edge))/3 - 2*var(--s-3))*16/9)} }
+  /* the paragraph on the left screen, the way to the work on the right one */
+  .duo.m-list .m-intro{padding-right:calc(100vw - var(--hl))} .duo.m-list .m-intro .statement-text{margin:auto}
+  .duo.m-list .m-intro .st-guides{left:calc(var(--hl)/2)}
+  .duo.m-list .m-intro .scroll-cue{position:absolute;left:var(--mid-r);bottom:var(--s-7);translate:-50% 0;margin:0}
+  /* the work: a column to each screen */
+  .duo .wg-band{column-gap:var(--hw)} .duo .wg-band > .wcell:first-child{flex:0 0 var(--hl)}
+  /* the bar and its filter within reach on the right screen */
+  .duo.m-list .dock,.duo.m-list .work-toggle{left:var(--mid-r)} .duo.m-list .dock{width:min(360px,calc(100vw - var(--right) - 2*var(--s-4)))}
+  /* a project: what it is on the left screen, its pictures on the right one */
+  .duo .pv-in{grid-template-columns:calc(var(--hl) - 2*var(--s-5)) minmax(0,1fr);column-gap:calc(var(--hw) + var(--s-5) + var(--s-3));padding:var(--s-4) var(--s-3) var(--s-4) var(--s-5)}
+  .duo .pv-info{position:sticky;top:var(--s-4);height:calc(100vh - 2*var(--s-4));padding-bottom:var(--s-5)}
+  .duo .pv-back{position:static;transform:none;width:44px;height:44px;box-shadow:none} .duo .pv-back:active{transform:scale(.97)}
+  /* the hero's light/dark button would lie on top of a project's Back button */
+  html.pv-open .theme-toggle{visibility:hidden;pointer-events:none}
 </style>
 </head>
 <body>
@@ -1075,7 +1110,7 @@
       </div>
       <a class="cta rise" id="cta" href="#" style="--d:.24s;--y:8px;--dur:.8s"><span class="btn-l">Get in touch</span></a>
     </div>
-    <div class="hm-row" id="hmRow" aria-hidden="true"><ul></ul></div><div class="hm-strip"><small>5+ Years<br>working at</small><div id="hmLogos"></div></div>
+    <div class="hm-row" id="hmRow" aria-hidden="true"><ul></ul></div><div class="hm-wall" id="hmWall" aria-hidden="true"></div><div class="hm-strip"><small>5+ Years<br>working at</small><div id="hmLogos"></div></div>
     <div class="hero-frame" id="heroFrame"><svg class="hf-line" aria-hidden="true"><rect pathLength="1"/><rect pathLength="1"/></svg><div class="hf-row" aria-hidden="true"><i class="hf-cells"></i></div><div class="hf-strip"><div class="hf-cell hf-l"><small>5+ Years working at</small></div><div class="hf-cell hf-m" id="hfLogos"></div><div class="hf-cell hf-c"></div><div class="hf-cell hf-r" aria-hidden="true"><small>Scroll down for work</small></div></div></div>
     <span class="hero-cue" id="heroCue" aria-hidden="true"><span class="line"><i></i></span></span>
     <div class="ring" id="ring"></div>
@@ -1502,10 +1537,19 @@
   let markRect = null;
   let gridIO = null;
   let cueTopPx = null, cueDirty = true;   // scroll line: top (stage px); length recomputed when layout changes
+  // two screens side by side with a hinge between them (Surface Duo; a Fold held half open): html.duo, with where the hinge is in
+  // --hl (its left edge) and --hw (its width). The browser reports the two halves; css/fold.css keeps everything off the hinge.
+  let duo = null;
+  function readFold(){
+    const s = window.viewport?.segments || window.visualViewport?.segments || [], de = document.documentElement;
+    duo = s.length === 2 && s[1].left > 0 && s[0].top === s[1].top && s[0].width >= 280 && s[1].width >= 280 ? { l: s[0].width, w: s[1].left - s[0].width } : null;
+    de.classList.toggle('duo', !!duo); if (duo){ de.style.setProperty('--hl', duo.l + 'px'); de.style.setProperty('--hw', duo.w + 'px'); }
+    return duo ? duo.l + '|' + duo.w : '';
+  }
   function measureMark(){
     // relative to the stage's centre, not the window's: the window includes the scrollbar gutter, the stage doesn't
     const r = centreMark.getBoundingClientRect(), sr = stage.getBoundingClientRect();
-    markRect = { cx: r.left + r.width/2 - (sr.left + sr.width/2), cy: r.top + r.height/2 - (sr.top + sr.height/2), w: r.width };
+    markRect = { cx: r.left + r.width/2 - (sr.left + (duo ? duo.l : sr.width)/2), cy: r.top + r.height/2 - (sr.top + sr.height/2), w: r.width };
     // the scroll line hangs from "Get in touch" (its resting position: the rise-in offset is taken out)
     const cta = document.getElementById('cta'), cue = document.getElementById('heroCue');
     if (cta && cue && cta.offsetParent){ const cr = cta.getBoundingClientRect(), m = new DOMMatrix(getComputedStyle(cta).transform);
@@ -1604,11 +1648,13 @@
   ring.appendChild(sel);
   const selLbl = sel.querySelector('span');
 
-  const isMobile = v => innerWidth < (v ? v.Mobile.breakpoint : 1024);
-  let wasMobile = null;
+  const isMobile = v => !!duo || innerWidth < (v ? v.Mobile.breakpoint : 1024);
+  let wasMobile = null, fold = readFold();
+  const refold = () => { const f = readFold(); if (f !== fold){ fold = f; if (V) applyStatic(V); } };      // opened, closed or turned
+  addEventListener('resize', refold); matchMedia('(horizontal-viewport-segments: 2)').addEventListener('change', refold);
   addEventListener('resize', () => { if (V && isMobile(V) !== wasMobile){ applyStatic(V); } });
   { let t = 0; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (V && document.documentElement.classList.contains('hero-x')) applyStatic(V); }, 180); }); }   // the framed hero's ring is fitted to the window
-  addEventListener('resize', () => { const g = document.getElementById('worksGrid'); if (V && g && g.dataset.cols && +g.dataset.cols !== (innerWidth < 700 ? 2 : 3)) applyStatic(V); });   // masonry: repack when the column count changes
+  addEventListener('resize', () => { const g = document.getElementById('worksGrid'); if (V && g && g.dataset.cols && +g.dataset.cols !== (innerWidth < 600 ? 2 : 3)) applyStatic(V); });   // masonry: repack when the column count changes
 
   // ---- theme: panel sets the default; the on-page toggle overrides it for this visitor
   // light unless the visitor switches: a manual choice lasts for this visit only (sessionStorage), and the old
@@ -1725,11 +1771,11 @@
   // The line drifts by itself and follows a sideways swipe; an up or down swipe on it still scrolls the page. Plain images, no WebGL:
   // only the three or so on screen are moved, and a picture's file is fetched when it is about to come into view (its blurred copy shows until then).
   const HM = { drift: 26, friction: 2.6, max: 2600 };       // px/s when left alone · how fast a throw slows down · fastest throw, px/s
-  const heroRow = (() => {
-    const row = document.getElementById('hmRow'), line = row.firstElementChild;
-    let items = [], x = 0, v = -HM.drift, dir = -1, pitch = 0, W = 0, grab = null;
-    const build = () => { line.innerHTML = ORBIT.map(id => `<li><img src="${blurSrc('orbit', id)}" alt="" draggable="false" decoding="async"></li>`).join('');
-      items = [...line.children].map((el, i) => ({ el, id: ORBIT[i], img: el.firstElementChild }));
+  function pictureRow(row, ids, dir){
+    const line = row.firstElementChild;
+    let items = [], x = 0, v = HM.drift * dir, pitch = 0, W = 0, grab = null;
+    const build = () => { line.innerHTML = ids.map(id => `<li><img src="${blurSrc('orbit', id)}" alt="" draggable="false" decoding="async"></li>`).join('');
+      items = [...line.children].map((el, i) => ({ el, id: ids[i], img: el.firstElementChild }));
       const ro = new ResizeObserver(() => { const p = items[0].el.offsetWidth; if (!p) return; x = pitch ? x * p / pitch : (row.clientWidth - p) / 2; pitch = p; W = row.clientWidth; }); ro.observe(row); ro.observe(items[0].el, { box: 'border-box' }); };
     const load = async o => { o.got = true;
       for (const f of [FILES.s, FILES.m]){ const im = new Image(); im.src = `works/orbit/${o.id}${f}`; try { await im.decode(); } catch(e){ continue; } o.img.src = im.src; return; } };
@@ -1750,6 +1796,14 @@
         if (seen || o.seen) put(o.el, 'transform', `translate3d(${seen ? at.toFixed(1) : -9999}px,0,0)`); o.seen = seen;
         if (!o.got && at < W + pitch) load(o); });
     } };
+  }
+  // one line; on two screens (html.duo) three shorter ones fill the second screen, neighbours drifting opposite ways
+  const heroRow = (() => {
+    const one = pictureRow(document.getElementById('hmRow'), ORBIT, -1), wall = document.getElementById('hmWall'); let three = null;
+    return { tick(dt){
+      if (!duo) return one.tick(dt);
+      if (!three){ wall.innerHTML = '<div class="hm-row"><ul></ul></div>'.repeat(3); three = [...wall.children].map((r, k) => pictureRow(r, ORBIT.filter((_, i) => i % 3 === k), k % 2 ? 1 : -1)); }
+      three.forEach(r => r.tick(dt)); } };
   })();
   // ---- hero variations (preview: window.FOLIO_HERO = 'ring' | 'arc'; desktop only). Both put the hero in a hairline frame with
   // a strip along the bottom (years label, logos, scroll note), a two-line headline and a solid button. 'ring' keeps the full
@@ -1786,15 +1840,15 @@
     wg.classList.toggle('wg-masonry', masonry);
     const shown = workFilter.pick(works.filter(c => c.show && (masonry || GRID.has(c.id) || LAB.has(c.id))));
     const tile = (c, ar) => { if (c.sample) return workFilter.sample(c, ar || '16/9'); const project = c.title.split('—')[0].trim();
-      if (masonry) return `<article class="wcell" data-cat="projects" data-id="${c.id}"><div class="wframe" style="--ar:${ar}"><div class="wimg" style="background-image:url(${blurSrc('tiles', c.id)})"><img data-src="works/avif/${c.id}${innerWidth < 700 ? '-s' : ''}.avif" data-alt-src="works/${c.id}.webp" alt="${c.title}" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-${pvSlug(project)}">${project}<span> — ${(c.title.split('—')[1] || '').trim()}</span></a></h3></article>`;
-      return `<article class="wcell" data-cat="projects" data-id="${c.id}"><div class="wframe"><div class="wimg" style="background-image:url(${blurSrc('tiles', c.id)})"><img data-src="works/avif/${c.id}${innerWidth < 700 ? '-s' : ''}.avif" data-alt-src="works/${c.id}.webp" alt="${c.title}" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-${pvSlug(project)}">${project}</a></h3></article>`; };
+      if (masonry) return `<article class="wcell" data-cat="projects" data-id="${c.id}"><div class="wframe" style="--ar:${ar}"><div class="wimg" style="background-image:url(${blurSrc('tiles', c.id)})"><img data-src="works/avif/${c.id}${innerWidth < 600 ? '-s' : ''}.avif" data-alt-src="works/${c.id}.webp" alt="${c.title}" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-${pvSlug(project)}">${project}<span> — ${(c.title.split('—')[1] || '').trim()}</span></a></h3></article>`;
+      return `<article class="wcell" data-cat="projects" data-id="${c.id}"><div class="wframe"><div class="wimg" style="background-image:url(${blurSrc('tiles', c.id)})"><img data-src="works/avif/${c.id}${innerWidth < 600 ? '-s' : ''}.avif" data-alt-src="works/${c.id}.webp" alt="${c.title}" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-${pvSlug(project)}">${project}</a></h3></article>`; };
     const empty = '<p class="wempty" hidden>Nothing in the lab yet.</p>';
     if (rows){
       // phones: one 16:9 tile to a row, so every picture is shown whole. Wider: two shapes in rows that line up, a row of 16:9 tiles (two), a row of 4:5 tiles (three),
       // by turns. The number of each kind of row is chosen so the pictures fill the rows exactly whenever that is possible.
-      const phone = innerWidth < 700, n = phone ? 2 : 3, wide = n === 3 ? 2 : 1, N = shown.length; let best = null;
+      const phone = innerWidth < 600 && !duo, n = phone ? 2 : 3, wide = n === 3 ? 2 : 1, N = shown.length; let best = null;
       for (let b = 0; b * n <= (n === 2 ? 0 : N); b++){ const a = (N - b * n) / wide; if (Number.isInteger(a) && (!best || Math.abs(a - b) < Math.abs(best[0] - best[1]))) best = [a, b]; }
-      let [a, b] = (!workFilter.grid() && best) || [Math.ceil(N / wide), 0], html = '', w = a >= b;
+      let [a, b] = (!workFilter.grid() && !duo && best) || [Math.ceil(N / wide), 0], html = '', w = a >= b;
       // the big projects go in the wide rows and the others in the tall ones, both in reading order; whichever kind runs short borrows from the other's end
       const big = phone ? [...shown] : shown.filter(c => BIG.has(c.id)), rest = phone ? [] : shown.filter(c => !BIG.has(c.id));
       while (big.length < Math.min(a * wide, N) && rest.length) big.push(rest.pop());
@@ -1808,7 +1862,7 @@
       wg.dataset.cols = n;
       wg.innerHTML = html + empty;
     } else if (masonry){
-      const n = innerWidth < 700 ? 2 : 3, wide = n === 3 ? 2 : 1, stack = n * 2; let k = 0, html = '';
+      const n = innerWidth < 600 ? 2 : 3, wide = n === 3 ? 2 : 1, stack = n * 2; let k = 0, html = '';
       while (k < shown.length){
         const a = shown.slice(k, k + wide); k += a.length;
         html += `<div class="wg-band wg-wide">${a.map(c => tile(c, '16/9')).join('')}${a.length < wide ? '<div class="wg-fill" aria-hidden="true"></div>' : ''}</div>`;
@@ -3025,7 +3079,7 @@
   // On phones there is one picture to a row, and each comes in by itself as it is reached instead.
   let oneIO = null;
   function oneByOne(){
-    oneIO && oneIO.disconnect(); if (innerWidth >= 700 || reduce || !('IntersectionObserver' in window)) return;
+    oneIO && oneIO.disconnect(); if (innerWidth >= 600 || duo || reduce || !('IntersectionObserver' in window)) return;
     oneIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('go'); oneIO.unobserve(e.target); } }), { rootMargin: '20000px 0px -14% 0px' });   // anything already passed counts as seen
     $('worksGrid').querySelectorAll('.wcell').forEach(c => { c.classList.add('one'); oneIO.observe(c); });
   }
@@ -3035,7 +3089,7 @@
     let seen = false; try { seen = sessionStorage.getItem('gridBuilt') === '1'; } catch(e){}
     let t = 0;
     function play(){
-      if (window.FOLIO_HILL || innerWidth < 700){ wg.classList.remove('wg-pre', 'wg-go'); return; }   // style 11 reveals the cards itself
+      if (window.FOLIO_HILL || innerWidth < 600){ wg.classList.remove('wg-pre', 'wg-go'); return; }   // style 11 reveals the cards itself
       clearTimeout(t);
       wg.classList.remove('wg-go'); wg.classList.add('wg-pre');
       const cells = [...wg.querySelectorAll('.wcell:not([hidden])')];
@@ -3051,7 +3105,7 @@
       try { sessionStorage.setItem('gridBuilt', '1'); } catch(e){}
     }
     window.FOLIO_GRID_REPLAY = play;
-    if (seen || innerWidth < 700) return;
+    if (seen || innerWidth < 600) return;
     wg.classList.add('wg-pre');                                        // bare until it's seen
     const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)){ io.disconnect(); play(); } }, { rootMargin: '0px 0px -30% 0px' });
     io.observe(wg);
@@ -3447,7 +3501,7 @@
     // letter positions are only right for the font they were measured in: if the headline font arrives late, measure again
     document.fonts.addEventListener('loadingdone', () => { if (key && stale()){ key = ''; mount(last); } });
     const mount = text => {
-      last = text; const h = document.getElementById('name'), cut = text.indexOf(' for '), rows = [text.slice(0, cut), text.slice(cut + 1)], cl = document.documentElement.classList, phone = cl.contains('hero-m') && innerWidth < 700, id = text + (phone ? '|3' : '');
+      last = text; const h = document.getElementById('name'), cut = text.indexOf(' for '), rows = [text.slice(0, cut), text.slice(cut + 1)], cl = document.documentElement.classList, phone = cl.contains('hero-m') && (duo ? duo.l : innerWidth) < 600, id = text + (phone ? '|3' : '');
       const fits = cut > 0 && BP.slots.every((s, n) => rows[n].split(' ').includes(s.word));
       if (!BP.on || !fits || !(cl.contains('hero-x') || cl.contains('hero-m'))){ run++; key = ''; h.removeAttribute('aria-label'); h.classList.remove('bp', 'bp-on'); h.textContent = text; return; }
       h.classList.add('bp');

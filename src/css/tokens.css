@@ -17,8 +17,8 @@
     --font-label:"Geist Pixel","Geist Mono",monospace;            /* the small "5+ years working at" */
     --text-xs:12px; --text-sm:14px; --text-md:16px; --text-lg:18px; --text-xl:20px; --text-2xl:24px; --text-3xl:34px; --text-4xl:40px; --text-display:45px;
     /* -- layout grid. Breakpoints (media queries can't read variables, so these are the numbers used everywhere):
-          phone  < 700px      one column of work, the phone layout
-          tablet 700–1023px   the phone layout (no orbit), work two to a row
+          phone  < 600px      one column of work, the phone layout
+          tablet 600–1023px   the phone layout (no orbit), work two to a row
           desktop ≥ 1024px    the orbit layout (the switch is Mobile.breakpoint in config.js; CSS keys off html.m-list)
        Columns: 12 on desktop, 8 on tablet, 4 on phones, with a 16px gutter and margin. ?grid in the URL shows them.        */
     --grid-columns:12; --grid-gutter:16px; --grid-margin:16px;
@@ -70,7 +70,7 @@
     --shadow-bar:0 1px 2px rgba(0,0,0,.5), 0 8px 24px rgba(0,0,0,.5), inset 0 0 0 .5px rgba(255,255,255,.07); --shadow-control:0 1px 2px rgba(0,0,0,.4);
   }
   @media (max-width:1023px){ :root{--grid-columns:8} }
-  @media (max-width:699px){ :root{--grid-columns:4} }
+  @media (max-width:599px){ :root{--grid-columns:4} }
   /* the column overlay (?grid): checks alignment against the grid */
   .grid-overlay{position:fixed;inset:0;z-index:9000;pointer-events:none;display:grid;grid-template-columns:repeat(var(--grid-columns),1fr);
     gap:var(--grid-gutter);padding:0 var(--grid-margin)}

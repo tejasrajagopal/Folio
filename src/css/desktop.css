@@ -1,6 +1,6 @@
   /* ---- desktop (Figma "Section 1"): no top bar. The navigation floats at the bottom of the screen once the work is on
      screen: Works / About / Process / Studio and a black Get in touch, in a white bar with a thin orange edge */
-  @media (min-width:700px){
+  @media (min-width:600px){
     html:not(.m-list) .dock{left:50%;bottom:var(--s-5);height:auto;align-items:center;gap:var(--s-1);padding:var(--s-1);background:var(--color-surface);border:.5px solid var(--color-border-subtle);border-radius:var(--radius-lg);
       box-shadow:var(--shadow-bar)}
     html:not(.m-list) .dock-logo,html:not(.m-list) .dock-theme{display:none}
@@ -74,7 +74,7 @@
     transform:translateY(-100%);animation:heroCue 2.2s cubic-bezier(.45,.05,.55,.95) 1s infinite}
   @keyframes heroCue{0%{transform:translateY(-85%)} 100%{transform:translateY(152%)}}
   @media (prefers-reduced-motion: reduce){ .hero-cue .line i{animation:none;transform:translateY(30%)} }
-  @media (max-width:699px){ .hero-cue{display:none} }
+  @media (max-width:599px){ .hero-cue{display:none} }
   /* soft fade at the bottom edge while the work is on screen (a gradient, not a backdrop blur: no per-frame re-blur while scrolling) */
   /* small UI text sits on a solid chip so it stays readable over whatever picture passes behind */
   .caption,.hint,.theme-toggle{background:var(--bg)!important}
@@ -164,7 +164,7 @@
   .m-list .wg.wg-masonry{padding:0}
   .m-list .wg-masonry .wcell{--wp:var(--s-3);border-width:.5px;margin:0 -.5px -.5px 0 !important;gap:var(--s-2)}
   .m-list .wg-masonry .wtitle{font-size:var(--text-xs);text-align:center} .m-list .wg-masonry .wtitle span{display:none}
-  @media (min-width:700px){ .m-list .wg-masonry .wtitle{font-size:var(--text-sm)} }
+  @media (min-width:600px){ .m-list .wg-masonry .wtitle{font-size:var(--text-sm)} }
 
   /* ---- hero variations (preview: window.FOLIO_HERO = 'ring' | 'arc'; desktop only). A hairline frame 16px in from the screen
      edge with a strip along its bottom: years label, the logos, the scroll note. The frame's wide shadow masks the cards
@@ -280,7 +280,7 @@
   /* menu bar and toggle (desktop): liquid glass. One sheet, clipped to their outline by src/js/liquid-bar.js; the bars themselves are
      clear. Phones keep the solid bar: a live blur cost every scroll frame there. */
   .lq{display:none}
-  @media (min-width:700px){
+  @media (min-width:600px){
     html:not(.m-list) .dock{background:none;border-color:transparent;transition:opacity .2s ease,transform .3s var(--ease-out-expo),box-shadow .35s ease}
     html:not(.m-list) .dock.melt{box-shadow:none;transition:opacity .2s ease,transform .3s var(--ease-out-expo),box-shadow .1s ease}   /* one piece of glass: no edge inside it */
     html:not(.m-list) .lq{display:block;position:fixed;left:50%;bottom:var(--s-5);z-index:199;pointer-events:none;transform:translateY(12px);transition:transform .15s ease}

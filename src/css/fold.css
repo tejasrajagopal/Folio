@@ -1,0 +1,33 @@
+  /* ---- folding phones ---- */
+  /* the narrowest cover screens (280px): the bar's parts give way so the menu button stays inside it */
+  @media (max-width:339px){
+    .m-list .dock-logo{padding-left:var(--s-1)} .m-list .dock-logo svg{width:44px} .m-list .btn.dock-cta{width:134px;font-size:var(--text-sm)} .m-list .dock-menu{width:46px}
+  }
+  /* two screens with a hinge between them (cards.js, readFold): --hl is the width of the left screen, --hw the hinge. Nothing sits on the hinge */
+  .duo{--right:calc(var(--hl) + var(--hw));--mid-r:calc(var(--right) + (100vw - var(--right))/2)}
+  .duo.hero-m.m-list .stage{padding-right:calc(100vw - var(--hl) + var(--edge))}
+  .duo.hero-m .hero-frame{right:calc(100vw - var(--hl) + var(--edge))}
+  .duo .intro-mark{left:calc(var(--hl)/2)}
+  .duo.hero-m .theme-toggle{right:calc(100vw - var(--hl) + 15px)}
+  .duo.hero-m .stage > .hm-row{display:none}
+  .duo.hero-m h1.bp{font-size:min(calc(var(--hl)*.088),45px)}
+  /* the second screen: a wall of three lines of pictures in a frame of its own */
+  .duo.hero-m .hm-wall{--hm-w:calc(((100vh - 2*var(--edge))/3 - 2*var(--s-3))*16/9);position:absolute;top:var(--edge);bottom:var(--edge);left:calc(var(--right) + var(--edge));right:var(--edge);display:flex;flex-direction:column;
+    border:1px solid var(--color-hairline);border-radius:var(--radius-lg);overflow:hidden}
+  .duo.hero-m .hm-wall .hm-row{flex:1;height:auto} .duo.hero-m .hm-wall .hm-row:first-child{border-top:0}
+  .duo.hero-m .stage.in .hm-wall .hm-row:nth-child(2){transition-delay:.3s} .duo.hero-m .stage.in .hm-wall .hm-row:nth-child(3){transition-delay:.45s}
+  @supports (height:1svh){ .duo.hero-m .hm-wall{--hm-w:calc(((100svh - 2*var(--edge))/3 - 2*var(--s-3))*16/9)} }
+  /* the paragraph on the left screen, the way to the work on the right one */
+  .duo.m-list .m-intro{padding-right:calc(100vw - var(--hl))} .duo.m-list .m-intro .statement-text{margin:auto}
+  .duo.m-list .m-intro .st-guides{left:calc(var(--hl)/2)}
+  .duo.m-list .m-intro .scroll-cue{position:absolute;left:var(--mid-r);bottom:var(--s-7);translate:-50% 0;margin:0}
+  /* the work: a column to each screen */
+  .duo .wg-band{column-gap:var(--hw)} .duo .wg-band > .wcell:first-child{flex:0 0 var(--hl)}
+  /* the bar and its filter within reach on the right screen */
+  .duo.m-list .dock,.duo.m-list .work-toggle{left:var(--mid-r)} .duo.m-list .dock{width:min(360px,calc(100vw - var(--right) - 2*var(--s-4)))}
+  /* a project: what it is on the left screen, its pictures on the right one */
+  .duo .pv-in{grid-template-columns:calc(var(--hl) - 2*var(--s-5)) minmax(0,1fr);column-gap:calc(var(--hw) + var(--s-5) + var(--s-3));padding:var(--s-4) var(--s-3) var(--s-4) var(--s-5)}
+  .duo .pv-info{position:sticky;top:var(--s-4);height:calc(100vh - 2*var(--s-4));padding-bottom:var(--s-5)}
+  .duo .pv-back{position:static;transform:none;width:44px;height:44px;box-shadow:none} .duo .pv-back:active{transform:scale(.97)}
+  /* the hero's light/dark button would lie on top of a project's Back button */
+  html.pv-open .theme-toggle{visibility:hidden;pointer-events:none}

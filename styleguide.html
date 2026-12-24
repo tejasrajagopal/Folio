@@ -28,8 +28,8 @@
     --font-label:"Geist Pixel","Geist Mono",monospace;            /* the small "5+ years working at" */
     --text-xs:12px; --text-sm:14px; --text-md:16px; --text-lg:18px; --text-xl:20px; --text-2xl:24px; --text-3xl:34px; --text-4xl:40px; --text-display:45px;
     /* -- layout grid. Breakpoints (media queries can't read variables, so these are the numbers used everywhere):
-          phone  < 700px      one column of work, the phone layout
-          tablet 700–1023px   the phone layout (no orbit), work two to a row
+          phone  < 600px      one column of work, the phone layout
+          tablet 600–1023px   the phone layout (no orbit), work two to a row
           desktop ≥ 1024px    the orbit layout (the switch is Mobile.breakpoint in config.js; CSS keys off html.m-list)
        Columns: 12 on desktop, 8 on tablet, 4 on phones, with a 16px gutter and margin. ?grid in the URL shows them.        */
     --grid-columns:12; --grid-gutter:16px; --grid-margin:16px;
@@ -81,7 +81,7 @@
     --shadow-bar:0 1px 2px rgba(0,0,0,.5), 0 8px 24px rgba(0,0,0,.5), inset 0 0 0 .5px rgba(255,255,255,.07); --shadow-control:0 1px 2px rgba(0,0,0,.4);
   }
   @media (max-width:1023px){ :root{--grid-columns:8} }
-  @media (max-width:699px){ :root{--grid-columns:4} }
+  @media (max-width:599px){ :root{--grid-columns:4} }
   /* the column overlay (?grid): checks alignment against the grid */
   .grid-overlay{position:fixed;inset:0;z-index:9000;pointer-events:none;display:grid;grid-template-columns:repeat(var(--grid-columns),1fr);
     gap:var(--grid-gutter);padding:0 var(--grid-margin)}
@@ -243,7 +243,7 @@
   .intro-mark .lr .c{--w:24%;stroke-dasharray:7 1.4 1.4 1.4} .intro-mark .lr .g{--w:28%;stroke-dasharray:1.6 1.6}
   .intro-mark .lr .p{--w:70%;fill:var(--bg)}
   .intro-mark .lr text{font:400 3.7px var(--font-ui);fill:color-mix(in srgb,var(--ink) 55%,var(--bg))}
-  @media (max-width:699px){ .intro-mark .lr text{display:none} .intro-mark .lr :is(path,line,circle,ellipse){stroke-width:.55} }
+  @media (max-width:599px){ .intro-mark .lr text{display:none} .intro-mark .lr :is(path,line,circle,ellipse){stroke-width:.55} }
   /* text entrance: one orchestrated, staggered rise (CSS transitions, not per-frame JS) */
   /* hero: four blocks arrive top to bottom — the logo mark lands first (it glides up from the intro), then the name with its
      subtitle, then "5+ years working at" with the logos, then Get in touch — 120ms apart, each rising a little less, on the
@@ -321,7 +321,7 @@
   .works-end{height:200px}
   /* phone layout: one work per row on phones, two on tablets */
   .m-list .wg{grid-template-columns:1fr} .m-list .wcell:nth-child(odd)::before{display:none}
-  @media (min-width:700px){ .m-list .wg{grid-template-columns:1fr 1fr} .m-list .wcell:nth-child(even){margin-left:-.5px} }
+  @media (min-width:600px){ .m-list .wg{grid-template-columns:1fr 1fr} .m-list .wcell:nth-child(even){margin-left:-.5px} }
   /* dock */
   .dock{position:fixed;left:50%;bottom:77px;z-index:200;display:flex;align-items:stretch;height:60px;background:var(--bg);border:1px solid var(--wframe);
     transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:opacity .15s ease,transform .15s ease}   /* leaving: quick */
@@ -350,7 +350,7 @@
 
   /* ---- desktop (Figma "Section 1"): no top bar. The navigation floats at the bottom of the screen once the work is on
      screen: Works / About / Process / Studio and a black Get in touch, in a white bar with a thin orange edge */
-  @media (min-width:700px){
+  @media (min-width:600px){
     html:not(.m-list) .dock{left:50%;bottom:var(--s-5);height:auto;align-items:center;gap:var(--s-1);padding:var(--s-1);background:var(--color-surface);border:.5px solid var(--color-border-subtle);border-radius:var(--radius-lg);
       box-shadow:var(--shadow-bar)}
     html:not(.m-list) .dock-logo,html:not(.m-list) .dock-theme{display:none}
@@ -424,7 +424,7 @@
     transform:translateY(-100%);animation:heroCue 2.2s cubic-bezier(.45,.05,.55,.95) 1s infinite}
   @keyframes heroCue{0%{transform:translateY(-85%)} 100%{transform:translateY(152%)}}
   @media (prefers-reduced-motion: reduce){ .hero-cue .line i{animation:none;transform:translateY(30%)} }
-  @media (max-width:699px){ .hero-cue{display:none} }
+  @media (max-width:599px){ .hero-cue{display:none} }
   /* soft fade at the bottom edge while the work is on screen (a gradient, not a backdrop blur: no per-frame re-blur while scrolling) */
   /* small UI text sits on a solid chip so it stays readable over whatever picture passes behind */
   .caption,.hint,.theme-toggle{background:var(--bg)!important}
@@ -514,7 +514,7 @@
   .m-list .wg.wg-masonry{padding:0}
   .m-list .wg-masonry .wcell{--wp:var(--s-3);border-width:.5px;margin:0 -.5px -.5px 0 !important;gap:var(--s-2)}
   .m-list .wg-masonry .wtitle{font-size:var(--text-xs);text-align:center} .m-list .wg-masonry .wtitle span{display:none}
-  @media (min-width:700px){ .m-list .wg-masonry .wtitle{font-size:var(--text-sm)} }
+  @media (min-width:600px){ .m-list .wg-masonry .wtitle{font-size:var(--text-sm)} }
 
   /* ---- hero variations (preview: window.FOLIO_HERO = 'ring' | 'arc'; desktop only). A hairline frame 16px in from the screen
      edge with a strip along its bottom: years label, the logos, the scroll note. The frame's wide shadow masks the cards
@@ -630,7 +630,7 @@
   /* menu bar and toggle (desktop): liquid glass. One sheet, clipped to their outline by src/js/liquid-bar.js; the bars themselves are
      clear. Phones keep the solid bar: a live blur cost every scroll frame there. */
   .lq{display:none}
-  @media (min-width:700px){
+  @media (min-width:600px){
     html:not(.m-list) .dock{background:none;border-color:transparent;transition:opacity .2s ease,transform .3s var(--ease-out-expo),box-shadow .35s ease}
     html:not(.m-list) .dock.melt{box-shadow:none;transition:opacity .2s ease,transform .3s var(--ease-out-expo),box-shadow .1s ease}   /* one piece of glass: no edge inside it */
     html:not(.m-list) .lq{display:block;position:fixed;left:50%;bottom:var(--s-5);z-index:199;pointer-events:none;transform:translateY(12px);transition:transform .15s ease}
@@ -657,7 +657,7 @@
     }
   }
   /* ---- phones */
-  @media (max-width:699px){
+  @media (max-width:599px){
     /* iPhone 16 frames: logo → 47 → [name/sub → 35 → years → 35 → cta] */
     h1{font-size:var(--text-4xl)}
     .mark{width:75.38px}
@@ -682,7 +682,7 @@
   .m-list .statement-text{position:relative;left:auto;top:auto;z-index:1;transform:none}
   /* Figma "iPhone 16 – 24": the name on two lines at 34px, the subtitle in a 216px column */
   .m-list h1{font-size:var(--text-3xl)}
-  @media (max-width:699px){ .m-list h1{white-space:normal;width:5em;margin:0 auto} }   /* two lines on phones only */
+  @media (max-width:599px){ .m-list h1{white-space:normal;width:5em;margin:0 auto} }   /* two lines on phones only */
   .m-list .sub{font-size:var(--text-md);width:216px;align-self:center}
   .m-list .scroll-cue{display:flex;flex-direction:column;align-items:center;gap:var(--s-4);
     font-family:var(--font-ui);font-weight:300;font-size:var(--text-sm);text-transform:uppercase;color:color-mix(in srgb,var(--ink) 70%,transparent);white-space:nowrap}

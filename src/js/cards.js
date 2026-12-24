@@ -2,10 +2,19 @@
   let markRect = null;
   let gridIO = null;
   let cueTopPx = null, cueDirty = true;   // scroll line: top (stage px); length recomputed when layout changes
+  // two screens side by side with a hinge between them (Surface Duo; a Fold held half open): html.duo, with where the hinge is in
+  // --hl (its left edge) and --hw (its width). The browser reports the two halves; css/fold.css keeps everything off the hinge.
+  let duo = null;
+  function readFold(){
+    const s = window.viewport?.segments || window.visualViewport?.segments || [], de = document.documentElement;
+    duo = s.length === 2 && s[1].left > 0 && s[0].top === s[1].top && s[0].width >= 280 && s[1].width >= 280 ? { l: s[0].width, w: s[1].left - s[0].width } : null;
+    de.classList.toggle('duo', !!duo); if (duo){ de.style.setProperty('--hl', duo.l + 'px'); de.style.setProperty('--hw', duo.w + 'px'); }
+    return duo ? duo.l + '|' + duo.w : '';
+  }
   function measureMark(){
     // relative to the stage's centre, not the window's: the window includes the scrollbar gutter, the stage doesn't
     const r = centreMark.getBoundingClientRect(), sr = stage.getBoundingClientRect();
-    markRect = { cx: r.left + r.width/2 - (sr.left + sr.width/2), cy: r.top + r.height/2 - (sr.top + sr.height/2), w: r.width };
+    markRect = { cx: r.left + r.width/2 - (sr.left + (duo ? duo.l : sr.width)/2), cy: r.top + r.height/2 - (sr.top + sr.height/2), w: r.width };
     // the scroll line hangs from "Get in touch" (its resting position: the rise-in offset is taken out)
     const cta = document.getElementById('cta'), cue = document.getElementById('heroCue');
     if (cta && cue && cta.offsetParent){ const cr = cta.getBoundingClientRect(), m = new DOMMatrix(getComputedStyle(cta).transform);
@@ -104,9 +113,11 @@
   ring.appendChild(sel);
   const selLbl = sel.querySelector('span');
 
-  const isMobile = v => innerWidth < (v ? v.Mobile.breakpoint : 1024);
-  let wasMobile = null;
+  const isMobile = v => !!duo || innerWidth < (v ? v.Mobile.breakpoint : 1024);
+  let wasMobile = null, fold = readFold();
+  const refold = () => { const f = readFold(); if (f !== fold){ fold = f; if (V) applyStatic(V); } };      // opened, closed or turned
+  addEventListener('resize', refold); matchMedia('(horizontal-viewport-segments: 2)').addEventListener('change', refold);
   addEventListener('resize', () => { if (V && isMobile(V) !== wasMobile){ applyStatic(V); } });
   { let t = 0; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (V && document.documentElement.classList.contains('hero-x')) applyStatic(V); }, 180); }); }   // the framed hero's ring is fitted to the window
-  addEventListener('resize', () => { const g = document.getElementById('worksGrid'); if (V && g && g.dataset.cols && +g.dataset.cols !== (innerWidth < 700 ? 2 : 3)) applyStatic(V); });   // masonry: repack when the column count changes
+  addEventListener('resize', () => { const g = document.getElementById('worksGrid'); if (V && g && g.dataset.cols && +g.dataset.cols !== (innerWidth < 600 ? 2 : 3)) applyStatic(V); });   // masonry: repack when the column count changes
 

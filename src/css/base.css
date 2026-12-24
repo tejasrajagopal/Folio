@@ -154,7 +154,7 @@
   .intro-mark .lr .c{--w:24%;stroke-dasharray:7 1.4 1.4 1.4} .intro-mark .lr .g{--w:28%;stroke-dasharray:1.6 1.6}
   .intro-mark .lr .p{--w:70%;fill:var(--bg)}
   .intro-mark .lr text{font:400 3.7px var(--font-ui);fill:color-mix(in srgb,var(--ink) 55%,var(--bg))}
-  @media (max-width:699px){ .intro-mark .lr text{display:none} .intro-mark .lr :is(path,line,circle,ellipse){stroke-width:.55} }
+  @media (max-width:599px){ .intro-mark .lr text{display:none} .intro-mark .lr :is(path,line,circle,ellipse){stroke-width:.55} }
   /* text entrance: one orchestrated, staggered rise (CSS transitions, not per-frame JS) */
   /* hero: four blocks arrive top to bottom — the logo mark lands first (it glides up from the intro), then the name with its
      subtitle, then "5+ years working at" with the logos, then Get in touch — 120ms apart, each rising a little less, on the
@@ -232,7 +232,7 @@
   .works-end{height:200px}
   /* phone layout: one work per row on phones, two on tablets */
   .m-list .wg{grid-template-columns:1fr} .m-list .wcell:nth-child(odd)::before{display:none}
-  @media (min-width:700px){ .m-list .wg{grid-template-columns:1fr 1fr} .m-list .wcell:nth-child(even){margin-left:-.5px} }
+  @media (min-width:600px){ .m-list .wg{grid-template-columns:1fr 1fr} .m-list .wcell:nth-child(even){margin-left:-.5px} }
   /* dock */
   .dock{position:fixed;left:50%;bottom:77px;z-index:200;display:flex;align-items:stretch;height:60px;background:var(--bg);border:1px solid var(--wframe);
     transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:opacity .15s ease,transform .15s ease}   /* leaving: quick */
