@@ -7,8 +7,8 @@
     const ICON = {
       orbit: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><g class="io"><rect x="10.1" y="1.5" width="3.8" height="3.8" rx=".6"/><rect x="17.5" y="5.8" width="3.8" height="3.8" rx=".6"/><rect x="17.5" y="14.4" width="3.8" height="3.8" rx=".6"/><rect x="10.1" y="18.7" width="3.8" height="3.8" rx=".6"/><rect x="2.7" y="14.4" width="3.8" height="3.8" rx=".6"/><rect x="2.7" y="5.8" width="3.8" height="3.8" rx=".6"/></g></svg>',
       row: '<svg class="ir" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><g><rect x="-3.5" y="7.5" width="9" height="9" rx=".8"/><rect x="7.5" y="7.5" width="9" height="9" rx=".8"/><rect x="18.5" y="7.5" width="9" height="9" rx=".8"/><rect x="29.5" y="7.5" width="9" height="9" rx=".8"/></g></svg>',
-      light: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>',
-      dark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2z"/></svg>' };
+      light: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><g><path d="M19.30 12.00L21.60 12.00M17.16 17.16L18.79 18.79M12.00 19.30L12.00 21.60M6.84 17.16L5.21 18.79M4.70 12.00L2.40 12.00M6.84 6.84L5.21 5.21M12.00 4.70L12.00 2.40M17.16 6.84L18.79 5.21"/></g></svg>',
+      dark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><g><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2z"/></g></svg>' };
     let mode = 'orbit', t = 0;
     try { if (sessionStorage.getItem('heroLayout') === 'row'){ mode = 'row'; t = 1; } } catch(e){}
     const root = document.documentElement, on = () => root.classList.contains('hero-x');
@@ -29,14 +29,15 @@
       set(b.dataset.layout);
     });
     document.querySelectorAll('.hf-c').forEach(e => { e.innerHTML = html(); }); mark();
-    // under the cursor, each layout icon does what its layout does: the dots circle round (staying upright), the pictures run past.
+    // under the cursor each icon moves: the orbit's dots circle round (staying upright), the row's pictures run past, the sun's rays turn, the moon rocks.
     // One turn of the loop ends exactly where it began, so on leaving it plays to the end of that turn and rests in place.
-    if (!reduce) document.querySelectorAll('.hc [data-layout]').forEach(b => {
-      const g = b.querySelector('g'), orbit = b.dataset.layout === 'orbit'; let run = [];
-      const parts = orbit ? [[g, 'rotate(60deg)'], ...[...g.children].map(d => [d, 'rotate(-60deg)'])] : [[g, 'translateX(-11px)']];
+    if (!reduce) document.querySelectorAll('.hc button').forEach(b => {
+      const g = b.querySelector('g'), kind = b.dataset.layout || b.dataset.mode; let run = [];
+      const parts = { orbit: [[g, 'rotate(60deg)'], ...[...g.children].map(d => [d, 'rotate(-60deg)'])], row: [[g, 'translateX(-11px)']], light: [[g, 'rotate(45deg)']], dark: [[g, 'rotate(-16deg)', 'rotate(10deg)', 'none']] }[kind];
+      const time = { orbit: 700, row: 900, light: 900, dark: 1500 }[kind], easing = kind === 'dark' ? 'ease-in-out' : 'linear';
       b.addEventListener('pointerenter', e => { if (e.pointerType === 'touch') return;
         if (run.some(a => a.playState === 'running')) return run.forEach(a => a.effect.updateTiming({ iterations: Infinity }));
-        run = parts.map(([el, to]) => el.animate({ transform: ['none', to] }, { duration: orbit ? 700 : 900, iterations: Infinity })); });
+        run = parts.map(([el, ...to]) => el.animate(['none', ...to].map(transform => ({ transform, easing })), { duration: time, iterations: Infinity })); });
       b.addEventListener('pointerleave', () => run.forEach(a => { const n = a.effect.getComputedTiming().currentIteration; if (n != null) a.effect.updateTiming({ iterations: n + 1 }); })); });
 
     // sizes: the text keeps its height, the row gets what is left (up to a share of the window), and the text is centred above it
