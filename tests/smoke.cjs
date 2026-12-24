@@ -101,6 +101,17 @@ async function run(browser, base, name, opts){
     check(name, 'All filter restores everything', (await cells()) === all);
   }
 
+  // lightbox: a Lab tile opens large; the arrows move on; Esc and Back close it where the visitor was
+  { const y = await ev(() => { const b = document.querySelector('.wopen'); b.scrollIntoView({ block: 'center', behavior: 'instant' }); return Math.round(scrollY); });
+    await page.waitForTimeout(400); const y0 = await ev(() => Math.round(scrollY));
+    await ev(() => document.querySelector('.wopen').click()); await page.waitForTimeout(900);
+    const st = () => ev(() => { const d = document.querySelector('.lb'), m = d.querySelector('img'), r = m.getBoundingClientRect(); return { open: d.open, src: m.src.split('/').pop(), ok: m.naturalWidth > 0,
+      fits: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= d.querySelector('.lb-bar').getBoundingClientRect().top, inside: d.contains(document.activeElement), y: Math.round(scrollY) }; });
+    const a = await st(); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(700); const b = await st();
+    await page.keyboard.press('Escape'); await page.waitForTimeout(700); const c = await st();
+    await ev(() => document.querySelector('.wopen').click()); await page.waitForTimeout(700); await page.goBack(); await page.waitForTimeout(700); const d = await st();
+    check(name, 'lightbox: a Lab tile opens large and fits, the arrow key moves on', a.open && a.ok && a.fits && a.inside && b.open && b.ok && b.fits && b.src !== a.src, JSON.stringify([a, b]));
+    check(name, 'lightbox: Esc and Back close it, in place', !c.open && !d.open && Math.abs(c.y - y0) < 4 && Math.abs(d.y - y0) < 4, JSON.stringify([y0, c, d])); }
   // project view: a tile opens its project over the page; Esc brings the work back where it was
   await page.locator('.wcell:not([hidden]) .wtitle a').first().scrollIntoViewIfNeeded(); await page.waitForTimeout(400);   // the click would scroll otherwise
   const yBefore = await ev(() => Math.round(scrollY));

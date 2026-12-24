@@ -4,7 +4,7 @@
     "onli-logo","bento","nyuway-code","cotravelin-map","booking","health","onli-cards","ideas"];
   // The work. Every entry is a tile (works/<id>.webp; its proportions, from Figma's Works page, are in TILE, blur.js), in reading order.
   // Nyuway, Avant and River are the projects: their tiles open the project's gallery (GALLERIES, works/<project>/). Everything else is
-  // in the Lab, and its tiles don't open anything. GRID is the short selection the old grid layout shows.
+  // in the Lab, and its tiles open in the lightbox. GRID is the short selection the old grid layout shows.
   const WORKS = [
     ["nyuway-1","Nyuway — Wordmark"],["avant-1","Avant — Identity"],["river-1","River — AI agent for e-commerce"],
     ["realised-1","Realised — Poster"],["cotravelin-1","Cotravelin — Campaign"],["then-1","Then — Identity"],

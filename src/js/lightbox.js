@@ -1,0 +1,67 @@
+  // ---- lightbox: a Lab work has no page of its own, so its tile opens the picture large, over the page. It grows out of the tile and
+  // goes back into it. Arrows, arrow keys or a swipe go through the other Lab works shown in the grid; Esc, a click, a swipe down
+  // or the browser's Back closes it. A modal <dialog>, so focus stays inside and the page behind can't be reached.
+  (() => {
+    const wg = $('worksGrid'), box = document.createElement('dialog');
+    if (!wg || !box.showModal) return;
+    const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>`;
+    box.className = 'lb'; box.setAttribute('data-lenis-prevent', '');
+    box.innerHTML = `<img class="lb-img" alt="" draggable="false"><button type="button" class="lb-b lb-x" aria-label="Close">${icon('M6 6l12 12M18 6L6 18')}</button>` +
+      `<div class="lb-bar"><button type="button" class="lb-b" data-step="-1" aria-label="Previous work">${icon('M14.5 5l-7 7 7 7')}</button><p class="lb-name" aria-live="polite"></p><button type="button" class="lb-b" data-step="1" aria-label="Next work">${icon('M9.5 5l7 7-7 7')}</button></div>`;
+    document.body.appendChild(box);
+    const img = box.querySelector('.lb-img'), name = box.querySelector('.lb-name'), EASE = 'cubic-bezier(.22,1,.36,1)';
+    let list = [], at = 0, on = false, from = null;
+
+    const full = t => (t.getAttribute('src') || t.dataset.src).replace('-s.avif', '.avif');   // phones: the tile has the small file
+    function show(i){
+      at = (i + list.length) % list.length;
+      const c = list[at], t = c.querySelector('img'), id = c.dataset.id, [w, h] = TILE[id];
+      img.style.setProperty('--r', w / h); img.style.backgroundImage = `url(${blurSrc('tiles', id)})`;
+      img.width = w; img.height = h; img.alt = t.alt;
+      img.onerror = () => { img.onerror = null; img.src = `works/${id}.webp`; };                // no AVIF
+      const big = full(t);
+      if (t.naturalWidth && t.getAttribute('src') !== big){                                    // the small one now, the full one once it's in
+        img.src = t.src; const n = new Image(); n.src = big; n.decode().then(() => { if (on && list[at] === c) img.src = big; }).catch(() => {});
+      } else img.src = big;
+      name.innerHTML = c.querySelector('.wopen').innerHTML;
+      for (const s of [1, -1]) new Image().src = full(list[(at + s + list.length) % list.length].querySelector('img'));   // the neighbours, ready
+    }
+    // where the picture has to start (or end) to sit exactly on its tile; null when the tile is off the screen
+    const onTile = () => { const a = list[at].querySelector('.wframe').getBoundingClientRect(), b = img.getBoundingClientRect();
+      return a.bottom < 0 || a.top > innerHeight ? null : `translate(${a.left + a.width/2 - b.left - b.width/2}px,${a.top + a.height/2 - b.top - b.height/2}px) scale(${a.width / b.width})`; };
+    function open(cell){
+      if (on) return; on = true; img.getAnimations().forEach(a => a.cancel());
+      list = [...wg.querySelectorAll('.wcell.wlab:not([hidden])')]; from = scrollY;
+      show(list.indexOf(cell)); box.showModal(); document.documentElement.classList.add('lb-open'); if (lenis) lenis.stop();
+      history.pushState({ lightbox: true }, '');
+      requestAnimationFrame(() => box.classList.add('open'));
+      if (!reduce) img.animate({ transform: [onTile() || 'scale(.96)', 'none'] }, { duration: 520, easing: EASE });
+    }
+    function close(){ if (on) history.state && history.state.lightbox ? history.back() : hide(); }     // so the browser's Back does the same
+    function hide(){
+      if (!on) return; on = false; box.classList.remove('open');
+      const to = reduce ? null : onTile(), done = () => { if (on) return; box.close(); img.getAnimations().forEach(a => a.cancel()); };
+      document.documentElement.classList.remove('lb-open'); if (Math.abs(scrollY - from) > 1) scrollTo({ top: from, behavior: 'instant' });
+      if (lenis){ lenis.start(); lenis.scrollTo(from, { immediate: true, force: true }); }
+      if (reduce) return done();
+      img.animate(to ? { transform: ['none', to] } : { opacity: [1, 0], transform: ['none', 'scale(.96)'] }, { duration: to ? 360 : 220, easing: EASE, fill: 'forwards' }).finished.then(done, done);
+    }
+    function step(s){
+      if (!on || list.length < 2) return; show(at + s);
+      if (!reduce) img.animate({ opacity: [0, 1], transform: [`translateX(${s * 28}px)`, 'none'] }, { duration: 380, easing: EASE });
+    }
+    addEventListener('popstate', hide);
+    wg.addEventListener('click', e => { const b = e.target.closest('.wopen'); if (b) open(b.closest('.wcell')); });
+    box.addEventListener('cancel', e => { e.preventDefault(); close(); });
+    box.addEventListener('keydown', e => { if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); close(); }
+      const s = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (s){ e.preventDefault(); step(s); } });
+    // a swipe: sideways for the next or previous one, down to close. Not while the picture is pinched larger
+    let p = null, swiped = false;
+    box.addEventListener('pointerdown', e => { swiped = false; p = e.isPrimary && e.pointerType !== 'mouse' ? { x: e.clientX, y: e.clientY } : null; });
+    box.addEventListener('pointerup', e => { if (!p || (window.visualViewport && visualViewport.scale > 1.05)) return;
+      const dx = e.clientX - p.x, dy = e.clientY - p.y; p = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)){ swiped = true; step(dx < 0 ? 1 : -1); } else if (dy > 70){ swiped = true; close(); } });
+    box.addEventListener('pointercancel', () => { p = null; });
+    box.addEventListener('click', e => { if (swiped){ swiped = false; return; } const b = e.target.closest('[data-step]');
+      if (b) step(+b.dataset.step); else if (!e.target.closest('.lb-bar') && !(window.visualViewport && visualViewport.scale > 1.05)) close(); });
+  })();
