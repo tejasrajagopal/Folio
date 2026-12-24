@@ -11,7 +11,9 @@
       dark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><g><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2z"/></g></svg>' };
     let mode = 'orbit', t = 0;
     try { if (sessionStorage.getItem('heroLayout') === 'row'){ mode = 'row'; t = 1; } } catch(e){}
+    if (innerHeight < 560) t = 1;
     const root = document.documentElement, on = () => root.classList.contains('hero-x');
+    const now = () => innerHeight < 560 ? 'row' : mode;      // a window this short has no room for text inside the ring: the row, whatever the choice (which is kept)
     // two switches, Orbit / Row and Light / Dark: in the hero's strip
     const seg = (label, name, items) => `<span class="hc" role="group" aria-label="${label}"><i aria-hidden="true"></i>${items.map(([k, l, icon]) => `<button type="button" data-${name}="${k}" aria-label="${l}" title="${l}">${icon}</button>`).join('')}</span>`;
     const modeSeg = seg('Colour mode', 'mode', [['light', 'Light mode', ICON.light], ['dark', 'Dark mode', ICON.dark]]);
@@ -19,10 +21,10 @@
     // the block under the choice in use: the edge in front moves faster than the one behind, so it stretches on the way
     const slide = () => document.querySelectorAll('.hc').forEach(h => { const b = h.querySelector('[aria-pressed="true"]'), i = h.firstElementChild; if (!b || !b.offsetWidth) return;
       const l = b.offsetLeft, r = h.clientWidth - l - b.offsetWidth; i.classList.toggle('back', l < (i._l || 0)); i._l = l; i.style.left = l + 'px'; i.style.right = r + 'px'; });
-    const mark = () => { root.classList.toggle('hl-row', mode === 'row'); const dark = root.dataset.theme === 'dark';
-      document.querySelectorAll('[data-layout]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.layout === mode)));
+    const mark = () => { root.classList.toggle('hl-row', now() === 'row'); const dark = root.dataset.theme === 'dark';
+      document.querySelectorAll('[data-layout]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.layout === now())));
       document.querySelectorAll('.hc [data-mode]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.mode === 'dark') === dark))); slide(); };
-    addEventListener('resize', () => requestAnimationFrame(slide)); document.fonts && document.fonts.ready.then(slide);
+    addEventListener('resize', () => requestAnimationFrame(mark)); document.fonts && document.fonts.ready.then(slide);
     const set = m => { if (m === mode) return; mode = m; try { sessionStorage.setItem('heroLayout', m); } catch(e){} mark(); if (reduce) t = m === 'row' ? 1 : 0; };
     document.addEventListener('click', e => {
       const h = e.target.closest('.hc'), b = h && h.querySelector('button[aria-pressed="false"]'); if (!b) return;   // two choices: a press anywhere flips it
@@ -66,7 +68,7 @@
       // one picture's share of the change: those at the front go first, the ones at the back of the ring last
       at(a){ return t <= 0 ? 0 : t >= 1 ? 1 : easeInOutCubic(clamp(t * (1 + HL.stagger) - HL.stagger * Math.abs(a) / Math.PI)); },
       tick(dt, n){
-        const live = on() && !isList(V), goal = mode === 'row' ? 1 : 0;
+        const live = on() && !isList(V), goal = now() === 'row' ? 1 : 0;
         if (t !== goal) t = introDone ? clamp(t + Math.sign(goal - t) * dt / HL.dur) : goal;
         this.k = live ? easeInOutCubic(t) : 0;
         if (live && (t > 0 || goal)) fit(n);

@@ -6,9 +6,9 @@ A single static page with no build step:
 
 - **Hero:** selected work orbits the name on a tilted 3D ring, which you can drag to spin and which flies in from the camera on load.
 - **Statement:** a paragraph that reads in as you scroll, with a gradient wave passing through the letters.
-- **Work grid:** filterable by All, Projects and Experiments, with a top bar on desktop and a bottom bar on mobile.
+- **Work:** every piece in its own proportions, filterable by All, Projects and Lab. A project opens its own page; a Lab piece opens in a lightbox.
 - **Light and dark themes:** a toggle switches between them, with a short blur during the switch.
-- **Small screens:** below 1024px wide, the orbit is replaced by a simple list layout.
+- **Small screens:** below 1024px wide, the orbit becomes a moving row of pictures; windows under 560px tall get the row too.
 
 ## Run locally
 

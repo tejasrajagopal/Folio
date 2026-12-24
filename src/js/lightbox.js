@@ -10,38 +10,41 @@
       `<div class="lb-bar"><button type="button" class="lb-b" data-step="-1" aria-label="Previous work">${icon('M14.5 5l-7 7 7 7')}</button><p class="lb-name" aria-live="polite"></p><button type="button" class="lb-b" data-step="1" aria-label="Next work">${icon('M9.5 5l7 7-7 7')}</button></div>`;
     document.body.appendChild(box);
     const img = box.querySelector('.lb-img'), name = box.querySelector('.lb-name'), EASE = 'cubic-bezier(.22,1,.36,1)';
-    let list = [], at = 0, on = false, from = null;
+    let list = [], at = 0, on = false, leaving = false, from = 0, wide = 0, first = '';
+    const cell = id => wg.querySelector(`.wcell[data-id="${id}"]`);                           // looked up each time: turning a phone draws the grid again
 
     const full = t => (t.getAttribute('src') || t.dataset.src).replace('-s.avif', '.avif');   // phones: the tile has the small file
     function show(i){
       at = (i + list.length) % list.length;
-      const c = list[at], t = c.querySelector('img'), id = c.dataset.id, [w, h] = TILE[id];
+      const id = list[at], c = cell(id), t = c.querySelector('img'), [w, h] = TILE[id];
       img.style.setProperty('--r', w / h); img.style.backgroundImage = `url(${blurSrc('tiles', id)})`;
       img.width = w; img.height = h; img.alt = t.alt;
-      img.onerror = () => { img.onerror = null; img.src = `works/${id}.webp`; };                // no AVIF
+      img.onerror = () => { img.onerror = null; img.src = `works/${id}.webp?v=2`; };            // no AVIF
       const big = full(t);
       if (t.naturalWidth && t.getAttribute('src') !== big){                                    // the small one now, the full one once it's in
-        img.src = t.src; const n = new Image(); n.src = big; n.decode().then(() => { if (on && list[at] === c) img.src = big; }).catch(() => {});
+        img.src = t.src; const n = new Image(); n.src = big; n.decode().then(() => { if (on && list[at] === id) img.src = big; }).catch(() => {});
       } else img.src = big;
       name.innerHTML = c.querySelector('.wopen').innerHTML;
-      for (const s of [1, -1]) new Image().src = full(list[(at + s + list.length) % list.length].querySelector('img'));   // the neighbours, ready
+      for (const s of [1, -1]) new Image().src = full(cell(list[(at + s + list.length) % list.length]).querySelector('img'));   // the neighbours, ready
     }
     // where the picture has to start (or end) to sit exactly on its tile; null when the tile is off the screen
-    const onTile = () => { const a = list[at].querySelector('.wframe').getBoundingClientRect(), b = img.getBoundingClientRect();
+    const onTile = () => { const a = cell(list[at]).querySelector('.wframe').getBoundingClientRect(), b = img.getBoundingClientRect();
       return a.bottom < 0 || a.top > innerHeight ? null : `translate(${a.left + a.width/2 - b.left - b.width/2}px,${a.top + a.height/2 - b.top - b.height/2}px) scale(${a.width / b.width})`; };
-    function open(cell){
-      if (on) return; on = true; img.getAnimations().forEach(a => a.cancel());
-      list = [...wg.querySelectorAll('.wcell.wlab:not([hidden])')]; from = scrollY;
-      show(list.indexOf(cell)); box.showModal(); document.documentElement.classList.add('lb-open'); if (lenis) lenis.stop();
-      history.pushState({ lightbox: true }, '');
+    function open(id){
+      if (on) return; on = true; leaving = false; first = id; img.getAnimations().forEach(a => a.cancel());
+      list = [...wg.querySelectorAll('.wcell.wlab:not([hidden])')].map(c => c.dataset.id); from = scrollY; wide = innerWidth;
+      show(list.indexOf(id)); if (!box.open) box.showModal(); document.documentElement.classList.add('lb-open'); if (lenis) lenis.stop();
+      history.scrollRestoration = 'manual'; history.pushState({ lightbox: true }, '');               // hide() puts the page back itself
       requestAnimationFrame(() => box.classList.add('open'));
       if (!reduce) img.animate({ transform: [onTile() || 'scale(.96)', 'none'] }, { duration: 520, easing: EASE });
     }
-    function close(){ if (on) history.state && history.state.lightbox ? history.back() : hide(); }     // so the browser's Back does the same
+    function close(){ if (!on || leaving) return; leaving = true; history.state && history.state.lightbox ? history.back() : hide(); }     // so the browser's Back does the same
     function hide(){
-      if (!on) return; on = false; box.classList.remove('open');
-      const to = reduce ? null : onTile(), done = () => { if (on) return; box.close(); img.getAnimations().forEach(a => a.cancel()); };
-      document.documentElement.classList.remove('lb-open'); if (Math.abs(scrollY - from) > 1) scrollTo({ top: from, behavior: 'instant' });
+      if (!on) return; on = false; history.scrollRestoration = 'auto'; box.classList.remove('open');
+      document.documentElement.classList.remove('lb-open');
+      if (innerWidth !== wide){ const b = cell(list[at]).getBoundingClientRect(); from = Math.max(0, Math.round(scrollY + b.top + b.height/2 - innerHeight/2)); }   // turned or resized: the same place is now this work
+      if (Math.abs(scrollY - from) > 1) scrollTo({ top: from, behavior: 'instant' });
+      const to = reduce ? null : onTile(), done = () => { if (on) return; box.close(); cell(first).querySelector('.wopen').focus({ preventScroll: true }); img.getAnimations().forEach(a => a.cancel()); };
       if (lenis){ lenis.start(); lenis.scrollTo(from, { immediate: true, force: true }); }
       if (reduce) return done();
       img.animate(to ? { transform: ['none', to] } : { opacity: [1, 0], transform: ['none', 'scale(.96)'] }, { duration: to ? 360 : 220, easing: EASE, fill: 'forwards' }).finished.then(done, done);
@@ -51,7 +54,7 @@
       if (!reduce) img.animate({ opacity: [0, 1], transform: [`translateX(${s * 28}px)`, 'none'] }, { duration: 380, easing: EASE });
     }
     addEventListener('popstate', hide);
-    wg.addEventListener('click', e => { const b = e.target.closest('.wopen'); if (b) open(b.closest('.wcell')); });
+    wg.addEventListener('click', e => { const b = e.target.closest('.wopen'); if (b) open(b.closest('.wcell').dataset.id); });
     box.addEventListener('cancel', e => { e.preventDefault(); close(); });
     box.addEventListener('keydown', e => { if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); close(); }
       const s = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (s){ e.preventDefault(); step(s); } });

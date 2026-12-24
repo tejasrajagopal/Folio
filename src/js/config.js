@@ -1,3 +1,6 @@
+  // the framed hero with the orbit, and its opening (the logo is drawn, the pictures open out of a stack). The preview's panel can set others.
+  if (window.FOLIO_HERO === undefined) window.FOLIO_HERO = 'ring';
+  if (window.FOLIO_REVEAL === undefined) window.FOLIO_REVEAL = 'stack';
   // The hero's orbit: its own pictures (works/orbit/<id>.webp, 1024×576, made by tools/orbit-images.py), in ring order. Neighbours
   // are chosen so that no two from the same project, and no two of the same colour, sit side by side.
   const ORBIT = ["doud","river-spend","paw","nyuway-shelter","cotravelin-stickers","then","wayfind","avant-vault",

@@ -23,7 +23,7 @@
       if (hy >= 0.3) grid._shown = true;
       const hold = !grid._shown;
       if (grid._hold !== hold){ grid._hold = hold; grid.classList.remove('wg-pre', 'wg-go'); grid.classList.toggle('wg-hold', hold);
-        [...grid.querySelectorAll('.wcell:not([hidden])')].forEach((c, i) => c.style.setProperty('--d', hold ? '0s' : (i*0.06).toFixed(2) + 's')); }
+        [...grid.querySelectorAll('.wcell:not([hidden])')].forEach((c, i) => c.style.setProperty('--d', hold ? '0s' : (Math.min(i, 8)*0.06).toFixed(2) + 's')); }
     }
     requestAnimationFrame(tick);
   })();

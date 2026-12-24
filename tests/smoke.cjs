@@ -108,7 +108,7 @@ async function run(browser, base, name, opts){
     const st = () => ev(() => { const d = document.querySelector('.lb'), m = d.querySelector('img'), r = m.getBoundingClientRect(); return { open: d.open, src: m.src.split('/').pop(), ok: m.naturalWidth > 0,
       fits: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= d.querySelector('.lb-bar').getBoundingClientRect().top, inside: d.contains(document.activeElement), y: Math.round(scrollY) }; });
     const a = await st(); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(700); const b = await st();
-    await page.keyboard.press('Escape'); await page.waitForTimeout(700); const c = await st();
+    await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.waitForTimeout(800); const c = await st();   // twice: a second Esc must not leave the site
     await ev(() => document.querySelector('.wopen').click()); await page.waitForTimeout(700); await page.goBack(); await page.waitForTimeout(700); const d = await st();
     check(name, 'lightbox: a Lab tile opens large and fits, the arrow key moves on', a.open && a.ok && a.fits && a.inside && b.open && b.ok && b.fits && b.src !== a.src, JSON.stringify([a, b]));
     check(name, 'lightbox: Esc and Back close it, in place', !c.open && !d.open && Math.abs(c.y - y0) < 4 && Math.abs(d.y - y0) < 4, JSON.stringify([y0, c, d])); }
@@ -121,7 +121,7 @@ async function run(browser, base, name, opts){
     wide: v.scrollWidth - v.clientWidth }; });
   check(name, 'a tile opens its project', pv.open && pv.hash.startsWith('#project-') && pv.title.length > 1 && pv.imgs > 0, JSON.stringify(pv));
   check(name, 'project view hides the bar and fits the screen', !pv.bar && pv.wide <= 0, JSON.stringify(pv));
-  await page.keyboard.press('Escape'); await page.waitForTimeout(900);
+  await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.waitForTimeout(900);
   const back = await ev(() => ({ open: document.getElementById('projectView').classList.contains('open'), hash: location.hash, y: Math.round(scrollY) }));
   check(name, 'Esc closes the project and returns to the work', !back.open && back.hash === '' && Math.abs(back.y - yBefore) < 4, JSON.stringify(Object.assign(back, { before: yBefore })));
 

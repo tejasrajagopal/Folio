@@ -662,6 +662,11 @@
   }
   /* short windows: the text closes up so the logo and the button stay clear of the ring */
   @media (max-height:720px){ .hero-x:not(.hl-row) .centre{gap:var(--s-5)} .hero-x:not(.hl-row) .c-text{gap:var(--s-5)} .hero-x:not(.hl-row) .c-top{gap:var(--s-3)} .hero-x:not(.hl-row) .centre > .cta{margin-top:0} .hero-x:not(.hl-row) .centre .mark{width:80px} }
+  /* very short ones (a laptop zoomed in): the text scales with the window's height, in both hero layouts */
+  @media (max-height:640px){ html.hero-x .centre{gap:2.8vh} html.hero-x .c-top{gap:1.6vh} html.hero-x .c-text{gap:2.8vh} html.hero-x .c-name{gap:2.6vh} html.hero-x h1.bp{font-size:clamp(26px,6.6vh,45px)}
+    html.hero-x:not(.m-list) .sub{font-size:var(--text-sm);width:360px} html.hero-x .centre > .cta{margin-top:0} html.hero-x .centre .mark{width:11vh} }
+  @media (max-height:560px){ .hf-c .hc:has([data-layout]){display:none} }   /* always the row here (hero-layout.js) */
+  @media (max-height:460px){ html.hero-x .centre .mark{display:none} }
   /* ---- phones */
   @media (max-width:599px){
     /* iPhone 16 frames: logo → 47 → [name/sub → 35 → years → 35 → cta] */

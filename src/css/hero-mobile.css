@@ -44,3 +44,5 @@
   .hero-m .st-guides .m{top:-40px;bottom:-40px}
   .hero-m .st-guides .b{left:-52px;width:calc(var(--r) + 104px);-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px,rgba(0,0,0,.4) 56px,rgba(0,0,0,.4) calc(100% - 56px),#000 calc(100% - 36px),transparent);
     mask-image:linear-gradient(90deg,transparent,#000 36px,rgba(0,0,0,.4) 56px,rgba(0,0,0,.4) calc(100% - 56px),#000 calc(100% - 36px),transparent)}
+  @media (max-height:430px){ .hero-m .centre{gap:var(--s-4)} .hero-m .c-top{gap:var(--s-3)} .hero-m .centre .mark{width:64px} }   /* a phone on its side: the button is on the first screen */
+  @media (prefers-reduced-motion:reduce){ :is(.hero-x,.hero-m) .logos{flex-wrap:nowrap;justify-content:flex-start} :is(.hero-x,.hero-m) .logos li{padding-right:var(--s-6)} }   /* the strip is one line high, so the logos that don't move stay on one line */

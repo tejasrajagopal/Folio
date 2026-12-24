@@ -53,8 +53,9 @@
       `</div></div><div class="pv-g">${rows}</div></div>`;
     pvEl.setAttribute('aria-label', name);
   }
-  let pvFocusBack = null, pvCameFromSite = false, pvY = 0;
+  let pvFocusBack = null, pvCameFromSite = false, pvLeaving = false, pvY = 0;   // leaving: going back takes a moment, and a second Esc must not go back again
   function pvSync(){
+    pvLeaving = false;
     const m = /^#project-(.+)$/.exec(location.hash), all = pvProjects();
     const name = m && [...all.keys()].find(n => pvSlug(n) === m[1]);
     if (name){
@@ -73,8 +74,8 @@
     }
   }
   function closeProject(){
-    if (!pvOpen) return;
-    if (pvCameFromSite) history.back();                                           // Back and the bar agree
+    if (!pvOpen || pvLeaving) return;
+    if (pvCameFromSite){ pvLeaving = true; history.back(); }                                           // Back and the bar agree
     else { history.replaceState(null, '', location.pathname + location.search); pvSync(); }
   }
   addEventListener('hashchange', pvSync);
