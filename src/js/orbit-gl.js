@@ -120,10 +120,11 @@
     }
     // a texture per card, uploaded once from the decoded <img>, downscaled to 1024px wide, with mipmaps for blur
     function texFor(c){
-      if (c.tex) return c.tex;
+      const swap = c.tex && c.fresh;                       // a sharper copy has arrived (row layout): one swapped in per frame
+      if (c.tex && (!swap || uploads >= 1 || !c.img.complete || !c.img.naturalWidth)) return c.tex;
       if (!c.img || !c.img.complete || !c.img.naturalWidth || uploads >= 2) return null;   // ≤2 uploads per frame: no hitch
       uploads++;
-      const iw = c.img.naturalWidth, ih = c.img.naturalHeight, w = Math.min(TEXW, iw), h = Math.round(ih * w / iw);
+      const iw = c.img.naturalWidth, ih = c.img.naturalHeight, w = Math.min(swap ? 1600 : TEXW, iw), h = Math.round(ih * w / iw);
       const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(c.img, 0, 0, w, h);
       const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
@@ -132,6 +133,7 @@
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      if (swap) gl.deleteTexture(c.tex); c.fresh = false;
       c.tex = t; c.texW = w; c.texH = h; return t;
     }
     // upload pictures ahead of being drawn (still ≤2 a frame); true once every loaded picture is ready

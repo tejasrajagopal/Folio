@@ -2,7 +2,7 @@
   // The row is the ring unrolled: each picture's angle round the ring becomes its place along the line, so the same spin, drag and
   // scroll nudge move both, and the join is always off screen. The headline moves up to make room, and the row sits in the
   // hero's frame like the logo strip does: a line above it, and lines between the pictures that travel with them.
-  const HL = { dur: 1.15, stagger: .3, pad: 24 };       // seconds to change over · how much later the furthest pictures leave · space between a picture and its lines, px
+  const HL = { dur: 1.15, stagger: .3, pad: 16 };       // seconds to change over · how much later the furthest pictures leave · space between a picture and its lines, px
   const heroLayout = (() => {
     const ICON = {
       orbit: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="10.1" y="1.5" width="3.8" height="3.8" rx=".6"/><rect x="17.5" y="5.8" width="3.8" height="3.8" rx=".6"/><rect x="17.5" y="14.4" width="3.8" height="3.8" rx=".6"/><rect x="10.1" y="18.7" width="3.8" height="3.8" rx=".6"/><rect x="2.7" y="14.4" width="3.8" height="3.8" rx=".6"/><rect x="2.7" y="5.8" width="3.8" height="3.8" rx=".6"/></svg>',
@@ -37,14 +37,19 @@
       const h = centre.offsetHeight, k = [innerWidth, innerHeight, h, n].join(); if (k === key) return S; key = k;
       S.mid = stage.clientWidth / 2;                                    // the scrollbar isn't part of the stage
       const top = 16, foot = innerHeight - 92, room = foot - top;
-      S.cell = Math.round(clamp(room - h - 2 * clamp(room * .05, 14, 56), 112, room * .37));
-      S.card = S.cell - 2 * (S.cell < 170 ? 16 : HL.pad); S.w = S.card * 16 / 9; S.pitch = Math.round(S.w + 2 * HL.pad);
+      S.cell = Math.round(clamp(room - h - 2 * clamp(room * .03, 14, 40), 112, room * .47));
+      S.card = S.cell - 2 * HL.pad; S.w = S.card * 16 / 9; S.pitch = Math.round(S.w + 2 * HL.pad);
       S.total = Math.max(S.pitch * n, innerWidth + 2 * S.pitch);        // never shorter than the window
       S.pitch = S.total / Math.max(1, n);
       S.y = foot - S.cell / 2 - innerHeight / 2;
       S.lift = top + (room - S.cell) / 2 - innerHeight * .486 + 38;     // from where the css centres the text in the orbit
       rowEl.style.height = S.cell + 'px'; lines.style.setProperty('--p', S.pitch + 'px');
       return S; };
+    // the row shows the pictures much larger than the ring does: once it is in place, a screen that needs them gets the sharper copies
+    let sharp = false;
+    const sharpen = () => { if (sharp || S.w * Math.min(devicePixelRatio || 1, 2) < 1080) return; sharp = true;
+      cards.filter(c => c.img && !c.dummy).reduce((p, c) => p.then(async () => { const im = new Image(); im.src = `works/orbit/${c.id}-l.webp`;
+        try { await im.decode(); } catch(e){ return; } c.img.src = im.src; try { await c.img.decode(); } catch(e){} c.fresh = true; }), Promise.resolve()); };
     return {
       mark, k: 0,
       ease: x => easeInOutCubic(clamp(x)),
@@ -56,6 +61,7 @@
         this.k = live ? easeInOutCubic(t) : 0;
         if (live && (t > 0 || goal)) fit(n);
         if (was0 !== (was0 = key + (t === goal ? goal : '')) && t === goal) requestAnimationFrame(() => requestAnimationFrame(measureMark));   // the text has moved: the logo reveal needs to know where it ends up
+        if (this.k === 1 && introDone) sharpen();
         return this.k > 0 || (live && t > 0) ? S : null; },
       // the lines between the pictures, half way between two of them (15: where the row's own box starts)
       lines(x){ put(lines, 'transform', `translateX(${(((x - 15 + S.pitch / 2) % S.pitch + S.pitch) % S.pitch - S.pitch).toFixed(2)}px)`); },
