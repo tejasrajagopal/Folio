@@ -37,18 +37,18 @@
       return `<article class="wcell" data-cat="projects" data-id="${c.id}"><div class="wframe"><div class="wimg" style="background-image:url(${blurSrc('tiles', c.id)})"><img data-src="works/avif/${c.id}${innerWidth < 700 ? '-s' : ''}.avif" data-alt-src="works/${c.id}.webp" alt="${c.title}" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-${pvSlug(project)}">${project}</a></h3></article>`; };
     const empty = '<p class="wempty" hidden>Nothing in the lab yet.</p>';
     if (rows){
-      // phones: one 16:9 tile to a row, so every picture is shown whole. Wider: two shapes in rows that line up, a row of 16:9 tiles (two), a row of 4:5 tiles (three),
-      // by turns. The number of each kind of row is chosen so the pictures fill the rows exactly whenever that is possible.
-      const n = innerWidth < 700 ? 2 : 3, wide = n === 3 ? 2 : 1, N = shown.length; let best = null;
-      for (let b = 0; b * n <= (n === 2 ? 0 : N); b++){ const a = (N - b * n) / wide; if (Number.isInteger(a) && (!best || Math.abs(a - b) < Math.abs(best[0] - best[1]))) best = [a, b]; }
+      // every tile is 16:9. Desktop: rows of two and rows of three by turns; tablets: one and two; phones: one to a row.
+      // The number of each kind of row is chosen so the pictures fill the rows exactly whenever that is possible.
+      const phone = innerWidth < 700, n = isMobile(v) ? 2 : 3, wide = n - 1, N = shown.length; let best = null;
+      for (let b = 0; b * n <= (phone ? 0 : N); b++){ const a = (N - b * n) / wide; if (Number.isInteger(a) && (!best || Math.abs(a - b) < Math.abs(best[0] - best[1]))) best = [a, b]; }
       let [a, b] = best || [Math.ceil(N / wide), 0], k = 0, html = '', w = a >= b;
       while (a + b > 0){
         if (w ? !a : !b) w = !w;
         const take = w ? wide : n, part = shown.slice(k, k + take); k += take; w ? a-- : b--;
-        html += `<div class="wg-band ${w ? 'wg-wide' : 'wg-tall'}">${part.map(c => tile(c, w ? '16/9' : '4/5')).join('')}${part.length < take ? '<div class="wg-fill" aria-hidden="true"></div>' : ''}</div>`;
+        html += `<div class="wg-band ${w ? 'wg-wide' : 'wg-tall'}">${part.map(c => tile(c, '16/9')).join('')}${part.length < take ? '<div class="wg-fill" aria-hidden="true"></div>' : ''}</div>`;
         w = !w;
       }
-      wg.dataset.cols = n;
+      wg.dataset.cols = phone ? 2 : 3;
       wg.innerHTML = html + empty;
     } else if (masonry){
       const n = innerWidth < 700 ? 2 : 3, wide = n === 3 ? 2 : 1, stack = n * 2; let k = 0, html = '';
