@@ -89,6 +89,7 @@
     ['themeToggle','dockTheme'].forEach(id => { const tt = document.getElementById(id);
     tt.innerHTML = dark ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6Z"/></svg>';
     tt.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode'); tt.hidden = !T.showToggle; });
+    document.querySelectorAll('.hc-theme').forEach(b => { b.innerHTML = $('themeToggle').innerHTML; b.title = dark ? 'Light mode' : 'Dark mode'; b.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode'); });
     set('--radius', v.Cards.cornerRadius+'px'); set('--name', v.Text.nameSize); set('--hover', v.Cards.hoverZoom);
     set('--fbw', F.borderWidth); set('--hs', F.handleSize);
     paintFrame(F.gradientAngle);

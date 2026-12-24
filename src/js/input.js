@@ -9,6 +9,7 @@
     if (!V || isList(V) || !V.Motion.drag || !introDone || exId !== -1 || e.button !== 0 || e.target.closest('a,button') || scrollY > innerHeight*0.25) return;
     down = { id:e.pointerId, x0:e.clientX, y0:e.clientY, x:e.clientX, t:performance.now() };
   });
+  stage.addEventListener('selectstart', e => { if (down && !(e.target.parentElement || e.target).closest?.('.centre') || dragging) e.preventDefault(); });   // dragging the pictures doesn't select the headline
   stage.addEventListener('pointermove', e => {
     if (!down || e.pointerId !== down.id) return;
     if (!dragging){
@@ -20,7 +21,7 @@
     const dx = e.clientX - down.x;
     if (dx){
       const M = V.Motion;
-      spinV = clamp(spinV + dx * 0.0236 * M.dragSensitivity, -M.maxSpeed, M.maxSpeed);   // ≈1.35°/s of spin per px dragged
+      spinV = clamp(spinV + dx * 0.0236 * (1 - .6*heroLayout.k) * M.dragSensitivity, -M.maxSpeed, M.maxSpeed);   // ≈1.35°/s of spin per px dragged
     }
     down.x = e.clientX; down.t = now;
   });
@@ -43,6 +44,9 @@
       spinDir = sd;
     }
   }, {passive:true});
+  // the row also moves with a sideways swipe on a trackpad (kept from going back a page)
+  stage.addEventListener('wheel', e => { if (!V || !introDone || !heroLayout.k || exId !== -1 || Math.abs(e.deltaX) <= Math.abs(e.deltaY) || scrollY > innerHeight*0.25) return;
+    e.preventDefault(); const M = V.Motion; spinV = clamp(spinV - clamp(e.deltaX, -120, 120) * .004, -M.maxSpeed, M.maxSpeed); spinDir = -Math.sign(e.deltaX) || spinDir; }, { passive: false });
   addEventListener('pointermove', e => { mx=e.clientX/innerWidth-.5; my=e.clientY/innerHeight-.5; });
   // ---- Lenis smooth scroll (off for reduced motion)
   let lenis = null;

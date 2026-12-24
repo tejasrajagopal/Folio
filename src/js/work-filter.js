@@ -4,17 +4,17 @@
   const workFilter = (() => {
     const wg = $('worksGrid'), row = document.createElement('div');
     row.className = 'work-toggle'; row.id = 'workToggle'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Show');
-    row.innerHTML = '<i aria-hidden="true"></i>' + ['All', 'Projects', 'Lab'].map((l, i) => `<button type="button" data-filter="${l.toLowerCase()}" aria-pressed="${!i}">${l}</button>`).join('');
+    row.innerHTML = '<i aria-hidden="true"></i>' + ['All', 'Projects', 'Lab'].map((l, i) => `<button type="button" data-filter="${l.toLowerCase()}" aria-pressed="${!i}">${l}</button>`).join('') + heroLayout.html();
     // the block under the choice in use: the edge in front moves faster than the one behind, so it stretches on the way
-    const slide = () => { const b = row.querySelector('[aria-pressed="true"]'), i = row.firstElementChild, l = b.offsetLeft, r = row.clientWidth - l - b.offsetWidth;
+    const slide = () => { const b = row.querySelector('[data-filter][aria-pressed="true"]'), i = row.firstElementChild, l = b.offsetLeft, r = row.clientWidth - l - b.offsetWidth;
       i.classList.toggle('back', l < (i._l || 0)); i._l = l; i.style.left = l + 'px'; i.style.right = r + 'px'; };
     let cat = 'all', run = 0;
     const samples = () => window.FOLIO_FILTER && !LAB.size ? Array.from({ length: 5 }, (_, i) => ({ sample: i + 1 })) : [];
     const active = () => !!V && !isList(V) && (LAB.size > 0 || !!window.FOLIO_FILTER);
     const kind = c => c.sample || LAB.has(c.id) ? 'lab' : 'projects';
 
-    row.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.filter === cat) return;
-      cat = b.dataset.filter; row.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); slide();
+    row.addEventListener('click', e => { const b = e.target.closest('[data-filter]'); if (!b || b.dataset.filter === cat) return;
+      cat = b.dataset.filter; row.querySelectorAll('[data-filter]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); slide();
       const me = ++run, fade = (to, ms) => { const a = wg.animate({ opacity: to }, { duration: reduce ? 0 : ms, easing: 'ease-out', fill: 'forwards' }); return a.finished.then(() => a).catch(() => a); };
       fade([getComputedStyle(wg).opacity, 0], 140).then(() => { if (me !== run) return;
         renderWorks(V); measureSections();

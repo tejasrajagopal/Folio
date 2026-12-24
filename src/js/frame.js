@@ -67,7 +67,8 @@
     const mph = clamp((u - CH.mStart) / C.exit);              // the orbit flies out right after the hero, before the statement
     const exO = easeInOutCubic(mph);
     const dir = S.direction === 'clockwise' ? 1 : -1;
-    baseRot = spin + mxS*0.35*par + L.startAngle*Math.PI/180;
+    const rowS = heroLayout.tick(dt, N), rowK = heroLayout.k;      // the row layout: its sizes (null in the orbit) and how far the change has got
+    baseRot = spin + mxS*0.35*par*(1 - rowK) + L.startAngle*Math.PI/180;
     const tilt = (L.tilt + myS*6*par) * Math.PI/180;
     const sT=Math.sin(tilt), cT=Math.cos(tilt);
     const span = Math.min(innerWidth, innerHeight*1.6);
@@ -127,7 +128,8 @@
       const x = R*Math.cos(th), z = R*Math.sin(th);
       const ps = persp/Math.max(120, persp - z*cT);
       let a = (th - Math.PI/2) % TAU; if (a > Math.PI) a -= TAU; if (a <= -Math.PI) a += TAU;   // angle from the front
-      o.ci = order[k]; o.k = k; o.a = a; o.sn = Math.sin(th); o.sx = x*ps + L.centreX*rk; o.sy = z*sT*ps + ringCY; o.ps = ps;
+      o.ci = order[k]; o.k = k; o.a = a; o.sn = Math.sin(th); o.sx = x*ps + L.centreX*rk; o.sy = z*sT*ps + ringCY; o.ps = ps; o.rk = 0;
+      if (rowS){ const r = o.rk = heroLayout.at(a), x1 = -a/TAU * rowS.total; o.sx = lerp(o.sx, x1, r); o.sy = lerp(o.sy, rowS.y, r); if (!k) heroLayout.lines(rowS.mid + x1); }
       if (o.sn > best){ best = o.sn; frontCi = o.ci; }
     }
     // flight order is fixed at the intro's start so cards don't reshuffle mid-flight
@@ -172,7 +174,8 @@
       // orbit pose
       let os = sn>=0 ? lerp(Z.sides, Z.front, sn) : lerp(Z.sides, Z.back, -sn);
       if (Z.perspectiveSize) os *= o.ps;
-      const f = Math.pow(1-t, D.falloff);
+      if (o.rk) os = lerp(os, rowS.card / (c.h*rk), o.rk);
+      const f = Math.pow(1-t, D.falloff) * (1 - o.rk);
       let sx = o.sx, sy = o.sy, sc = os * rk;
       let op = lerp(1, D.backOpacity, f), bl = D.backBlur*bK*f*f, gr = f*D.backGreyscale, gb = 0;   // gb: extra blur only the WebGL path draws
 
@@ -338,7 +341,7 @@
       put(heroCue, '--co', q(1-clamp(heroAway*1.6), 0.005).toFixed(3));
       put(centre, 'filter', 'none');   // fade + lift only: blurring the whole hero (and its running logo loop) repainted every frame
       put(centre, 'pointerEvents', centre._gone || exAway > 0.5 ? 'none' : '');
-      put(centre, 'transform', `translate(-50%, calc(-50% - ${(reduce ? 0 : heroE*20).toFixed(1)}px))`);
+      put(centre, 'transform', `translate(-50%, calc(-50% - ${((reduce ? 0 : heroE*20) - (rowS ? rowS.lift*rowK : 0)).toFixed(1)}px))`);
     }
     put(stage, 'overflow', exId !== -1 ? 'visible' : '');
     chromeEls.forEach(el => put(el, 'visibility', (heroAway > 0.3 || exAway > 0.5) ? 'hidden' : ''));

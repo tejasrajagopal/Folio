@@ -574,7 +574,7 @@
   .hf-strip{transition:opacity .4s ease}
   .hero-x .stage.exiting .hf-strip{opacity:0;transition:opacity .2s ease-out}
   /* it reaches under the frame's line and draws that stretch itself: the line is see-through, so the cards would show sharp beneath it */
-  .hf-strip{position:absolute;left:-1px;right:-1px;bottom:-1px;height:77px;box-sizing:border-box;display:grid;grid-template-columns:222px minmax(0,1fr) 229px;
+  .hf-strip{position:absolute;left:-1px;right:-1px;bottom:-1px;height:77px;box-sizing:border-box;display:grid;grid-template-columns:222px minmax(0,1fr) auto 229px;
     border:1px solid var(--color-hairline);border-radius:0 0 var(--radius-lg) var(--radius-lg);background:var(--bg);pointer-events:auto}
   .hf-cell{display:flex;align-items:center;justify-content:center;min-width:0;
     background:radial-gradient(circle,var(--color-hairline) 1.8px,transparent 2.3px) 11px 9px/6px 6px no-repeat,
@@ -591,7 +591,33 @@
   .hero-x h1{white-space:normal;text-transform:none;text-wrap:balance}
   .hero-x .hint{display:none}
   html.hero-x:not(.m-list) .sub{width:400px;max-width:none;text-transform:none}
-  .hero-x .theme-toggle{top:calc(var(--s-4) + var(--s-5));right:calc(var(--s-4) + var(--s-5))}   /* inside the frame, clear of its corner dot */
+  html.hero-x:not(.m-list) .theme-toggle{display:none}   /* it sits in the strip, with the layout switch */
+
+  /* layout and theme controls (src/js/hero-layout.js): in the hero's strip and in the panel beside the menu bar. The choice in use sits on the
+     same soft block as the work toggle's. */
+  .hc{display:flex;gap:2px} .hc[role]{padding-right:var(--s-2);margin-right:var(--s-2);border-right:1px solid var(--color-hairline)}
+  .hc button{display:grid;place-items:center;flex:none;width:40px;height:40px;padding:0;border:0;border-radius:var(--radius-md);background:none;cursor:pointer;color:color-mix(in srgb,var(--ink) 62%,transparent);transition:color .15s ease,background-color .2s ease}
+  .hc button svg{width:20px;height:20px;display:block} .hc button[aria-pressed="true"]{color:var(--ink);background:color-mix(in srgb,var(--ink) 9%,transparent)}
+  .hc button:focus-visible{outline:1px solid var(--ink);outline-offset:-3px}
+  @media (hover:hover) and (pointer:fine){ .hc button:hover{color:var(--ink)} }
+  .hf-c{padding:0 var(--s-5)}
+  .work-toggle .hc{align-items:center} .work-toggle .hc[role]{margin-left:var(--s-2);padding-left:var(--s-2);border-left:1px solid var(--color-hairline);height:27px;align-self:center}
+  .work-toggle .hc button{width:40px;height:51px;padding:0} .work-toggle .hc[role] button{height:40px}
+  html:not(.hero-x) .work-toggle .hc[role]{display:none}
+
+  /* the row (html.hl-row): a cell of the hero's frame above the logo strip, drawn with the frame's own line and corner dots */
+  .hf-row{position:absolute;left:-1px;right:-1px;bottom:76px;overflow:hidden;clip-path:inset(0 100% 0 0);transition:clip-path .45s cubic-bezier(.65,0,.35,1),opacity .2s ease-out}
+  .hf-row::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--color-hairline)}
+  .hf-cells{position:absolute;top:0;bottom:0;left:0;width:calc(100% + var(--p,400px)*2);transform:translateX(0);clip-path:inset(0 0 100% 0);transition:clip-path .3s ease-in;}
+  .hf-cells{background-image:linear-gradient(90deg,var(--color-hairline) 1px,transparent 1px),
+      radial-gradient(circle at 14px 12px,var(--color-hairline) 1.8px,transparent 2.3px),radial-gradient(circle at calc(100% - 13px) 12px,var(--color-hairline) 1.8px,transparent 2.3px),
+      radial-gradient(circle at 14px calc(100% - 12px),var(--color-hairline) 1.8px,transparent 2.3px),radial-gradient(circle at calc(100% - 13px) calc(100% - 12px),var(--color-hairline) 1.8px,transparent 2.3px);
+    background-size:var(--p,400px) 100%}
+  .hl-row .hf-row{clip-path:inset(0);transition:clip-path .8s cubic-bezier(.65,0,.35,1) .1s,opacity .4s ease}
+  .hl-row .hf-cells{clip-path:inset(0);transition:clip-path .7s cubic-bezier(.22,1,.36,1) .75s}
+  .hero-x .stage.exiting .hf-row{opacity:0}
+  .rv-stack:not(.rv-frame) .hf-row{clip-path:inset(0 100% 0 0)} .rv-stack:not(.rv-frame) .hf-cells{clip-path:inset(0 0 100% 0)}
+  @media (prefers-reduced-motion: reduce){ .hf-row,.hf-cells{transition:none!important} }
 
   /* work grid: the same outer frame as the hero (1px line, large radius). The frame draws the outer line, so the tiles'
      own outer borders are pushed 1px under its clipped edge. */
@@ -956,7 +982,7 @@
       </div>
       <a class="cta rise" id="cta" href="#" style="--d:.24s;--y:8px;--dur:.8s"><span class="btn-l">Get in touch</span></a>
     </div>
-    <div class="hero-frame" id="heroFrame"><svg class="hf-line" aria-hidden="true"><rect pathLength="1"/><rect pathLength="1"/></svg><div class="hf-strip"><div class="hf-cell hf-l"><small>5+ Years working at</small></div><div class="hf-cell hf-m" id="hfLogos"></div><div class="hf-cell hf-r" aria-hidden="true"><small>Scroll down for work</small></div></div></div>
+    <div class="hero-frame" id="heroFrame"><svg class="hf-line" aria-hidden="true"><rect pathLength="1"/><rect pathLength="1"/></svg><div class="hf-row" aria-hidden="true"><i class="hf-cells"></i></div><div class="hf-strip"><div class="hf-cell hf-l"><small>5+ Years working at</small></div><div class="hf-cell hf-m" id="hfLogos"></div><div class="hf-cell hf-c"></div><div class="hf-cell hf-r" aria-hidden="true"><small>Scroll down for work</small></div></div></div>
     <span class="hero-cue" id="heroCue" aria-hidden="true"><span class="line"><i></i></span></span>
     <div class="ring" id="ring"></div>
     <div class="caption chrome" id="caption"><span class="fig" id="fig">Fig. 01</span><span>—</span><span class="name" id="cname"></span></div>
@@ -1501,6 +1527,64 @@
   document.getElementById('dockTheme').addEventListener('click', flipTheme);
 
   const isList = v => isMobile(v) && v.Mobile.layout === 'list';
+  // ---- hero layout (framed hero, desktop): the pictures circle the headline (orbit) or run past under it in one endless line (row).
+  // The row is the ring unrolled: each picture's angle round the ring becomes its place along the line, so the same spin, drag and
+  // scroll nudge move both, and the join is always off screen. The headline moves up to make room, and the row sits in the
+  // hero's frame like the logo strip does: a line above it, and lines between the pictures that travel with them.
+  const HL = { dur: 1.15, stagger: .3, pad: 24 };       // seconds to change over · how much later the furthest pictures leave · space between a picture and its lines, px
+  const heroLayout = (() => {
+    const ICON = {
+      orbit: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="10.1" y="1.5" width="3.8" height="3.8" rx=".6"/><rect x="17.5" y="5.8" width="3.8" height="3.8" rx=".6"/><rect x="17.5" y="14.4" width="3.8" height="3.8" rx=".6"/><rect x="10.1" y="18.7" width="3.8" height="3.8" rx=".6"/><rect x="2.7" y="14.4" width="3.8" height="3.8" rx=".6"/><rect x="2.7" y="5.8" width="3.8" height="3.8" rx=".6"/></svg>',
+      row: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7.5" y="7.5" width="9" height="9" rx=".8"/><path d="M1 7.5h3.7q.8 0 .8.8v7.4q0 .8-.8.8H1zM23 7.5h-3.7q-.8 0-.8.8v7.4q0 .8.8.8H23z"/></svg>' };
+    let mode = 'orbit', t = 0, wait = 0;
+    try { if (sessionStorage.getItem('heroLayout') === 'row'){ mode = 'row'; t = 1; } } catch(e){}
+    const root = document.documentElement, on = () => root.classList.contains('hero-x');
+    // the same controls sit in the hero's strip and in the panel beside the menu bar
+    const html = () => `<span class="hc" role="group" aria-label="Hero layout">${[['orbit', 'Orbit'], ['row', 'Row']].map(([k, l]) => `<button type="button" data-layout="${k}" aria-label="${l} layout" title="${l}" aria-pressed="${mode === k}">${ICON[k]}</button>`).join('')}</span><span class="hc"><button type="button" class="hc-theme" data-theme-flip></button></span>`;
+    const mark = () => { root.classList.toggle('hl-row', mode === 'row'); document.querySelectorAll('[data-layout]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.layout === mode))); };
+    const set = m => { if (m === mode) return; mode = m; try { sessionStorage.setItem('heroLayout', m); } catch(e){} mark(); if (reduce) t = m === 'row' ? 1 : 0; };
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-layout],[data-theme-flip]'); if (!b) return;
+      if (b.hasAttribute('data-theme-flip')) return flipTheme();
+      clearInterval(wait);
+      if (scrollY < innerHeight * .2) return set(b.dataset.layout);
+      // chosen from further down: go up to the hero first, so the change is seen
+      lenis ? lenis.scrollTo(0, { duration: 1.1, force: true }) : scrollTo({ top: 0, behavior: reduce ? 'instant' : 'smooth' });
+      const m = b.dataset.layout, t0 = performance.now(); wait = setInterval(() => { if (scrollY < innerHeight * .2 || performance.now() - t0 > 3000){ clearInterval(wait); set(m); } }, 60);
+    });
+    document.querySelectorAll('.hf-c').forEach(e => { e.innerHTML = html(); }); mark();
+
+    // sizes: the text keeps its height, the row gets what is left (up to a share of the window), and the text is centred above it
+    const S = { cell: 0, card: 0, pitch: 1, total: 1, y: 0, lift: 0 }, rowEl = document.querySelector('.hf-row'), lines = document.querySelector('.hf-cells');
+    let key = '', was0 = '';
+    const fit = n => {
+      const h = centre.offsetHeight, k = [innerWidth, innerHeight, h, n].join(); if (k === key) return S; key = k;
+      S.mid = stage.clientWidth / 2;                                    // the scrollbar isn't part of the stage
+      const top = 16, foot = innerHeight - 92, room = foot - top;
+      S.cell = Math.round(clamp(room - h - 2 * clamp(room * .05, 14, 56), 112, room * .37));
+      S.card = S.cell - 2 * (S.cell < 170 ? 16 : HL.pad); S.w = S.card * 16 / 9; S.pitch = Math.round(S.w + 2 * HL.pad);
+      S.total = Math.max(S.pitch * n, innerWidth + 2 * S.pitch);        // never shorter than the window
+      S.pitch = S.total / Math.max(1, n);
+      S.y = foot - S.cell / 2 - innerHeight / 2;
+      S.lift = top + (room - S.cell) / 2 - innerHeight * .486 + 38;     // from where the css centres the text in the orbit
+      rowEl.style.height = S.cell + 'px'; lines.style.setProperty('--p', S.pitch + 'px');
+      return S; };
+    return {
+      html, k: 0,
+      ease: x => easeInOutCubic(clamp(x)),
+      // one picture's share of the change: those at the front go first, the ones at the back of the ring last
+      at(a){ return t <= 0 ? 0 : t >= 1 ? 1 : easeInOutCubic(clamp(t * (1 + HL.stagger) - HL.stagger * Math.abs(a) / Math.PI)); },
+      tick(dt, n){
+        const live = on() && !isList(V), goal = mode === 'row' ? 1 : 0;
+        if (t !== goal) t = introDone ? clamp(t + Math.sign(goal - t) * dt / HL.dur) : goal;
+        this.k = live ? easeInOutCubic(t) : 0;
+        if (live && (t > 0 || goal)) fit(n);
+        if (was0 !== (was0 = key + (t === goal ? goal : '')) && t === goal) requestAnimationFrame(() => requestAnimationFrame(measureMark));   // the text has moved: the logo reveal needs to know where it ends up
+        return this.k > 0 || (live && t > 0) ? S : null; },
+      // the lines between the pictures, half way between two of them (15: where the row's own box starts)
+      lines(x){ put(lines, 'transform', `translateX(${(((x - 15 + S.pitch / 2) % S.pitch + S.pitch) % S.pitch - S.pitch).toFixed(2)}px)`); },
+    };
+  })();
   // ---- hero variations (preview: window.FOLIO_HERO = 'ring' | 'arc'; desktop only). Both put the hero in a hairline frame with
   // a strip along the bottom (years label, logos, scroll note), a two-line headline and a solid button. 'ring' keeps the full
   // orbit round the text; 'arc' sets the text at the top over a shallow curve of separate cards that shift with the pointer by depth.
@@ -1592,6 +1676,7 @@
     ['themeToggle','dockTheme'].forEach(id => { const tt = document.getElementById(id);
     tt.innerHTML = dark ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6Z"/></svg>';
     tt.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode'); tt.hidden = !T.showToggle; });
+    document.querySelectorAll('.hc-theme').forEach(b => { b.innerHTML = $('themeToggle').innerHTML; b.title = dark ? 'Light mode' : 'Dark mode'; b.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode'); });
     set('--radius', v.Cards.cornerRadius+'px'); set('--name', v.Text.nameSize); set('--hover', v.Cards.hoverZoom);
     set('--fbw', F.borderWidth); set('--hs', F.handleSize);
     paintFrame(F.gradientAngle);
@@ -1684,6 +1769,7 @@
     if (!V || isList(V) || !V.Motion.drag || !introDone || exId !== -1 || e.button !== 0 || e.target.closest('a,button') || scrollY > innerHeight*0.25) return;
     down = { id:e.pointerId, x0:e.clientX, y0:e.clientY, x:e.clientX, t:performance.now() };
   });
+  stage.addEventListener('selectstart', e => { if (down && !(e.target.parentElement || e.target).closest?.('.centre') || dragging) e.preventDefault(); });   // dragging the pictures doesn't select the headline
   stage.addEventListener('pointermove', e => {
     if (!down || e.pointerId !== down.id) return;
     if (!dragging){
@@ -1695,7 +1781,7 @@
     const dx = e.clientX - down.x;
     if (dx){
       const M = V.Motion;
-      spinV = clamp(spinV + dx * 0.0236 * M.dragSensitivity, -M.maxSpeed, M.maxSpeed);   // ≈1.35°/s of spin per px dragged
+      spinV = clamp(spinV + dx * 0.0236 * (1 - .6*heroLayout.k) * M.dragSensitivity, -M.maxSpeed, M.maxSpeed);   // ≈1.35°/s of spin per px dragged
     }
     down.x = e.clientX; down.t = now;
   });
@@ -1718,6 +1804,9 @@
       spinDir = sd;
     }
   }, {passive:true});
+  // the row also moves with a sideways swipe on a trackpad (kept from going back a page)
+  stage.addEventListener('wheel', e => { if (!V || !introDone || !heroLayout.k || exId !== -1 || Math.abs(e.deltaX) <= Math.abs(e.deltaY) || scrollY > innerHeight*0.25) return;
+    e.preventDefault(); const M = V.Motion; spinV = clamp(spinV - clamp(e.deltaX, -120, 120) * .004, -M.maxSpeed, M.maxSpeed); spinDir = -Math.sign(e.deltaX) || spinDir; }, { passive: false });
   addEventListener('pointermove', e => { mx=e.clientX/innerWidth-.5; my=e.clientY/innerHeight-.5; });
   // ---- Lenis smooth scroll (off for reduced motion)
   let lenis = null;
@@ -2323,7 +2412,8 @@
     const mph = clamp((u - CH.mStart) / C.exit);              // the orbit flies out right after the hero, before the statement
     const exO = easeInOutCubic(mph);
     const dir = S.direction === 'clockwise' ? 1 : -1;
-    baseRot = spin + mxS*0.35*par + L.startAngle*Math.PI/180;
+    const rowS = heroLayout.tick(dt, N), rowK = heroLayout.k;      // the row layout: its sizes (null in the orbit) and how far the change has got
+    baseRot = spin + mxS*0.35*par*(1 - rowK) + L.startAngle*Math.PI/180;
     const tilt = (L.tilt + myS*6*par) * Math.PI/180;
     const sT=Math.sin(tilt), cT=Math.cos(tilt);
     const span = Math.min(innerWidth, innerHeight*1.6);
@@ -2383,7 +2473,8 @@
       const x = R*Math.cos(th), z = R*Math.sin(th);
       const ps = persp/Math.max(120, persp - z*cT);
       let a = (th - Math.PI/2) % TAU; if (a > Math.PI) a -= TAU; if (a <= -Math.PI) a += TAU;   // angle from the front
-      o.ci = order[k]; o.k = k; o.a = a; o.sn = Math.sin(th); o.sx = x*ps + L.centreX*rk; o.sy = z*sT*ps + ringCY; o.ps = ps;
+      o.ci = order[k]; o.k = k; o.a = a; o.sn = Math.sin(th); o.sx = x*ps + L.centreX*rk; o.sy = z*sT*ps + ringCY; o.ps = ps; o.rk = 0;
+      if (rowS){ const r = o.rk = heroLayout.at(a), x1 = -a/TAU * rowS.total; o.sx = lerp(o.sx, x1, r); o.sy = lerp(o.sy, rowS.y, r); if (!k) heroLayout.lines(rowS.mid + x1); }
       if (o.sn > best){ best = o.sn; frontCi = o.ci; }
     }
     // flight order is fixed at the intro's start so cards don't reshuffle mid-flight
@@ -2428,7 +2519,8 @@
       // orbit pose
       let os = sn>=0 ? lerp(Z.sides, Z.front, sn) : lerp(Z.sides, Z.back, -sn);
       if (Z.perspectiveSize) os *= o.ps;
-      const f = Math.pow(1-t, D.falloff);
+      if (o.rk) os = lerp(os, rowS.card / (c.h*rk), o.rk);
+      const f = Math.pow(1-t, D.falloff) * (1 - o.rk);
       let sx = o.sx, sy = o.sy, sc = os * rk;
       let op = lerp(1, D.backOpacity, f), bl = D.backBlur*bK*f*f, gr = f*D.backGreyscale, gb = 0;   // gb: extra blur only the WebGL path draws
 
@@ -2594,7 +2686,7 @@
       put(heroCue, '--co', q(1-clamp(heroAway*1.6), 0.005).toFixed(3));
       put(centre, 'filter', 'none');   // fade + lift only: blurring the whole hero (and its running logo loop) repainted every frame
       put(centre, 'pointerEvents', centre._gone || exAway > 0.5 ? 'none' : '');
-      put(centre, 'transform', `translate(-50%, calc(-50% - ${(reduce ? 0 : heroE*20).toFixed(1)}px))`);
+      put(centre, 'transform', `translate(-50%, calc(-50% - ${((reduce ? 0 : heroE*20) - (rowS ? rowS.lift*rowK : 0)).toFixed(1)}px))`);
     }
     put(stage, 'overflow', exId !== -1 ? 'visible' : '');
     chromeEls.forEach(el => put(el, 'visibility', (heroAway > 0.3 || exAway > 0.5) ? 'hidden' : ''));
@@ -2921,17 +3013,17 @@
   const workFilter = (() => {
     const wg = $('worksGrid'), row = document.createElement('div');
     row.className = 'work-toggle'; row.id = 'workToggle'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Show');
-    row.innerHTML = '<i aria-hidden="true"></i>' + ['All', 'Projects', 'Lab'].map((l, i) => `<button type="button" data-filter="${l.toLowerCase()}" aria-pressed="${!i}">${l}</button>`).join('');
+    row.innerHTML = '<i aria-hidden="true"></i>' + ['All', 'Projects', 'Lab'].map((l, i) => `<button type="button" data-filter="${l.toLowerCase()}" aria-pressed="${!i}">${l}</button>`).join('') + heroLayout.html();
     // the block under the choice in use: the edge in front moves faster than the one behind, so it stretches on the way
-    const slide = () => { const b = row.querySelector('[aria-pressed="true"]'), i = row.firstElementChild, l = b.offsetLeft, r = row.clientWidth - l - b.offsetWidth;
+    const slide = () => { const b = row.querySelector('[data-filter][aria-pressed="true"]'), i = row.firstElementChild, l = b.offsetLeft, r = row.clientWidth - l - b.offsetWidth;
       i.classList.toggle('back', l < (i._l || 0)); i._l = l; i.style.left = l + 'px'; i.style.right = r + 'px'; };
     let cat = 'all', run = 0;
     const samples = () => window.FOLIO_FILTER && !LAB.size ? Array.from({ length: 5 }, (_, i) => ({ sample: i + 1 })) : [];
     const active = () => !!V && !isList(V) && (LAB.size > 0 || !!window.FOLIO_FILTER);
     const kind = c => c.sample || LAB.has(c.id) ? 'lab' : 'projects';
 
-    row.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.filter === cat) return;
-      cat = b.dataset.filter; row.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); slide();
+    row.addEventListener('click', e => { const b = e.target.closest('[data-filter]'); if (!b || b.dataset.filter === cat) return;
+      cat = b.dataset.filter; row.querySelectorAll('[data-filter]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); slide();
       const me = ++run, fade = (to, ms) => { const a = wg.animate({ opacity: to }, { duration: reduce ? 0 : ms, easing: 'ease-out', fill: 'forwards' }); return a.finished.then(() => a).catch(() => a); };
       fade([getComputedStyle(wg).opacity, 0], 140).then(() => { if (me !== run) return;
         renderWorks(V); measureSections();
