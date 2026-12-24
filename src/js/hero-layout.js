@@ -14,7 +14,8 @@
     const root = document.documentElement, on = () => root.classList.contains('hero-x');
     // two switches, Orbit / Row and Light / Dark: in the hero's strip
     const seg = (label, name, items) => `<span class="hc" role="group" aria-label="${label}"><i aria-hidden="true"></i>${items.map(([k, l, icon]) => `<button type="button" data-${name}="${k}" aria-label="${l}" title="${l}">${icon}</button>`).join('')}</span>`;
-    const html = () => seg('Hero layout', 'layout', [['orbit', 'Orbit layout', ICON.orbit], ['row', 'Row layout', ICON.row]]) + seg('Colour mode', 'mode', [['light', 'Light mode', ICON.light], ['dark', 'Dark mode', ICON.dark]]);
+    const modeSeg = seg('Colour mode', 'mode', [['light', 'Light mode', ICON.light], ['dark', 'Dark mode', ICON.dark]]);
+    const html = () => seg('Hero layout', 'layout', [['orbit', 'Orbit layout', ICON.orbit], ['row', 'Row layout', ICON.row]]) + modeSeg;
     // the block under the choice in use: the edge in front moves faster than the one behind, so it stretches on the way
     const slide = () => document.querySelectorAll('.hc').forEach(h => { const b = h.querySelector('[aria-pressed="true"]'), i = h.firstElementChild; if (!b || !b.offsetWidth) return;
       const l = b.offsetLeft, r = h.clientWidth - l - b.offsetWidth; i.classList.toggle('back', l < (i._l || 0)); i._l = l; i.style.left = l + 'px'; i.style.right = r + 'px'; });
@@ -28,7 +29,7 @@
       if (b.dataset.mode) return flipTheme();
       set(b.dataset.layout);
     });
-    document.querySelectorAll('.hf-c').forEach(e => { e.innerHTML = html(); }); mark();
+    document.querySelectorAll('.hf-c').forEach(e => { e.innerHTML = html(); }); document.getElementById('dockMode').innerHTML = '<span aria-hidden="true">Appearance</span>' + modeSeg; mark();
     // under the cursor each icon moves: the orbit's dots circle round (staying upright), the row's pictures run past, the sun's rays turn, the moon rocks.
     // One turn of the loop ends exactly where it began, so on leaving it plays to the end of that turn and rests in place.
     if (!reduce) document.querySelectorAll('.hc button').forEach(b => {

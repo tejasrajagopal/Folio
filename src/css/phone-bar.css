@@ -1,0 +1,24 @@
+  /* ---- the phone's menu bar: glass like the desktop bar, and a menu drawn like the hero's strip (cells, hairlines, corner dots) ---- */
+  .dock-mode{display:none}
+  .m-list .dock{--dot:radial-gradient(circle,var(--color-hairline) 1.8px,transparent 2.3px);width:min(360px,calc(100vw - 2*var(--s-4)));bottom:calc(var(--s-4) + env(safe-area-inset-bottom,0px));border-color:var(--color-hairline)}
+  /* the glass is its own layer behind the bar. Only the bar's own small area is blurred, and lightly, so scrolling stays smooth */
+  @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    .m-list .dock{background:none}
+    .m-list .dock::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:color-mix(in srgb,var(--color-surface) var(--pb-tint,74%),transparent);
+      -webkit-backdrop-filter:blur(10px) saturate(1.7);backdrop-filter:blur(10px) saturate(1.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.5);transition:background-color .25s ease}
+    html[data-theme="dark"].m-list .dock::before{--pb-tint:80%;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+    .m-list .dock.menu-open::before{--pb-tint:88%}
+  }
+  @media (prefers-reduced-transparency:reduce){ .m-list .dock::before{--pb-tint:100%!important} }
+  .m-list .dock-menu{width:52px;border:0!important;box-shadow:none;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+  .m-list .dock-right{gap:var(--s-1)}
+
+  .m-list .dock-panel-links{display:grid;grid-template-columns:1fr 1fr;height:auto;gap:0;margin:0 0 var(--s-1);border:1px solid var(--color-hairline)!important;border-radius:var(--radius-md);overflow:hidden}
+  .m-list .dock-panel-links > *{border-bottom:1px solid var(--color-hairline);
+    background:var(--dot) 6px 6px/6px 6px no-repeat,var(--dot) calc(100% - 6px) 6px/6px 6px no-repeat,var(--dot) 6px calc(100% - 6px)/6px 6px no-repeat,var(--dot) calc(100% - 6px) calc(100% - 6px)/6px 6px no-repeat}
+  .m-list .dock-panel-links a{justify-content:center;min-height:68px;padding:0;font-size:var(--text-md)}
+  .m-list .dock-panel-links a:nth-of-type(odd){border-right:1px solid var(--color-hairline)}
+  .m-list .dock-panel-links a:active{opacity:1;background-color:color-mix(in srgb,var(--ink) 7%,transparent)}
+  .m-list .dock-mode{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;height:60px;padding:0 var(--s-3) 0 var(--s-5);border-bottom:0;
+    font-family:var(--font-ui);font-size:var(--text-md);letter-spacing:-.03em;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 74%,transparent)}
+  .m-list .dock-mode .hc button{width:46px}
