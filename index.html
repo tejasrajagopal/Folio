@@ -1132,6 +1132,8 @@
     ["avant-6","Avant — Packaging"],["river-6","River — Sign in"]
   ];
   const GRID = new Set(["nyuway-1","avant-1","river-1"]);
+  // the big projects: the wide 16:9 tiles of the masonry, and what the Projects tab shows, as a plain two-column grid
+  const BIG = new Set(["nyuway-1","avant-1","river-2","nyuway-3","avant-4","river-4","avant-6","river-6"]);
   const LAB = new Set([]);   // ids from WORKS that belong in the Lab; with any here, an All / Projects / Lab toggle appears beside the menu bar (work-filter.js)
   const HIDDEN = {}, SIZES = {};
   // what the project view says about each project (descriptions as on enframe.studio; `_default` is the Figma placeholder)
@@ -1788,18 +1790,22 @@
       return `<article class="wcell" data-cat="projects" data-id="${c.id}"><div class="wframe"><div class="wimg" style="background-image:url(${blurSrc('tiles', c.id)})"><img data-src="works/avif/${c.id}${innerWidth < 700 ? '-s' : ''}.avif" data-alt-src="works/${c.id}.webp" alt="${c.title}" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-${pvSlug(project)}">${project}</a></h3></article>`; };
     const empty = '<p class="wempty" hidden>Nothing in the lab yet.</p>';
     if (rows){
-      // every tile is 16:9. Desktop: rows of two and rows of three by turns; tablets: one and two; phones: one to a row.
-      // The number of each kind of row is chosen so the pictures fill the rows exactly whenever that is possible.
-      const phone = innerWidth < 700, n = isMobile(v) ? 2 : 3, wide = n - 1, N = shown.length; let best = null;
-      for (let b = 0; b * n <= (phone ? 0 : N); b++){ const a = (N - b * n) / wide; if (Number.isInteger(a) && (!best || Math.abs(a - b) < Math.abs(best[0] - best[1]))) best = [a, b]; }
-      let [a, b] = best || [Math.ceil(N / wide), 0], k = 0, html = '', w = a >= b;
+      // phones: one 16:9 tile to a row, so every picture is shown whole. Wider: two shapes in rows that line up, a row of 16:9 tiles (two), a row of 4:5 tiles (three),
+      // by turns. The number of each kind of row is chosen so the pictures fill the rows exactly whenever that is possible.
+      const phone = innerWidth < 700, n = phone ? 2 : 3, wide = n === 3 ? 2 : 1, N = shown.length; let best = null;
+      for (let b = 0; b * n <= (n === 2 ? 0 : N); b++){ const a = (N - b * n) / wide; if (Number.isInteger(a) && (!best || Math.abs(a - b) < Math.abs(best[0] - best[1]))) best = [a, b]; }
+      let [a, b] = (!workFilter.grid() && best) || [Math.ceil(N / wide), 0], html = '', w = a >= b;
+      // the big projects go in the wide rows and the others in the tall ones, both in reading order; whichever kind runs short borrows from the other's end
+      const big = phone ? [...shown] : shown.filter(c => BIG.has(c.id)), rest = phone ? [] : shown.filter(c => !BIG.has(c.id));
+      while (big.length < Math.min(a * wide, N) && rest.length) big.push(rest.pop());
+      while (big.length > a * wide) rest.push(big.pop());
       while (a + b > 0){
         if (w ? !a : !b) w = !w;
-        const take = w ? wide : n, part = shown.slice(k, k + take); k += take; w ? a-- : b--;
-        html += `<div class="wg-band ${w ? 'wg-wide' : 'wg-tall'}">${part.map(c => tile(c, '16/9')).join('')}${part.length < take ? '<div class="wg-fill" aria-hidden="true"></div>' : ''}</div>`;
+        const take = w ? wide : n, part = (w ? big : rest).splice(0, take); w ? a-- : b--;
+        html += `<div class="wg-band ${w ? 'wg-wide' : 'wg-tall'}">${part.map(c => tile(c, w ? '16/9' : '4/5')).join('')}${part.length < take ? '<div class="wg-fill" aria-hidden="true"></div>' : ''}</div>`;
         w = !w;
       }
-      wg.dataset.cols = phone ? 2 : 3;
+      wg.dataset.cols = n;
       wg.innerHTML = html + empty;
     } else if (masonry){
       const n = innerWidth < 700 ? 2 : 3, wide = n === 3 ? 2 : 1, stack = n * 2; let k = 0, html = '';
@@ -3220,7 +3226,8 @@
         worksEl.classList.toggle('filtering', on);
         const place = !on ? '' : isList(V) ? 'page' : 'bar';
         if (place !== at){ at = place; liquidBar.toggle(null); row.remove(); row.style.cssText = ''; if (on && place === 'page') $('dock').after(row); else if (on) liquidBar.toggle(row); if (on) slide(); }
-        return on ? list.concat(samples()).filter(c => cat === 'all' || kind(c) === cat) : list; },
+        return on ? list.concat(samples()).filter(c => cat === 'all' || (cat === 'lab' ? kind(c) === 'lab' : BIG.has(c.id) && !LAB.has(c.id))) : list; },
+      grid: () => active() && cat === 'projects',      // the big projects sit in an even grid, not the masonry
       sample: (c, ar) => `<article class="wcell wsample" data-cat="lab"><div class="wframe" style="--ar:${ar}"><div class="wimg"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle">Lab ${c.sample}<span> — Sample</span></h3></article>`,
     };
   })();

@@ -30,7 +30,8 @@
         worksEl.classList.toggle('filtering', on);
         const place = !on ? '' : isList(V) ? 'page' : 'bar';
         if (place !== at){ at = place; liquidBar.toggle(null); row.remove(); row.style.cssText = ''; if (on && place === 'page') $('dock').after(row); else if (on) liquidBar.toggle(row); if (on) slide(); }
-        return on ? list.concat(samples()).filter(c => cat === 'all' || kind(c) === cat) : list; },
+        return on ? list.concat(samples()).filter(c => cat === 'all' || (cat === 'lab' ? kind(c) === 'lab' : BIG.has(c.id) && !LAB.has(c.id))) : list; },
+      grid: () => active() && cat === 'projects',      // the big projects sit in an even grid, not the masonry
       sample: (c, ar) => `<article class="wcell wsample" data-cat="lab"><div class="wframe" style="--ar:${ar}"><div class="wimg"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle">Lab ${c.sample}<span> — Sample</span></h3></article>`,
     };
   })();

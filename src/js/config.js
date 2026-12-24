@@ -13,6 +13,8 @@
     ["avant-6","Avant — Packaging"],["river-6","River — Sign in"]
   ];
   const GRID = new Set(["nyuway-1","avant-1","river-1"]);
+  // the big projects: the wide 16:9 tiles of the masonry, and what the Projects tab shows, as a plain two-column grid
+  const BIG = new Set(["nyuway-1","avant-1","river-2","nyuway-3","avant-4","river-4","avant-6","river-6"]);
   const LAB = new Set([]);   // ids from WORKS that belong in the Lab; with any here, an All / Projects / Lab toggle appears beside the menu bar (work-filter.js)
   const HIDDEN = {}, SIZES = {};
   // what the project view says about each project (descriptions as on enframe.studio; `_default` is the Figma placeholder)
