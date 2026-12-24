@@ -149,11 +149,11 @@
         const o = ranked[r], c = cards[o.ci];
         if (c.rank !== undefined && r > c.rank){
           // only ease the swap if it is visible — i.e. the card it just passed actually overlaps it on screen
-          const ka = o.sn>=0 ? lerp(Z.sides, Z.front, o.sn) : lerp(Z.sides, Z.back, -o.sn), ahw = c.w*ka/2, ahh = c.h*ka/2;
+          const ka = o.sn>=0 ? lerp(Z.sides, Z.front, o.sn) : lerp(Z.sides, Z.back, -o.sn), ahw = c.w*ka*rk/2, ahh = c.h*ka*rk/2;   // sizes as on screen (rk): without it, pictures that didn't touch counted as overlapping, and blinked
           for (let j = c.rank; j < r; j++){
             const other = ranked[j]; if (!other || other.ci === o.ci) continue;
             const oc = cards[other.ci], kb = other.sn>=0 ? lerp(Z.sides, Z.front, other.sn) : lerp(Z.sides, Z.back, -other.sn);
-            if (Math.abs(o.sx - other.sx) < ahw + oc.w*kb/2 && Math.abs(o.sy - other.sy) < ahh + oc.h*kb/2){ c.swapT0 = now; break; }
+            if (Math.abs(o.sx - other.sx) < ahw + oc.w*kb*rk/2 && Math.abs(o.sy - other.sy) < ahh + oc.h*kb*rk/2){ c.swapT0 = now; break; }
           }
         }
         c.rank = r;
@@ -223,7 +223,7 @@
         zr = (introDone && c.rank !== undefined) ? 10 + c.rank * 80 / Math.max(1, poses.length - 1) : t*100;
         // eased swap: the card that just moved above a neighbour dissolves in (opacity + a 1.5px blur, strong
         // ease-out, 240ms) instead of snapping, so the overlap reads as one card passing in front of another
-        const sw = c.swapT0 ? clamp((now - c.swapT0) / 240) : 1;
+        const sw = c.swapT0 && !L.clear ? clamp((now - c.swapT0) / 240) : 1;
         if (sw < 1 && g < 0.5 && exId === -1){ const m = easeOutQuint(sw); op *= lerp(0.45, 1, m); bl += (1-m)*1.5; }
       }
       else {

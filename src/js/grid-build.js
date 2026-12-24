@@ -19,14 +19,14 @@
       wg.classList.remove('wg-go'); wg.classList.add('wg-pre');
       const cells = [...wg.querySelectorAll('.wcell:not([hidden])')];
       cells.forEach((c, i) => {
-        c.style.setProperty('--d', (i*(cells.length > 6 ? 0.07 : 0.18)).toFixed(2) + 's');   // many tiles: a tighter stagger
-        const im = c.querySelector('img[data-src]'); if (im && !im.getAttribute('src')) im.src = im.dataset.src;
+        c.style.setProperty('--d', (Math.min(i, 9)*(cells.length > 6 ? 0.07 : 0.18)).toFixed(2) + 's');   // many tiles: a tighter stagger
+        const im = c.querySelector('img[data-src]'); if (i < 8 && im && !im.getAttribute('src')) im.src = im.dataset.src;
         const f = c.querySelector('.wframe');
         if (f && !f.querySelector('.wg-g')) f.insertAdjacentHTML('beforeend', '<b class="wg-g h t"></b><b class="wg-g h b"></b><b class="wg-g v l"></b><b class="wg-g v r"></b>');
       });
       void wg.offsetWidth;                                             // start from the bare state
       requestAnimationFrame(() => { wg.classList.remove('wg-pre'); wg.classList.add('wg-go'); });
-      t = setTimeout(() => { wg.classList.remove('wg-go'); wg.querySelectorAll('.wg-g').forEach(g => g.remove()); }, 3800 + cells.length*180);
+      t = setTimeout(() => { wg.classList.remove('wg-go'); wg.querySelectorAll('.wg-g').forEach(g => g.remove()); }, 3800 + Math.min(cells.length, 10)*180);
       try { sessionStorage.setItem('gridBuilt', '1'); } catch(e){}
     }
     window.FOLIO_GRID_REPLAY = play;

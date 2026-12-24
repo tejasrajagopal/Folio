@@ -2,20 +2,32 @@
   // are chosen so that no two from the same project, and no two of the same colour, sit side by side.
   const ORBIT = ["doud","river-spend","paw","nyuway-shelter","cotravelin-stickers","then","wayfind","avant-vault",
     "onli-logo","bento","nyuway-code","cotravelin-map","booking","health","onli-cards","ideas"];
-  // The work: Nyuway, Avant and River. Every entry is a tile in the work section (works/<id>.webp, 1280×720); GRID is the short
-  // selection the old grid layout shows. A tile opens the project's gallery (GALLERIES, works/<project>/).
+  // The work. Every entry is a tile (works/<id>.webp; its proportions, from Figma's Works page, are in TILE, blur.js), in reading order.
+  // Nyuway, Avant and River are the projects: their tiles open the project's gallery (GALLERIES, works/<project>/). Everything else is
+  // in the Lab, and its tiles don't open anything. GRID is the short selection the old grid layout shows.
   const WORKS = [
     ["nyuway-1","Nyuway — Wordmark"],["avant-1","Avant — Identity"],["river-1","River — AI agent for e-commerce"],
-    ["nyuway-2","Nyuway — Website"],["avant-2","Avant — Vault"],["river-2","River — Marketing spend"],
-    ["nyuway-3","Nyuway — Code protection"],["avant-3","Avant — Asset page"],["river-3","River — Funnel"],
-    ["nyuway-4","Nyuway — Bus shelter"],["avant-4","Avant — Real world assets"],["river-4","River — Dashboard"],
-    ["nyuway-5","Nyuway — Terminal"],["avant-5","Avant — Mark"],["river-5","River — Ask River"],
-    ["avant-6","Avant — Packaging"],["river-6","River — Sign in"]
+    ["realised-1","Realised — Poster"],["cotravelin-1","Cotravelin — Campaign"],["then-1","Then — Identity"],
+    ["kurm-1","Kurm — Identity"],["scira-1","Scira — AI search"],["onli-1","Onli — Wordmark"],
+    ["cotravelin-2","Cotravelin — Poster"],["nyuway-2","Nyuway — Website"],["oud-1","D’Oud — Website"],
+    ["manda-1","Manda — Payments"],["wayfind-1","Wayfind — Website"],["cotravelin-3","Cotravelin — Stickers"],
+    ["avant-2","Avant — Computer"],["then-2","Then — Bottle"],["care-1","Elder care — Health app"],
+    ["river-2","River — Marketing spend"],["onli-2","Onli — Stickers"],["nyuway-3","Nyuway — Bus shelter"],
+    ["heart-1","Strength in my heart — Poster 1"],["heart-2","Strength in my heart — Poster 2"],["heart-3","Strength in my heart — Poster 3"],
+    ["heart-4","Strength in my heart — Poster 4"],["booking-1","Booking — One booking"],["avant-3","Avant — Vault"],
+    ["scira-2","Scira — Ask anything"],["onli-3","Onli — Newsletter"],["cotravelin-4","Cotravelin — Alps"],
+    ["timelaps-1","Timelaps — Wordmark"],["care-2","Elder care — Monitoring"],["nyuway-4","Nyuway — Code protection"],
+    ["bank-1","Banking — App"],["cotravelin-5","Cotravelin — Website"],["realised-2","Realised — Series"],
+    ["river-3","River — Funnel"],["then-3","Then — Cherry on top"],["onli-4","Onli — Club"],
+    ["river-4","River — Integration"],["nyuway-5","Nyuway — Dashboard"],["kurm-2","Kurm — Fast and slow"],
+    ["care-3","Elder care — Mark"],["avant-4","Avant — Cards"],["cotravelin-6","Cotravelin — Wordmark"],
+    ["bitewing-1","Bitewing — Website"],["manda-2","Manda — Brand"],["river-5","River — Interface"],
+    ["cotravelin-7","Cotravelin — Landing page"],["care-4","Palliative care — Companion"],["avant-5","Avant — Icons"],
+    ["care-5","Elder care — Statistics"]
   ];
   const GRID = new Set(["nyuway-1","avant-1","river-1"]);
-  // the big projects: the wide 16:9 tiles of the masonry, and what the Projects tab shows, as a plain two-column grid
-  const BIG = new Set(["nyuway-1","avant-1","river-2","nyuway-3","avant-4","river-4","avant-6","river-6"]);
-  const LAB = new Set([]);   // ids from WORKS that belong in the Lab; with any here, an All / Projects / Lab toggle appears beside the menu bar (work-filter.js)
+  const BIG = GRID;                                                             // what the Projects tab shows: one 16:9 tile for each project
+  const LAB = new Set(WORKS.map(w => w[0]).filter(id => !/^(nyuway|avant|river)-/.test(id)));   // the Lab tab
   const HIDDEN = {}, SIZES = {};
   // what the project view says about each project (descriptions as on enframe.studio; `_default` is the Figma placeholder)
   const PROJECT_INFO = {

@@ -59,14 +59,14 @@ async function run(browser, base, name, opts){
   check(name, 'first work image has loaded', await ev(() => { const im = document.querySelector('.wcell:not([hidden]) img'); return !!im && im.naturalWidth > 0; }));
   const cells = () => ev(() => [...document.querySelectorAll('.wcell')].filter(c => !c.hidden).length);
   const all = await cells();
-  // the work: every picture is a tile, in rows of 16:9 (two) and rows of 4:5 (three) by turns; on phones one 16:9 tile to a row;
-  // the rows are filled exactly and every tile in a row is the same height
-  const mas = await ev(() => { const bands = [...document.querySelectorAll('#worksGrid .wg-band')], n = innerWidth < 600 ? 2 : 3;
-    return { want: n === 2 ? '16/9' : '16/9 4/5', projects: new Set([...document.querySelectorAll('.wcell:not([hidden]) .wtitle a')].map(a => a.getAttribute('href'))).size,
-      ratios: [...new Set([...document.querySelectorAll('.wcell:not([hidden]) .wframe')].map(f => f.style.getPropertyValue('--ar')))].sort().join(' '),
-      full: bands.every(b => !b.querySelector('.wg-fill') && b.children.length === (b.classList.contains('wg-wide') ? (n === 3 ? 2 : 1) : n)),
-      level: bands.every(b => new Set([...b.children].map(c => Math.round(c.getBoundingClientRect().height))).size === 1) }; });
-  check(name, 'work is rows of 16:9 and 4:5 tiles (phones: one 16:9 tile a row), filled and level, across the three projects', all === 17 && mas.projects === 3 && mas.ratios === mas.want && mas.full && mas.level, all + ' items ' + JSON.stringify(mas));
+  // the work: every picture is a tile in its own proportions (nothing cropped); the tiles of a row are equally tall and fill it
+  const mas = await ev(() => { const wg = document.getElementById('worksGrid').getBoundingClientRect(), bands = [...document.querySelectorAll('#worksGrid .wg-band')];
+    return { projects: new Set([...document.querySelectorAll('.wcell .wtitle a')].map(a => a.getAttribute('href'))).size,
+      cropped: [...document.querySelectorAll('.wcell:not(.wsample) img')].filter(m => { const r = m.closest('.wframe').getBoundingClientRect(); return Math.abs(r.width / r.height / (m.getAttribute('width') / m.getAttribute('height')) - 1) > .02; }).length,
+      full: bands.every(b => Math.abs(b.lastElementChild.getBoundingClientRect().right - bands[0].lastElementChild.getBoundingClientRect().right) < 2),
+      level: bands.every(b => { const h = [...b.children].map(c => c.querySelector('.wframe').getBoundingClientRect().height); return Math.max(...h) - Math.min(...h) < 3; }),
+      single: innerWidth >= 600 || bands.every(b => b.children.length === 1) }; });
+  check(name, 'work: 52 tiles in their own proportions, in level, filled rows (phones: one to a row), with the three projects linked', all === 52 && mas.projects === 3 && !mas.cropped && mas.full && mas.level && mas.single, all + ' items ' + JSON.stringify(mas));
   if (phone){
     // the statement fills one screen and the page snaps: from the statement, one scroll lands on the work
     const snapped = await ev(async () => { const it = document.getElementById('mIntro');
@@ -87,7 +87,7 @@ async function run(browser, base, name, opts){
     const d = await ev(() => { const c = document.getElementById('dockCta').getBoundingClientRect(), k = document.getElementById('dock').getBoundingClientRect(); return { cta: Math.round(c.width), dockLeft: k.left, dockRight: k.right, vw: innerWidth }; });
     check(name, 'phone: bottom bar fits the screen', d.dockLeft >= 0 && d.dockRight <= d.vw && d.cta === 160, JSON.stringify(d));
   } else {
-    check(name, 'desktop: no filter controls left on the page', await ev(() => !document.querySelector('[data-filter], #mTop')));
+    check(name, 'desktop: the bar has All, Projects and Lab beside it', await ev(() => [...document.querySelectorAll('.work-toggle [data-filter]')].map(b => b.dataset.filter).join() === 'all,projects,lab' && !document.querySelector('#mTop')));
     // the desktop bar floats at the bottom (no top bar): four links and Get in touch, inside the screen
     const bar = await ev(() => { const d = document.getElementById('dock'), r = d.getBoundingClientRect();
       const links = [...d.querySelectorAll('a')].filter(a => a.getClientRects().length > 0).map(a => ((a.querySelector('.sr-only') || a).textContent).trim().toUpperCase());

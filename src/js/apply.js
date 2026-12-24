@@ -19,8 +19,12 @@
       const span = Math.min(innerWidth, innerHeight * 1.6), rk = v.Responsive.scaleWithScreen ? clamp(span / v.Responsive.referenceWidth, v.Responsive.minScale, 1) : 1;
       const w = Math.min(RING.cardWidth * Math.max(1, span / 1440), Math.max(130, ((innerHeight - 489) / 2 - 24) / RING.front * 16 / 9)), R = RING.radius ? span * RING.radius / 2 : Math.min((innerWidth - 64 - w * RING.sides) / 2, innerHeight * .85);
       const lean = Math.asin(clamp((innerHeight - 133 - w * 9/16 * (RING.front + RING.back) / 2) / (2 * R), .2, .85)) * 180 / Math.PI;
-      return { ...v, Text: { ...v.Text, ...HERO_TEXT }, Layout: { ...v.Layout, radius: 2 * R / span, tilt: RING.tilt || lean },
-        Cards: { ...v.Cards, width: w / rk }, 'Size by position': { ...z, front: n(RING.front, z.front), sides: n(RING.sides, z.sides), back: n(RING.back, z.back) }, Depth: { ...v.Depth, backBlur: RING.blur } }; }
+      // the nearer of two pictures is always on top. Their order changes only as they pass each other at the very front and back of the ring, so
+      // the pictures are kept just small enough not to touch there: the change can't be seen
+      const persp = v.Layout.perspective, st = 2 * R * Math.sin(Math.PI / RING.cards), dz = R * Math.cos(Math.PI / RING.cards) * Math.cos(lean * Math.PI / 180);
+      const fit = Math.min(w, (st * persp / (persp - dz) - 6) / RING.front, (st * persp / (persp + dz) - 6) / RING.back);
+      return { ...v, Text: { ...v.Text, ...HERO_TEXT }, Layout: { ...v.Layout, clear: true, radius: 2 * R / span, tilt: RING.tilt || lean },
+        Cards: { ...v.Cards, width: fit / rk }, 'Size by position': { ...z, front: n(RING.front, z.front), sides: n(RING.sides, z.sides), back: n(RING.back, z.back) }, Depth: { ...v.Depth, backBlur: RING.blur } }; }
   }
   // the work grid under the statement (also redrawn on its own when the filter changes)
   function renderWorks(v){
@@ -33,25 +37,31 @@
     wg.classList.toggle('wg-masonry', masonry);
     const shown = workFilter.pick(works.filter(c => c.show && (masonry || GRID.has(c.id) || LAB.has(c.id))));
     const tile = (c, ar) => { if (c.sample) return workFilter.sample(c, ar || '16/9'); const project = c.title.split('—')[0].trim();
-      if (masonry) return `<article class="wcell" data-cat="projects" data-id="${c.id}"><div class="wframe" style="--ar:${ar}"><div class="wimg" style="background-image:url(${blurSrc('tiles', c.id)})"><img data-src="works/avif/${c.id}${innerWidth < 600 ? '-s' : ''}.avif" data-alt-src="works/${c.id}.webp" alt="${c.title}" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-${pvSlug(project)}">${project}<span> — ${(c.title.split('—')[1] || '').trim()}</span></a></h3></article>`;
+      // the Lab's works have no page of their own yet, so only the projects' tiles are links
+      const lab = LAB.has(c.id), [w, h] = TILE[c.id], name = `${project}<span> — ${(c.title.split('—')[1] || '').trim()}</span>`;
+      if (masonry) return `<article class="wcell${lab ? ' wlab' : ''}" style="--r:${(w / h).toFixed(4)}" data-cat="${lab ? 'lab' : 'projects'}" data-id="${c.id}"><div class="wframe" style="--ar:${ar}"><div class="wimg" style="background-image:url(${blurSrc('tiles', c.id)})"><img data-src="works/avif/${c.id}${innerWidth < 600 ? '-s' : ''}.avif" data-alt-src="works/${c.id}.webp" alt="${c.title}" width="${w}" height="${h}" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle">${lab ? name : `<a href="#project-${pvSlug(project)}">${name}</a>`}</h3></article>`;
       return `<article class="wcell" data-cat="projects" data-id="${c.id}"><div class="wframe"><div class="wimg" style="background-image:url(${blurSrc('tiles', c.id)})"><img data-src="works/avif/${c.id}${innerWidth < 600 ? '-s' : ''}.avif" data-alt-src="works/${c.id}.webp" alt="${c.title}" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-${pvSlug(project)}">${project}</a></h3></article>`; };
     const empty = '<p class="wempty" hidden>Nothing in the lab yet.</p>';
     if (rows){
-      // phones: one 16:9 tile to a row, so every picture is shown whole. Wider: two shapes in rows that line up, a row of 16:9 tiles (two), a row of 4:5 tiles (three),
-      // by turns. The number of each kind of row is chosen so the pictures fill the rows exactly whenever that is possible.
-      const phone = innerWidth < 600 && !duo, n = phone ? 2 : 3, wide = n === 3 ? 2 : 1, N = shown.length; let best = null;
-      for (let b = 0; b * n <= (n === 2 ? 0 : N); b++){ const a = (N - b * n) / wide; if (Number.isInteger(a) && (!best || Math.abs(a - b) < Math.abs(best[0] - best[1]))) best = [a, b]; }
-      let [a, b] = (!workFilter.grid() && !duo && best) || [Math.ceil(N / wide), 0], html = '', w = a >= b;
-      // the big projects go in the wide rows and the others in the tall ones, both in reading order; whichever kind runs short borrows from the other's end
-      const big = phone ? [...shown] : shown.filter(c => BIG.has(c.id)), rest = phone ? [] : shown.filter(c => !BIG.has(c.id));
-      while (big.length < Math.min(a * wide, N) && rest.length) big.push(rest.pop());
-      while (big.length > a * wide) rest.push(big.pop());
-      while (a + b > 0){
-        if (w ? !a : !b) w = !w;
-        const take = w ? wide : n, part = (w ? big : rest).splice(0, take); w ? a-- : b--;
-        html += `<div class="wg-band ${w ? 'wg-wide' : 'wg-tall'}">${part.map(c => tile(c, w ? '16/9' : '4/5')).join('')}${part.length < take ? '<div class="wg-fill" aria-hidden="true"></div>' : ''}</div>`;
-        w = !w;
+      // every picture keeps its own proportions (TILE): the tiles of a row share its width in proportion to their shapes, so they come out
+      // equally tall and nothing is cropped. Phones: one to a row. Two screens (duo): two to a row, like with like.
+      const phone = innerWidth < 600 && !duo, n = phone ? 2 : 3, ar = c => c.sample ? 16/9 : TILE[c.id][0] / TILE[c.id][1];
+      const talls = shown.filter(c => ar(c) < 1), wides = shown.filter(c => ar(c) >= 1), out = [], take = (from, k) => from.splice(0, k);
+      if (phone) shown.forEach(c => out.push([c]));
+      else if (duo) [wides, talls].forEach(l => { while (l.length) out.push(take(l, 2)); });
+      else if (workFilter.grid()){ if (wides.length % 2) out.push(take(wides, 1)); while (wides.length) out.push(take(wides, 2)); }
+      else {
+        // four kinds of row: a set of four posters side by side (once there are enough), a poster beside a wide picture, two wide pictures, three wide ones
+        const set = [], mix = [], two = [], three = [];
+        if (talls.length > 5){ const g = talls.findIndex(c => talls.filter(o => o.title.split('—')[0] === c.title.split('—')[0]).length >= 4); set.push(talls.splice(Math.max(0, g), 4)); }   // four of one work if there are
+        const m = Math.min(talls.length, wides.length), W = wides.length - m; let b = isMobile(v) ? W % 2 : Math.round(W / 6); while (b * 3 <= W && (W - b * 3) % 2) b++;
+        if (b * 3 > W) b = 0;
+        const plan = [[two, Math.ceil((W - b * 3) / 2)], [mix, m], [three, b], [set, set.length]].flatMap(([k, c], t) => Array.from({ length: c }, (_, q) => [(q + .5) / c + t * .001, k])).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+        const f = plan.indexOf(two); if (f > 0) plan.unshift(...plan.splice(f, 1));      // two projects open it
+        let flip = false; for (const k of plan) out.push(k === set ? set.shift() : k === mix ? ((flip = !flip) ? [...take(wides, 1), ...take(talls, 1)] : [...take(talls, 1), ...take(wides, 1)]) : take(wides, k === two ? 2 : 3));
+        while (talls.length) out.push(take(talls, 4));
       }
+      const html = out.map(r => `<div class="wg-band wg-fit">${r.map(c => tile(c, c.sample ? '16/9' : TILE[c.id].join('/'))).join('')}${duo && r.length < 2 ? '<div class="wg-fill" aria-hidden="true"></div>' : ''}</div>`).join('');
       wg.dataset.cols = n;
       wg.innerHTML = html + empty;
     } else if (masonry){
