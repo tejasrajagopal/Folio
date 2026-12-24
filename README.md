@@ -33,7 +33,7 @@ fonts/       Jeju Myeongjo, Geist Mono and Geist Pixel (WOFF2, subset to Latin)
 works/       work images (WebP, 1280px)
 vendor/      DialKit (tuning panel) and Lenis (smooth scroll)
 404.html     real 404 page (stops every unknown URL returning the homepage)
-robots.txt, sitemap.xml, llms.txt, favicon.svg, apple-touch-icon.png, og-image.jpg   search and sharing
+robots.txt, sitemap.xml, llms.txt, favicon.svg, apple-touch-icon.png, og-image.jpg, og-video.mp4   search and sharing (the last two: node tools/share.cjs)
 _headers     cache rules for Cloudflare
 ```
 
