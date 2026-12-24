@@ -19,6 +19,10 @@ body = body.replace(/<script>\s*\/\/ DialKit[\s\S]*?<\/script>/, () => '<style>'
 const jxlSource = `<source type="image/jxl" srcset="\${set('jxl')}" sizes="\${sizes}">`;
 if (!body.includes(jxlSource)) throw new Error('JPEG XL <source> not found in the built page');
 body = body.replace(jxlSource, '');          // the #tune panel isn't part of the preview
+// nor AVIF: it gets WebP copies of the hero's pictures (made beside the page by tools/images.py preview) and the work tiles' WebPs
+for (const [from, to] of [["s: '-s.avif'", "s: '-s.webp'"], ["l: '-l.avif'", "l: '-l.webp'"], ["works/avif/${c.id}${innerWidth < 700 ? '-s' : ''}.avif", 'works/${c.id}.webp']]){
+  if (!body.includes(from)) throw new Error('not found in the built page: ' + from);
+  body = body.split(from).join(to); }
 // the same Google Fonts the site loads (Faculty Glyphic, Google Sans Flex/Code…), read from the built page so they never drift
 const fontsUrl = (html.match(/https:\/\/fonts\.googleapis\.com\/css2\?[^"']+/) || [])[0];
 if (!fontsUrl) throw new Error('Google Fonts link not found in index.html');

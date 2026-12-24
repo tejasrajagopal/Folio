@@ -7,8 +7,10 @@
       works/orbit/<id>-l.avif  1600x900   the row on sharp large screens
   python3 tools/images.py tiles
       works/avif/<id>.avif (1280 wide) and <id>-s.avif (800 wide, phones), from works/<id>.webp
+  python3 tools/images.py preview <out folder>
+      WebP copies of the hero's AVIFs, for the preview host, which can't serve AVIF
 
-Both then rewrite src/js/blur.js: a 32px copy of every picture (about 0.2 KB each), built into the page and shown until the file is in.
+The first two then rewrite src/js/blur.js: a 32px copy of every picture (about 0.2 KB each), built into the page and shown until the file is in.
 """
 import base64, io, pathlib, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -34,6 +36,9 @@ def blur(p):
     im = Image.open(p).convert('RGB'); b = io.BytesIO(); im.resize((32, round(32 * im.height / im.width)), Image.LANCZOS).save(b, 'WEBP', quality=45, method=6)
     return base64.b64encode(b.getvalue()).decode()
 
+if sys.argv[1] == 'preview':
+    for p in sorted((W / 'orbit').glob('*.avif')): save(Image.open(p).convert('RGB'), pathlib.Path(sys.argv[2]) / f'{p.stem}.webp', 'WEBP', 78 if p.stem.endswith('-s') else 70, method=4)
+    sys.exit()
 tiles = sorted(W.glob('*.webp'))
 with ThreadPoolExecutor(3) as ex:
     rows = list(ex.map(tile, tiles)) if sys.argv[1] == 'tiles' else list(ex.map(orbit, [(pathlib.Path(sys.argv[2]), a.split('=', 1)) for a in sys.argv[3:]]))
