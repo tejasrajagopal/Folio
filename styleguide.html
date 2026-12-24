@@ -196,6 +196,8 @@
   .centre::before{inset:-16px -88px -56px}   /* less glow above the logo, so back cards there aren't washed into ghosts */
   /* the hero's colour pool only appears with the text, so it never hides the intro logo */
   .centre::before{opacity:0;transition:opacity .6s ease} .centre.in::before{opacity:1}
+  /* the framed hero keeps its pictures clear of the text, so it needs no pool: it only showed as a dark oval and as haze over the row */
+  .hero-x .centre::before,.hero-m .centre::before,.hero-m .statement-text::before{content:none}
   .mark{width:97.55px;height:auto;display:block}
   .centre .mark{opacity:0}   /* shown by the script once the intro logo has landed on it: without this the finished logo flashed before the reveal */
   .mark path{fill:var(--ink)}
@@ -656,6 +658,8 @@
         -webkit-backdrop-filter:blur(var(--lq-blur,2.5px)) saturate(1.7);backdrop-filter:blur(var(--lq-blur,2.5px)) var(--lens,brightness(1)) saturate(1.7)}
     }
   }
+  /* short windows: the text closes up so the logo and the button stay clear of the ring */
+  @media (max-height:720px){ .hero-x:not(.hl-row) .centre{gap:var(--s-5)} .hero-x:not(.hl-row) .c-text{gap:var(--s-5)} .hero-x:not(.hl-row) .c-top{gap:var(--s-3)} .hero-x:not(.hl-row) .centre > .cta{margin-top:0} .hero-x:not(.hl-row) .centre .mark{width:80px} }
   /* ---- phones */
   @media (max-width:599px){
     /* iPhone 16 frames: logo → 47 → [name/sub → 35 → years → 35 → cta] */

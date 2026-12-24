@@ -306,3 +306,5 @@
         -webkit-backdrop-filter:blur(var(--lq-blur,2.5px)) saturate(1.7);backdrop-filter:blur(var(--lq-blur,2.5px)) var(--lens,brightness(1)) saturate(1.7)}
     }
   }
+  /* short windows: the text closes up so the logo and the button stay clear of the ring */
+  @media (max-height:720px){ .hero-x:not(.hl-row) .centre{gap:var(--s-5)} .hero-x:not(.hl-row) .c-text{gap:var(--s-5)} .hero-x:not(.hl-row) .c-top{gap:var(--s-3)} .hero-x:not(.hl-row) .centre > .cta{margin-top:0} .hero-x:not(.hl-row) .centre .mark{width:80px} }
