@@ -13,8 +13,8 @@
     try { if (sessionStorage.getItem('heroLayout') === 'row'){ mode = 'row'; t = 1; } } catch(e){}
     const root = document.documentElement, on = () => root.classList.contains('hero-x');
     // two switches, Orbit / Row and Light / Dark: in the hero's strip
-    const seg = (label, name, items) => `<span class="hc" role="group" aria-label="${label}"><i aria-hidden="true"></i>${items.map(([k, l, icon]) => `<button type="button" data-${name}="${k}" aria-label="${l}">${icon}<span>${l}</span></button>`).join('')}</span>`;
-    const html = () => seg('Hero layout', 'layout', [['orbit', 'Orbit', ICON.orbit], ['row', 'Row', ICON.row]]) + seg('Colour mode', 'mode', [['light', 'Light', ICON.light], ['dark', 'Dark', ICON.dark]]);
+    const seg = (label, name, items) => `<span class="hc" role="group" aria-label="${label}"><i aria-hidden="true"></i>${items.map(([k, l, icon]) => `<button type="button" data-${name}="${k}" aria-label="${l}" title="${l}">${icon}</button>`).join('')}</span>`;
+    const html = () => seg('Hero layout', 'layout', [['orbit', 'Orbit layout', ICON.orbit], ['row', 'Row layout', ICON.row]]) + seg('Colour mode', 'mode', [['light', 'Light mode', ICON.light], ['dark', 'Dark mode', ICON.dark]]);
     // the block under the choice in use: the edge in front moves faster than the one behind, so it stretches on the way
     const slide = () => document.querySelectorAll('.hc').forEach(h => { const b = h.querySelector('[aria-pressed="true"]'), i = h.firstElementChild; if (!b || !b.offsetWidth) return;
       const l = b.offsetLeft, r = h.clientWidth - l - b.offsetWidth; i.classList.toggle('back', l < (i._l || 0)); i._l = l; i.style.left = l + 'px'; i.style.right = r + 'px'; });
@@ -24,8 +24,8 @@
     addEventListener('resize', () => requestAnimationFrame(slide)); document.fonts && document.fonts.ready.then(slide);
     const set = m => { if (m === mode) return; mode = m; try { sessionStorage.setItem('heroLayout', m); } catch(e){} mark(); if (reduce) t = m === 'row' ? 1 : 0; };
     document.addEventListener('click', e => {
-      const b = e.target.closest('.hc button'); if (!b) return;
-      if (b.dataset.mode){ if (b.getAttribute('aria-pressed') !== 'true') flipTheme(); return; }
+      const h = e.target.closest('.hc'), b = h && h.querySelector('button[aria-pressed="false"]'); if (!b) return;   // two choices: a press anywhere flips it
+      if (b.dataset.mode) return flipTheme();
       set(b.dataset.layout);
     });
     document.querySelectorAll('.hf-c').forEach(e => { e.innerHTML = html(); }); mark();

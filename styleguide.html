@@ -563,21 +563,18 @@
   html.hero-x:not(.m-list) .sub{width:400px;max-width:none;text-transform:none}
   html.hero-x:not(.m-list) .theme-toggle{display:none}   /* it sits in the strip, with the layout switch */
 
-  /* Orbit / Row and Light / Dark (src/js/hero-layout.js): in the hero's strip, labelled (icons on small laptops, to leave room for
-     the logos). A soft block slides to the choice in use. */
-  .hc{position:relative;display:flex} .hc + .hc{margin-left:var(--s-2);padding-left:var(--s-2)}
-  .hc + .hc::before{content:"";position:absolute;left:0;top:50%;height:27px;margin-top:-13.5px;border-left:1px solid var(--color-hairline)}
-  .hc button{position:relative;display:grid;place-items:center;flex:none;height:36px;padding:0 var(--s-3);border:0;border-radius:var(--radius-md);background:none;cursor:pointer;white-space:nowrap;
-    font-family:var(--font-ui);font-size:var(--text-sm);line-height:1.38;letter-spacing:.02em;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 74%,transparent);transition:color .15s ease}
-  .hc button svg{display:none;width:20px;height:20px}
-  .hc button[aria-pressed="true"]{color:var(--ink)} .hc button:focus-visible{outline:1px solid var(--ink);outline-offset:-3px}
-  @media (hover:hover) and (pointer:fine){ .hc button:hover{color:var(--ink)} }
-  .hc i{position:absolute;top:0;bottom:0;border-radius:var(--radius-md);background:color-mix(in srgb,var(--ink) 9%,transparent);transition:right .24s var(--ease-out-quad),left .5s var(--ease-out-expo) .04s}
+  /* two toggles in the hero's strip (src/js/hero-layout.js): orbit / row and light / dark. Each is a track in the frame's own line with a
+     knob that slides under the icon in use; a press anywhere on it flips it. */
+  .hf-c{padding:0 var(--s-6);gap:var(--s-3)}
+  .hc{position:relative;display:flex;padding:3px;border:1px solid var(--color-hairline);border-radius:var(--radius-md);background:color-mix(in srgb,var(--ink) 4%,transparent)}
+  .hc button{position:relative;display:grid;place-items:center;flex:none;width:38px;height:32px;padding:0;border:0;border-radius:calc(var(--radius-md) - 3px);background:none;cursor:pointer;color:color-mix(in srgb,var(--ink) 55%,transparent);transition:color .2s ease}
+  .hc button::after{content:"";position:absolute;inset:-6px 0}   /* a taller target than the track */
+  .hc button svg{display:block;width:18px;height:18px}
+  .hc button[aria-pressed="true"]{color:var(--bg)} .hc button:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
+  @media (hover:hover) and (pointer:fine){ .hc:hover button[aria-pressed="false"]{color:var(--ink)} }
+  .hc i{position:absolute;top:3px;bottom:3px;border-radius:calc(var(--radius-md) - 3px);background:var(--ink);transition:right .24s var(--ease-out-quad),left .5s var(--ease-out-expo) .04s}
   .hc i.back{transition:left .24s var(--ease-out-quad),right .5s var(--ease-out-expo) .04s}
-  html[data-theme="dark"] .hc button{color:color-mix(in srgb,var(--ink) 80%,transparent)} html[data-theme="dark"] .hc button[aria-pressed="true"]{color:var(--ink)}
   @media (prefers-reduced-motion: reduce){ .hc i{transition:none} }
-  .hf-c{padding:0 var(--s-6)}
-  @media (max-width:1279px){ .hf-c .hc button{width:38px;padding:0} .hf-c .hc button svg{display:block} .hf-c .hc button span{display:none} }
 
   /* the row (html.hl-row): a cell of the hero's frame above the logo strip, drawn with the frame's own line and corner dots */
   .hf-row{position:absolute;left:-1px;right:-1px;bottom:76px;overflow:hidden;clip-path:inset(0 100% 0 0);transition:clip-path .45s cubic-bezier(.65,0,.35,1),opacity .2s ease-out}
