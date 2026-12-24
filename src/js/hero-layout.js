@@ -55,11 +55,10 @@
       S.lift = top + (room - S.cell) / 2 - innerHeight * .486 + 38;     // from where the css centres the text in the orbit
       rowEl.style.height = S.cell + 'px'; lines.style.setProperty('--p', S.pitch + 'px');
       return S; };
-    // the row shows the pictures much larger than the ring does: once it is in place, a screen that needs them gets the sharper copies
-    let sharp = false;
-    const sharpen = () => { if (sharp || S.w * Math.min(devicePixelRatio || 1, 2) < 1080) return; sharp = true;
-      cards.filter(c => c.img && !c.dummy).reduce((p, c) => p.then(async () => { const im = new Image(); im.src = `works/orbit/${c.id}-l.webp`;
-        try { await im.decode(); } catch(e){ return; } c.img.src = im.src; try { await c.img.decode(); } catch(e){} c.fresh = true; }), Promise.resolve()); };
+    // the row shows the pictures larger than the ring does: once it is in place they are swapped, one by one, for the size it needs
+    let have = 1;
+    const enlarge = () => { const px = S.w * Math.min(devicePixelRatio || 1, 2), size = px > 1080 ? 'l' : px > 700 ? 'm' : 's'; if (RANK[size] <= have) return; have = RANK[size];
+      cards.filter(c => c.img && !c.dummy).reduce((p, c) => p.then(() => sharpen(c, size)), Promise.resolve()); };
     return {
       mark, k: 0,
       ease: x => easeInOutCubic(clamp(x)),
@@ -71,7 +70,7 @@
         this.k = live ? easeInOutCubic(t) : 0;
         if (live && (t > 0 || goal)) fit(n);
         if (was0 !== (was0 = key + (t === goal ? goal : '')) && t === goal) requestAnimationFrame(() => requestAnimationFrame(measureMark));   // the text has moved: the logo reveal needs to know where it ends up
-        if (this.k === 1 && introDone) sharpen();
+        if (this.k === 1 && introDone) enlarge();
         return this.k > 0 || (live && t > 0) ? S : null; },
       // the lines between the pictures, half way between two of them (15: where the row's own box starts)
       lines(x){ put(lines, 'transform', `translateX(${(((x - 15 + S.pitch / 2) % S.pitch + S.pitch) % S.pitch - S.pitch).toFixed(2)}px)`); },

@@ -10,7 +10,6 @@
     let canvas, gl, prog, U = {}, vao, W = 0, H = 0, dpr = 1, items = [], hits = [], uploads = 0;
     let mx = -1e9, my = -1e9, frameFade = 1, fc = [0.8, 0.8, 0.8], fcKey = '', dummyRGB = [0.89, 0.89, 0.89], dummyKey = '';
     const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
-    const TEXW = 1024;
     const forceDom = /[?&]dom\b/.test(location.search);   // ?dom: compare against the DOM renderer
 
     const VS = `#version 300 es
@@ -118,14 +117,15 @@
       if (!on){ cards.forEach(c => { if (c.el._c) c.el._c = {}; }); if (canvas) canvas.style.display = 'none'; }
       else if (canvas) canvas.style.display = '';
     }
-    // a texture per card, uploaded once from the decoded <img>, downscaled to 1024px wide, with mipmaps for blur
+    // a texture per card, uploaded once from the decoded <img>, with mipmaps for blur
     function texFor(c){
       const swap = c.tex && c.fresh;                       // a sharper copy has arrived (row layout): one swapped in per frame
       if (c.tex && (!swap || uploads >= 1 || !c.img.complete || !c.img.naturalWidth)) return c.tex;
       if (!c.img || !c.img.complete || !c.img.naturalWidth || uploads >= 2) return null;   // ≤2 uploads per frame: no hitch
       uploads++;
-      const iw = c.img.naturalWidth, ih = c.img.naturalHeight, w = Math.min(swap ? 1600 : TEXW, iw), h = Math.round(ih * w / iw);
-      const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(c.img, 0, 0, w, h);
+      const iw = c.img.naturalWidth, ih = c.img.naturalHeight, ph = iw < 100, w = ph ? 256 : Math.min(1600, iw), h = Math.round(ih * w / iw);
+      const cv = document.createElement('canvas'), cx = cv.getContext('2d'); cv.width = w; cv.height = h; cx.imageSmoothingQuality = 'high'; cx.drawImage(c.img, 0, 0, w, h);
+      if (swap && c.ph) c.clearAt = performance.now(); c.ph = ph;      // from the blurred copy to the picture: frame.js lets the blur clear
       const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);

@@ -31,8 +31,8 @@
     wg.classList.toggle('wg-masonry', masonry);
     const shown = workFilter.pick(works.filter(c => c.show && (masonry || GRID.has(c.id) || LAB.has(c.id))));
     const tile = (c, ar) => { if (c.sample) return workFilter.sample(c, ar || '16/9'); const project = c.title.split('—')[0].trim();
-      if (masonry) return `<article class="wcell" data-cat="projects" data-id="${c.id}"><div class="wframe" style="--ar:${ar}"><div class="wimg"><img data-src="works/${c.id}.webp" alt="${c.title}" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-${pvSlug(project)}">${project}<span> — ${(c.title.split('—')[1] || '').trim()}</span></a></h3></article>`;
-      return `<article class="wcell" data-cat="projects" data-id="${c.id}"><div class="wframe"><div class="wimg"><img data-src="works/${c.id}.webp" alt="${c.title}" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-${pvSlug(project)}">${project}</a></h3></article>`; };
+      if (masonry) return `<article class="wcell" data-cat="projects" data-id="${c.id}"><div class="wframe" style="--ar:${ar}"><div class="wimg" style="background-image:url(${blurSrc('tiles', c.id)})"><img data-src="works/avif/${c.id}${innerWidth < 700 ? '-s' : ''}.avif" data-alt-src="works/${c.id}.webp" alt="${c.title}" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-${pvSlug(project)}">${project}<span> — ${(c.title.split('—')[1] || '').trim()}</span></a></h3></article>`;
+      return `<article class="wcell" data-cat="projects" data-id="${c.id}"><div class="wframe"><div class="wimg" style="background-image:url(${blurSrc('tiles', c.id)})"><img data-src="works/avif/${c.id}${innerWidth < 700 ? '-s' : ''}.avif" data-alt-src="works/${c.id}.webp" alt="${c.title}" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-${pvSlug(project)}">${project}</a></h3></article>`; };
     const empty = '<p class="wempty" hidden>Nothing in the lab yet.</p>';
     if (rows){
       // two shapes in rows that line up: a row of 16:9 tiles (two; one on phones), a row of 4:5 tiles (three; two on phones),
@@ -66,6 +66,7 @@
     gridIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => {
       if (en.isIntersecting){ const im = en.target; im.src = im.dataset.src; gridIO.unobserve(im); }
     }), { rootMargin: '300px 0px' }) : null;
+    wg.querySelectorAll('img[data-src]').forEach(im => im.addEventListener('error', () => { if (im.dataset.altSrc){ im.src = im.dataset.altSrc; delete im.dataset.altSrc; } }));   // no AVIF: the WebP
     wg.querySelectorAll('img[data-src]').forEach(im => gridIO ? gridIO.observe(im) : (im.src = im.dataset.src));
   }
   function applyStatic(v){
@@ -122,7 +123,7 @@
       } else {
         c.show = true; c.size = 1; c.title = c.id;
         c.img.style.objectFit = v.Cards.fit;
-        if (c.show && !isList(v) && !c.img.src) c.img.src = c.img.dataset.src;   // load only shown cards, only when the orbit is on screen
+        if (c.show && !isList(v) && !c.img.src){ c.img.src = blurSrc('orbit', c.id); sharpen(c, 's'); }   // only when the orbit is on screen
       }
       c.w = (isMobile(v) ? v.Mobile.cardWidth : v.Cards.width) * c.size; c.h = c.w * ar;
       Object.assign(c.el.style, { width:c.w+'px', height:c.h+'px', marginLeft:(-c.w/2)+'px', marginTop:(-c.h/2)+'px' });

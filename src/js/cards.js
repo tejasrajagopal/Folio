@@ -59,7 +59,7 @@
   const works = WORKS.map(([id, title]) => ({ id, title, show: true }));   // the work section's tiles; the orbit has its own pictures
   ORBIT.forEach(id => {
     const i = cards.length;
-    const el = makeCard(`<img data-src="works/orbit/${id}.webp" alt="" draggable="false" decoding="async"><canvas class="far"></canvas>`, i);
+    const el = makeCard(`<img alt="" draggable="false" decoding="async"><canvas class="far"></canvas>`, i);
     const card = { el, img:el.querySelector('img'), far:el.querySelector('canvas.far'), lbl:el.querySelector('.frame span'), id, fig:String(i + 1).padStart(2, '0'), dummy:false };
     cards.push(card);
   });
@@ -67,6 +67,20 @@
     const i = cards.length, n = String(d+1).padStart(2,'0');
     const el = makeCard(`<div class="dlabel">Placeholder ${n}</div>`, i);
     cards.push({ el, img:null, dl:el.querySelector('.dlabel'), lbl:el.querySelector('.frame span'), id:'D'+n, fig:'D'+n, dummy:true, title:'Placeholder '+n });
+  }
+
+  // pictures in the hero show at once as a small blurred copy that is part of the page (blur.js); the real file takes its place when it
+  // arrives. '-s' is all the ring needs, '' and '-l' are for the larger row. An older browser without AVIF gets the WebP instead.
+  const FILES = { s: '-s.avif', m: '.webp', l: '-l.avif' }, RANK = { s: 1, m: 2, l: 3 };
+  async function sharpen(c, size){
+    if ((c.got || 0) >= RANK[size]) return; c.got = RANK[size];
+    for (const f of size === 's' ? [FILES.s, FILES.m] : [FILES[size]]){
+      const im = new Image(); im.src = `works/orbit/${c.id}${f}`;
+      try { await im.decode(); } catch(e){ continue; }
+      if (c.got > RANK[size]) return;                     // a larger one was asked for meanwhile
+      c.img.src = im.src; try { await c.img.decode(); } catch(e){}
+      c.fresh = true; if (!GL.ok && V) refreshFar(V, true); return;
+    }
   }
 
   // one colour (or an A→B gradient) shared by stroke + handles; each handle takes the gradient's colour at its corner

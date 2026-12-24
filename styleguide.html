@@ -275,7 +275,7 @@
   .wcell:nth-child(odd)::before{content:"";position:absolute;top:0;bottom:0;right:0;width:.5px;background:var(--cellline);transform-origin:top;pointer-events:none}
   .wcell[hidden]{display:none}
   .wframe{position:relative;width:100%;aspect-ratio:614/338;border:1px solid var(--wframe)}
-  .wframe .wimg{position:absolute;inset:0;overflow:hidden}
+  .wframe .wimg{position:absolute;inset:0;overflow:hidden;background-size:cover;background-position:center}   /* its background is a blurred copy, until the picture is in */
   .wframe img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s ease}
   @media (hover:hover) and (pointer:fine){ .wcell:hover .wframe img{transform:scale(1.02)} }
   .wframe i{position:absolute;width:8px;height:8px;background:var(--whandle)}

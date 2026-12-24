@@ -24,7 +24,7 @@
     const tReveal = LD + LH;
     const stagSpan = Math.max(0,N-1)*stag;
     const flyDelay = r => N > 1 ? stagSpan * easeOutQuad(r/(N-1)) : 0;   // shrinking gaps: first cards clearly one by one
-    const tHold = stackRv ? LD - .14 : tReveal;                        // the stack shows the pictures, so it waits for them too
+    const tHold = stackRv ? LD - .14 : tReveal;                        // ready within a few frames: the pictures' blurred copies are part of the page
     if ((!imagesReady || (stackRv && !stage._warm)) && !introSkipped && I.play && it > tHold && introStart > 0){ introStart += (it - tHold) * 1000; it = tHold; }   // hold on the logo
     const doRipple = !reduce && !listMode && !stackRv && I.settleScale > 1.001;
     const tR0 = tReveal + stagSpan + flight*0.8;                 // ripple starts as the last cards land
@@ -171,13 +171,14 @@
     if (!ringGone && !listMode) for (let pi = 0; pi < poses.length; pi++){ const o = poses[pi];
       const c = cards[o.ci], el = c.el, sn = o.sn, t = (sn+1)/2;
 
+      if (c.clearAt){ const m = clamp((now - c.clearAt) / 500); if (m >= 1) c.clearAt = 0; }
       // orbit pose
       let os = sn>=0 ? lerp(Z.sides, Z.front, sn) : lerp(Z.sides, Z.back, -sn);
       if (Z.perspectiveSize) os *= o.ps;
       if (o.rk) os = lerp(os, rowS.card / (c.h*rk), o.rk);
       const f = Math.pow(1-t, D.falloff) * (1 - o.rk);
       let sx = o.sx, sy = o.sy, sc = os * rk;
-      let op = lerp(1, D.backOpacity, f), bl = D.backBlur*bK*f*f, gr = f*D.backGreyscale, gb = 0;   // gb: extra blur only the WebGL path draws
+      let op = lerp(1, D.backOpacity, f), bl = D.backBlur*bK*f*f, gr = f*D.backGreyscale, gb = c.clearAt ? 5 * (1 - easeOutQuad(clamp((now - c.clearAt) / 500))) : 0;   // gb: extra blur only the WebGL path draws (here: the picture has just replaced its blurred copy)
 
       // intro: fly in from the camera — strong ease-out, big → settled, blur clears, fade in early
       const e = clamp((it - tReveal - flyDelay(flightRank.rank[o.ci])) / flight);
