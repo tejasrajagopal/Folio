@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Process — Tejas Rajagopal</title>
+<meta name="description" content="How Tejas Rajagopal builds a brand, in six steps: discovery, workshop, strategy, moodboard, explorations and the full brand system.">
+<link rel="canonical" href="https://tejasrajagopal.com/process">
+<meta property="og:title" content="Process — Tejas Rajagopal">
+<meta property="og:description" content="How Tejas Rajagopal builds a brand, in six steps: discovery, workshop, strategy, moodboard, explorations and the full brand system.">
+<meta property="og:url" content="https://tejasrajagopal.com/process">
+@@include parts/head.html@@
+<style>
+@@include css/tokens.css@@
+@@include css/base.css@@
+@@include css/desktop.css@@
+@@include css/phone.css@@
+@@include css/button.css@@
+@@include css/phone-bar.css@@
+@@include css/page.css@@
+@@include css/process.css@@
+</style>
+</head>
+<body data-page="process">
+<main id="main">
+<section class="mess" id="mess" aria-label="Introduction"><div class="mess-pin">
+  <canvas id="lines" aria-hidden="true"></canvas>
+  <div class="mess-t"><h1 id="chaos">The process of turning chaos into order</h1>
+  <p class="pg-lede">My process at its core is curiosity: curiosity to know more and understand better.</p></div>
+</div></section>
+
+<section class="steps-w" aria-label="The six steps">
+  <ol class="steps" role="list">
+    <li class="step" data-art="discovery"><span class="num">01</span><h3>Discovery</h3><p>We work out what we’re making, whether that’s a new identity, a revamp, a product or a launch.</p><div class="art"></div></li>
+    <li class="step" data-art="workshop"><span class="num">02</span><h3>Workshop</h3><p>We sit down together to understand your purpose, your audience and your biggest goals.</p><div class="art"></div></li>
+    <li class="step" data-art="strategy"><span class="num">03</span><h3>Strategy</h3><p>We turn that into a clear brand story and a personality, using brand archetypes.</p><div class="art"></div></li>
+    <li class="step" data-art="moodboard"><span class="num">04</span><h3>Moodboard</h3><p>I put together 2–3 visual directions so we can pick one together.</p><div class="art"></div></li>
+    <li class="step" data-art="explorations"><span class="num">05</span><h3>Explorations</h3><p>I design 4–5 frames in that direction to see the brand in use. They’re free of constraints and experimental.</p><div class="art"></div></li>
+    <li class="step" data-art="brand"><span class="num">06</span><h3>Brand</h3><p>I build the full system: logo, type, colour, assets and touchpoints, plus guidelines and an AI skill so anyone can extend it.</p><div class="art"></div></li>
+  </ol>
+</section>
+
+<section class="arch" id="arch" aria-labelledby="archH">
+  <div class="arch-t"><h2 class="pg-h2" id="archH" data-in>Which one is your brand?</h2>
+    <p class="pg-lede" data-in>Strategy leans on archetypes: twelve patterns found in every human. Spin the wheel until one feels like you.</p>
+    <div class="who" id="who" aria-live="polite"><h3 id="whoN">Creator</h3><p id="whoE">The one who makes</p><p id="whoB">Humans are the animal that makes what it imagines. The Creator is the urge to leave behind something that wasn’t here before.</p><p class="wants"><span>Wants</span> <b id="whoW">To make something lasting</b></p></div></div>
+  <div class="wheel" id="wheel"><svg id="dial" viewBox="-300 -300 600 600" aria-hidden="true"></svg><input id="dialIn" type="range" min="0" max="11" step="1" value="7" aria-label="Brand archetype"></div>
+</section>
+
+<section class="last" aria-labelledby="lastH"><h2 class="pg-h2" id="lastH" data-in>Got some chaos?</h2>
+  <!--email_off--><a class="cta btn" id="cta" href="mailto:tejasrajagopal2004@gmail.com"><span class="btn-l">Get in touch</span></a><!--/email_off-->
+  <p><button type="button" class="pg-link" data-copy>Copy my email</button><a class="pg-link" href="about.html">About me</a></p></section>
+</main>
+@@include parts/dock.html@@
+<script src="vendor/lenis.min.js"></script>
+<script>
+(() => {
+@@include js/page.js@@
+@@include js/button.js@@
+@@include js/process.js@@
+})();
+</script>
+<script type="module">
+@@include js/process-scenes.js@@
+</script>
+</body>
+</html>

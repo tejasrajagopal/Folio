@@ -1,0 +1,1863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Process — Tejas Rajagopal</title>
+<meta name="description" content="How Tejas Rajagopal builds a brand, in six steps: discovery, workshop, strategy, moodboard, explorations and the full brand system.">
+<link rel="canonical" href="https://tejasrajagopal.com/process">
+<meta property="og:title" content="Process — Tejas Rajagopal">
+<meta property="og:description" content="How Tejas Rajagopal builds a brand, in six steps: discovery, workshop, strategy, moodboard, explorations and the full brand system.">
+<meta property="og:url" content="https://tejasrajagopal.com/process">
+<meta name="author" content="Tejas Rajagopal">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="only light">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tejas Rajagopal">
+<meta property="og:image" content="https://tejasrajagopal.com/og-image.jpg?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Faculty+Glyphic&family=Google+Sans+Code:wght@400;500&family=Google+Sans+Flex:wght@200..900&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Faculty+Glyphic&family=Google+Sans+Code:wght@400;500&family=Google+Sans+Flex:wght@200..900&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="vendor/lenis.css">
+<script>
+  /* before first paint: the theme picked on this visit, and which layout the menu bar uses (same rule as the home page) */
+  (() => { const h = document.documentElement; h.classList.add('js');
+    try { if (sessionStorage.getItem('orbitTheme') === 'dark') h.dataset.theme = 'dark'; } catch(e){}
+    const fit = () => h.classList.toggle('m-list', innerWidth < 1024); fit(); addEventListener('resize', fit); })();
+</script>
+<style>
+  /* ==== DESIGN TOKENS ====================================================================================================
+     Two layers. PRIMITIVES are the raw palette and scales — never used directly by components. SEMANTIC tokens name a job
+     (background, text, border, action…) and point at a primitive; dark mode swaps the semantic layer only. Components use
+     semantic tokens (and the spacing scale --s-* in base.css). The old names (--bg, --ink, --mute, --line, --wframe,
+     --whandle, --cellline) are kept as aliases so older rules keep working.                                              */
+  :root{
+    /* -- primitives: neutrals (warm-black ink, paper for dark-mode text) */
+    --neutral-0:#ffffff; --neutral-50:#f5f5f5; --neutral-100:#ececec; --neutral-200:#d9d9d9; --neutral-300:#cfcfcf; --neutral-500:#7a766f;
+    --neutral-700:#3a3a3a; --neutral-800:#2a2a2a; --neutral-850:#1c1c1c; --neutral-900:#141414; --neutral-950:#0f0f0f; --neutral-1000:#000000;
+    --paper:#f0eee9; --paper-500:#8f8b84;
+    /* -- primitives: brand — one orange (#F94C0D) and the fire around it, from ember to a light orange. No yellow: every step stays at a red-orange hue */
+    --ember-700:#B81D02; --ember-600:#DE3206; --orange-500:#F94C0D; --orange-400:#FF6A24; --orange-300:#FF8A4C; --orange-200:#FFA67A;
+    /* -- primitives: type */
+    --font-display:"Faculty Glyphic","JejuMyeongjo",serif;      /* name, statement, project titles */
+    --font-body:"Google Sans Flex",system-ui,sans-serif;          /* subtitle, descriptions, work titles */
+    --font-ui:"Google Sans Code","Geist Mono",ui-monospace,monospace;   /* buttons, nav, labels, tags */
+    --font-label:"Geist Pixel","Geist Mono",monospace;            /* the small "5+ years working at" */
+    --text-xs:12px; --text-sm:14px; --text-md:16px; --text-lg:18px; --text-xl:20px; --text-2xl:24px; --text-3xl:34px; --text-4xl:40px; --text-display:45px;
+    /* -- layout grid. Breakpoints (media queries can't read variables, so these are the numbers used everywhere):
+          phone  < 600px      one column of work, the phone layout
+          tablet 600–1023px   the phone layout (no orbit), work two to a row
+          desktop ≥ 1024px    the orbit layout (the switch is Mobile.breakpoint in config.js; CSS keys off html.m-list)
+       Columns: 12 on desktop, 8 on tablet, 4 on phones, with a 16px gutter and margin. ?grid in the URL shows them.        */
+    --grid-columns:12; --grid-gutter:16px; --grid-margin:16px;
+    /* -- primitives: shape, depth, time */
+    --radius-sm:4px; --radius-md:8px; --radius-lg:12px; --radius-full:999px;
+    --dur-instant:100ms; --dur-fast:150ms; --dur-base:250ms; --dur-slow:500ms;
+
+    /* -- semantic (light) */
+    --color-bg:var(--neutral-0);                 /* the page */
+    --color-surface:var(--neutral-0);            /* bars, panels, buttons that sit on the page */
+    --color-text:var(--neutral-900);             /* primary text and icons */
+    --color-text-muted:color-mix(in srgb,var(--color-text) 70%,transparent);   /* secondary text (≥ 6.8:1 on the page) */
+    --color-text-subtle:var(--neutral-500);      /* hints and captions (4.5:1) */
+    --color-border:var(--neutral-200);           /* tile edges, image edges, control outlines */
+    --color-hairline:rgba(0,0,0,.14);            /* section frames (hero, statement, work): pure black, or pure white on dark, at low opacity, so they sit on pictures and glass */
+    --color-border-subtle:var(--neutral-100);    /* quiet dividers */
+    --color-border-strong:var(--color-text);     /* tags, focus rings */
+    --color-grid-line:color-mix(in srgb,var(--color-text) 16%,transparent);
+    --color-accent:var(--orange-500);            /* the thin orange edge on the main button (Get in touch) */
+    --color-action:var(--neutral-1000);          /* the main button (Get in touch) */
+    --color-on-action:var(--neutral-0);
+    --color-focus:var(--color-text);
+/* the fire, coolest to hottest; dark mode shifts it one step hotter, so embers don't go muddy on black */
+    --fire-1:var(--ember-700); --fire-2:var(--ember-600); --fire-3:var(--orange-500); --fire-4:var(--orange-400); --fire-5:var(--orange-300);
+    --gradient-brand:linear-gradient(100deg,var(--fire-1) 0%,var(--fire-2) 22%,var(--fire-3) 50%,var(--fire-4) 76%,var(--fire-5) 100%);
+    /* the same fire for text that burns: two rows of flame tongues over the orange. Tiles repeat, so @keyframes blaze loops without a seam */
+    --blaze:radial-gradient(38px 40px at 50% 100%,var(--fire-5),transparent) 0 0/76px 84px,radial-gradient(30px 58px at 50% 100%,var(--fire-4),transparent) 34px 0/58px 112px,
+      radial-gradient(46px 50px at 50% 0%,var(--fire-1),transparent) 0 0/134px 96px,linear-gradient(var(--fire-3),var(--fire-3));
+    /* one light for every floating thing: a tight contact shadow + a wide soft lift (blur ≥ 2× the drop) */
+    --shadow-bar:0 1px 2px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.08);
+    --shadow-control:0 1px 2px rgba(0,0,0,.07);  /* a control inside a bar: the contact shadow only, lighter than its bar */
+
+    /* -- legacy aliases */
+    --bg:var(--color-bg); --ink:var(--color-text); --mute:var(--color-text-subtle); --line:var(--color-border-subtle);
+    --wframe:var(--color-border); --whandle:var(--color-border); --cellline:var(--color-grid-line);
+  }
+  /* -- semantic (dark): only this layer changes */
+  html[data-theme="dark"],[data-theme="dark"]{
+    --fire-1:var(--ember-600); --fire-2:var(--orange-500); --fire-3:var(--orange-400); --fire-4:var(--orange-300); --fire-5:var(--orange-200);
+    --gradient-brand:linear-gradient(100deg,var(--fire-1) 0%,var(--fire-2) 22%,var(--fire-3) 50%,var(--fire-4) 76%,var(--fire-5) 100%);
+    --blaze:radial-gradient(38px 40px at 50% 100%,var(--fire-5),transparent) 0 0/76px 84px,radial-gradient(30px 58px at 50% 100%,var(--fire-4),transparent) 34px 0/58px 112px,
+      radial-gradient(46px 50px at 50% 0%,var(--fire-1),transparent) 0 0/134px 96px,linear-gradient(var(--fire-2),var(--fire-2));
+    --color-bg:var(--neutral-950); --color-surface:var(--neutral-850); --color-text:var(--paper); --color-text-subtle:var(--paper-500);
+    --color-hairline:rgba(255,255,255,.14);
+    --color-border:var(--neutral-800); --color-border-subtle:var(--neutral-850);
+    --color-grid-line:color-mix(in srgb,var(--color-text) 14%,transparent);
+    --color-action:var(--paper); --color-on-action:var(--neutral-950);      /* the main button inverts so it stays visible on dark bars */
+    /* dark: a shadow can't show on black, so bars sit on a lighter surface with a faint light edge */
+    --shadow-bar:0 1px 2px rgba(0,0,0,.5), 0 8px 24px rgba(0,0,0,.5), inset 0 0 0 .5px rgba(255,255,255,.07); --shadow-control:0 1px 2px rgba(0,0,0,.4);
+  }
+  @media (max-width:1023px){ :root{--grid-columns:8} }
+  @media (max-width:599px){ :root{--grid-columns:4} }
+  /* the column overlay (?grid): checks alignment against the grid */
+  .grid-overlay{position:fixed;inset:0;z-index:9000;pointer-events:none;display:grid;grid-template-columns:repeat(var(--grid-columns),1fr);
+    gap:var(--grid-gutter);padding:0 var(--grid-margin)}
+  .grid-overlay i{background:color-mix(in srgb,var(--orange-500) 10%,transparent);border-inline:1px solid color-mix(in srgb,var(--orange-500) 35%,transparent)}
+
+  /* fonts are subset to Latin (basic + Latin-1 + punctuation + arrows) */
+  @font-face{font-family:"JejuMyeongjo";src:url(fonts/JejuMyeongjo.woff2) format("woff2");font-weight:400;font-display:swap}
+  @font-face{font-family:"Geist Mono";src:url(fonts/GeistMono-Light.woff2) format("woff2");font-weight:300;font-display:swap}
+  @font-face{font-family:"Geist Mono";src:url(fonts/GeistMono-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+  @font-face{font-family:"Geist Mono";src:url(fonts/GeistMono-Medium.woff2) format("woff2");font-weight:500;font-display:swap}
+  @font-face{font-family:"Geist Pixel";src:url(fonts/GeistPixel-Square.woff2) format("woff2");font-weight:400;font-display:swap}
+  :root{
+    --radius:6px; --name:45; --hover:1.06;
+    --fc:#000; --fc2:#000; --fa:135deg; --fbw:1; --htl:#000; --htr:#000; --hbl:#000; --hbr:#000; --hs:8; --ho:1; --lc:#8a8a8a; --ls:10; --lg:6;
+    --dummy:#e3e3e3; --dummyInk:#9a9a9a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+  html{scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink) 26%,transparent) var(--bg)}   /* quiet, theme-matched scrollbar */
+  /* the intro lock blocks input instead of hiding overflow, so the scrollbar never disappears and reappears */
+  html.lenis:not(.lenis-autoToggle).lenis-stopped{overflow:visible}
+  body{font-family:var(--font-body)}
+  /* feel native on phones: no grey flash on tap (every control below has its own :active state instead); no font
+     inflation in landscape; taps fire at once (no double-tap-zoom wait); control labels can't be long-press selected */
+  html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  a,button,[role="button"]{touch-action:manipulation}
+  button,[role="button"],.dock,.cta,.theme-toggle{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  /* press feedback on touch (on press, not release) for the controls that had none */
+  .dock a:not(.btn):active,.wtitle a:active{opacity:.6;transition:opacity 0s}
+  .wcell:has(.wtitle a:active) .wframe{transform:scale(.985);transition:transform 100ms var(--ease-out-quad)}
+
+  .stage{cursor:grab;touch-action:pan-y pinch-zoom} .stage.dragging{cursor:grabbing} .stage.dragging .card{cursor:grabbing}
+  .orbit-section{height:420vh;position:relative}
+  .stage{position:sticky;top:0;height:100vh;overflow:hidden}
+  .ring{position:absolute;inset:0;pointer-events:none;z-index:1}
+  /* case view */
+  .case-bg{position:fixed;inset:0;background:var(--bg);opacity:0;z-index:300;pointer-events:none}
+  .case-bg.open{pointer-events:auto}
+  .case-info{position:fixed;left:50%;z-index:450;display:flex;gap:16px;align-items:baseline;transform:translateX(-50%);opacity:0;pointer-events:none;
+    font-family:var(--font-ui);font-size:var(--text-sm);color:color-mix(in srgb,var(--ink) 70%,transparent);white-space:nowrap}
+  .case-info b{font-family:var(--font-display);font-weight:400;font-size:var(--text-2xl);letter-spacing:-.03em;color:var(--ink)}
+  .case-close{position:fixed;top:20px;left:20px;z-index:460;font-family:var(--font-ui);font-size:var(--text-sm);text-transform:uppercase;
+    background:none;border:0;color:var(--ink);cursor:pointer;padding:12px;margin:-12px;opacity:0;pointer-events:none;transition:transform .15s var(--ease-out-quad)}
+  .case-close:active{transform:scale(.97)} .case-close:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
+
+  /* card = media + frame overlay */
+  .card{position:absolute;left:50%;top:50%;pointer-events:auto;cursor:inherit;will-change:transform,opacity;--s:1;--fo:1;--sh:0}
+  /* shadow lives on a pseudo-element and only its opacity animates (compositor-only, no per-frame repaint) */
+  .card::before{content:"";position:absolute;inset:0;box-shadow:0 30px 60px -28px rgba(20,16,10,.9);opacity:var(--sh);pointer-events:none}
+  .card.hidden{display:none}
+  /* WebGL orbit: one canvas draws every card; the DOM cards stay as the fallback */
+  .ring canvas.gl-orbit{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+  .ring.gl > .card{display:none}
+  .media{position:absolute;inset:0;border-radius:var(--radius);overflow:hidden;background:var(--dummy)}
+  .media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
+    user-select:none;-webkit-user-drag:none;transition:transform .2s ease}
+  /* ---- SPACING. One scale, base 4 (mostly steps of 8). Every gap, padding and margin that sets layout uses a token;
+     a raw px value is allowed only for hairline/border nudges (-1px), hit areas, and decorative offsets.
+       --s-1 4   tight: icon ↔ label, inside a control, bar padding
+       --s-2 8   label ↔ the thing it labels when small (logo row label on phones)
+       --s-3 12  label ↔ content (e.g. "5+ years working at" ↔ logos)
+       --s-4 16  inside a group: heading ↔ its text; page edge on phones; image grid gutter
+       --s-5 24  between items in a group: mark ↔ name, image ↔ title, nav links; bar ↔ screen edge
+       --s-6 32  between sub-groups; card padding on phones
+       --s-7 48  BETWEEN GROUPS: identity ↔ proof ↔ action (hero), column gap
+       --s-8 64  between blocks of a section; top padding under a bar
+       --s-9 96  between sections / end of page
+     Rules: 1) the gap between groups is at least 2× the gaps inside them (proximity = hierarchy).
+     2) Space is measured to what you see — trim text line-height boxes where they make a gap look bigger.
+     3) Phones step down one size for group gaps (48 → 32/40 is not on the scale: 48 → 32), never invent new values. */
+  :root{--s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:24px;--s-6:32px;--s-7:48px;--s-8:64px;--s-9:96px}
+  :root{--ease-out-expo:cubic-bezier(.19,1,.22,1);--ease-out-quad:cubic-bezier(.25,.46,.45,.94);--ease-in-out-cubic:cubic-bezier(.645,.045,.355,1)}
+  /* the far-away look (soft + grey) is drawn once per card and crossfaded in by depth — opacity is cheap to animate,
+     a live blur on 17 moving images is not */
+  .media .far{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;transition:transform .2s ease}
+  @media (hover:hover) and (pointer:fine){ .card:hover .media img,.card:hover .media .far{transform:scale(var(--hover))} }
+  /* press feedback: felt, not seen. Applied to children because the card's own transform is driven per frame */
+  .card .media,.card .frame{transition:transform .15s var(--ease-out-quad)}
+  .card:active .media,.card:active .frame{transform:scale(.98)}
+  .media .dlabel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-family:var(--font-ui);font-size:calc(11px / var(--s));letter-spacing:.06em;color:var(--dummyInk);text-transform:uppercase}
+
+  .frame{position:absolute;inset:0;pointer-events:none;opacity:var(--fo)}
+  .stage:not(.ready) .frame{transition:opacity .4s ease}
+  /* exit: frames fade once via CSS (driving --fo/--s per frame restyled every handle and cost ~half the frames) */
+  .stage.exiting .frame{opacity:0;visibility:hidden;transition:opacity .2s ease-out,visibility 0s .2s}
+  .card-select{position:absolute;left:50%;top:50%;pointer-events:none;--s:1;--fo:1;opacity:0}
+  .stage:not(.ready) .card-select{transition:opacity .4s ease}
+  .frame b{position:absolute;inset:0;border-radius:var(--radius);padding:calc(var(--fbw) * 1px / var(--s));
+    background:linear-gradient(var(--fa), var(--fc), var(--fc2));
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+    mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)}
+  .frame i{position:absolute;width:calc(var(--hs) * 1px / var(--s));height:calc(var(--hs) * 1px / var(--s));
+    --o:calc(var(--hs) * var(--ho) * -1px / var(--s))}
+  .frame i.tl{top:var(--o);left:var(--o);background:var(--htl)} .frame i.tr{top:var(--o);right:var(--o);background:var(--htr)}
+  .frame i.bl{bottom:var(--o);left:var(--o);background:var(--hbl)} .frame i.br{bottom:var(--o);right:var(--o);background:var(--hbr)}
+  .frame span{position:absolute;left:0;bottom:100%;margin-bottom:calc(var(--lg) * 1px / var(--s));
+    font-family:var(--font-body);font-weight:500;font-size:calc(var(--ls) * 1px / var(--s));color:var(--lc);white-space:nowrap;line-height:1}
+  .noHandles .frame i, .noLabel .frame span{display:none}
+  .noBorder .frame b{display:none}
+
+  .centre{position:absolute;left:50%;top:calc(50% - 2.2vh);transform:translate(-50%,-50%);z-index:50;text-align:center;   /* optical centre: a touch above the geometric middle */
+    width:min(92vw,900px);pointer-events:none;will-change:opacity,transform,filter}
+  .centre{display:flex;flex-direction:column;align-items:center;gap:var(--s-7);width:min(92vw,469px)}
+  .c-top{display:flex;flex-direction:column;align-items:center;gap:var(--s-5);align-self:stretch}
+  .c-text{display:flex;flex-direction:column;align-items:center;gap:var(--s-7);width:362px;max-width:100%}
+  .centre > .cta{margin-top:var(--s-4)}   /* the action gets the most room: 48 + 16 = 64 above it (proximity: the CTA stands alone) */
+  .c-name{display:flex;flex-direction:column;align-items:center;gap:20px;width:454px;max-width:92vw}
+  /* a soft pool of page colour under the text, so contrast never depends on which picture passes behind */
+  .centre::before,.statement-text::before{content:"";position:absolute;inset:-56px -88px;z-index:-1;pointer-events:none;
+    background:radial-gradient(closest-side,var(--bg) 72%,color-mix(in srgb,var(--bg) 0%,transparent))}
+  .centre::before{inset:-16px -88px -56px}   /* less glow above the logo, so back cards there aren't washed into ghosts */
+  /* the hero's colour pool only appears with the text, so it never hides the intro logo */
+  .centre::before{opacity:0;transition:opacity .6s ease} .centre.in::before{opacity:1}
+  /* the framed hero keeps its pictures clear of the text, so it needs no pool: it only showed as a dark oval and as haze over the row */
+  .hero-x .centre::before,.hero-m .centre::before,.hero-m .statement-text::before{content:none}
+  .mark{width:97.55px;height:auto;display:block}
+  .centre .mark{opacity:0}   /* shown by the script once the intro logo has landed on it: without this the finished logo flashed before the reveal */
+  .mark path{fill:var(--ink)}
+  h1{font-family:var(--font-display);font-weight:400;font-size:min(calc(var(--name) * 1px),11vw);line-height:108%;letter-spacing:-.03em;text-transform:capitalize;color:var(--ink);white-space:nowrap}
+  .sub{font-family:var(--font-body);font-weight:300;font-size:var(--text-md);line-height:130%;text-align:center;text-transform:capitalize;
+       color:color-mix(in srgb,var(--ink) 70%,transparent);align-self:stretch}
+  .years{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:var(--s-3);align-self:stretch}
+  .years small{font-family:var(--font-label);font-size:var(--text-sm);line-height:118%;letter-spacing:.02em;text-transform:uppercase;
+       color:color-mix(in srgb,var(--ink) 70%,transparent)}
+  /* the companies worked at: inline SVG logos in the text colour, each sized on its own so they look even */
+  /* they loop endlessly through a window that fades at both ends (the list is doubled by JS, and the track moves by exactly
+     one copy, so the loop has no seam); hovering pauses it; reduced motion shows them still */
+  .logos-win{width:min(440px,86vw);overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
+  .logos{display:flex;align-items:center;width:max-content;list-style:none;margin:0;padding:0;color:var(--ink);animation:logoLoop 24s linear infinite}
+  .logos li{display:flex;align-items:center;padding-right:var(--s-7)}
+  @media (hover:hover) and (pointer:fine){ .logos-win:hover .logos{animation-play-state:paused} }
+  @keyframes logoLoop{to{transform:translateX(calc(-100%/var(--n,2)))}}
+  @media (prefers-reduced-motion: reduce){ .logos-win{-webkit-mask-image:none;mask-image:none} .logos{animation:none;flex-wrap:wrap;justify-content:center;width:auto;gap:12px 0} .logos li[aria-hidden]{display:none} }
+  .logos svg{height:var(--h);width:auto;display:block}
+  .cta{font-family:var(--font-ui);font-weight:500;font-size:var(--text-md);line-height:130%;letter-spacing:-.03em;text-align:center;text-decoration:underline;
+       text-underline-offset:3px;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 70%,transparent);pointer-events:auto;align-self:stretch}
+  .cta{display:inline-block;transition:color .15s ease,transform .15s var(--ease-out-quad);position:relative}
+  .cta::before{content:"";position:absolute;inset:-14px -12px}   /* ≥44px tap area */
+  @media (hover:hover) and (pointer:fine){ .cta:hover{color:var(--ink)} } .cta:active{transform:scale(.97)}
+  .cta:focus-visible{outline:1px solid var(--ink);outline-offset:4px}
+  .caption{font-size:var(--text-xs) !important;position:absolute;left:50%;bottom:var(--s-5);transform:translateX(-50%);z-index:200;
+    font-family:var(--font-ui);font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+    display:flex;gap:var(--s-3);align-items:center;white-space:nowrap}
+  .caption[hidden]{display:none}
+  .caption .fig{color:var(--mute)}
+  /* caption crossfade with a small directional hint: exits up fast, enters from below */
+  .caption .name,.caption .fig{display:inline-block;transition:opacity .22s var(--ease-out-expo),transform .22s var(--ease-out-expo),filter .22s var(--ease-out-expo)}
+  .caption.out .name,.caption.out .fig{opacity:0;transform:translateY(-4px);filter:blur(2px);transition-duration:.12s;transition-timing-function:var(--ease-out-quad)}
+  .caption.pre .name,.caption.pre .fig{opacity:0;transform:translateY(4px);filter:blur(2px);transition:none}
+  .hint{position:absolute;left:var(--s-4);bottom:var(--s-4);z-index:200;font-family:var(--font-ui);font-size:var(--text-xs);color:var(--mute);letter-spacing:.02em}
+  .intro-mark{position:absolute;left:50%;top:50%;width:97.55px;overflow:visible;z-index:80;pointer-events:none;transform-origin:50% 50%;will-change:transform,opacity}
+  .intro-mark path{fill:var(--ink);stroke:none}
+  .intro-mark.drawn .m-ring,.intro-mark.drawn .m-swirl{mask:none}
+  /* Tide: centre-line pens inside masks write the mark (oval: two pens meet on the right; wave, then the curl peels off the crest) */
+  .intro-mark .pen{fill:none;stroke:#fff;stroke-width:5;stroke-linejoin:round;stroke-dasharray:1 1;stroke-dashoffset:1}
+  .intro-mark #penTop,.intro-mark #penBot{stroke-width:7}
+  /* logo reveal (js/logo-reveal.js): the construction drawing. Greys by weight: ruled lines, figures, the circles that become the logo */
+  .intro-mark .lr :is(path,line,circle,ellipse){fill:none;stroke:color-mix(in srgb,var(--ink) var(--w,16%),var(--bg));stroke-width:.37}
+  .intro-mark .lr .f{--w:15%} .intro-mark .lr .k{--w:38%} .intro-mark .lr .t{--w:26%} .intro-mark .lr .m{--w:42%}
+  .intro-mark .lr .c{--w:24%;stroke-dasharray:7 1.4 1.4 1.4} .intro-mark .lr .g{--w:28%;stroke-dasharray:1.6 1.6}
+  .intro-mark .lr .p{--w:70%;fill:var(--bg)}
+  .intro-mark .lr text{font:400 3.7px var(--font-ui);fill:color-mix(in srgb,var(--ink) 55%,var(--bg))}
+  @media (max-width:599px){ .intro-mark .lr text{display:none} .intro-mark .lr :is(path,line,circle,ellipse){stroke-width:.55} }
+  /* text entrance: one orchestrated, staggered rise (CSS transitions, not per-frame JS) */
+  /* hero: four blocks arrive top to bottom — the logo mark lands first (it glides up from the intro), then the name with its
+     subtitle, then "5+ years working at" with the logos, then Get in touch — 120ms apart, each rising a little less, on the
+     strong ease-out so they settle softly */
+  .centre .rise{opacity:0;transform:translateY(var(--y,8px));
+    transition:opacity var(--dur,.7s) var(--ease-out-expo) var(--d,0s),transform var(--dur,.7s) var(--ease-out-expo) var(--d,0s)}
+  .centre.in .rise{opacity:1;transform:none}
+  .chrome{opacity:0;transition:opacity .6s ease .5s}
+  .stage.in .chrome{opacity:1}
+  /* reduced motion: gentler, not zero — keep the fades, drop the movement */
+  @media (prefers-reduced-motion: reduce){ .centre .rise{transform:none;transition:opacity .4s ease var(--d,0s)} }
+
+  /* statement: pinned while its words read in, then the work slides up over it */
+  /* statement lives in the pinned stage, inside the orbit */
+  .statement-text{position:absolute;left:50%;top:50%;z-index:150;opacity:0;pointer-events:none;transform:translate(-50%,-50%);width:min(425px,86vw);font-family:var(--font-display);font-weight:400;font-size:var(--text-3xl);line-height:138%;letter-spacing:-.03em;
+    text-align:justify;text-transform:none;color:var(--ink)}
+  /* gradient lives on an inner block so it paints above the colour pool behind the text */
+  .statement-text .st i{font-style:normal}
+  /* work grid */
+  /* the grid rises over the pinned stage; transparent so the orbit cards can land in its frames */
+  /* the gradient band: a fixed WebGL layer that sweeps up between the statement and the work (over the stage, under the work) */
+  /* sweep (band mode 7): one full-screen layer over the content (its light side is transparent, so the next section shows
+     through as the colour passes), under the bars */
+  .works{position:relative;z-index:5;margin-top:-25vh}   /* starts rising just as the last cards clear */
+  .wg{display:grid;grid-template-columns:1fr 1fr}
+  .wcell{--gx:3.7vw;position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--s-6);padding:var(--s-7) 3.7vw var(--s-6)}
+  /* grid lines (pseudo-elements so the first-view drawing can draw them in) */
+  .wcell::after{content:"";position:absolute;left:0;right:0;bottom:0;height:.5px;background:var(--cellline);transform-origin:left;pointer-events:none}
+  .wcell:nth-child(odd)::before{content:"";position:absolute;top:0;bottom:0;right:0;width:.5px;background:var(--cellline);transform-origin:top;pointer-events:none}
+  .wcell[hidden]{display:none}
+  .wframe{position:relative;width:100%;aspect-ratio:614/338;border:1px solid var(--wframe)}
+  .wframe .wimg{position:absolute;inset:0;overflow:hidden;background-size:cover;background-position:center}   /* its background is a blurred copy, until the picture is in */
+  .wframe img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s ease}
+  @media (hover:hover) and (pointer:fine){ .wcell:hover .wframe img{transform:scale(1.02)} }
+  .wframe i{position:absolute;width:8px;height:8px;background:var(--whandle)}
+  /* handles sit just outside each corner, touching it diagonally */
+  .wframe i:nth-of-type(1){top:-9px;left:-9px} .wframe i:nth-of-type(2){top:-9px;right:-9px}
+  .wframe i:nth-of-type(3){bottom:-9px;left:-9px} .wframe i:nth-of-type(4){bottom:-9px;right:-9px}
+  .wtitle{font-family:var(--font-body);font-weight:400;font-size:var(--text-md);line-height:138%;text-transform:capitalize}
+  /* ---- the first time the work is seen, the grid is set out like a drawing (JS adds .wg-pre, then .wg-go): construction
+     lines run past each frame, the grid lines draw, each frame is drawn from its corners while it settles to size, the
+     corner marks slide into place, grey placeholders hold the picture and the title, then the work fades in and the
+     construction lines go. Every state ends exactly where the plain grid is, so removing the classes is seamless. */
+  .wg-pre .wcell::after{transform:scaleX(0)} .wg-pre .wcell:nth-child(odd)::before{transform:scaleY(0)}
+  .wg-go .wcell::after,.wg-go .wcell:nth-child(odd)::before{transition:transform 1.3s cubic-bezier(.65,0,.35,1) calc(var(--d,0s) + .2s)}
+  .wg-pre .wframe,.wg-go .wframe{border-color:transparent}
+  .wg-pre .wframe::before,.wg-pre .wframe::after,.wg-go .wframe::before,.wg-go .wframe::after{content:"";position:absolute;inset:-1px;pointer-events:none;border:0 solid var(--wframe);z-index:1}
+  .wg-pre .wframe::before,.wg-go .wframe::before{border-top-width:1px;border-left-width:1px}
+  .wg-pre .wframe::after,.wg-go .wframe::after{border-bottom-width:1px;border-right-width:1px}
+  .wg-pre .wframe::before{clip-path:inset(0 100% 100% 0)} .wg-pre .wframe::after{clip-path:inset(100% 0 0 100%)}
+  .wg-go .wframe::before,.wg-go .wframe::after{clip-path:inset(0 0 0 0);transition:clip-path 1.2s cubic-bezier(.65,0,.35,1) calc(var(--d,0s) + .55s)}
+  .wg-pre .wframe{transform:scale(.93)}
+  .wg-go .wframe{transition:transform 1.9s cubic-bezier(.22,1,.36,1) calc(var(--d,0s) + .45s)}
+  .wg-pre .wframe i{opacity:0}
+  .wg-pre .wframe i:nth-of-type(1){transform:translate(-12px,-12px)} .wg-pre .wframe i:nth-of-type(2){transform:translate(12px,-12px)}
+  .wg-pre .wframe i:nth-of-type(3){transform:translate(-12px,12px)} .wg-pre .wframe i:nth-of-type(4){transform:translate(12px,12px)}
+  .wg-go .wframe i{transition:transform 1s cubic-bezier(.22,1,.36,1) calc(var(--d,0s) + 1.35s),opacity .35s ease calc(var(--d,0s) + 1.35s)}
+  .wg-pre .wimg img{opacity:0;transform:scale(1.03)}
+  .wg-go .wimg img{transition:opacity 1s ease calc(var(--d,0s) + 2.15s),transform 1.4s cubic-bezier(.22,1,.36,1) calc(var(--d,0s) + 2.15s)}
+  .wg-go .wimg::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:color-mix(in srgb,var(--ink) 5%,var(--bg)) linear-gradient(100deg,transparent 35%,color-mix(in srgb,var(--bg) 70%,transparent) 50%,transparent 65%) 0 0/250% 100% no-repeat;
+    animation:wgSkel 1.9s ease calc(var(--d,0s) + .95s) both,wgShine 1.3s linear calc(var(--d,0s) + .95s) infinite}
+  @keyframes wgSkel{0%{opacity:0}22%{opacity:1}70%{opacity:1}100%{opacity:0}}
+  @keyframes wgShine{from{background-position:100% 0}to{background-position:-60% 0}}
+  .wg-pre .wtitle{color:transparent;background-color:color-mix(in srgb,var(--ink) 7%,var(--bg));border-radius:var(--radius-sm);transform:translateY(20px)}
+  .wg-go .wtitle{background-color:transparent;border-radius:var(--radius-sm);
+    transition:transform 1.6s cubic-bezier(.22,1,.36,1) calc(var(--d,0s) + .6s),background-color .7s ease calc(var(--d,0s) + 2.25s),color .8s ease calc(var(--d,0s) + 2.35s)}
+  .wg-g{position:absolute;pointer-events:none;z-index:2;background:color-mix(in srgb,var(--ink) 24%,transparent);opacity:0}
+  .wg-g.h{height:.5px;left:calc(-1 * var(--gx));right:calc(-1 * var(--gx))} .wg-g.v{width:.5px;top:-43px;bottom:-110px}
+  .wg-g.t{top:-1px;transform-origin:left} .wg-g.b{bottom:-1px;transform-origin:right} .wg-g.l{left:-1px;transform-origin:top} .wg-g.r{right:-1px;transform-origin:bottom}
+  .wg-go .wg-g.h{animation:wgGuideH 2.6s cubic-bezier(.65,0,.35,1) var(--d,0s) both} .wg-go .wg-g.v{animation:wgGuideV 2.6s cubic-bezier(.65,0,.35,1) calc(var(--d,0s) + .12s) both}
+  @keyframes wgGuideH{0%{transform:scaleX(0);opacity:1}38%{transform:scaleX(1);opacity:1}72%{opacity:1}100%{transform:scaleX(1);opacity:0}}
+  @keyframes wgGuideV{0%{transform:scaleY(0);opacity:1}38%{transform:scaleY(1);opacity:1}72%{opacity:1}100%{transform:scaleY(1);opacity:0}}
+  .wempty{grid-column:1/-1;padding:120px 0;text-align:center;font-family:var(--font-ui);font-size:var(--text-sm);color:color-mix(in srgb,var(--ink) 60%,transparent)}
+  .works-end{height:200px}
+  /* phone layout: one work per row on phones, two on tablets */
+  .m-list .wg{grid-template-columns:1fr} .m-list .wcell:nth-child(odd)::before{display:none}
+  @media (min-width:600px){ .m-list .wg{grid-template-columns:1fr 1fr} .m-list .wcell:nth-child(even){margin-left:-.5px} }
+  /* dock */
+  .dock{position:fixed;left:50%;bottom:77px;z-index:200;display:flex;align-items:stretch;height:60px;background:var(--bg);border:1px solid var(--wframe);
+    transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:opacity .15s ease,transform .15s ease}   /* leaving: quick */
+  .dock.show{opacity:1;transform:translate(-50%,0);pointer-events:auto;transition:opacity .2s ease,transform .3s var(--ease-out-expo)}   /* arriving */
+  .dock-logo{display:flex;align-items:center;padding:0 40px 0 20px}
+  .dock-logo svg{width:60px;height:auto;display:block} .dock-logo path{fill:var(--ink)}
+  .dock-cta{display:flex;align-items:center;padding:0 29px;margin:-1px -1px -1px 0;background:var(--ink);color:var(--bg);text-decoration:none;
+    font-family:var(--font-display);font-size:var(--text-xl);letter-spacing:-.03em;transition:transform .15s var(--ease-out-quad)}
+  .dock-cta:active{transform:scale(.97)}
+  .dock button:focus-visible,.dock a:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
+  /* nav hover: letters wave through the gradient one after another, then settle back to their own colour */
+  .nav-wave i{font-style:normal}
+  #name{pointer-events:auto;cursor:default}   /* the name takes the hover wave too */
+  #name i{text-transform:none}   /* capitalize would treat every letter as a word once split */
+  .nav-wave.waving i{animation:navWave .75s cubic-bezier(.25,.46,.45,.94) calc(var(--i) * 32ms) both}
+  @keyframes navWave{18%{color:var(--fire-5)} 34%{color:var(--fire-4)} 50%{color:var(--fire-3)} 66%{color:var(--fire-2)} 82%{color:var(--fire-1)}}
+  @keyframes blaze{to{background-position:0 -84px,34px -224px,0 -96px,0 0}}
+  @media (prefers-reduced-motion: reduce){ .nav-wave.waving i{animation:none} }
+  /* theme change: a soft blur over the switch */
+  .pixel-wrap{position:fixed;inset:0;z-index:1000;pointer-events:none;opacity:0;
+    -webkit-backdrop-filter:blur(var(--tb,12px));backdrop-filter:blur(var(--tb,12px));transition:opacity .25s cubic-bezier(.645,.045,.355,1)}
+  .pixel-wrap.on{opacity:1}
+  .dock-right{display:contents} .dock-about,.dock-theme,.dock-works{display:none}
+  /* links that aren't ready yet look and behave disabled */
+  a[aria-disabled="true"]:not(.btn){opacity:.45;cursor:default}
+
+  /* ---- desktop (Figma "Section 1"): no top bar. The navigation floats at the bottom of the screen once the work is on
+     screen: Works / About / Process / Studio and a black Get in touch, in a white bar with a thin orange edge */
+  @media (min-width:600px){
+    html:not(.m-list) .dock{left:50%;bottom:var(--s-5);height:auto;align-items:center;gap:var(--s-1);padding:var(--s-1);background:var(--color-surface);border:.5px solid var(--color-border-subtle);border-radius:var(--radius-lg);
+      box-shadow:var(--shadow-bar)}
+    html:not(.m-list) .dock-logo,html:not(.m-list) .dock-theme{display:none}
+    html:not(.m-list) .dock-right{display:flex;flex:1;align-items:center;gap:var(--s-1)}
+    html:not(.m-list) .dock-works,html:not(.m-list) .dock-about,html:not(.m-list) .dock-more{display:flex;align-items:center;min-height:46px;padding:0 var(--s-3);
+      font-family:var(--font-ui);font-size:var(--text-md);line-height:1.38;letter-spacing:-.03em;text-transform:uppercase;text-decoration:none;
+      color:color-mix(in srgb,var(--ink) 62%,transparent);transition:color .15s ease}
+    html:not(.m-list) .dock-works{padding-left:var(--s-5);color:var(--ink)}   /* where you are: full ink, the other links softer */
+    /* the 28px between labels is padding (12 + 4 + 12), so the whole run is clickable; 28 before the button too */
+    html:not(.m-list) .dock-more:nth-last-child(3){padding-right:var(--s-5)}
+    html:not(.m-list) .dock-more[aria-disabled="true"]{cursor:default}
+    @media (hover:hover) and (pointer:fine){ html:not(.m-list) .dock-works:hover,html:not(.m-list) .dock-about:hover,html:not(.m-list) .dock-more:not([aria-disabled]):hover{color:var(--ink)} }
+    html:not(.m-list) .dock-cta{margin:0 0 0 auto}
+
+    /* the work filter: a toggle that splits off the menu bar (src/js/liquid-bar.js places it; the glass under both is .lq). A soft
+       block slides to the choice in use. */
+    .work-toggle{position:fixed;left:50%;bottom:var(--s-5);z-index:200;display:flex;box-sizing:border-box;padding:var(--s-1);border:.5px solid transparent;border-radius:var(--radius-lg);visibility:hidden}
+    .work-toggle::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:var(--shadow-bar);opacity:0;transition:opacity .2s ease;pointer-events:none}
+    .work-toggle.free::after{opacity:1;transition:opacity .5s ease}
+    .work-toggle button{position:relative;flex:none;height:51px;padding:0 var(--s-4);background:none;border:0;border-radius:var(--radius-md);cursor:pointer;white-space:nowrap;
+      font-family:var(--font-ui);font-size:var(--text-md);line-height:1.38;letter-spacing:-.03em;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 62%,transparent);transition:color .15s ease}
+    .work-toggle button[aria-pressed="true"]{color:var(--ink)}
+    .work-toggle button:focus-visible{outline:1px solid var(--ink);outline-offset:-3px}
+    @media (hover:hover) and (pointer:fine){ .work-toggle button:hover{color:var(--ink)} }
+    .work-toggle i{position:absolute;top:var(--s-1);height:51px;border-radius:var(--radius-md);background:color-mix(in srgb,var(--ink) 9%,transparent);transition:right .24s var(--ease-out-quad),left .5s var(--ease-out-expo) .04s}
+    .work-toggle i.back{transition:left .24s var(--ease-out-quad),right .5s var(--ease-out-expo) .04s}
+    .works.filtering{min-height:100vh}   /* a short list still leaves room to scroll, so the bar stays put */
+    .wsample{cursor:default !important} .wsample .wimg{background:var(--dummy)}
+    @media (prefers-reduced-motion: reduce){ .work-toggle i{transition:none} }
+
+    /* the work: two columns of bordered tiles inside an 18.5px margin; a grey dot near each corner; the image with a hairline
+       edge, the title under it; hovering draws a thin frame round the image */
+    html:not(.m-list) .wg{padding:0 var(--grid-margin)}
+    html:not(.m-list) .wcell{aspect-ratio:697/508;gap:var(--s-4);justify-content:center;padding:0;border:1px solid var(--color-border);margin:0 0 -1px;
+      background:radial-gradient(circle,var(--color-border) 1.8px,transparent 2.3px) 8px 6px/6px 6px no-repeat,
+                 radial-gradient(circle,var(--color-border) 1.8px,transparent 2.3px) calc(100% - 8px) 6px/6px 6px no-repeat,
+                 radial-gradient(circle,var(--color-border) 1.8px,transparent 2.3px) 8px calc(100% - 6px)/6px 6px no-repeat,
+                 radial-gradient(circle,var(--color-border) 1.8px,transparent 2.3px) calc(100% - 8px) calc(100% - 6px)/6px 6px no-repeat}
+    html:not(.m-list) .wcell:nth-child(even){margin-left:-1px}
+    html:not(.m-list) .wcell:nth-child(1){border-top-left-radius:12px} html:not(.m-list) .wcell:nth-child(2){border-top-right-radius:12px}
+    html:not(.m-list) .wcell::after,html:not(.m-list) .wcell:nth-child(odd)::before{display:none}
+    html:not(.m-list) .wframe{width:85.46%;border:.5px solid var(--color-border);transition:outline-color .15s ease;outline:1px solid transparent;outline-offset:3.5px}
+    html:not(.m-list) .wframe i{display:none}
+    html:not(.m-list) .wtitle{font-size:var(--text-md);color:var(--ink)}
+    html:not(.m-list) .wtitle a{text-decoration:none;text-underline-offset:3px}
+    @media (hover:hover) and (pointer:fine){
+      html:not(.m-list) .wcell:hover .wframe{outline-color:var(--color-border)}
+      html:not(.m-list) .wcell:hover .wframe img{transform:none}
+    }
+    html:not(.m-list) .works-end{height:var(--s-9)}
+
+    /* hero spacing and statement (Figma): left-aligned, the opening sentence in the gradient */
+    html:not(.m-list) .sub{width:321px;align-self:center}
+    html:not(.m-list) .statement-text{width:min(422px,86vw);text-align:left;letter-spacing:-.03em;line-height:1.38}
+    html:not(.m-list) .statement-text .st > span.g{background:var(--blaze);
+      -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+  }
+  /* the opening sentence burns while the statement is on screen */
+  @media (prefers-reduced-motion: no-preference){ html:not(.m-list) .stage.exiting .statement-text .st > span.g{animation:blaze 2.6s linear infinite} }
+  /* hero: a line under the text with a colour run travelling down it, three times */
+  /* sits under the orbit, so cards pass over it rather than being cut by it */
+  /* starts just under "Get in touch" (top set in JS from the link's position) and fades in from nothing at its top */
+  .hero-cue{position:absolute;left:50%;top:calc(50% + 252px);z-index:1;width:1px;height:150px;margin-left:-.5px;pointer-events:none;
+    opacity:0;transition:opacity .8s ease .4s}
+  .stage.in .hero-cue{opacity:var(--co,1)}
+  .hero-cue .line{position:absolute;inset:0;background:var(--wframe);overflow:hidden;
+    -webkit-mask-image:linear-gradient(to bottom,transparent,#000 45%);mask-image:linear-gradient(to bottom,transparent,#000 45%)}
+  /* a soft-ended gradient run that keeps travelling down the line */
+  .hero-cue .line i,.scroll-cue i::after{position:absolute;left:0;top:0;width:1px;height:60%;
+    background:linear-gradient(transparent,var(--fire-1) 18%,var(--fire-2) 34%,var(--fire-3) 50%,var(--fire-4) 66%,var(--fire-5) 84%,transparent);
+    transform:translateY(-100%);animation:heroCue 2.2s cubic-bezier(.45,.05,.55,.95) 1s infinite}
+  @keyframes heroCue{0%{transform:translateY(-85%)} 100%{transform:translateY(152%)}}
+  @media (prefers-reduced-motion: reduce){ .hero-cue .line i{animation:none;transform:translateY(30%)} }
+  @media (max-width:599px){ .hero-cue{display:none} }
+  /* soft fade at the bottom edge while the work is on screen (a gradient, not a backdrop blur: no per-frame re-blur while scrolling) */
+  /* small UI text sits on a solid chip so it stays readable over whatever picture passes behind */
+  .caption,.hint,.theme-toggle{background:var(--bg)!important}
+  .caption,.hint{padding:var(--s-1) var(--s-3)}
+  .sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  .card:focus-visible{outline:2px solid var(--ink);outline-offset:6px}
+  /* theme toggle */
+  /* top right; it waits for the hero text, then dissolves in (opacity + blur). It dissolves away while you scroll down and
+     back in as soon as you scroll up; on desktop it stays away while the bottom bar (which has its own switch) is up */
+  .theme-toggle{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:300;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;cursor:pointer;
+    font-family:var(--font-ui);font-size:var(--text-xs);text-transform:uppercase;letter-spacing:.02em;color:var(--mute);
+    opacity:0;visibility:hidden;filter:blur(6px);transform:scale(.96);
+    transition:color .15s ease,opacity .3s ease,filter .3s ease,transform .3s ease,visibility 0s .3s}
+  html.ui-in .theme-toggle{opacity:1;visibility:visible;filter:none;transform:none;
+    transition:color .15s ease,opacity .6s var(--ease-out-quad),filter .6s var(--ease-out-quad),transform .6s var(--ease-out-quad),visibility 0s}
+  html.ui-in.ui-hide .theme-toggle,html.ui-in.bar-on .theme-toggle{opacity:0;visibility:hidden;filter:blur(6px);transform:scale(.96);
+    transition:color .15s ease,opacity .3s ease,filter .3s ease,transform .3s ease,visibility 0s .3s}
+  @media (prefers-reduced-motion: reduce){ .theme-toggle,html.ui-in .theme-toggle{filter:none!important;transform:none!important} }
+  .theme-toggle svg{width:20px;height:20px;display:block;transition:transform .3s var(--ease-out-expo)}
+  .theme-toggle:active svg{transform:scale(.9) rotate(-15deg)}
+  @media (hover:hover) and (pointer:fine){ .theme-toggle:hover{color:var(--ink)} } .theme-toggle:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
+  /* the statement sits on the gradient: white, no light glow behind it, letters that can blur in one by one.
+     The stage stacks just above the gradient canvas (the orbit has gone by the time the gradient comes up). */
+  html:not(.m-list) .stage{z-index:4}
+  html:not(.m-list) .statement-text::before{content:none}
+  html:not(.m-list) .statement-text .st > span{white-space:nowrap}   /* letters are boxes now: keep each word whole */
+  html:not(.m-list) .statement-text .st i{display:inline-block}
+  /* Ink style: each letter shows the statement's gradient, under a white veil (--w) that lifts as the colour drains from the
+     band into the text */
+  /* 11 Nudge: no gradient behind the statement; black text, coloured only at the writing front (set per letter by the frame loop) */
+  html.st-rg:not(.m-list) .statement-text{color:var(--ink)}
+
+  /* style 11: the work appears card by card once the hill of colour has sunk away (JS toggles .wg-hold; --d staggers) */
+  html:not(.m-list) .wg .wcell{transition:opacity .5s var(--ease-out-expo) var(--d,0s),transform .6s var(--ease-out-expo) var(--d,0s)}
+  html:not(.m-list) .wg-hold .wcell{opacity:0;transform:translateY(16px);transition:none}
+  @media (prefers-reduced-motion: reduce){ html:not(.m-list) .wg-hold .wcell{transform:none} }
+  /* work hover (preview: picker → Work hover). Construction lines: thin guides through each frame edge, 64px past the corners
+     at full strength, growing and fading in with --k (0 far → 1 at the frame); a snap mark at the corner nearest the cursor */
+  .wframe .cl,.wframe .cl-snap,.wframe .wticks,.wimg .wscrub{display:none}
+  .wh-lines .wframe{--k:0}
+  .wh-lines .wframe .cl{display:block;position:absolute;pointer-events:none;opacity:var(--k);border:0 solid color-mix(in srgb,var(--ink) 30%,transparent)}
+  .wh-lines .wframe .cl.h{left:-64px;right:-64px;height:0;border-top-width:1px;transform:scaleX(calc(.78 + .22*var(--k)))}
+  .wh-lines .wframe .cl.v{top:-64px;bottom:-64px;width:0;border-left-width:1px;transform:scaleY(calc(.7 + .3*var(--k)))}
+  .wh-lines .wframe .cl.t{top:-1px} .wh-lines .wframe .cl.b{bottom:-1px} .wh-lines .wframe .cl.l{left:-1px} .wh-lines .wframe .cl.r{right:-1px}
+  .wh-lines .wframe .cl.h{-webkit-mask-image:linear-gradient(90deg,transparent,#000 64px,#000 calc(100% - 64px),transparent);mask-image:linear-gradient(90deg,transparent,#000 64px,#000 calc(100% - 64px),transparent)}
+  .wh-lines .wframe .cl.v{-webkit-mask-image:linear-gradient(180deg,transparent,#000 64px,#000 calc(100% - 64px),transparent);mask-image:linear-gradient(180deg,transparent,#000 64px,#000 calc(100% - 64px),transparent)}
+  .wh-lines .wframe .cl-snap{display:block;position:absolute;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;pointer-events:none;opacity:var(--k);
+    transform:scale(calc(.4 + .6*var(--k)));background:linear-gradient(var(--ink),var(--ink)) center/1px 100% no-repeat,linear-gradient(var(--ink),var(--ink)) center/100% 1px no-repeat}
+  .cl-snap[data-c="lt"]{left:0;top:0} .cl-snap[data-c="rt"]{left:100%;top:0} .cl-snap[data-c="lb"]{left:0;top:100%} .cl-snap[data-c="rb"]{left:100%;top:100%}
+  /* gallery scrub: the image under the cursor swaps through the project's gallery; ticks along the bottom edge show where you are */
+  .wh-scrub .wimg .wscrub{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none}
+  .wh-scrub .scrubbing .wimg .wscrub{opacity:1}
+  .wh-scrub .wframe .wticks{display:flex;position:absolute;left:8px;right:8px;bottom:8px;gap:3px;opacity:0;transition:opacity .15s ease;pointer-events:none}
+  .wh-scrub .scrubbing .wframe .wticks{opacity:1}
+  .wticks span{flex:1;height:2px;border-radius:1px;background:rgba(255,255,255,.45);box-shadow:0 0 0 .5px rgba(0,0,0,.15)} .wticks span.on{background:#fff}
+  @media (prefers-reduced-motion: reduce){ .wh-lines .wframe .cl,.wh-lines .wframe .cl-snap{transform:none} }
+
+
+  /* ---- masonry work (the default): every picture is a tile in 4:5, 16:9 or 1:1, packed into
+     columns. Same parts as the grid: hairline cells that share their edges, the corner dots, the picture inset with its
+     own hairline, the title under it, the thin frame and construction lines on hover. */
+  .wg.wg-masonry{display:block;padding:0 var(--grid-margin)}
+  .wg-band{display:flex;align-items:stretch}
+  .wg-wide > .wcell,.wg-tall > .wcell,.wg-fill{flex:1 1 0;min-width:0}
+  /* a row of tiles in their own proportions: the fixed part of each is its inset, the rest is shared by shape (--r, width over height) */
+  .wg-fit > .wcell{flex:calc(var(--r,1.7778)*10) 1 calc(2*var(--wp) + 2px);min-width:0}
+  .wg-fill{border:1px solid var(--color-border);margin:0 -1px -1px 0}
+  .m-list .wg-fill{border-width:.5px;margin:0 -.5px -.5px 0}
+  .wg-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
+  .wg-col > .wcell:last-child{flex:1 0 auto}
+  /* one inset (--wp) on all four sides of the picture-and-title block, so the tile reads as an even frame around it; each
+     corner dot sits in the middle of that inset's corner square, so dots line up along shared edges and across columns */
+  .wg-masonry .wcell{--wp:var(--s-6);aspect-ratio:auto !important;margin:0 -1px -1px 0 !important;padding:var(--wp) !important;gap:var(--s-4);
+    justify-content:flex-start;border:1px solid var(--color-border);border-radius:0 !important}
+  html:not(.m-list) .wg-masonry .wcell{
+    background:radial-gradient(circle,var(--color-border) 1.8px,transparent 2.3px) calc(var(--wp)/2 - 3px) calc(var(--wp)/2 - 3px)/6px 6px no-repeat,
+               radial-gradient(circle,var(--color-border) 1.8px,transparent 2.3px) calc(100% - var(--wp)/2 + 3px) calc(var(--wp)/2 - 3px)/6px 6px no-repeat,
+               radial-gradient(circle,var(--color-border) 1.8px,transparent 2.3px) calc(var(--wp)/2 - 3px) calc(100% - var(--wp)/2 + 3px)/6px 6px no-repeat,
+               radial-gradient(circle,var(--color-border) 1.8px,transparent 2.3px) calc(100% - var(--wp)/2 + 3px) calc(100% - var(--wp)/2 + 3px)/6px 6px no-repeat}
+  .wg-masonry .wframe{aspect-ratio:var(--ar,16/9);width:100% !important}
+  /* hover guides stay inside their own tile: they run from the picture to the tile's edge (the inset) and fade out there */
+  .wg-masonry .wcell{overflow:hidden}
+  .wg-masonry.wh-lines .wframe .cl.h{left:calc(-1*var(--wp));right:calc(-1*var(--wp));transform:none;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--wp),#000 calc(100% - var(--wp)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--wp),#000 calc(100% - var(--wp)),transparent)}
+  .wg-masonry.wh-lines .wframe .cl.v{top:calc(-1*var(--wp));bottom:calc(-1*var(--wp));transform:none;
+    -webkit-mask-image:linear-gradient(180deg,transparent,#000 var(--wp),#000 calc(100% - var(--wp)),transparent);mask-image:linear-gradient(180deg,transparent,#000 var(--wp),#000 calc(100% - var(--wp)),transparent)}
+  .wg-masonry .wtitle{line-height:1.2;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wg-masonry .wtitle span{color:var(--color-text-subtle)}
+  .m-list .wg.wg-masonry{padding:0}
+  .m-list .wg-masonry .wcell{--wp:var(--s-3);border-width:.5px;margin:0 -.5px -.5px 0 !important;gap:var(--s-2)}
+  .m-list .wg-masonry .wtitle{font-size:var(--text-xs);text-align:center} .m-list .wg-masonry .wtitle span{display:none}
+  @media (min-width:600px){ .m-list .wg-masonry .wtitle{font-size:var(--text-sm)} }
+
+  /* ---- hero variations (preview: window.FOLIO_HERO = 'ring' | 'arc'; desktop only). A hairline frame 16px in from the screen
+     edge with a strip along its bottom: years label, the logos, the scroll note. The frame's wide shadow masks the cards
+     outside it. Headline on two lines, a short line under it, a solid button. */
+  /* guide lines behind the statement (src/js/statement-guides.js): margins and dashed baselines that run out past the text and
+     fade; under the words themselves they are lightest, so they don't read as underlines */
+  .st-guides{position:absolute;left:50%;top:50%;z-index:149;transform:translate(-50%,-50%);pointer-events:none;opacity:0;transition:opacity .25s ease;--g:color-mix(in srgb,var(--ink) 24%,transparent)}
+  .st-guides.on{opacity:1} .m-list .st-guides{display:none}
+  .st-guides i{position:absolute;--k:0}
+  .st-guides .m{left:-12px;top:-56px;bottom:-56px;border-left:1px solid var(--g);clip-path:inset(0 -1px calc(100% - var(--k)*100%) -1px);
+    -webkit-mask-image:linear-gradient(transparent,#000 56px,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(transparent,#000 56px,#000 calc(100% - 56px),transparent)}
+  .st-guides .m.r{left:calc(var(--r) + 12px)}
+  .st-guides .b{left:-132px;width:calc(var(--r) + 264px);height:1px;background:repeating-linear-gradient(90deg,var(--g) 0 4px,transparent 4px 8px);clip-path:inset(0 calc(100% - var(--k)*100%) 0 0);
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 112px,rgba(0,0,0,.4) 140px,rgba(0,0,0,.4) calc(100% - 140px),#000 calc(100% - 112px),transparent);
+    mask-image:linear-gradient(90deg,transparent,#000 112px,rgba(0,0,0,.4) 140px,rgba(0,0,0,.4) calc(100% - 140px),#000 calc(100% - 112px),transparent)}
+  .hero-frame{display:none}
+  .hero-x .hero-frame{display:block;position:absolute;inset:var(--s-4);z-index:45;border:1px solid var(--color-hairline);border-radius:var(--radius-lg);
+    box-shadow:0 0 0 48px var(--bg);pointer-events:none;transition:opacity .4s ease;
+    background:radial-gradient(circle,var(--color-hairline) 1.8px,transparent 2.3px) 11px 9px/6px 6px no-repeat,
+               radial-gradient(circle,var(--color-hairline) 1.8px,transparent 2.3px) calc(100% - 11px) 9px/6px 6px no-repeat}
+  /* bottom corners: the strip has its own dots there, so the frame's appear once the strip has gone */
+  .hero-x .hero-frame::after{content:"";position:absolute;inset:0;opacity:0;transition:opacity .2s ease-out;
+    background:radial-gradient(circle,var(--color-hairline) 1.8px,transparent 2.3px) 11px calc(100% - 9px)/6px 6px no-repeat,
+               radial-gradient(circle,var(--color-hairline) 1.8px,transparent 2.3px) calc(100% - 11px) calc(100% - 9px)/6px 6px no-repeat}
+  .hero-x .stage.exiting .hero-frame::after{opacity:1;transition:opacity .4s ease}
+  /* the frame stays through the statement; only the strip along its bottom leaves with the hero */
+  .hf-strip{transition:opacity .4s ease}
+  .hero-x .stage.exiting .hf-strip{opacity:0;transition:opacity .2s ease-out}
+  /* it reaches under the frame's line and draws that stretch itself: the line is see-through, so the cards would show sharp beneath it */
+  .hf-strip{position:absolute;left:-1px;right:-1px;bottom:-1px;height:77px;box-sizing:border-box;display:grid;grid-template-columns:222px minmax(0,1fr) auto 229px;
+    border:1px solid var(--color-hairline);border-radius:0 0 var(--radius-lg) var(--radius-lg);background:var(--bg);pointer-events:auto}
+  .hf-cell{display:flex;align-items:center;justify-content:center;min-width:0;
+    background:radial-gradient(circle,var(--color-hairline) 1.8px,transparent 2.3px) 11px 9px/6px 6px no-repeat,
+               radial-gradient(circle,var(--color-hairline) 1.8px,transparent 2.3px) calc(100% - 11px) 9px/6px 6px no-repeat,
+               radial-gradient(circle,var(--color-hairline) 1.8px,transparent 2.3px) 11px calc(100% - 9px)/6px 6px no-repeat,
+               radial-gradient(circle,var(--color-hairline) 1.8px,transparent 2.3px) calc(100% - 11px) calc(100% - 9px)/6px 6px no-repeat}
+  .hf-cell + .hf-cell{border-left:1px solid var(--color-hairline)}
+  .hf-cell small{font-family:var(--font-ui);font-size:var(--text-sm);letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;color:color-mix(in srgb,var(--ink) 70%,transparent)}
+  .hf-m{padding:0 var(--s-7)} .hf-m .logos-win{width:100%}
+  .hero-x .hero-cue,.hero-x .centre .years{display:none}
+  .hero-x .centre{top:calc(50% - 38px - 1.4vh);width:min(92vw,470px);gap:37px}
+  .hero-x .c-top,.hero-x .c-name{gap:33px} .hero-x .c-text,.hero-x .c-name{width:100%}
+  .hero-x .mark{width:110px}
+  .hero-x h1{white-space:normal;text-transform:none;text-wrap:balance}
+  .hero-x .hint{display:none}
+  html.hero-x:not(.m-list) .sub{width:400px;max-width:none;text-transform:none}
+  html.hero-x:not(.m-list) .theme-toggle{display:none}   /* it sits in the strip, with the layout switch */
+
+  /* two toggles in the hero's strip (src/js/hero-layout.js): orbit / row and light / dark. Each is a track in the frame's own line with a
+     knob that slides under the icon in use; a press anywhere on it flips it. */
+  .hf-c{padding:0 var(--s-6);gap:var(--s-3)}
+  .hc{position:relative;display:flex;padding:3px;border:1px solid var(--color-hairline);border-radius:var(--radius-md);background:color-mix(in srgb,var(--ink) 4%,transparent)}
+  .hc button{position:relative;display:grid;place-items:center;flex:none;width:38px;height:32px;padding:0;border:0;border-radius:calc(var(--radius-md) - 3px);background:none;cursor:pointer;color:color-mix(in srgb,var(--ink) 55%,transparent);transition:color .2s ease}
+  .hc button::after{content:"";position:absolute;inset:-6px 0}   /* a taller target than the track */
+  .hc button svg{display:block;width:18px;height:18px}
+  .hc button g{transform-origin:12px 12px} .hc .io rect{transform-box:fill-box;transform-origin:center} .hc .ir{clip-path:inset(0 .75px)}
+  .hc button[aria-pressed="true"]{color:var(--bg)} .hc button:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
+  @media (hover:hover) and (pointer:fine){ .hc:hover button[aria-pressed="false"]{color:var(--ink)} }
+  .hc i{position:absolute;top:3px;bottom:3px;border-radius:calc(var(--radius-md) - 3px);background:var(--ink);transition:right .24s var(--ease-out-quad),left .5s var(--ease-out-expo) .04s}
+  .hc i.back{transition:left .24s var(--ease-out-quad),right .5s var(--ease-out-expo) .04s}
+  @media (prefers-reduced-motion: reduce){ .hc i{transition:none} }
+
+  /* the row (html.hl-row): a cell of the hero's frame above the logo strip, drawn with the frame's own line and corner dots */
+  .hf-row{position:absolute;left:-1px;right:-1px;bottom:76px;overflow:hidden;clip-path:inset(0 100% 0 0);transition:clip-path .45s cubic-bezier(.65,0,.35,1),opacity .2s ease-out}
+  .hf-row::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--color-hairline)}
+  .hf-cells{position:absolute;top:0;bottom:0;left:0;width:calc(100% + var(--p,400px)*2);transform:translateX(0);clip-path:inset(0 0 100% 0);transition:clip-path .3s ease-in;}
+  .hf-cells{background-image:linear-gradient(90deg,var(--color-hairline) 1px,transparent 1px),
+      radial-gradient(circle at 14px 12px,var(--color-hairline) 1.8px,transparent 2.3px),radial-gradient(circle at calc(100% - 13px) 12px,var(--color-hairline) 1.8px,transparent 2.3px),
+      radial-gradient(circle at 14px calc(100% - 12px),var(--color-hairline) 1.8px,transparent 2.3px),radial-gradient(circle at calc(100% - 13px) calc(100% - 12px),var(--color-hairline) 1.8px,transparent 2.3px);
+    background-size:var(--p,400px) 100%}
+  .hl-row .hf-row{clip-path:inset(0);transition:clip-path .8s cubic-bezier(.65,0,.35,1) .1s,opacity .4s ease}
+  .hl-row .hf-cells{clip-path:inset(0);transition:clip-path .7s cubic-bezier(.22,1,.36,1) .75s}
+  .hero-x .stage.exiting .hf-row{opacity:0}
+  .rv-stack:not(.rv-frame) .hf-row{clip-path:inset(0 100% 0 0)} .rv-stack:not(.rv-frame) .hf-cells{clip-path:inset(0 0 100% 0)}
+  @media (prefers-reduced-motion: reduce){ .hf-row,.hf-cells{transition:none!important} }
+
+  /* work grid: the same outer frame as the hero (1px line, large radius). The frame draws the outer line, so the tiles'
+     own outer borders are pushed 1px under its clipped edge. */
+  html:not(.m-list) .wg.wg-masonry{margin:0 var(--grid-margin);padding:0;border:1px solid var(--color-hairline);border-radius:var(--radius-lg);overflow:hidden;background:var(--bg)}
+  html.hero-x:not(.m-list) .wg.wg-masonry{border-top-left-radius:0;border-top-right-radius:0}   /* the statement's side lines run straight into it */
+  html:not(.m-list) .wg-masonry > .wg-band,html:not(.m-list) .wg-masonry > .wg-stack{margin-left:-1px;margin-right:-1px}
+  html:not(.m-list) .wg-masonry > :first-child{margin-top:-1px}
+
+  /* stack reveal: the frame's line is drawn by two pens from opposite corners, its dots pop in, then the strip rises */
+  .hf-line{display:none}
+  .rv-stack.hero-x .hero-frame{border-color:transparent;background-size:0 0;transition:opacity .4s ease,background-size .3s ease-out}
+  .rv-stack.rv-frame.hero-x .hero-frame{background-size:6px 6px}
+  .rv-stack .hf-line{display:block;position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);overflow:visible}
+  .rv-stack .hf-line rect{x:.5px;y:.5px;width:calc(100% - 1px);height:calc(100% - 1px);rx:calc(var(--radius-lg) - .5px);fill:none;stroke:var(--color-hairline);stroke-width:1px;
+    stroke-dasharray:.5 1;stroke-dashoffset:.502}
+  .rv-stack .hf-line rect + rect{transform:rotate(180deg);transform-box:fill-box;transform-origin:center}
+  .rv-stack.rv-frame .hf-line rect{stroke-dashoffset:0;transition:stroke-dashoffset .8s cubic-bezier(.65,0,.35,1)}
+  .rv-stack .hf-strip{clip-path:inset(100% 0 0 0)}
+  .rv-stack.rv-frame .hf-strip{clip-path:inset(0);transition:clip-path .5s cubic-bezier(.22,1,.36,1) .35s,opacity .4s ease}
+
+  /* logo strip: frosted glass over the ring. The tint is kept high enough for the labels to read over the darkest cards. */
+  @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    @media not (prefers-reduced-transparency: reduce){
+      .hf-strip{background:color-mix(in srgb,var(--bg) var(--glass-tint,72%),transparent);
+        -webkit-backdrop-filter:blur(var(--glass-blur,18px)) saturate(1.8);backdrop-filter:blur(var(--glass-blur,18px)) saturate(1.8);
+        box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 45%,transparent)}
+      /* browsers read nothing past the screen's edge, 16px below, so the wide blur thins out towards the bottom and the cards
+         show through it. This lighter blur fits in that space and sits underneath, so what shows through is already soft. */
+      .hero-x .hero-frame::before{content:"";position:absolute;left:-1px;right:-1px;bottom:-1px;height:77px;border-radius:0 0 var(--radius-lg) var(--radius-lg);
+        -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:opacity .4s ease}
+      .hero-x .stage.exiting .hero-frame::before{opacity:0;transition:opacity .2s ease-out}
+      .rv-stack.hero-x .hero-frame::before{clip-path:inset(100% 0 0 0)}
+      .rv-stack.rv-frame.hero-x .hero-frame::before{clip-path:inset(0);transition:clip-path .5s cubic-bezier(.22,1,.36,1) .35s,opacity .4s ease}
+      html[data-theme="dark"] .hf-strip{box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 7%,transparent)}
+    }
+  }
+
+  /* menu bar and toggle (desktop): liquid glass. One sheet, clipped to their outline by src/js/liquid-bar.js; the bars themselves are
+     clear. Phones keep the solid bar: a live blur cost every scroll frame there. */
+  .lq{display:none}
+  @media (min-width:600px){
+    html:not(.m-list) .dock{background:none;border-color:transparent;transition:opacity .2s ease,transform .3s var(--ease-out-expo),box-shadow .35s ease}
+    html:not(.m-list) .dock.melt{box-shadow:none;transition:opacity .2s ease,transform .3s var(--ease-out-expo),box-shadow .1s ease}   /* one piece of glass: no edge inside it */
+    html:not(.m-list) .lq{display:block;position:fixed;left:50%;bottom:var(--s-5);z-index:199;pointer-events:none;transform:translateY(12px);transition:transform .15s ease}
+    html:not(.m-list) .lq.show{transform:none;transition:transform .3s var(--ease-out-expo)}
+    .lq > *{position:absolute;inset:0;opacity:0;transition:opacity .15s ease} .lq.show > *{opacity:1;transition:opacity .2s ease}
+    .lq svg{width:100%;height:100%;overflow:visible;fill:none}
+    .lq-glass{background:var(--color-surface)}
+    /* light: a bright rim, strongest at two opposite corners, over a hairline; and a soft light just inside the edge */
+    .lq-line{stroke:color-mix(in srgb,var(--ink) 13%,transparent);stroke-width:1} .lq-hi{stroke:url(#lqRim);stroke-width:1}
+    .lq-in{stroke:#fff;stroke-width:9;opacity:.5;filter:blur(3px)}
+    .lq stop{stop-color:#fff;stop-opacity:0} .lq stop:first-child,.lq stop:last-child{stop-opacity:1}
+    html[data-theme="dark"] .lq{--lq-more:14%} html[data-theme="dark"] .lq-in{opacity:.09}   /* dark glass is a little more solid: white pictures would wash the labels out */
+    /* the softer labels are a step stronger than on a solid bar */
+    html:not(.m-list) :is(.dock-about,.dock-more:not([aria-disabled])),.work-toggle button{color:color-mix(in srgb,var(--ink) 74%,transparent)}
+    html[data-theme="dark"]:not(.m-list) :is(.dock-about,.dock-more:not([aria-disabled])),html[data-theme="dark"] .work-toggle button{color:color-mix(in srgb,var(--ink) 80%,transparent)}
+    html:not(.m-list) .work-toggle button[aria-pressed="true"]{color:var(--ink)}
+    @media (hover:hover) and (pointer:fine){ html:not(.m-list) :is(.dock-about,.dock-more:not([aria-disabled]),.work-toggle button):hover{color:var(--ink)} } html[data-theme="dark"] .lq-line{stroke:rgba(255,255,255,.1)}
+    html[data-theme="dark"] .lq stop:first-child,html[data-theme="dark"] .lq stop:last-child{stop-opacity:.5}
+  }
+  @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    @media not (prefers-reduced-transparency: reduce){
+      .lq-glass{background:color-mix(in srgb,var(--color-surface) calc(var(--lq-tint,66%) + var(--lq-more,0%)),transparent);
+        -webkit-backdrop-filter:blur(var(--lq-blur,2.5px)) saturate(1.7);backdrop-filter:blur(var(--lq-blur,2.5px)) var(--lens,brightness(1)) saturate(1.7)}
+    }
+  }
+  /* short windows: the text closes up so the logo and the button stay clear of the ring */
+  @media (max-height:720px){ .hero-x:not(.hl-row) .centre{gap:var(--s-5)} .hero-x:not(.hl-row) .c-text{gap:var(--s-5)} .hero-x:not(.hl-row) .c-top{gap:var(--s-3)} .hero-x:not(.hl-row) .centre > .cta{margin-top:0} .hero-x:not(.hl-row) .centre .mark{width:80px} }
+  /* very short ones (a laptop zoomed in): the text scales with the window's height, in both hero layouts */
+  @media (max-height:640px){ html.hero-x .centre{gap:2.8vh} html.hero-x .c-top{gap:1.6vh} html.hero-x .c-text{gap:2.8vh} html.hero-x .c-name{gap:2.6vh} html.hero-x h1.bp{font-size:clamp(26px,6.6vh,45px)}
+    html.hero-x:not(.m-list) .sub{font-size:var(--text-sm);width:360px} html.hero-x .centre > .cta{margin-top:0} html.hero-x .centre .mark{width:11vh} }
+  @media (max-height:560px){ .hf-c .hc:has([data-layout]){display:none} }   /* always the row here (hero-layout.js) */
+  @media (max-height:460px){ html.hero-x .centre .mark{display:none} }
+  /* ---- phones */
+  @media (max-width:599px){
+    /* iPhone 16 frames: logo → 47 → [name/sub → 35 → years → 35 → cta] */
+    h1{font-size:var(--text-4xl)}
+    .mark{width:75.38px}
+    .centre{gap:var(--s-6);width:min(362px,92vw)} .c-top{gap:var(--s-4)} .c-text{gap:var(--s-6);width:281px} .c-name{gap:20px;width:281px}
+    .sub{font-size:var(--text-md)} .years{gap:var(--s-2)} .years small{font-size:var(--text-xs)} .logos-win{width:min(320px,88vw)} .logos li{padding-right:var(--s-6)} .logos svg{height:calc(var(--h)*.92)} .cta{font-size:var(--text-sm)}
+    .statement-text{font-size:var(--text-xl);line-height:138%;text-align:justify;width:225px}
+    .wcell{--gx:6vw;padding:var(--s-7) 6vw var(--s-6);gap:var(--s-5)} .wtitle{font-size:var(--text-xl)}
+    .dock{bottom:var(--s-4);height:52px;max-width:94vw} .dock-logo{padding:0 var(--s-3)} .dock-logo svg{width:44px} .dock-cta{font-size:var(--text-md);padding:0 var(--s-4);white-space:nowrap}
+  }
+  @media (hover:none){ .hint{display:none} }
+  /* ---- phone list layout: no orbit — hero, a scroll cue, then the work with a bottom bar */
+  .scroll-cue{display:none}
+  .m-list .ring,.m-list .caption,.m-list .hint{display:none}
+  /* phones: the hero is centred in the first screen, with the gradient line under "Get in touch" as the scroll hint;
+     then the paragraph (moved out of the stage into .m-intro by JS) reads in as you scroll, then the line + "Scroll down for works" */
+  .m-list .orbit-section{height:auto}
+  .m-list .stage{position:relative;height:auto;min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:64px 0}
+  .m-list .centre{position:relative;left:auto;top:auto;transform:none}
+  .m-list .hero-cue{display:none}   /* phones: the band takes this space (Figma "iPhone 16 – 20") */
+  .m-intro{display:none}
+  .m-list .m-intro{display:flex;flex-direction:column;align-items:center;gap:var(--s-7);padding:var(--s-2) 0 var(--s-7)}
+  .m-list .statement-text{position:relative;left:auto;top:auto;z-index:1;transform:none}
+  /* Figma "iPhone 16 – 24": the name on two lines at 34px, the subtitle in a 216px column */
+  .m-list h1{font-size:var(--text-3xl)}
+  @media (max-width:599px){ .m-list h1{white-space:normal;width:5em;margin:0 auto} }   /* two lines on phones only */
+  .m-list .sub{font-size:var(--text-md);width:216px;align-self:center}
+  .m-list .scroll-cue{display:flex;flex-direction:column;align-items:center;gap:var(--s-4);
+    font-family:var(--font-ui);font-weight:300;font-size:var(--text-sm);text-transform:uppercase;color:color-mix(in srgb,var(--ink) 70%,transparent);white-space:nowrap}
+  /* the line: a quiet travelling highlight that says "keep going" (constant motion → linear) */
+  .scroll-cue i{position:relative;display:block;width:1px;height:96px;background:var(--wframe);overflow:hidden}
+  .scroll-cue i::after{content:""}
+  @keyframes cue{to{transform:translateY(250%)}}
+  @media (prefers-reduced-motion: reduce){ .scroll-cue i::after{animation:none;display:none} }
+  .m-list .works{margin-top:0}
+  /* Figma "iPhone 16 – 26": edge-to-edge tiles with a hairline border, the image 85% wide, the title under it */
+  .m-list .wcell{padding:var(--s-5) 0;gap:var(--s-3);border:.5px solid var(--color-border);margin-top:-.5px}
+  .m-list .wcell::after,.m-list .wcell::before{display:none}
+  .m-list .wframe{width:85.4%;border:.5px solid var(--color-border)} .m-list .wframe i{display:none}
+  .m-list .wtitle{font-family:var(--font-body);font-size:var(--text-sm)}
+  /* phones (Figma "iPhone 16 – 26/27"): a white bar at the bottom — the logo, a black Get in touch and a menu button. The menu
+     grows the bar upward into a panel of links (Works, About, Process, Studio) while the page behind blurs. */
+  .m-list .dock{bottom:calc(var(--s-5) + env(safe-area-inset-bottom,0px));width:min(343px,calc(100vw - 2*var(--s-5)));max-width:none;height:auto;
+    display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:center;padding:var(--s-1);
+    background:var(--color-surface);border:.5px solid var(--color-border-subtle);border-radius:var(--radius-lg);box-shadow:var(--shadow-bar)}   /* opaque: no backdrop blur (it cost every scroll frame) */
+  .m-list .dock-theme,.m-list .dock-works,.m-list .dock-about,.m-list .dock-more{display:none}
+  .m-list .dock-logo{display:flex;grid-row:2;grid-column:1;padding:0 0 0 var(--s-2);min-height:46px} .m-list .dock-logo svg{width:63px}
+  .m-list .dock-right{display:flex;grid-row:2;grid-column:2;justify-content:flex-end;align-items:center;gap:var(--s-2)}
+  .m-list .dock-cta{margin:0}
+  .dock-menu{display:none}
+  .m-list .dock-menu{display:grid;place-items:center;width:60px;height:46px;padding:0;background:var(--color-surface);color:var(--ink);cursor:pointer;
+    border:.5px solid var(--color-border);border-radius:var(--radius-md);box-shadow:var(--shadow-control);transition:transform .15s var(--ease-out-quad)}
+  .m-list .dock-menu:active{transform:scale(.97)}
+  .dock-menu svg{width:24px;height:24px;display:block;overflow:visible} .dock-menu path{stroke:currentColor;stroke-width:1.5;stroke-linecap:round;fill:none}
+  /* the two lines turn into an ×, about their own centres */
+  .dock-menu path{transform-box:fill-box;transform-origin:center;transition:transform .25s var(--ease-out-expo)}
+  .menu-open .dock-menu .l1{transform:translateY(3px) rotate(45deg)} .menu-open .dock-menu .l2{transform:translateY(-3px) rotate(-45deg)}
+  /* the panel: grows from zero height above the bar's row (one small element, so animating its rows is cheap) */
+  .dock-panel{display:none}
+  .m-list .dock-panel{display:grid;grid-row:1;grid-column:1/-1;grid-template-rows:0fr;transition:grid-template-rows .3s var(--ease-out-expo)}
+  .m-list .menu-open .dock-panel{grid-template-rows:1fr}
+  .dock-panel-in{overflow:hidden;min-height:0}
+  .dock-panel-links{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s-1);height:200px;   /* 44px tap rows + 4 = the design's 24px between labels */
+    margin:2px 1.5px var(--s-2);
+    border:.5px solid var(--color-border);border-radius:var(--radius-md);opacity:0;transform:translateY(8px);transition:opacity .2s ease,transform .3s var(--ease-out-expo)}
+  .menu-open .dock-panel-links{opacity:1;transform:none;transition-delay:.06s}
+  .dock-panel-links a{font-family:var(--font-ui);font-size:var(--text-lg);line-height:1.38;letter-spacing:-.03em;text-transform:uppercase;text-decoration:none;
+    color:color-mix(in srgb,var(--ink) 62%,transparent);min-height:44px;display:flex;align-items:center;padding:0 var(--s-4)}
+  .dock-panel-links a[aria-current="true"]{color:var(--ink)}
+  .dock-panel-links a[aria-disabled="true"]{cursor:default}
+  .dock-panel-links a:active{opacity:.6}
+  /* the page behind blurs while the menu is open; tapping it closes the menu */
+  .dock-scrim{position:fixed;inset:0;z-index:199;background:rgba(255,255,255,.02);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);opacity:0;transition:opacity .25s ease}
+  .dock-scrim.on{opacity:1}
+  @media (prefers-reduced-motion: reduce){ .m-list .dock-panel,.dock-panel-links,.dock-menu path{transition:opacity .2s ease} .dock-panel-links{transform:none} }
+  /* Figma "iPhone 16 – 23": a full-width white bar with a hairline along its bottom; the filters sit in a tab with rounded top
+     corners standing on that line, at the left, leaving room for the theme switch on the right */
+  /* the glow the band leaves behind the bottom bar */
+  /* statement (Figma "iPhone 16 – 21"): 22px, each word capitalised, the first sentence in the gradient */
+  /* Figma "iPhone 16 – 25": 24px, centred in a 256px column, the first sentence in the gradient */
+  .m-list .statement-text{font-size:var(--text-2xl);width:min(256px,86vw);letter-spacing:-.03em;line-height:1.38;text-align:center}
+  .m-list .statement-text .st > span.g{background:var(--blaze);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+  /* the band runs behind the phone's text */
+  .m-list .m-intro{position:relative;z-index:5}
+  /* the statement, its line and "Scroll down for works" fill exactly one screen, centred; the page snaps to the hero, to that
+     screen and to the work, so one scroll from the statement lands on the work (the work list itself scrolls freely) */
+  .m-list .m-intro{min-height:100vh;min-height:100svh;justify-content:center;padding:var(--s-7) 0;box-sizing:border-box}
+  /* the statement floats in the middle of the screen; the cue sits at its foot, next to the work it points to (proximity) */
+  .m-list .m-intro .statement-text{margin-top:auto} .m-list .m-intro .scroll-cue{margin-top:auto}
+  /* soft snapping: the page settles onto the hero, the statement or the start of the work only when a scroll ends close to
+     one; a swipe keeps its momentum and is never pulled back or forced to stop (mandatory + always felt like the page tugging) */
+  html.m-list{scroll-snap-type:y proximity}
+  .m-list .stage,.m-list .m-intro,.m-list .works{scroll-snap-align:start}
+  /* phones: nothing may widen the page sideways. The text's soft glow reached 88px past each side of the 227px statement
+     (≈403px), so the page could be dragged left and right. Trim the glows and clip any overflow on the x axis only. */
+  .m-list .statement-text::before{inset:-48px -20px}
+  .m-list .centre::before{inset:-16px -20px -48px}
+  html.m-list,html.m-list body{overflow-x:hidden;overflow-x:clip}
+  .m-list .m-intro,.m-list .stage{overflow-x:clip}
+
+  /* standard (1×) screens draw a .5px line as a full pixel: the bar's hairlines are lightened there so they weigh the same as on retina */
+  @media (max-resolution:1.5dppx){
+    .dock{border-color:color-mix(in srgb,var(--color-border-subtle) 55%,var(--color-surface)) !important}
+    .dock .dock-menu,.dock-panel-links{border-color:color-mix(in srgb,var(--color-border) 55%,var(--color-surface)) !important}
+  }
+  html[data-theme="dark"] .dock-menu,html[data-theme="dark"] .dock-panel-links{border-color:var(--neutral-700)}   /* visible on the lighter dark surface */
+  /* ---- main button (Get in touch). Figma "CTA": rest, hover and disabled, each on light and dark.
+     167×51, radius 12, a faint inner frame, pairs of rails crossing near the corners with a dot on each crossing.
+     Hover: the statement's colour wave runs through the letters and round the inner frame (src/js/button.js moves it).
+     Used by the framed hero and the menu bar; the line drawing (.btn-fx) is added by the script. */
+  :root{--btn-bg:linear-gradient(181.33deg,#000 28.35%,#666 176.87%);--btn-ink:#fff;--btn-line:rgba(255,255,255,.2);--btn-dot:rgba(217,217,217,.5);
+    --btn-1:var(--ember-600);--btn-2:var(--orange-500);--btn-3:var(--orange-400);--btn-core:var(--orange-200);--btn-angle:130deg;--btn-r:57px}
+  html[data-theme="dark"],[data-theme="dark"]{--btn-bg:#fff;--btn-ink:#000;--btn-line:rgba(0,0,0,.09);--btn-dot:rgba(0,0,0,.5);
+    --btn-1:var(--ember-700);--btn-2:var(--ember-600);--btn-3:var(--orange-500);--btn-core:var(--orange-300);--btn-angle:126.5deg;--btn-r:39px}
+  .btn-fx{display:none}
+  .btn.cta,.btn.dock-cta{position:relative;isolation:isolate;display:flex;flex:none;align-items:center;justify-content:center;align-self:center;width:167px;height:51px;margin-top:0;padding:0;
+    border:0;border-radius:var(--radius-lg);background:var(--btn-bg);color:var(--btn-ink);text-decoration:none;
+    font-family:"Geist Mono",var(--font-ui);font-weight:400;font-size:16px;line-height:1.18;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
+  .btn{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+  .btn[hidden]{display:none !important}
+  .btn.dock-cta{transition:scale .2s var(--ease-out-quad)} .btn.cta{transition:opacity var(--dur,.7s) var(--ease-out-expo) var(--d,0s),transform var(--dur,.7s) var(--ease-out-expo) var(--d,0s),scale .2s var(--ease-out-quad)}
+  .btn:not(:disabled,[aria-disabled="true"]):active{transform:none;scale:.97}
+  .m-list .btn.dock-cta{width:160px;height:46px;border-radius:var(--radius-md)}
+  .btn > .btn-l{position:relative;color:var(--btn-ink)}
+  .btn > .btn-l > i,.btn-blur i{display:inline-block;font-style:normal;white-space:pre}
+  .btn.live > .btn-l > i{will-change:transform}
+  /* the wave: the hottest colour at its core, out through orange to ember, back to the label's own colour. --w is where it is, --m its width */
+  .btn.live > .btn-l > i,.btn-blur i::before{--e:calc(var(--btn-r)*var(--m,1));color:transparent;-webkit-background-clip:text;background-clip:text;
+    background-image:linear-gradient(var(--btn-angle),var(--btn-off,var(--btn-ink)) calc(var(--w) - var(--e)),var(--btn-1) calc(var(--w) - var(--e)*.782),var(--btn-2) calc(var(--w) - var(--e)*.659),
+      var(--btn-3) calc(var(--w) - var(--e)*.456),var(--btn-core) var(--w),var(--btn-3) calc(var(--w) + var(--e)*.456),
+      var(--btn-2) calc(var(--w) + var(--e)*.659),var(--btn-1) calc(var(--w) + var(--e)*.782),var(--btn-off,var(--btn-ink)) calc(var(--w) + var(--e)))}
+  /* behind the button: a blurred copy of the letters that runs ahead of them and a soft pool of the same colours, seen where they spill past its edges.
+     While lit, the button's face is painted by the line drawing, one layer up, so the blur can sit underneath it */
+  .btn.live.cta,.btn.live.dock-cta{background:none}
+  .btn.live > .btn-fx{z-index:-1;background:var(--btn-bg)}
+  .btn-blur{display:none}
+  .btn.live > .btn-blur{display:block;position:absolute;inset:0;z-index:-2;pointer-events:none;--btn-off:transparent}
+  .btn-blur > span{position:absolute;white-space:nowrap;filter:blur(6px);opacity:0;-webkit-text-stroke:3px transparent}
+  .btn-blur i::before{content:attr(data-c);display:block}
+  .btn-blur > b{position:absolute;left:-84px;top:-66px;width:168px;height:132px;opacity:0;filter:blur(10px);
+    background:radial-gradient(closest-side,color-mix(in srgb,var(--btn-core) 45%,var(--orange-500)),color-mix(in srgb,var(--orange-500) 62%,transparent) 34%,color-mix(in srgb,var(--ember-600) 22%,transparent) 66%,transparent)}
+
+  .btn > .btn-fx{display:block;position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;overflow:hidden;pointer-events:none;fill:none}
+  .btn-fx .rail,.btn-fx .frame{stroke:var(--btn-line);stroke-width:.5}
+  .btn-fx .dot{fill:var(--btn-dot);}
+  .btn-fx .glow{stroke-width:.75;opacity:0;transition:opacity .35s ease}
+  .btn-fx .pulse{stroke-width:1;stroke-dasharray:.22 2;stroke-dashoffset:.22;opacity:0}
+  .btn.on .glow{opacity:1;transition-duration:.18s}
+  .btn.on .frame{stroke:transparent}
+  /* a light runs once along each rail as the pointer arrives, from the side it came in */
+  .btn.on .pulse{animation:btn-pulse .75s cubic-bezier(.3,.6,.3,1) both}
+  .btn.on .pulse:nth-of-type(even){animation-delay:.09s}
+  .btn.from-r .pulse{animation-direction:reverse}
+  @keyframes btn-pulse{0%{stroke-dashoffset:.22;opacity:0}15%{opacity:1}75%{opacity:1}100%{stroke-dashoffset:-1;opacity:0}}
+  .btn:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
+
+  /* disabled: same body, the label at 40%; it doesn't react to the pointer, and a press gets a small "no" */
+  .btn:is(:disabled,[aria-disabled="true"]){cursor:not-allowed}
+  .btn:is(:disabled,[aria-disabled="true"]):active{transform:none}
+  .btn:is(:disabled,[aria-disabled="true"]) > .btn-l{color:color-mix(in srgb,var(--btn-ink) 40%,transparent)}
+  .btn.no > .btn-l{animation:btn-no .32s cubic-bezier(.36,.07,.19,.97)}
+  @keyframes btn-no{20%{transform:translateX(-3px)}45%{transform:translateX(2.5px)}70%{transform:translateX(-1.5px)}100%{transform:none}}
+  @media (prefers-reduced-motion: reduce){ .btn.on .pulse,.btn.no > .btn-l{animation:none} }
+  @media (forced-colors: active){ .btn.live > .btn-l > i{color:LinkText;background:none} .btn-blur{display:none !important} .btn.cta,.btn.dock-cta{border:1px solid} }
+  /* ---- the phone's menu bar: glass like the desktop bar, and a menu drawn like the hero's strip (cells, hairlines, corner dots) ---- */
+  .dock-mode{display:none}
+  .m-list .dock{--dot:radial-gradient(circle,var(--color-hairline) 1.8px,transparent 2.3px);width:min(360px,calc(100vw - 2*var(--s-4)));bottom:calc(var(--s-4) + env(safe-area-inset-bottom,0px));border-color:var(--color-hairline)}
+  /* the glass is its own layer behind the bar. Only the bar's own small area is blurred, and lightly, so scrolling stays smooth */
+  @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    .m-list .dock{background:none}
+    .m-list .dock::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:color-mix(in srgb,var(--color-surface) var(--pb-tint,74%),transparent);
+      -webkit-backdrop-filter:blur(10px) saturate(1.7);backdrop-filter:blur(10px) saturate(1.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.5);transition:background-color .25s ease}
+    html[data-theme="dark"].m-list .dock::before{--pb-tint:80%;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+    .m-list .dock.menu-open::before{--pb-tint:88%}
+  }
+  @media (prefers-reduced-transparency:reduce){ .m-list .dock::before{--pb-tint:100%!important} }
+  .m-list .dock-menu{width:52px;border:0!important;box-shadow:none;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+  .m-list .dock-right{gap:var(--s-1)}
+
+  .m-list .dock-panel-links{display:grid;grid-template-columns:1fr 1fr;height:auto;gap:0;margin:0 0 var(--s-1);border:1px solid var(--color-hairline)!important;border-radius:var(--radius-md);overflow:hidden}
+  .m-list .dock-panel-links > *{border-bottom:1px solid var(--color-hairline);
+    background:var(--dot) 6px 6px/6px 6px no-repeat,var(--dot) calc(100% - 6px) 6px/6px 6px no-repeat,var(--dot) 6px calc(100% - 6px)/6px 6px no-repeat,var(--dot) calc(100% - 6px) calc(100% - 6px)/6px 6px no-repeat}
+  .m-list .dock-panel-links a{justify-content:center;min-height:68px;padding:0;font-size:var(--text-md)}
+  .m-list .dock-panel-links a:nth-of-type(odd){border-right:1px solid var(--color-hairline)}
+  .m-list .dock-panel-links a:active{opacity:1;background-color:color-mix(in srgb,var(--ink) 7%,transparent)}
+  .m-list .dock-mode{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;height:60px;padding:0 var(--s-3) 0 var(--s-5);border-bottom:0;
+    font-family:var(--font-ui);font-size:var(--text-md);letter-spacing:-.03em;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 74%,transparent)}
+  .m-list .dock-mode .hc button{width:46px}
+
+  /* All / Projects / Lab: a second, smaller piece of the same glass floating just above the bar. It comes and goes with the bar and makes way for the open menu */
+  .m-list .work-toggle{position:fixed;left:50%;right:auto;bottom:calc(var(--s-4) + 62px + env(safe-area-inset-bottom,0px));z-index:198;display:flex;box-sizing:border-box;padding:var(--s-1);border:.5px solid var(--color-hairline);border-radius:var(--radius-lg);
+    background:var(--color-surface);box-shadow:var(--shadow-bar);opacity:0;visibility:hidden;transform:translate(-50%,12px);transition:opacity .15s ease,transform .15s ease,visibility 0s .15s}
+  .m-list .dock.show:not(.menu-open) + .work-toggle{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .25s ease .06s,transform .4s var(--ease-out-expo) .06s}
+  @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    .m-list .work-toggle{--pb-tint:74%;background:color-mix(in srgb,var(--color-surface) var(--pb-tint),transparent);-webkit-backdrop-filter:blur(10px) saturate(1.7);backdrop-filter:blur(10px) saturate(1.7)}
+    html[data-theme="dark"].m-list .work-toggle{--pb-tint:80%}
+  }
+  @media (prefers-reduced-transparency:reduce){ .m-list .work-toggle{--pb-tint:100%!important} }
+  .m-list .work-toggle::after{display:none}
+  .m-list .work-toggle button{position:relative;flex:none;height:38px;padding:0 var(--s-4);border:0;border-radius:var(--radius-md);background:none;cursor:pointer;
+    font-family:var(--font-ui);font-size:var(--text-sm);letter-spacing:-.02em;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 74%,transparent);transition:color .15s ease}
+  .m-list .work-toggle button::before{content:"";position:absolute;inset:-4px 0}                       /* 46px to tap */
+  .m-list .work-toggle button[aria-pressed="true"]{color:var(--ink)} .m-list .work-toggle button:focus-visible{outline:1px solid var(--ink);outline-offset:-3px}
+  .m-list .work-toggle i{position:absolute;top:var(--s-1);bottom:var(--s-1);height:auto;border-radius:var(--radius-md);background:color-mix(in srgb,var(--ink) 9%,transparent);transition:right .24s var(--ease-out-quad),left .5s var(--ease-out-expo) .04s}
+  .m-list .work-toggle i.back{transition:left .24s var(--ease-out-quad),right .5s var(--ease-out-expo) .04s}
+  @media (prefers-reduced-motion:reduce){ .m-list .work-toggle,.m-list .work-toggle i{transition:none!important} }
+
+  /* phones: the work is one picture at a time, and each comes in as it is reached (src/js/grid-build.js) */
+  .wcell.one .wframe{opacity:0;transform:translateY(28px) scale(.965)} .wcell.one .wtitle{opacity:0;transform:translateY(10px)}
+  .wcell.one.go .wframe{opacity:1;transform:none;transition:opacity .5s ease,transform .9s cubic-bezier(.22,1,.36,1)}
+  .wcell.one.go .wtitle{opacity:1;transform:none;transition:opacity .5s ease .18s,transform .8s cubic-bezier(.22,1,.36,1) .18s}
+  /* ==== INNER PAGES (About, Process) =====================================================================================
+     Loaded after the site's own tokens, bar and button styles. Adds: the bar as one plain sheet of glass (the home page's
+     splitting glass needs its script), page type, the blueprint sheet and the closing contact row. Behaviour: src/js/page.js. */
+  html,body{overflow-x:clip}
+  body{transition:background-color .5s ease,color .5s ease}
+  .pg-h2{font-family:var(--font-display);font-weight:400;font-size:clamp(32px,4.2vw,60px);line-height:1.06;letter-spacing:-.03em;text-wrap:balance}
+  .pg-lede{max-width:46ch;font-size:clamp(16px,1.25vw,20px);line-height:1.5;color:var(--color-text-muted);text-wrap:pretty}
+  a.pg-link,button.pg-link{font:400 var(--text-md)/1.4 var(--font-ui);letter-spacing:-.03em;color:inherit;background:none;border:0;padding:10px 0;cursor:pointer;text-decoration:none;
+    background:linear-gradient(currentColor,currentColor) 0 calc(100% - 8px)/100% 1px no-repeat;transition:background-size .45s var(--ease-out-expo)}
+  .pg-link:focus-visible,.pg-theme:focus-visible{outline:1px solid currentColor;outline-offset:3px}
+  @media (hover:hover) and (pointer:fine){ .pg-link:hover{animation:pg-line .7s var(--ease-out-expo)} }
+  @keyframes pg-line{0%{background-size:100% 1px;background-position:100% calc(100% - 8px)}45%{background-size:0 1px;background-position:100% calc(100% - 8px)}46%{background-size:0 1px;background-position:0 calc(100% - 8px)}100%{background-size:100% 1px;background-position:0 calc(100% - 8px)}}
+
+  main h1,main h2,main h3{text-transform:none}
+
+  /* the sheet: the site's hairline frame, a dot on each crossing */
+  .sheet{position:relative;z-index:2;background:var(--bg);transition:background-color .5s ease}
+  .sheet-in{position:relative;width:min(1240px,100% - 2*var(--s-7));margin:0 auto;border-inline:1px solid var(--color-hairline)}
+  .band{position:relative;padding:clamp(72px,10vw,144px) clamp(20px,5vw,72px)}
+  .band + .band{border-top:1px solid var(--color-hairline)}
+  .band + .band::before,.band + .band::after{content:"";position:absolute;top:-3px;width:5px;height:5px;border-radius:50%;background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 34%,transparent)}
+  .band + .band::before{left:-4px} .band + .band::after{right:-4px}
+
+  /* bar */
+  .dock-more[data-nav][aria-current="page"]{color:var(--ink)!important}
+  html:not(.m-list) .dock .dock-more:nth-last-child(3){padding-right:var(--s-3)}
+  .dock-home svg{width:44px;display:block} .dock-home path{fill:currentColor}
+  .pg-theme{flex:none;display:grid;place-items:center;width:46px;height:46px;border:0;background:none;color:inherit;border-radius:var(--radius-md);cursor:pointer}
+  .pg-theme svg{width:20px;height:20px;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;transition:transform .6s var(--ease-out-expo)}
+  .pg-theme .ray{transition:transform .5s var(--ease-out-expo),opacity .3s;transform-origin:12px 12px}
+  .pg-theme .disc{fill:var(--ink);stroke:none;transition:r .5s var(--ease-out-expo)} .pg-theme .bite{transition:cx .5s var(--ease-out-expo),cy .5s var(--ease-out-expo)}
+  html[data-theme="dark"] .pg-theme svg{transform:rotate(-24deg)} html[data-theme="dark"] .pg-theme .ray{transform:scale(.3) rotate(60deg);opacity:0}
+  @media (hover:hover) and (pointer:fine){ .pg-theme:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)} .pg-theme:hover svg{transform:rotate(30deg)} }
+  .m-list .dock-right > .pg-theme{display:none}
+  @media (min-width:600px){
+    html:not(.m-list) .dock{background:color-mix(in srgb,var(--color-surface) 78%,transparent);border-color:var(--color-hairline)}
+    html:not(.m-list) .dock::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6)}
+  }
+  @media (prefers-reduced-transparency:reduce){ html:not(.m-list) .dock{background:var(--color-surface)} }
+  html:not(.js) .pg-theme,html:not(.js) .dock-menu{display:none}
+
+  /* letters that can move on their own; the whole word stays readable to screen readers */
+  .ltrs .w{display:inline-block;white-space:nowrap} .ltrs .w i{display:inline-block;font-style:normal;will-change:transform}
+
+  /* content that comes in on scroll: visible unless the script is there to bring it in */
+  .js [data-in]{opacity:0;transform:translateY(22px)}
+  .js [data-in].in{opacity:1;transform:none;transition:opacity .9s var(--ease-out-expo) var(--d,0s),transform .9s var(--ease-out-expo) var(--d,0s)}
+  @media (prefers-reduced-motion:reduce){ .js [data-in]{opacity:1;transform:none} body,.sheet{transition:none} }
+  @media (max-width:1023px){ .sheet-in{width:calc(100% - 2*var(--s-5))} }
+  @media (max-width:599px){ .sheet-in{width:calc(100% - 2*var(--s-3))} }
+  /* ==== PROCESS ==========================================================================================================
+     Loose lines fall into a grid as you scroll, the grid becomes the frame of the six steps, then the archetype wheel. */
+  .mess{height:210vh;position:relative}
+  .mess-pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;place-items:center}
+  .mess canvas{position:absolute;inset:0;width:100%;height:100%}
+  .mess-t{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--s-5);text-align:center;padding:clamp(24px,4vw,56px);width:min(1000px,100% - 32px);margin-top:-6vh}
+  .mess-t::before{content:"";position:absolute;inset:-6% -4%;z-index:-1;background:radial-gradient(closest-side,var(--bg) 70%,transparent)}
+  .mess h1{color:var(--ink);opacity:1;font-family:var(--font-display);font-weight:400;font-size:clamp(42px,min(7vw,13vh),108px);line-height:1;letter-spacing:-.035em;text-wrap:balance;cursor:default;width:100%}
+  .steps-w{padding:0 var(--s-7)}
+  .steps{list-style:none;max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);border:solid var(--color-hairline);border-width:1px 0 0 1px;background:var(--bg)}
+  .step{position:relative;display:flex;flex-direction:column;min-height:clamp(440px,42vw,560px);padding:var(--s-6) var(--s-6) 0;border:solid var(--color-hairline);border-width:0 1px 1px 0;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden}
+  .step.held{cursor:grabbing}
+  .step::after{content:"";position:absolute;right:-3px;bottom:-3px;width:5px;height:5px;border-radius:50%;background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 34%,transparent)}
+  .step{overflow:visible} .num{font-family:var(--font-ui);font-size:var(--text-sm);letter-spacing:-.03em;color:var(--color-text-subtle);transition:color .3s}
+  .step h3{margin-top:var(--s-3);font-family:var(--font-display);font-weight:400;font-size:clamp(28px,2.7vw,38px);line-height:1.08;letter-spacing:-.03em}
+  .step p{margin-top:var(--s-3);max-width:34ch;font-size:var(--text-md);line-height:1.45;color:var(--color-text-muted)}
+  .art{position:relative;flex:1;min-height:230px;margin:var(--s-3) calc(1px - var(--s-6)) 1px;overflow:hidden} .art canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  @media (hover:hover) and (pointer:fine){ .step:hover .num{color:var(--color-accent)} }
+
+  .arch{max-width:1240px;margin:0 auto;padding:clamp(96px,13vw,190px) var(--s-7);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,6vw,96px);align-items:center}
+  .arch-t .pg-lede{margin-top:var(--s-4)}
+  .who{margin-top:clamp(32px,5vw,72px);min-height:270px;border-top:1px solid var(--color-hairline);padding-top:var(--s-5)}
+  .who h3{font-family:var(--font-display);font-weight:400;font-size:clamp(40px,5vw,72px);line-height:1;letter-spacing:-.035em}
+  .who p{margin-top:var(--s-3);max-width:42ch;font-size:var(--text-lg);line-height:1.45;color:var(--color-text-muted)} .who #whoE{color:var(--ink)}
+  .wants{font-family:var(--font-ui);letter-spacing:-.03em} .wants b{font-weight:400;color:var(--ink)}
+  .wheel{position:relative;aspect-ratio:1;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none} .wheel.held{cursor:grabbing}
+  .wheel svg{width:100%;height:100%;overflow:visible;display:block} .wheel input{position:absolute;opacity:0;pointer-events:none;inset:auto 0 0 0}
+  .wheel:has(input:focus-visible) svg{outline:1px solid var(--ink);outline-offset:6px;border-radius:50%}
+  .dl{fill:none;stroke:color-mix(in srgb,var(--ink) 22%,transparent);stroke-width:1} .dt{fill:var(--bg);stroke:color-mix(in srgb,var(--ink) 40%,transparent)}
+  .wd{fill:transparent;stroke:color-mix(in srgb,var(--ink) 22%,transparent);stroke-width:1;transition:fill .35s} .wd.hv{fill:color-mix(in srgb,var(--ink) 5%,transparent)}
+  .wg-i{color:color-mix(in srgb,var(--ink) 62%,transparent);transition:color .35s} .wg-i.on{color:var(--color-accent)}
+  .wg-i text{font:400 14px/1 var(--font-ui);letter-spacing:-.03em;fill:currentColor;text-anchor:middle} .needle{fill:var(--color-accent)} .hub-i{color:var(--ink)}
+  .last{border-top:1px solid var(--color-hairline);padding:clamp(80px,11vw,160px) var(--s-5) calc(clamp(80px,11vw,160px) + 80px);display:flex;flex-direction:column;align-items:center;gap:var(--s-6);text-align:center}
+  .last p{display:flex;gap:var(--s-6)}
+  @media (max-width:1023px){ .steps{grid-template-columns:1fr 1fr} .steps-w{padding:0 var(--s-5)} .arch{padding-inline:var(--s-5);grid-template-columns:1fr} .arch-t{display:contents} .arch-t .pg-lede{margin-top:calc(var(--s-5)*-1)} .wheel{width:min(100%,560px);margin:0 auto} .who{order:2;min-height:270px;margin-top:0} }
+  @media (max-width:599px){ .steps{grid-template-columns:1fr} .steps-w{padding:0 var(--s-3)} .step{min-height:460px;padding:var(--s-5) var(--s-5) 0} .art{margin-inline:calc(1px - var(--s-5))} .arch{padding-inline:var(--s-4)} .wg-i text{font-size:16px} .mess{height:180vh} }
+  @media (prefers-reduced-motion:reduce){ .mess{height:100vh;height:100svh} }
+  .no-gl .step,html:not(.js) .step{min-height:0;padding-bottom:var(--s-6);cursor:auto}
+  html:not(.js) .mess{height:100vh} .no-gl .art,html:not(.js) .art,html:not(.js) .wheel{display:none}
+</style>
+</head>
+<body data-page="process">
+<main id="main">
+<section class="mess" id="mess" aria-label="Introduction"><div class="mess-pin">
+  <canvas id="lines" aria-hidden="true"></canvas>
+  <div class="mess-t"><h1 id="chaos">The process of turning chaos into order</h1>
+  <p class="pg-lede">My process at its core is curiosity: curiosity to know more and understand better.</p></div>
+</div></section>
+
+<section class="steps-w" aria-label="The six steps">
+  <ol class="steps" role="list">
+    <li class="step" data-art="discovery"><span class="num">01</span><h3>Discovery</h3><p>We work out what we’re making, whether that’s a new identity, a revamp, a product or a launch.</p><div class="art"></div></li>
+    <li class="step" data-art="workshop"><span class="num">02</span><h3>Workshop</h3><p>We sit down together to understand your purpose, your audience and your biggest goals.</p><div class="art"></div></li>
+    <li class="step" data-art="strategy"><span class="num">03</span><h3>Strategy</h3><p>We turn that into a clear brand story and a personality, using brand archetypes.</p><div class="art"></div></li>
+    <li class="step" data-art="moodboard"><span class="num">04</span><h3>Moodboard</h3><p>I put together 2–3 visual directions so we can pick one together.</p><div class="art"></div></li>
+    <li class="step" data-art="explorations"><span class="num">05</span><h3>Explorations</h3><p>I design 4–5 frames in that direction to see the brand in use. They’re free of constraints and experimental.</p><div class="art"></div></li>
+    <li class="step" data-art="brand"><span class="num">06</span><h3>Brand</h3><p>I build the full system: logo, type, colour, assets and touchpoints, plus guidelines and an AI skill so anyone can extend it.</p><div class="art"></div></li>
+  </ol>
+</section>
+
+<section class="arch" id="arch" aria-labelledby="archH">
+  <div class="arch-t"><h2 class="pg-h2" id="archH" data-in>Which one is your brand?</h2>
+    <p class="pg-lede" data-in>Strategy leans on archetypes: twelve patterns found in every human. Spin the wheel until one feels like you.</p>
+    <div class="who" id="who" aria-live="polite"><h3 id="whoN">Creator</h3><p id="whoE">The one who makes</p><p id="whoB">Humans are the animal that makes what it imagines. The Creator is the urge to leave behind something that wasn’t here before.</p><p class="wants"><span>Wants</span> <b id="whoW">To make something lasting</b></p></div></div>
+  <div class="wheel" id="wheel"><svg id="dial" viewBox="-300 -300 600 600" aria-hidden="true"></svg><input id="dialIn" type="range" min="0" max="11" step="1" value="7" aria-label="Brand archetype"></div>
+</section>
+
+<section class="last" aria-labelledby="lastH"><h2 class="pg-h2" id="lastH" data-in>Got some chaos?</h2>
+  <!--email_off--><a class="cta btn" id="cta" href="mailto:tejasrajagopal2004@gmail.com"><span class="btn-l">Get in touch</span></a><!--/email_off-->
+  <p><button type="button" class="pg-link" data-copy>Copy my email</button><a class="pg-link" href="about.html">About me</a></p></section>
+</main>
+<div class="dock-scrim" id="dockScrim" hidden></div>
+<nav class="dock show" id="dock" aria-label="Site">
+  <div class="dock-panel" id="dockPanel"><div class="dock-panel-in"><div class="dock-panel-links">
+    <a href="./#works">Works</a><a href="about.html" data-nav="about">About</a><a href="process.html" data-nav="process">Process</a><a href="https://www.enframe.studio/" target="_blank" rel="noopener">Studio</a>
+    <div class="dock-mode" id="dockMode"><span>Theme</span><button class="pg-theme" type="button" data-theme-btn aria-label="Switch to dark mode"></button></div>
+  </div></div></div>
+  <a class="dock-logo" href="./" aria-label="Home"><svg viewBox="0 0 98 50" aria-hidden="true"><path d="M48.7745 49.9311C75.7119 49.9311 97.549 38.7537 97.549 24.9656C97.549 11.1775 75.7119 0 48.7745 0C21.8371 0 0 11.1775 0 24.9656C0 38.7537 21.8371 49.9311 48.7745 49.9311ZM92.2885 24.9656C92.2885 37.2405 72.8066 47.1912 48.7745 47.1912C24.7423 47.1912 5.2604 37.2405 5.2604 24.9656C5.2604 12.6908 24.7423 2.74006 48.7745 2.74006C72.8066 2.74006 92.2885 12.6908 92.2885 24.9656Z" fill-rule="evenodd"/><path d="M40.8355 13.3674C43.5762 12.2306 46.607 12.0072 49.4449 12.5072C51.8654 12.9333 53.9115 14.0935 55.7284 15.1236C56.2202 15.4025 56.6953 15.6719 57.1564 15.9146C60.5467 17.699 63.9082 19.4594 67.3627 20.805L68.4664 21.2192C69.0416 21.4266 69.6189 21.6215 70.1997 21.8017C75.0103 23.2928 80.1317 24.0744 85.2039 24.0744H86.5268L85.3926 27.3478H85.2039C80.2659 27.3478 74.2616 26.3279 69.4239 24.9638C69.0475 24.8576 68.6409 25.0183 68.4284 25.3579C65.5685 29.9276 61.0172 33.5165 56.1492 35.4778C52.1044 37.1069 47.4914 38.1057 42.9436 37.494C38.3368 36.8738 34.0659 34.7961 30.5075 32.1312C29.9773 31.7344 29.47 31.3452 28.9776 30.9675C26.3824 28.9766 24.2011 27.3032 21.2587 26.4941L20.9165 26.4046C18.1737 25.727 15.2581 25.6691 12.335 25.9822L10.5199 26.1767L11.7983 22.7476L11.9862 22.7278C15.1661 22.3873 18.485 22.4327 21.7016 23.2273C25.5402 24.176 28.3909 26.3753 31.0766 28.4473C31.5444 28.8082 32.0073 29.1653 32.4694 29.5113L32.7736 29.736C35.9332 32.0399 39.5783 33.7383 43.3803 34.2502C47.1897 34.7625 51.2122 33.9377 54.9259 32.442C58.9977 30.8015 62.6786 28.0243 65.1279 24.4484C65.4034 24.0462 65.2275 23.4777 64.7412 23.2727C61.5841 21.9415 58.5476 20.3455 55.6319 18.8108C54.9929 18.4745 54.4038 18.1423 53.8478 17.8287L53.7994 17.8014C53.2273 17.4787 52.6901 17.1764 52.1586 16.9039C51.0981 16.3602 50.071 15.9406 48.8775 15.7305C46.5017 15.312 44.0316 15.534 41.8868 16.4768L41.7229 16.5505C41.3557 16.7208 41.0043 16.9164 40.6747 17.136L40.6491 17.1538C38.2349 18.7724 37.3532 21.7317 38.7503 24.0865C39.2717 24.965 40.1502 25.4885 41.3183 25.7066C42.5092 25.929 43.8807 25.8011 45.076 25.461C46.9713 24.921 48.5958 23.8064 49.1089 22.3806L49.1724 22.2027L49.36 22.1807L52.8065 21.7711L52.1885 23.4881L52.1873 23.492C51.1077 26.2673 48.2887 27.9494 45.9727 28.6091C44.41 29.0539 42.5152 29.2596 40.7173 28.9238C38.9546 28.5946 37.1784 27.7156 36.0427 25.931L36.0404 25.9275L35.9381 25.7609L35.9354 25.7566C33.4851 21.6268 35.2563 16.8283 38.8258 14.435C39.3815 14.0617 39.9684 13.7444 40.5712 13.4802L40.8355 13.3674Z"/></svg></a>
+  <div class="dock-right">
+    <a class="dock-more dock-home" href="./" aria-label="Home"><svg viewBox="0 0 98 50" aria-hidden="true"><path d="M48.7745 49.9311C75.7119 49.9311 97.549 38.7537 97.549 24.9656C97.549 11.1775 75.7119 0 48.7745 0C21.8371 0 0 11.1775 0 24.9656C0 38.7537 21.8371 49.9311 48.7745 49.9311ZM92.2885 24.9656C92.2885 37.2405 72.8066 47.1912 48.7745 47.1912C24.7423 47.1912 5.2604 37.2405 5.2604 24.9656C5.2604 12.6908 24.7423 2.74006 48.7745 2.74006C72.8066 2.74006 92.2885 12.6908 92.2885 24.9656Z" fill-rule="evenodd"/><path d="M40.8355 13.3674C43.5762 12.2306 46.607 12.0072 49.4449 12.5072C51.8654 12.9333 53.9115 14.0935 55.7284 15.1236C56.2202 15.4025 56.6953 15.6719 57.1564 15.9146C60.5467 17.699 63.9082 19.4594 67.3627 20.805L68.4664 21.2192C69.0416 21.4266 69.6189 21.6215 70.1997 21.8017C75.0103 23.2928 80.1317 24.0744 85.2039 24.0744H86.5268L85.3926 27.3478H85.2039C80.2659 27.3478 74.2616 26.3279 69.4239 24.9638C69.0475 24.8576 68.6409 25.0183 68.4284 25.3579C65.5685 29.9276 61.0172 33.5165 56.1492 35.4778C52.1044 37.1069 47.4914 38.1057 42.9436 37.494C38.3368 36.8738 34.0659 34.7961 30.5075 32.1312C29.9773 31.7344 29.47 31.3452 28.9776 30.9675C26.3824 28.9766 24.2011 27.3032 21.2587 26.4941L20.9165 26.4046C18.1737 25.727 15.2581 25.6691 12.335 25.9822L10.5199 26.1767L11.7983 22.7476L11.9862 22.7278C15.1661 22.3873 18.485 22.4327 21.7016 23.2273C25.5402 24.176 28.3909 26.3753 31.0766 28.4473C31.5444 28.8082 32.0073 29.1653 32.4694 29.5113L32.7736 29.736C35.9332 32.0399 39.5783 33.7383 43.3803 34.2502C47.1897 34.7625 51.2122 33.9377 54.9259 32.442C58.9977 30.8015 62.6786 28.0243 65.1279 24.4484C65.4034 24.0462 65.2275 23.4777 64.7412 23.2727C61.5841 21.9415 58.5476 20.3455 55.6319 18.8108C54.9929 18.4745 54.4038 18.1423 53.8478 17.8287L53.7994 17.8014C53.2273 17.4787 52.6901 17.1764 52.1586 16.9039C51.0981 16.3602 50.071 15.9406 48.8775 15.7305C46.5017 15.312 44.0316 15.534 41.8868 16.4768L41.7229 16.5505C41.3557 16.7208 41.0043 16.9164 40.6747 17.136L40.6491 17.1538C38.2349 18.7724 37.3532 21.7317 38.7503 24.0865C39.2717 24.965 40.1502 25.4885 41.3183 25.7066C42.5092 25.929 43.8807 25.8011 45.076 25.461C46.9713 24.921 48.5958 23.8064 49.1089 22.3806L49.1724 22.2027L49.36 22.1807L52.8065 21.7711L52.1885 23.4881L52.1873 23.492C51.1077 26.2673 48.2887 27.9494 45.9727 28.6091C44.41 29.0539 42.5152 29.2596 40.7173 28.9238C38.9546 28.5946 37.1784 27.7156 36.0427 25.931L36.0404 25.9275L35.9381 25.7609L35.9354 25.7566C33.4851 21.6268 35.2563 16.8283 38.8258 14.435C39.3815 14.0617 39.9684 13.7444 40.5712 13.4802L40.8355 13.3674Z"/></svg></a>
+    <a class="dock-more" href="./#works">Works</a>
+    <a class="dock-more" href="about.html" data-nav="about">About</a>
+    <a class="dock-more" href="process.html" data-nav="process">Process</a>
+    <a class="dock-more" href="https://www.enframe.studio/" target="_blank" rel="noopener">Studio</a>
+    <button class="pg-theme" type="button" data-theme-btn aria-label="Switch to dark mode"></button>
+    <!--email_off--><a class="dock-cta btn" id="dockCta" href="mailto:tejasrajagopal2004@gmail.com"><span class="btn-l">Get in touch</span></a><!--/email_off-->
+    <button class="dock-menu" id="dockMenu" type="button" aria-expanded="false" aria-controls="dockPanel" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="l1" d="M4 9h16"/><path class="l2" d="M4 15h16"/></svg></button>
+  </div>
+</nav>
+<div class="pixel-wrap" id="pixelWrap" aria-hidden="true"></div>
+<script src="vendor/lenis.min.js"></script>
+<script>
+(() => {
+  // ---- shared by the inner pages: theme, smooth scroll, the bar and its phone menu, split letters, scroll reveals.
+  const $ = id => document.getElementById(id), root = document.documentElement;
+  const reduceQ = matchMedia('(prefers-reduced-motion: reduce)'), reduce = reduceQ.matches;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a)*t;
+  const isDark = () => root.dataset.theme === 'dark';
+
+  // theme: the same per-visit choice as the home page. onTheme lets a page react (About: the sun sets)
+  let themeAsk = null;
+  const themeBtns = [...document.querySelectorAll('[data-theme-btn]')];
+  themeBtns.forEach((b, i) => { b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><mask id="pgm${i}"><rect width="24" height="24" fill="#fff"/><circle class="bite" cx="30" cy="-6" r="7" fill="#000"/></mask>
+    <circle class="disc" cx="12" cy="12" r="5" mask="url(#pgm${i})"/><g class="ray"><path d="M12 2.2v2M12 19.8v2M2.2 12h2M19.8 12h2M5.07 5.07l1.41 1.41M17.52 17.52l1.41 1.41M5.07 18.93l1.41-1.41M17.52 6.48l1.41-1.41"/></g></svg>`; });
+  function setTheme(dark){
+    if (dark) root.dataset.theme = 'dark'; else delete root.dataset.theme;
+    try { sessionStorage.setItem('orbitTheme', dark ? 'dark' : 'light'); } catch(e){}
+    paintTheme();
+  }
+  function paintTheme(){ const d = isDark();
+    themeBtns.forEach(b => { b.setAttribute('aria-label', d ? 'Switch to light mode' : 'Switch to dark mode'); const s = b.querySelector('.disc'), m = b.querySelector('.bite');
+      s.setAttribute('r', d ? 8 : 5); m.setAttribute('cx', d ? 17 : 30); m.setAttribute('cy', d ? 8 : -6); });
+    document.querySelector('meta[name="theme-color"]').content = d ? '#0f0f0f' : '#ffffff'; }
+  paintTheme();
+  themeBtns.forEach(b => b.addEventListener('click', () => { if (themeAsk && themeAsk(!isDark())) return; setTheme(!isDark()); }));
+
+  let lenis = null;
+  if (!reduce && window.Lenis && fine){ lenis = new Lenis({ lerp: .14, smoothWheel: true }); const raf = t => { lenis.raf(t); requestAnimationFrame(raf); }; requestAnimationFrame(raf); }
+
+  // bar: where you are, the letter wave on hover, the phone menu
+  document.querySelectorAll(`[data-nav="${document.body.dataset.page}"]`).forEach(a => a.setAttribute('aria-current', 'page'));
+  document.querySelectorAll('.dock-more:not(.dock-home)').forEach(el => { const t = el.textContent.trim(); el.classList.add('nav-wave');
+    el.innerHTML = `<span class="sr-only">${t}</span>` + [...t].map((c, i) => `<i aria-hidden="true" style="--i:${i}">${c}</i>`).join('');
+    const wave = () => { if (reduce) return; el.classList.remove('waving'); void el.offsetWidth; el.classList.add('waving'); };
+    el.addEventListener('pointerenter', e => e.pointerType === 'mouse' && wave()); el.addEventListener('focus', () => el.matches(':focus-visible') && wave()); });
+  { const dock = $('dock'), btn = $('dockMenu'), scrim = $('dockScrim'), panel = $('dockPanel');
+    const menu = open => { if (dock.classList.contains('menu-open') === open) return;
+      dock.classList.toggle('menu-open', open); btn.setAttribute('aria-expanded', String(open)); btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      panel.inert = !open; scrim.hidden = !open; requestAnimationFrame(() => scrim.classList.toggle('on', open));
+      if (open) panel.querySelector('a').focus({ preventScroll: true }); else if (dock.contains(document.activeElement)) btn.focus({ preventScroll: true }); };
+    panel.inert = true; btn.addEventListener('click', () => menu(!dock.classList.contains('menu-open'))); scrim.addEventListener('click', () => menu(false));
+    addEventListener('keydown', e => e.key === 'Escape' && menu(false)); addEventListener('resize', () => innerWidth >= 1024 && menu(false));
+    panel.addEventListener('click', e => { const a = e.target.closest('a'); if (a){ if (a.getAttribute('aria-current')) e.preventDefault(); menu(false); } }); }
+
+  // split a heading into letters, kept in unbreakable words
+  function letters(el){
+    const t = el.textContent.trim(), out = []; el.classList.add('ltrs'); el.setAttribute('aria-label', t); el.textContent = '';
+    if (!/^H\d$/.test(el.tagName)) el.setAttribute('role', 'text');
+    t.split(/\s+/).forEach((w, k) => { if (k) el.append(' '); const s = document.createElement('span'); s.className = 'w'; s.setAttribute('aria-hidden', 'true');
+      [...w].forEach(c => { const i = document.createElement('i'); i.textContent = c; s.append(i); out.push(i); }); el.append(s); });
+    return out;
+  }
+
+  // run a frame loop only while an element is on screen
+  function whileSeen(el, frame, margin = '0px'){
+    let on = false, raf = 0, last = 0;
+    const tick = t => { raf = 0; if (!on || document.hidden) return; const dt = Math.min(.05, (t - last)/1000 || .016); last = t; frame(dt, t/1000); raf = requestAnimationFrame(tick); };
+    const go = () => { if (on && !raf && !document.hidden){ last = performance.now(); raf = requestAnimationFrame(tick); } };
+    new IntersectionObserver(es => { on = es[es.length - 1].isIntersecting; go(); }, { rootMargin: margin }).observe(el);
+    document.addEventListener('visibilitychange', go);
+  }
+
+  { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting || e.boundingClientRect.top < 0){ e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
+    document.querySelectorAll('[data-in]').forEach(e => io.observe(e)); }
+
+  // copy the address; the label answers in place
+  document.querySelectorAll('[data-copy]').forEach(b => { const was = b.textContent; let t = 0;
+    b.addEventListener('click', async () => { const mail = $('dockCta').href.replace('mailto:', '');
+      try { await navigator.clipboard.writeText(mail); b.textContent = 'Copied'; } catch(e){ b.textContent = mail; }
+      clearTimeout(t); t = setTimeout(() => { b.textContent = was; }, 2200); }); });
+  // ---- main button (.btn): draws the rails, dots and inner frame, and runs the hover. Styles and states: src/css/button.css.
+  // The colour wave follows the pointer: it runs in from the side the pointer comes from, sits under it, and leaves by the side it exits.
+  // Long press: the letters come loose. Each is a rigid body in Matter.js (mass, collisions, friction, spin), the cursor is a magnet and the
+  // inner frame is a wall. Let go, or leave them stuck against the wall, and springs carry them back in line.
+  function loadPhysics(){
+    return loadPhysics.p = loadPhysics.p || new Promise((ok, no) => { if (window.Matter) return ok(); const t = document.createElement('script'); t.src = 'vendor/matter.min.js'; t.onload = ok; t.onerror = () => { loadPhysics.p = null; no(); }; document.head.appendChild(t); });
+  }
+  // Everything is worked out from the button's size, and the loop only runs while a button is lit.
+  function ctaButton(el){
+    const label = el.querySelector('.btn-l'); if (!label || el._btn) return; el._btn = true;
+    const NS = 'http://www.w3.org/2000/svg', id = 'btnG' + (ctaButton.n = (ctaButton.n || 0) + 1);
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const mk = (tag, cls, attrs, to) => { const n = document.createElementNS(NS, tag); if (cls) n.setAttribute('class', cls); for (const k in attrs) n.setAttribute(k, attrs[k]); to.appendChild(n); return n; };
+    const svg = mk('svg', 'btn-fx', { 'aria-hidden': 'true', focusable: 'false' }, el), defs = mk('defs', '', {}, svg);
+    // inner frame's gradient, mirrored about its centre: red · pink · purple · blue · purple · pink · red
+    const grad = mk('linearGradient', '', { id, gradientUnits: 'userSpaceOnUse' }, defs);
+    [['0', 'btn-1'], ['.109', 'btn-1'], ['.17', 'btn-2'], ['.272', 'btn-3'], ['.5', 'btn-core'], ['.728', 'btn-3'], ['.83', 'btn-2'], ['.891', 'btn-1'], ['1', 'btn-1']]
+      .forEach(([offset, c]) => { mk('stop', '', { offset }, grad).style.stopColor = `var(--${c})`; });
+    const rails = mk('path', 'rail', {}, svg), frame = mk('rect', 'frame', {}, svg), glow = mk('rect', 'glow', { stroke: `url(#${id})` }, svg);
+    const pulses = [0,1,2,3].map(() => mk('path', 'pulse', { stroke: `url(#${id})`, pathLength: 1 }, svg));
+    const dots = [0,1,2,3].map(() => mk('circle', 'dot', { r: 1.5 }, svg));
+    const A = 7.78, B = 11.34, C = 9.56, IN = 3.16;            // rail pair, the dot between them, inner frame inset (Figma)
+    let W = 0, H = 0, at = [];
+    function layout(){
+      const w = el.offsetWidth, h = el.offsetHeight; if (!w || (w === W && h === H)) return; W = w; H = h;
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      rails.setAttribute('d', [A, B, H - B, H - A].map(y => `M0 ${y}H${W}`).join('') + [A, B, W - B, W - A].map(x => `M${x} 0V${H}`).join(''));
+      const rx = Math.max(2, parseFloat(getComputedStyle(el).borderTopLeftRadius) - IN - .5);
+      [frame, glow].forEach(r => { for (const [k, v] of Object.entries({ x: IN, y: IN, width: W - 2*IN, height: H - 2*IN, rx })) r.setAttribute(k, v); });
+      [`M0 ${C}H${W}`, `M${W} ${H - C}H0`, `M${C} ${H}V0`, `M${W - C} 0V${H}`].forEach((d, i) => pulses[i].setAttribute('d', d));
+      at = [[C, C], [W - C, C], [C, H - C], [W - C, H - C]];
+      dots.forEach((d, i) => { d.setAttribute('cx', at[i][0]); d.setAttribute('cy', at[i][1]); });
+    }
+    new ResizeObserver(layout).observe(el); layout();
+
+    // the wave runs along the gradient's direction, so positions in the label are projected onto it (nx, ny)
+    const NX = .77, NY = .64, PAD = 64;
+    const rest = () => parseFloat(getComputedStyle(el).getPropertyValue('--btn-r')) < 50 ? 25 : 15;        // where the design's hover has it (light, dark)
+    const s = { w: 0, vw: 0, wT: 0, m: 1, cx: 0, cy: 0, spin: 0, r0: 15, px: 0, py: 0, mx: 0, my: 0, hot: 0, inside: false, down: false, t0: 0, held: false, key: false, t: 0, raf: 0, bx: 0, by: 0, bo: 0, gh: 0 };
+    const off = () => el.disabled || el.getAttribute('aria-disabled') === 'true' || !el.classList.contains('btn');
+    const span = () => label.offsetWidth*NX + label.offsetHeight*NY;
+    const lbl = () => Math.max(-6, Math.min(span() + 6, (s.px - label.offsetLeft)*NX + (s.py - label.offsetTop)*NY));
+
+    // the letters move one by one, so the label is split; behind them sit a blurred copy (the smear) and a soft pool of the gradient.
+    // The text itself stays whole for screen readers (aria-label) and in textContent (the copy is drawn from data-c).
+    let L = [];
+    const blur = document.createElement('span'); blur.className = 'btn-blur'; blur.setAttribute('aria-hidden', 'true');
+    const pool = document.createElement('b'), ghost = document.createElement('span'); blur.append(pool, ghost); el.appendChild(blur);
+    function split(){
+      const on = el.classList.contains('btn'), has = !!label.querySelector('i'); if (on === has) return;
+      const text = label.textContent; L = []; ghost.textContent = '';
+      if (!on){ label.textContent = text; el.removeAttribute('aria-label'); return; }
+      el.setAttribute('aria-label', text); label.textContent = '';
+      [...text].forEach(c => { const n = document.createElement('i'), g = document.createElement('i'); n.textContent = c; g.dataset.c = c; label.appendChild(n); ghost.appendChild(g);
+        L.push({ n, g, blank: !c.trim(), x: 0, y: 0, a: 0, ox: 0 }); });
+      measure();
+    }
+    // home position and ink box of every letter (the visible shape, not the text cell), so they collide where they look like they do
+    function measure(){
+      const c = measure.c = measure.c || document.createElement('canvas').getContext('2d'), cs = getComputedStyle(label); c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const top = label.offsetTop, left = label.offsetLeft, f = c.measureText('H'), lh = label.offsetHeight, base = top + (lh + f.fontBoundingBoxAscent - f.fontBoundingBoxDescent)/2;
+      L.forEach(l => { l.ox = l.n.offsetLeft; if (l.blank) return;
+        const m = c.measureText(cs.textTransform === 'uppercase' ? l.n.textContent.toUpperCase() : l.n.textContent), x0 = left + l.ox - m.actualBoundingBoxLeft, x1 = left + l.ox + m.actualBoundingBoxRight, y0 = base - m.actualBoundingBoxAscent, y1 = base + m.actualBoundingBoxDescent;
+        l.bw = x1 - x0; l.bh = y1 - y0; l.hx = (x0 + x1)/2; l.hy = (y0 + y1)/2;
+        l.n.style.transformOrigin = l.g.style.transformOrigin = `${(l.hx - left - l.ox).toFixed(2)}px ${(l.hy - top).toFixed(2)}px`; });
+      ghost.style.left = left + 'px'; ghost.style.top = top + 'px';
+    }
+
+    let P = null;                                                                  // the physics world, only while letters are loose
+    function grab(){
+      const M = window.Matter, O = ctaButton.opt; if (!M || off()) return;
+      s.held = true; s.stuck = 0;
+      if (!P){
+        const T = 80, i = IN + .5, wall = (x, y, w, h) => M.Bodies.rectangle(x, y, w, h, { isStatic: true, friction: .3, restitution: 0 });
+        P = { e: M.Engine.create({ gravity: { x: 0, y: 0 }, positionIterations: 10, velocityIterations: 8 }), acc: 0 };
+        P.b = L.filter(l => !l.blank).map(l => { const b = M.Bodies.rectangle(l.hx, l.hy, l.bw, l.bh, { chamfer: { radius: 1 }, friction: .25, frictionAir: .02, restitution: O.bounce, density: .001, slop: .02 }); b.l = l; return b; });
+        M.Composite.add(P.e.world, [wall(W/2, i - T/2, W + 2*T, T), wall(W/2, H - i + T/2, W + 2*T, T), wall(i - T/2, H/2, T, H + 2*T), wall(W - i + T/2, H/2, T, H + 2*T), ...P.b]);
+      }
+      loose();
+    }
+    function loose(){ P.b.forEach(b => { b.home = false; b.frictionAir = .02; b.collisionFilter.mask = 0xFFFFFFFF; }); s.stuck = 0; s.gone = false; }
+    // springs take over, a few ms apart, nearest to the cursor last. Letters pass through each other on the way back, or they'd jam
+    function settle(){ s.gone = true; s.ax = s.mx; s.ay = s.my;
+      const far = [...P.b].sort((a, b) => Math.hypot(b.position.x - s.px, b.position.y - s.py) - Math.hypot(a.position.x - s.px, a.position.y - s.py));
+      far.forEach((b, i) => { b.home = true; b.wait = i*22; }); }
+    function drop(){ s.down = false; clearTimeout(s.timer); if (s.held){ s.held = false; if (P && !s.gone) settle(); } }
+
+    function physics(dt){
+      if (!P) return true;
+      const M = window.Matter, O = ctaButton.opt, STEP = 1000/120, V = 1000/60;    // Matter gives velocity per 1/60 s
+      P.acc = Math.min(P.acc + dt*1000, 50); let speed = 0;
+      for (; P.acc >= STEP; P.acc -= STEP){
+        P.b.forEach(b => {
+          const m = b.mass;
+          if (b.home && (b.wait -= STEP) <= 0){                                    // damped spring to its place in the word, and one for its angle
+            b.collisionFilter.mask = 0; b.frictionAir = 0; const v = M.Body.getVelocity(b), k = .00034, c = .0185, turn = Math.round(b.angle/(2*Math.PI))*2*Math.PI;
+            M.Body.applyForce(b, b.position, { x: m*((b.l.hx - b.position.x)*k - v.x/V*c), y: m*((b.l.hy - b.position.y)*k - v.y/V*c) });
+            b.torque += b.inertia*((turn - b.angle)*k - M.Body.getAngularVelocity(b)/V*c);
+          } else if (!b.home){                                                     // the magnet: falls off with the square of the distance, softened up close
+            const dx = s.px - b.position.x, dy = s.py - b.position.y, d = Math.hypot(dx, dy) || .01, a = O.pull*1e-4*4900/(d*d + 4900)*Math.min(1, d/12);
+            M.Body.applyForce(b, b.position, { x: m*a*dx/d, y: m*a*dy/d });
+          }
+        });
+        M.Engine.update(P.e, STEP);
+      }
+      let rest = true;
+      P.b.forEach(b => { const l = b.l; l.x = b.position.x - l.hx; l.y = b.position.y - l.hy; l.a = b.angle; const v = M.Body.getSpeed(b)/V; speed += v/P.b.length;
+        if (!b.home || Math.abs(l.x) + Math.abs(l.y) > .12 || v > .003 || Math.abs(Math.sin(b.angle)) > .01) rest = false; });
+      const out = s.px < 0 || s.py < 0 || s.px > W || s.py > H;
+      if (s.held && !s.gone){ s.stuck = out && speed < .045 ? s.stuck + dt : 0; if (s.stuck > O.hold) settle(); }   // can't get out: give up
+      else if (s.held && s.gone && Math.hypot(s.mx - s.ax, s.my - s.ay) > 26) loose();                               // the cursor moved on: caught again
+      if (rest && !s.held){ M.Engine.clear(P.e); P = null; L.forEach(l => { l.x = l.y = l.a = 0; }); return true; }
+      return false;
+    }
+    // the blurred colour behind the button: barely there on hover, a touch more while the letters are loose
+    function glowing(dt){
+      const k = 1 - Math.exp(-dt/.16), by = s.inside || s.down, on = by || s.key, G = ctaButton.opt.glow;
+      const x = by ? Math.max(6, Math.min(W - 6, s.px)) : 19, y = by ? Math.max(4, Math.min(H - 4, s.py)) : 4;
+      if (on){ if (s.bo < .01){ s.bx = x; s.by = y; } s.bx += (x - s.bx)*k; s.by += (y - s.by)*k; }
+      const e = 1 - Math.exp(-dt/.22), loose = s.held && !s.gone;
+      s.bo += ((loose ? .5 : on ? .36 : 0)*G - s.bo)*e; s.gh += ((loose ? .3 : 0)*G - s.gh)*e; return s.bo < .01 && s.gh < .01;
+    }
+    function paint(){
+      label.style.setProperty('--m', s.m.toFixed(3)); ghost.style.setProperty('--m', s.m.toFixed(3));
+      L.forEach(l => {
+        if (l.blank) return;
+        const w = (s.w - (l.ox + l.x)*NX - l.y*NY).toFixed(2) + 'px';                                // the wave stays put in space: letters pass through it
+        l.n.style.setProperty('--w', w); l.g.style.setProperty('--w', w);
+        const moved = l.x || l.y || l.a, dx = s.px - l.hx - l.x, dy = s.py - l.hy - l.y, d = Math.hypot(dx, dy) || 1, lead = P ? Math.min(24, d*.4)/d : 0, a = `rotate(${l.a.toFixed(4)}rad)`;
+        l.n.style.transform = moved ? `translate(${l.x.toFixed(2)}px,${l.y.toFixed(2)}px) ${a}` : '';
+        l.g.style.transform = `translate(${(l.x + dx*lead).toFixed(2)}px,${(l.y + dy*lead).toFixed(2)}px) ${a} scale(1.5)`;   // the smear runs ahead, out over the edge
+      });
+      ghost.style.opacity = Math.min(1, s.gh).toFixed(3); pool.style.opacity = Math.min(1, s.bo).toFixed(3);
+      pool.style.transform = `translate(${s.bx.toFixed(1)}px,${s.by.toFixed(1)}px)`;
+      const a = 1.061 + s.spin, dx = Math.cos(a)*34.7, dy = Math.sin(a)*34.7;      // 1.061 rad: the design's angle
+      grad.setAttribute('x1', (s.cx - dx).toFixed(2)); grad.setAttribute('y1', (s.cy - dy).toFixed(2)); grad.setAttribute('x2', (s.cx + dx).toFixed(2)); grad.setAttribute('y2', (s.cy + dy).toFixed(2));
+      dots.forEach((d, i) => { const near = s.key ? 0 : Math.max(0, 1 - Math.hypot(s.px - at[i][0], s.py - at[i][1])/60); d.setAttribute('r', (1.5 + 1.3*near*s.hot).toFixed(2)); });
+    }
+    function tick(now){
+      const dt = Math.min(.034, (now - s.t)/1000 || .016); s.t = now;
+      if (s.inside || s.down) locate();                                            // the page may scroll under a still cursor
+      const lit = s.inside || s.down || s.held || s.key, k = 1 - Math.exp(-dt/.12);
+      if (lit) s.wT = s.key && !s.inside && !s.down ? s.r0 + 5*Math.sin(now/900) : lbl() + 4*Math.sin(now/700);
+      s.vw += ((s.wT - s.w)*70 - s.vw*15)*dt; s.w += s.vw*dt;                      // spring, settles in about half a second
+      s.m += (1 - s.m)*(1 - Math.exp(-dt/.22));
+      s.hot += ((lit ? 1 : 0) - s.hot)*k;
+      const by = s.inside || s.down, gx = by ? s.px : s.key ? W*.48 : s.cx, gy = by ? s.py : s.key ? H*.3 : s.cy;
+      s.cx += (gx - s.cx)*k; s.cy += (gy - s.cy)*k; s.spin += dt*.7;
+      const home = physics(dt), dark = glowing(dt);
+      if (!lit && home && dark && (s.w < -PAD + 4 || s.w > span() + PAD - 4) && s.hot < .02){ s.bo = s.gh = 0; paint(); el.classList.remove('live'); s.raf = 0; return; }
+      paint(); s.raf = requestAnimationFrame(tick);
+    }
+    function locate(){ const r = el.getBoundingClientRect(); if (!r.width || !W) return; s.px = (s.mx - r.left)*W/r.width; s.py = (s.my - r.top)*H/r.height; }
+    function aim(e){ s.mx = e.clientX; s.my = e.clientY; locate(); }
+    function light(fromRight){
+      layout(); s.r0 = rest();
+      if (!el.classList.contains('live')){ measure(); s.w = fromRight ? span() + PAD : -PAD; s.vw = 0; s.hot = 0; s.cx = s.px; s.cy = s.py; s.spin = 0; }
+      if (!el.classList.contains('on')) el.classList.toggle('from-r', fromRight);
+      el.classList.add('live', 'on');
+      if (still.matches){ s.w = s.r0; s.cx = W*.48; s.cy = H*.3; s.hot = 0; s.m = 1; s.bx = 19; s.by = 4; s.bo = .36; paint(); return; }        // no movement: the design's own hover
+      if (!s.raf){ s.t = performance.now(); s.raf = requestAnimationFrame(tick); }
+    }
+    function dim(toRight){
+      el.classList.remove('on');
+      if (still.matches){ el.classList.remove('live'); return; }
+      s.wT = toRight ? span() + PAD + 12 : -PAD - 12;
+    }
+    el.addEventListener('pointerenter', e => { if (off() || e.pointerType === 'touch') return; aim(e); s.inside = true; light(s.px > W/2); if (!still.matches) loadPhysics().catch(() => {}); });
+    el.addEventListener('pointerleave', e => { if (!s.inside) return; aim(e); s.inside = false; if (!s.key && !s.held) dim(s.px > W/2); });
+    el.addEventListener('focus', () => { if (!off() && el.matches(':focus-visible')){ s.key = true; light(false); } });
+    el.addEventListener('blur', () => { if (s.key){ s.key = false; if (!s.inside && !s.held) dim(true); } });
+    el.addEventListener('pointerdown', e => {
+      if (off() || e.button) return;
+      s.m = 1.7; s.ate = false;                                                    // press: the wave swells, then settles
+      if (still.matches) return;
+      aim(e); s.id = e.pointerId; s.touch = e.pointerType === 'touch'; s.down = true; s.t0 = performance.now(); s.ax = s.mx; s.ay = s.my; light(s.px > W/2);
+      const ready = loadPhysics().catch(() => {});
+      clearTimeout(s.timer); s.timer = setTimeout(() => ready.then(() => { if (!s.down || !window.Matter) return; s.ate = true; try { el.setPointerCapture(s.id); } catch(_){} grab(); }), ctaButton.opt.press*1000);
+    });
+    addEventListener('pointermove', e => { if (!s.down || e.pointerId !== s.id) return; aim(e); if (s.touch && !s.held && Math.hypot(s.mx - s.ax, s.my - s.ay) > 10) up(); }, { passive: true });
+    function up(e){ if (!s.down || (e && e.pointerId !== s.id)) return; drop(); if (s.ate) setTimeout(() => { s.ate = false; }, 60);
+      if (s.touch || !s.inside) setTimeout(() => { if (!s.down && !s.inside && !s.key) dim(s.px > W/2); }, s.touch ? 220 : 0); }   // touch has no hover: the wave passes through once
+    addEventListener('pointerup', up); addEventListener('pointercancel', up); addEventListener('blur', () => up());
+    el.addEventListener('dragstart', e => e.preventDefault());
+    el.addEventListener('contextmenu', e => { if (s.down && s.touch) e.preventDefault(); });
+    el.addEventListener('touchmove', e => { if (s.held) e.preventDefault(); }, { passive: false });                // holding: the page stays put
+    el.addEventListener('click', e => { if (s.ate){ s.ate = false; e.preventDefault(); e.stopImmediatePropagation(); } }, true);   // a long press isn't a click
+    el.addEventListener('click', e => {
+      if (!(el.disabled || el.getAttribute('aria-disabled') === 'true')) return;
+      e.preventDefault(); e.stopPropagation(); el.classList.remove('no'); void el.offsetWidth; el.classList.add('no');
+    }, true);
+    el.addEventListener('animationend', e => { if (e.animationName === 'btn-no') el.classList.remove('no'); });
+    split(); new MutationObserver(split).observe(label, { childList: true }); new MutationObserver(split).observe(el, { attributes: true, attributeFilter: ['class'] });
+    if ('lit' in el.dataset){ s.w = rest(); s.cx = W*.48; s.cy = H*.3; s.key = true; s.bx = 19; s.by = 4; s.bo = .36; el.classList.add('live', 'on'); paint(); s.key = false; }   // held lit, for the style guide
+    // switched off while lit
+    new MutationObserver(() => { if (off() && (s.inside || s.held || s.key)){ drop(); s.inside = s.key = false; dim(true); } }).observe(el, { attributes: true, attributeFilter: ['aria-disabled', 'disabled'] });
+  }
+  ctaButton.opt = { press: .3, pull: 24, bounce: .35, hold: .9, glow: 1 };   // s to hold before the letters come loose · magnet strength · how springy a hit is · s stuck before they give up · blur strength
+  document.querySelectorAll('.cta,.dock-cta').forEach(ctaButton);
+  // ==== PROCESS ============================================================================================================
+  // ---- chaos into order: every line of a square grid starts loose, somewhere near its place and at any angle. Scrolling settles
+  // them; the cursor settles the ones around it, for as long as it's there. At the end of the scroll the grid is whole.
+  const mess = $('mess'), cv = $('lines'), g = cv.getContext('2d'); let L = [], W = 0, H = 0, D = 1, C = 64, grow = 0, shown = 0;
+  const seed = n => { const x = Math.sin(n*127.1 + 311.7)*43758.5453; return x - Math.floor(x); };
+  function lay(){ const r = cv.getBoundingClientRect(); D = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = Math.round(W*D); cv.height = Math.round(H*D);
+    C = W < 600 ? 44 : 64; const nx = Math.ceil(W/2/C), ny = Math.ceil(H/2/C); L = []; let n = 0;
+    for (let i = -nx; i <= nx; i++) for (let j = -ny; j <= ny; j++) for (const v of [0, 1]){ n++;
+      const x = W/2 + i*C + (v ? 0 : C/2), y = H/2 + j*C + (v ? C/2 : 0), a = v ? Math.PI/2 : 0, s = 1.6*C;
+      L.push({ x, y, a, ox: (seed(n) - .5)*2*s, oy: (seed(n + .5) - .5)*2*s, oa: (seed(n + .25) - .5)*Math.PI*1.7, len: .45 + seed(n + .75)*.9, d: seed(n + .1)*.45, ph: seed(n + .9)*6.28, n: 0 }); } }
+  const pt = { x: -1e4, y: -1e4 };
+  addEventListener('pointermove', e => { pt.x = e.clientX; pt.y = e.clientY; }, { passive: true }); document.addEventListener('mouseleave', () => { pt.x = -1e4; });
+  const order = () => reduce ? 1 : clamp((scrollY - mess.offsetTop)/Math.max(1, mess.offsetHeight - innerHeight)*1.12);
+  const smooth = v => v*v*(3 - 2*v); let hot = '249,76,13', ink = '20,20,20';
+  const tint = () => { hot = isDark() ? '255,106,36' : '249,76,13'; ink = isDark() ? '240,238,233' : '20,20,20'; };
+  function rule(dt, t){
+    shown += (order() - shown)*(reduce ? 1 : 1 - Math.exp(-dt*9)); grow = Math.min(1, grow + dt*.7);
+    g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H); const top = cv.getBoundingClientRect().top, warm = [], cold = new Path2D();
+    for (const l of L){ const dx = l.x - pt.x, dy = l.y + top - pt.y, near = Math.exp(-(dx*dx + dy*dy)/(150*150)); l.n += (near - l.n)*(1 - Math.exp(-dt*(near > l.n ? 9 : 1.6)));
+      const o = smooth(clamp(Math.max((shown - l.d*.8)/(1 - l.d*.8)*1.1, l.n*1.15))), k = 1 - o, in_ = smooth(clamp(grow*1.6 - l.d));
+      const x = l.x + (l.ox + Math.sin(t*.5 + l.ph)*9)*k, y = l.y + (l.oy + Math.cos(t*.43 + l.ph)*9)*k, a = l.a + (l.oa + Math.sin(t*.32 + l.ph)*.16)*k, h = C/2*lerp(l.len, 1, o)*in_, c = Math.cos(a)*h, s = Math.sin(a)*h;
+      if (l.n > .06) warm.push([x - c, y - s, x + c, y + s, l.n]); else { cold.moveTo(x - c, y - s); cold.lineTo(x + c, y + s); } }
+    g.lineWidth = 1; g.strokeStyle = `rgba(${ink},${lerp(.3, .14, shown)})`; g.stroke(cold);
+    for (const w of warm){ g.strokeStyle = `rgba(${hot},${.18 + w[4]*.75})`; g.beginPath(); g.moveTo(w[0], w[1]); g.lineTo(w[2], w[3]); g.stroke(); }
+  }
+  lay(); tint(); addEventListener('resize', () => { lay(); if (reduce) rule(1, 0); }); new MutationObserver(() => { tint(); if (reduce) rule(1, 0); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  if (reduce){ grow = 1; rule(1, 0); }
+
+  // the title does the same: "chaos" can't sit still until you scroll or steady it with the cursor
+  const T = letters($('chaos')).map((el, i) => ({ el, i, k: 0, wild: 0 })); { let n = 0; $('chaos').querySelectorAll('.w').forEach(w => { const c = /chaos/i.test(w.textContent); [...w.children].forEach(() => { T[n++].wild = c ? 1 : 0; }); }); }
+  if (!reduce) whileSeen(mess, (dt, t) => { rule(dt, t);
+    for (const l of T){ if (!l.wild) continue; const r = l.el.parentNode.getBoundingClientRect(), near = pt.x > r.left - 30 && pt.x < r.right + 30 && pt.y > r.top - 20 && pt.y < r.bottom + 20 ? 1 : 0;
+      const to = 1 - Math.max(smooth(clamp(shown*1.5)), near); l.k += (to - l.k)*(1 - Math.exp(-dt*(near ? 10 : 3))); const s = l.i*1.7;
+      l.el.style.transform = `translate(${(Math.sin(t*1.1 + s)*.05*l.k).toFixed(3)}em,${((Math.sin(s*3.1)*.2 + Math.cos(t*1.4 + s)*.05)*l.k).toFixed(3)}em) rotate(${((Math.sin(s*5.3)*30 + Math.sin(t*.9 + s)*8)*l.k).toFixed(1)}deg)`; } });
+
+  // ---- the archetype wheel: drag or flick it, click a wedge, or use the arrow keys. It clicks into the nearest of the twelve
+  const A = [
+    ['Innocent', 'The one who still believes', 'Everyone starts out trusting the world. The Innocent is the part of us that never stopped.', 'To be happy', '<circle cx="32" cy="32" r="12"/><path d="M32 6v8M32 50v8M6 32h8M50 32h8M13.6 13.6l5.7 5.7M44.7 44.7l5.7 5.7M13.6 50.4l5.7-5.7M44.7 19.3l5.7-5.7"/>'],
+    ['Everyman', 'The one at the table', 'Humans survived by belonging to a group. The Everyman is that instinct: to be one of us before being someone.', 'To belong', '<circle cx="20" cy="22" r="7"/><circle cx="44" cy="22" r="7"/><path d="M8 52c0-9 5-15 12-15s12 6 12 15M32 52c0-9 5-15 12-15s12 6 12 15"/>'],
+    ['Hero', 'The one who goes anyway', 'Fear is universal. The Hero is the part of us that acts while still afraid.', 'To prove their worth', '<path d="M32 6 52 14v16c0 14-9 23-20 28C21 53 12 44 12 30V14z"/><path d="M32 18v26M22 28h20"/>'],
+    ['Caregiver', 'The one who holds', 'Every human begins helpless and lives only because someone cared. The Caregiver is that debt, paid forward.', 'To protect others', '<path d="M32 50S14 39 14 26a9 9 0 0 1 18-3 9 9 0 0 1 18 3c0 13-18 24-18 24z"/><path d="M8 54h48"/>'],
+    ['Explorer', 'The one who leaves', 'Humans walked out of Africa and never stopped walking. The Explorer is the itch that says there is more than this.', 'Freedom', '<circle cx="32" cy="32" r="24"/><path d="m40 24-5 11-11 5 5-11z"/><path d="M32 8v5M32 51v5M8 32h5M51 32h5"/>'],
+    ['Rebel', 'The one who steals fire', 'Every rule was once someone’s solution. The Rebel is the part of us that notices when it has become the problem.', 'Change', '<path d="M36 6 14 36h16l-4 22 24-32H34z"/>'],
+    ['Lover', 'The one who wants to be seen', 'We are born separate and spend our lives trying to close the gap. The Lover is that pull toward another person.', 'Connection', '<path d="M32 54S8 40 8 23a12 12 0 0 1 24-4 12 12 0 0 1 24 4c0 17-24 31-24 31z"/>'],
+    ['Creator', 'The one who makes', 'Humans are the animal that makes what it imagines. The Creator is the urge to leave behind something that wasn’t here before.', 'To make something lasting', '<path d="M44 8 56 20 24 52H12V40z"/><path d="m38 14 12 12"/>'],
+    ['Jester', 'The one who tells the truth laughing', 'Laughter is how humans say true things safely. The Jester is the part of us that lets nothing become too sacred to laugh at.', 'Joy', '<path d="M8 18c8-4 40-4 48 0 0 22-10 34-24 34S8 40 8 18z"/><path d="M18 28c3-3 7-3 10 0M36 28c3-3 7-3 10 0M22 40c6 5 14 5 20 0"/>'],
+    ['Sage', 'The one who pays to know', 'Humans can’t bear not knowing why. The Sage is the hunger to understand, even when the answer hurts.', 'The truth', '<path d="M32 16C26 10 14 10 8 12v38c6-2 18-2 24 4 6-6 18-6 24-4V12c-6-2-18-2-24 4z"/><path d="M32 16v38"/>'],
+    ['Magician', 'The one who names', 'Everything humans built was first only an idea. The Magician is the conviction that what we imagine can be made real.', 'Transformation', '<path d="M32 6l6 18h19L42 35l6 19-16-11-16 11 6-19L7 24h19z"/><path d="M52 4v8M48 8h8"/>'],
+    ['Ruler', 'The one who carries the crown', 'Without order, nothing we build lasts. The Ruler is the will to take hold of chaos and keep it together.', 'Control', '<path d="M8 46 12 18l12 14 8-20 8 20 12-14 4 28z"/><path d="M8 54h48"/>']];
+  const wheel = $('wheel'), dial = $('dial'), input = $('dialIn'), R0 = 118, R1 = 286, P = (r, a) => `${(r*Math.cos(a)).toFixed(2)} ${(r*Math.sin(a)).toFixed(2)}`, rad = Math.PI/180;
+  const icon = (d, s) => `<g transform="scale(${s}) translate(-32 -32)" fill="none" stroke="currentColor" stroke-width="${(1.5/s).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round">${d}</g>`;
+  dial.innerHTML = `<circle class="dl" r="${R1 + 8}"/><g id="spin">${A.map((a, i) => { const m = (i*30 - 90)*rad, a0 = m - 15*rad, a1 = m + 15*rad;
+      return `<path class="wd" data-i="${i}" d="M${P(R0, a0)}L${P(R1, a0)}A${R1} ${R1} 0 0 1 ${P(R1, a1)}L${P(R0, a1)}A${R0} ${R0} 0 0 0 ${P(R0, a0)}Z"/><circle class="dt" r="2.5" cx="${P(R1, a0).split(' ')[0]}" cy="${P(R1, a0).split(' ')[1]}"/><g class="wg-i" data-g="${i}" transform="rotate(${i*30})" style="pointer-events:none"><g transform="translate(0 -${R1 - 56})">${icon(a[4], .62)}</g><text y="-${R0 + 34}">${a[0]}</text></g>`; }).join('')}</g>
+    <circle class="dl" r="${R0 - 8}"/><path class="needle" d="M-7 -${R1 + 22}h14l-7 13z"/><g class="hub-i" id="hub"></g>`;
+  const spinEl = $('spin'), wds = [...dial.querySelectorAll('.wd')], gis = [...dial.querySelectorAll('.wg-i')]; let ang = -7*30, vel = 0, goal = ang, hand = null, cur = -1, raf = 0, prev = 0;
+  const idx = a => ((Math.round(-a/30)%12) + 12)%12;
+  function say(i, quiet){ if (i === cur) return; cur = i; input.value = i; input.setAttribute('aria-valuetext', A[i][0]); gis.forEach((x, k) => x.classList.toggle('on', k === i));
+    $('hub').innerHTML = icon(A[i][4], 1.5); const put = () => { $('whoN').textContent = A[i][0]; $('whoE').textContent = A[i][1]; $('whoB').textContent = A[i][2]; $('whoW').textContent = A[i][3]; };
+    put(); if (quiet || reduce) return; try { navigator.vibrate && hand && navigator.vibrate(6); } catch(e){}
+    [...$('hub').querySelectorAll('path,circle')].forEach(p => { p.setAttribute('pathLength', 1); p.animate([{ strokeDasharray: '0 1' }, { strokeDasharray: '1 0' }], { duration: 620, easing: 'cubic-bezier(.4,0,.2,1)' }); });
+    [...$('who').children].forEach((e, k) => e.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: k*45, easing: 'cubic-bezier(.19,1,.22,1)', fill: 'backwards' })); }
+  const paint = () => { spinEl.setAttribute('transform', `rotate(${ang.toFixed(2)})`); say(idx(ang)); };
+  function turn(t){ raf = 0; const dt = Math.min(.03, (t - prev)/1000 || .016); prev = t; if (!hand){ vel += ((goal - ang)*150 - vel*15)*dt; ang += vel*dt; } paint();
+    if (hand || Math.abs(goal - ang) > .02 || Math.abs(vel) > .05) raf = requestAnimationFrame(turn); else { ang = goal; paint(); } }
+  const go = () => { if (reduce && !hand){ ang = goal; paint(); return; } if (!raf){ prev = performance.now(); raf = requestAnimationFrame(turn); } };
+  const to = i => { const d = (((-i*30 - ang)%360) + 540)%360 - 180; goal = Math.round((ang + d)/30)*30; go(); };
+  const angle = e => { const r = wheel.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height/2, e.clientX - r.left - r.width/2)/rad; };
+  wheel.addEventListener('pointerdown', e => { if (e.button) return; hand = { a: angle(e), t: performance.now(), moved: 0, v: 0, id: e.pointerId, wedge: e.target.dataset && e.target.dataset.i }; vel = 0; wheel.setPointerCapture(e.pointerId); wheel.classList.add('held'); go(); });
+  wheel.addEventListener('pointermove', e => { if (!hand){ return; } let d = angle(e) - hand.a; d = ((d + 540)%360) - 180; const n = performance.now(), dt = Math.max(1, n - hand.t)/1000; hand.a = angle(e); hand.t = n; hand.moved += Math.abs(d); hand.v = lerp(hand.v, d/dt, .4); ang += d; });
+  const drop = e => { if (!hand) return; const h = hand; hand = null; wheel.classList.remove('held'); if (h.moved < 3 && h.wedge != null && e.type === 'pointerup'){ to(+h.wedge); return; }
+    const v = performance.now() - h.t > 90 ? 0 : clamp(h.v, -1400, 1400); vel = v; goal = Math.round((ang + v*.28)/30)*30; go(); };
+  wheel.addEventListener('pointerup', drop); wheel.addEventListener('pointercancel', drop); input.addEventListener('input', () => to(+input.value));
+  wds.forEach(w => { w.addEventListener('pointerenter', () => w.classList.add('hv')); w.addEventListener('pointerleave', () => w.classList.remove('hv')); });
+  say(7, true); paint();
+  if (!reduce) new IntersectionObserver((es, o) => { if (es[0].isIntersecting){ o.disconnect(); if (!hand && raf === 0){ ang = goal - 200; go(); } } }, { threshold: .35 }).observe(wheel);    // it arrives spinning, so it's clear that it turns
+})();
+</script>
+<script type="module">
+/* ============================================================================================================================
+   PROCESS — six isometric scenes in WebGL, each a seamless loop.
+   One renderer draws every card in turn and copies the frame into that card's own canvas (one GL context for the page).
+   Material: real frosted glass — transmission with a rough surface, so it refracts and blurs whatever is behind it, a clear
+   coat with studio reflections, softened edges that catch the light. Inside each object sits a core: pale in clear glass,
+   the brand gradient (light orange → orange → ember) in the object each step is about, seen only through the frost, so it
+   reads as light held in the volume. A key light casts real shadows; the glowing object throws a warm halo on the floor.
+   A long-lens perspective camera from the isometric direction. All six stand on the same 5×5 floor grid.
+   Axes in the scene code: x runs down-right on screen, y down-left, z up (three's Y). Loop phase p runs 0 → 1.
+   ========================================================================================================================== */
+import * as THREE from './vendor/three-process.min.js';
+const { RoundedBoxGeometry, LineSegments2, LineSegmentsGeometry, LineMaterial } = THREE;
+
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TAU = Math.PI*2, DPR = Math.min(matchMedia('(pointer: coarse)').matches ? 1.5 : 2, devicePixelRatio || 1);
+const clamp = (v,a=0,b=1) => v < a ? a : v > b ? b : v;
+const ease = v => { v = clamp(v); return v < .5 ? 4*v*v*v : 1 - Math.pow(-2*v + 2, 3)/2; };
+const bump = (v, i = .25, o = .25) => v < 0 || v > 1 ? 0 : v < i ? ease(v/i) : v > 1 - o ? ease((1 - v)/o) : 1;
+const frac = v => v - Math.floor(v);
+const lerp = (a,b,v) => a + (b - a)*v;
+const at = (obj, x, y, z) => obj.position.set(x, z, y);        // scene axes → three's (y up)
+
+// ---- every tunable number in one place
+const P = {
+  glass: { frost: .36, frostLit: .3, ior: 1.5, thickness: .9, clearcoat: 1, reflections: 1, grain: .035 },
+  glow: { power: 1.25, coreSize: .45, rise: .6, drift: .14, pale: .62,
+    c0: '#FF8A4C', c1: '#FF6A24', c2: '#F94C0D', c3: '#DE3206', c4: '#B81D02' },
+  halo: { strength: 1, size: 2.1 },
+  light: { key: 2, ambient: 1.2, azimuth: 210, elevation: 72, shadow: .1, softness: 6, contact: 1 },
+  camera: { fov: 24, height: .95, zoom: 1, lift: .5 },
+  motion: { speed: 1, paused: false },
+};
+const U = { grain: { value: P.glass.grain }, power: { value: P.glow.power }, rise: { value: P.glow.rise }, drift: { value: P.glow.drift },
+  pale: { value: P.glow.pale } };                                 // shader uniforms shared by every material
+
+// ---- renderer, shared by all cards
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' }); }
+catch (e) { document.documentElement.classList.add('no-gl'); await new Promise(() => {}); }   // no WebGL: the steps stand as text, and nothing below runs
+renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
+
+// ---- theme: read from the page's own tokens, re-read when the theme changes
+const C = { bg: new THREE.Color(), ink: new THREE.Color(), border: new THREE.Color(), accent: new THREE.Color('#F94C0D'),
+  light: new THREE.Color('#ffffff'), edge: new THREE.Color(), dark: false };
+const LINES = { ink: [], border: [], accent: [], light: [], edge: [] }, FLOORS = [], SHADOWS = [], HALOS = [];
+const readTheme = () => {
+  const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim();
+  C.bg.setStyle(v('--color-bg') || '#fff'); C.ink.setStyle(v('--color-text') || '#141414'); C.border.setStyle(v('--color-border') || '#d9d9d9');
+  C.border.lerp(C.ink, C.dark ? .08 : .12);        // a touch stronger than the page's borders, so the glass has lines to bend
+  const hsl = {}; C.bg.getHSL(hsl); C.dark = hsl.l < .5;
+  C.edge.copy(C.bg).lerp(C.dark ? C.light : C.ink, C.dark ? .26 : .17);   // the glass outline: a pale hairline
+  renderer.setClearColor(C.bg);
+  for (const k in LINES) LINES[k].forEach(m => m.color.copy(C[k]));
+  FLOORS.forEach(m => m.color.copy(C.bg));
+  SHADOWS.forEach(m => m.uniforms.dark.value = C.dark ? 1 : 0);
+  CORES.forEach(m => m.uniforms.dark.value = C.dark ? 1 : 0);
+  GLASS.forEach(m => setGlass(m, m.userData.b ?? 0));
+  CATCHERS.forEach(m => m.opacity = P.light.shadow*(C.dark ? 5 : 1));
+  HALOS.forEach(m => m.uniforms.dark.value = C.dark ? 1 : 0);
+};
+
+// ---- materials
+const lineMat = (kind, w = 1.15, fades = false) => { const m = new LineMaterial({ linewidth: w*DPR, toneMapped: false, transparent: fades });
+  LINES[kind].push(m); m.color.copy(C[kind]); return m; };
+
+// a photo studio for the glass to reflect: dark room, a soft box overhead, strip lights at the sides, a low bounce card.
+// The strips are what draw the bright lines along the rounded edges.
+const pmrem = new THREE.PMREMGenerator(renderer);
+const studio = (room = .08) => {
+  const s = new THREE.Scene(); s.background = new THREE.Color(room, room, room);
+  const card = (w, h, x, y, z, k, look = [0, 0, 0]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(k, k, k), side: THREE.DoubleSide }));
+    m.position.set(x, y, z); m.lookAt(...look); s.add(m); };
+  card(6, 4, -1, 9, 1, 3.2);          // overhead soft box
+  card(.9, 8, -9, 2, 3, 6);           // strip, left
+  card(.9, 8, 6, 2, -8, 4);           // strip, back right
+  card(14, 1.6, 0, -2, 9, 1.1);       // low bounce in front
+  card(30, 30, 0, -9, 0, room > .3 ? 1 : .05, [0, 0, 0]);   // the floor, seen from inside the glass
+  card(3, 6, 8, 3, 4, room*.25);      // a dark flag at the right, so the glass has an edge to show
+  return s;
+};
+// a pale room for the light page (white glass stays white, the strips still draw its edges), a dark one for the dark page
+const ENV_L = pmrem.fromScene(studio(.62), .02).texture, ENV_D = pmrem.fromScene(studio(.05), .02).texture;
+
+// the brand gradient, linear for the shaders
+const RAMP = ['#FF8A4C', '#FF6A24', '#F94C0D', '#DE3206', '#B81D02'].map(h => new THREE.Color(h));
+
+// The glow inside: an opaque core, hidden behind the glass and only seen through it. Frosted transmission blurs it, so it
+// reads as light held inside the volume. Its colour is laid out on screen: light orange up top, then deeper
+// towards the lower right. Clear glass gets a pale core, which frosts to the soft grey of the white cube.
+const CORE_FS = `
+  uniform vec3 r0, r1, r2, r3, r4; uniform float brand, dark, power, rise, drift, pale; varying vec2 vS;
+  vec3 ramp(float t){ t = clamp(t, 0., 1.);
+    return t < .25 ? mix(r0, r1, t/.25) : t < .5 ? mix(r1, r2, (t - .25)/.25) : t < .72 ? mix(r2, r3, (t - .5)/.22) : mix(r3, r4, (t - .72)/.28); }
+  void main(){
+    float t = .44 - rise*vS.y + drift*vS.x;                       // laid out on screen: light up top, ember at the lower right
+    vec3 glow = ramp(t)*power;
+    vec3 paleC = dark > .5 ? vec3(.05) : vec3(pale);
+    gl_FragColor = vec4(mix(paleC, glow, brand), 1.);
+  }`;
+const CORE_VS = `uniform vec3 mid; uniform float rad; varying vec2 vS; void main(){
+  vec4 v = modelViewMatrix*vec4(position, 1.), o = modelViewMatrix*vec4(mid, 1.);
+  vS = (v.xy - o.xy)/max(rad*length(modelViewMatrix[0].xyz), 1e-4);  // where this point sits on screen around the core's centre
+  gl_Position = projectionMatrix*v; }`;
+const CORES = [];
+const coreMat = () => { const m = new THREE.ShaderMaterial({ vertexShader: CORE_VS, fragmentShader: CORE_FS, toneMapped: false,
+  uniforms: { r0: { value: RAMP[0] }, r1: { value: RAMP[1] }, r2: { value: RAMP[2] }, r3: { value: RAMP[3] }, r4: { value: RAMP[4] },
+    brand: { value: 0 }, dark: { value: C.dark ? 1 : 0 }, power: U.power, rise: U.rise, drift: U.drift, pale: U.pale, mid: { value: new THREE.Vector3() }, rad: { value: 1 } } });
+  CORES.push(m); return m; };
+
+// frosted glass: real transmission (it refracts and blurs the floor, the grid and the core behind it), a clear coat that
+// carries sharp studio reflections over the frost, and a little film grain
+const GLASS = [];
+const glassMat = thick => {
+  const m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: .36, transmission: 1, thickness: thick, ior: 1.5,
+    clearcoat: 1, clearcoatRoughness: .06, specularIntensity: 1, envMap: ENV_L, envMapIntensity: 1,
+    attenuationColor: new THREE.Color(1, 1, 1), attenuationDistance: 6 });
+  m.userData.thick = thick;
+  m.onBeforeCompile = sh => { sh.uniforms.grain = U.grain;
+    sh.fragmentShader = 'uniform float grain;\n' + sh.fragmentShader.replace('#include <dithering_fragment>',
+    `#include <dithering_fragment>
+     { vec2 g = fract(gl_FragCoord.xy*vec2(.1031, .1030)); g += dot(g, g.yx + 33.33);
+       gl_FragColor.rgb += (fract((g.x + g.y)*g.x) - .5)*grain; }`); };
+  GLASS.push(m); setGlass(m, 0); return m;
+};
+const setGlass = (m, b) => {
+  m.userData.b = b;
+  const G = P.glass;
+  m.envMap = C.dark ? ENV_D : ENV_L; m.envMapIntensity = (C.dark ? 1.5 : 1)*G.reflections;
+  m.attenuationColor.setRGB(1, 1, 1).lerp(new THREE.Color(1, .9, .94), b);
+  m.attenuationDistance = lerp(6, 2.2, b);
+  m.roughness = lerp(G.frost, G.frostLit, b);
+  m.ior = G.ior; m.clearcoat = G.clearcoat; m.thickness = m.userData.thick*G.thickness;
+};
+
+// soft contact shadow: multiplies the floor, so it also shows through glass
+const SHADOW_GEO = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI/2);
+const shadowMat = () => { const m = new THREE.ShaderMaterial({
+  uniforms: { amount: { value: .5 }, dark: { value: 0 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+  fragmentShader: `varying vec2 vUv; uniform float amount, dark;
+    void main(){ float d = length(vUv - .5)*2.; float a = 1. - smoothstep(.0, 1., d); a *= a*amount;
+      vec3 shade = mix(vec3(.5,.49,.47), vec3(.3), dark);
+      gl_FragColor = vec4(mix(vec3(1.), shade, a), 1.); }`,
+  depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation,
+  blendSrc: THREE.DstColorFactor, blendDst: THREE.ZeroFactor });
+  m.uniforms.dark.value = C.dark ? 1 : 0; SHADOWS.push(m); return m; };
+const shadow = (scene, size) => { const s = new THREE.Mesh(SHADOW_GEO, shadowMat()); s.renderOrder = -1; s.scale.set(size, 1, size); scene.add(s); return s; };
+const placeShadow = (s, x, y, z, size, floorZ = 0) => {
+  at(s, x, y, floorZ + .003); const h = Math.max(0, z - floorZ);
+  s.scale.set(size*(1 + h*.35), 1, size*(1 + h*.35)); s.material.uniforms.amount.value = .5*P.light.contact/(1 + h*1.4);
+};
+
+// the warm light a glowing object throws on the floor
+const HALO_GEO = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI/2);
+const haloMat = () => { const m = new THREE.ShaderMaterial({
+  uniforms: { amount: { value: 0 }, dark: { value: C.dark ? 1 : 0 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+  fragmentShader: `varying vec2 vUv; uniform float amount, dark;
+    void main(){ float r = length((vUv - .5)*2.);
+      float a = 1. - smoothstep(0., 1., r); a = a*a*amount*mix(.38, .5, dark);
+      vec3 c = mix(vec3(237.,88.,62.)/255., vec3(240.,111.,138.)/255., smoothstep(.2, .9, r));
+      gl_FragColor = vec4(c, a); }`,
+  transparent: true, depthWrite: false });
+  HALOS.push(m); return m; };
+
+// lines: segments from a list of [x,y,z] scene points
+const segs = (pairs, kind = 'ink', w, fades) => { const g = new LineSegmentsGeometry(); g.setPositions(pairs.flatMap(([a,b]) => [a[0],a[2],a[1], b[0],b[2],b[1]]));
+  return new LineSegments2(g, lineMat(kind, w, fades)); };
+const loop = pts => pts.map((p, i) => [p, pts[(i + 1) % pts.length]]);
+const circlePts = (r, n = 64, f = (a) => [r*Math.cos(a), r*Math.sin(a), 0]) => Array.from({length: n}, (_, i) => f(i/n*TAU));
+
+// geometry: everything has softened edges, so the studio strips run along them as lines of light
+const rbox = (w, h, d, r = .045) => new RoundedBoxGeometry(w, h, d, 5, Math.min(r, w/2.2, h/2.2, d/2.2));
+const rcyl = (rad, h, b = .05, n = 64) => {                    // a cylinder with rounded rims, turned on a lathe
+  const p = [new THREE.Vector2(0, -h/2)];
+  for (let i = 0; i <= 6; i++){ const a = -Math.PI/2 + i/6*Math.PI/2; p.push(new THREE.Vector2(rad - b + b*Math.cos(a), -h/2 + b + b*Math.sin(a))); }
+  for (let i = 0; i <= 6; i++){ const a = i/6*Math.PI/2; p.push(new THREE.Vector2(rad - b + b*Math.cos(a), h/2 - b + b*Math.sin(a))); }
+  p.push(new THREE.Vector2(0, h/2));
+  return new THREE.LatheGeometry(p, n);
+};
+const SPHERE = new THREE.SphereGeometry(1, 48, 32);
+
+// a solid: a frosted glass body, a glowing core inside it, a shadow it casts and a halo it throws.
+// core: 'sphere' (a round glow, for boxes) or a number (the body's own shape scaled down, for everything else)
+const _c = new THREE.Vector3();
+const solid = (scene, geo, g, accent, { core = .72, thick } = {}) => {
+  geo.computeBoundingBox(); const bb = geo.boundingBox, size = bb.getSize(new THREE.Vector3()), mid = bb.getCenter(new THREE.Vector3());
+  const mesh = new THREE.Mesh(geo, glassMat(thick ?? Math.min(size.x, size.y, size.z)*.9));
+  mesh.castShadow = true;
+  const inner = core === 'sphere' ? new THREE.Mesh(SPHERE, coreMat()) : new THREE.Mesh(geo, coreMat());
+  inner.userData = { core, size, mid }; sizeCore(inner); CORE_MESHES.push(inner);
+  if (core !== 'sphere'){ inner.material.uniforms.mid.value.copy(mid); inner.material.uniforms.rad.value = size.length()*.5; }
+  mesh.add(inner);
+  const halo = new THREE.Mesh(HALO_GEO, haloMat()); halo.renderOrder = -1; scene.add(halo);
+  mesh.userData = { inner, halo, mid, size: Math.max(size.x, size.z) };
+  scene.add(mesh); setLook(mesh, g, accent); return mesh;
+};
+// the core grows and shrinks with the core size (.45 is the reference: a sphere 45% of the box, or the body's
+// own shape at 72%)
+const CORE_MESHES = [];
+function sizeCore(inner){
+  const { core, size, mid } = inner.userData, k = P.glow.coreSize/.45;
+  if (core === 'sphere'){ inner.scale.copy(size).multiplyScalar(.45*k); inner.position.copy(mid); }
+  else { const c = Math.min(.92, core*k); inner.scale.setScalar(c); inner.position.copy(mid).multiplyScalar(1 - c); }
+}
+// g·accent = how much the object glows with the brand gradient
+const setLook = (mesh, g, accent) => {
+  const b = g*accent, { inner, halo, mid, size } = mesh.userData;
+  inner.material.uniforms.brand.value = b; setGlass(mesh.material, b);
+  halo.visible = b > .01 && mesh.visible; if (!halo.visible) return;
+  mesh.updateMatrixWorld(); _c.copy(mid).applyMatrix4(mesh.matrixWorld);
+  const k = size*mesh.scale.x*P.halo.size + _c.y*.5;
+  halo.position.set(_c.x, .0025, _c.z); halo.scale.set(k, 1, k); halo.material.uniforms.amount.value = b*P.halo.strength;
+};
+
+// ---- every scene: floor, grid, a key light that casts real shadows, camera framing
+const baseScene = () => {
+  const scene = new THREE.Scene();
+  const floorM = new THREE.MeshBasicMaterial({ color: C.bg, toneMapped: false }); FLOORS.push(floorM);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI/2), floorM); floor.renderOrder = -3; scene.add(floor);
+  const E = 2.5, pairs = [];
+  for (let i = -E; i <= E + 1e-6; i++){ pairs.push([[i,-E,0],[i,E,0]], [[-E,i,0],[E,i,0]]); }
+  const grid = segs(pairs, 'border', 1); grid.position.y = .001; grid.renderOrder = -2; scene.add(grid);
+  const catcherM = new THREE.ShadowMaterial({ opacity: P.light.shadow*(C.dark ? 5 : 1), depthWrite: false }); CATCHERS.push(catcherM);
+  const catcher = new THREE.Mesh(new THREE.PlaneGeometry(14, 14).rotateX(-Math.PI/2), catcherM);
+  catcher.position.y = .002; catcher.receiveShadow = true; catcher.renderOrder = -1; scene.add(catcher);
+  const key = new THREE.DirectionalLight(0xffffff, 2); key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024); key.shadow.blurSamples = 16; key.shadow.bias = -.0006;
+  Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 30 });
+  const hemi = new THREE.HemisphereLight(0xffffff, 0xe8e6e1, 1.2);
+  scene.add(key, hemi); RIGS.push({ key, hemi }); placeLight(RIGS.at(-1));
+  return scene;
+};
+const CATCHERS = [], RIGS = [];
+// the key light sits on a sphere around the scene: azimuth round the floor, elevation up from it
+function placeLight({ key, hemi }){
+  const L = P.light, az = THREE.MathUtils.degToRad(L.azimuth), el = THREE.MathUtils.degToRad(L.elevation), r = 9.5;
+  key.position.set(r*Math.cos(el)*Math.cos(az), r*Math.sin(el), r*Math.cos(el)*Math.sin(az));
+  key.intensity = L.key; key.shadow.radius = L.softness; hemi.intensity = L.ambient;
+}
+// a long lens from the isometric direction: true perspective, but only just, so the scenes keep their composure
+const camera = new THREE.PerspectiveCamera(24, 1, .5, 200);
+const VIEW = { w: 7.1, h: 5.0 };
+const _dir = new THREE.Vector3();
+const frame = aspect => {
+  const Cm = P.camera; camera.fov = Cm.fov;                   // a wider lens moves in closer, so the framing holds
+  const vt = Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+  const hh = Math.max(VIEW.h/2, VIEW.w/2/aspect)/Cm.zoom, dist = hh/vt;
+  const target = new THREE.Vector3(0, Cm.lift, 0), VIEWdir = _dir.set(1, Cm.height, 1).normalize();
+  camera.aspect = aspect; camera.position.copy(VIEWdir).multiplyScalar(dist).add(target); camera.lookAt(target);
+  camera.updateProjectionMatrix();
+};
+
+/* ---- the six scenes -------------------------------------------------------------------------------------------------- */
+const SCENES = {
+  // 01 Discovery — six glass cubes drift and turn; a search ring roams the floor and lifts whatever it finds (it turns amber).
+  discovery: { T: 10, build(scene){
+    const s = .62, geo = rbox(s, s, s, .06);
+    this.cubes = [[-1.5,-1.3,0,1],[1.3,-1.6,1.3,2],[-.2,.2,2.1,1],[1.6,.9,.7,1],[-1.6,1.4,4.2,2],[.6,1.8,3.1,1]].map(d =>
+      ({ d, mesh: solid(scene, geo, 1, 0, { core: 'sphere' }), sh: shadow(scene, s) }));
+    this.ring = segs(loop(circlePts(.85)), 'accent', 1.4); this.ring.position.y = .004; scene.add(this.ring);
+    this.s = s;
+  }, update(p){
+    const rx = 1.5*Math.sin(p*TAU), ry = 1.4*Math.sin(p*TAU*2 + .8), R = .85;
+    at(this.ring, rx, ry, .004);
+    this.cubes.forEach(({ d: [x, y, ph, k], mesh, sh }, i) => {
+      const found = ease(clamp(1 - (Math.hypot(x - rx, y - ry) - .2)/R));
+      const z = .4 + .25*Math.sin(p*TAU*k + ph) + .9*found;
+      at(mesh, x, y, z + this.s/2); mesh.rotation.y = ph + p*TAU*(i % 2 ? 1 : -1)*.25; mesh.rotation.x = .15*Math.sin(p*TAU + ph);
+      setLook(mesh, 1, found);
+      placeShadow(sh, x, y, z, this.s*1.3);
+    });
+  }},
+
+  // 02 Workshop — two of us across a table (clay); an idea, in amber glass, passed back and forth between us.
+  workshop: { T: 4, build(scene){
+    const body = rcyl(.5, 1.3, .09), head = rcyl(.3, .3, .07);
+    this.A = [-1.35, 1.35]; this.B = [1.35, -1.35];
+    for (const [x, y] of [this.A, this.B]){
+      at(solid(scene, body, 0, 0), x, y, .65); at(solid(scene, head, 0, 0), x, y, 1.57);
+      placeShadow(shadow(scene, 1.3), x, y, 0, 1.3);
+    }
+    const table = rbox(1.3, .55, 1.3, .06); at(solid(scene, table, 0, 0), 0, 0, .275); placeShadow(shadow(scene, 1.9), 0, 0, 0, 1.9);
+    this.s = .42; this.idea = solid(scene, rbox(this.s, this.s, this.s, .05), 1, 1, { core: 'sphere' });
+    this.sh = shadow(scene, this.s);
+  }, update(p){
+    const half = p < .5, v = ease(half ? p*2 : (p - .5)*2);
+    const [fx, fy] = half ? this.A : this.B, [tx, ty] = half ? this.B : this.A;
+    const x = lerp(fx*.55, tx*.55, v), y = lerp(fy*.55, ty*.55, v), z = .78 + 1.5*4*v*(1 - v);
+    at(this.idea, x, y, z + this.s/2); this.idea.rotation.y = v*Math.PI/2; this.idea.rotation.z = v*Math.PI*.5;
+    const onTable = Math.abs(x) < .65 && Math.abs(y) < .65;
+    placeShadow(this.sh, x, y, z, this.s*1.3, onTable ? .55 : 0);
+    setLook(this.idea, 1, 1);
+  }},
+
+  // 03 Strategy — the archetype wheel: twelve clay wedges; each rises in turn and becomes amber glass as it does.
+  strategy: { T: 9.6, build(scene){
+    this.w = [];
+    for (let i = 0; i < 12; i++){
+      const a0 = i/12*TAU + .035, a1 = (i + 1)/12*TAU - .035, sh = new THREE.Shape();
+      sh.absarc(0, 0, 2.2, a0, a1, false); sh.absarc(0, 0, .6, a1, a0, true);
+      const geo = new THREE.ExtrudeGeometry(sh, { depth: 1.15, curveSegments: 18,
+        bevelEnabled: true, bevelThickness: .035, bevelSize: .035, bevelSegments: 4 }).rotateX(-Math.PI/2);
+      this.w.push(solid(scene, geo, 0, 0));
+    }
+    const hub = rcyl(.38, .45, .06); at(solid(scene, hub, 0, 0), 0, 0, .225);
+    placeShadow(shadow(scene, 5.4), 0, 0, 0, 5.4);
+  }, update(p){
+    const k = Math.floor(p*12), local = frac(p*12);
+    this.w.forEach((m, i) => {
+      const up = i === k ? bump(local, .3, .3) : 0;
+      m.position.y = .16 + 1.03*up - 1.19;           // they rise out of the floor
+      setLook(m, up, 1);
+    });
+  }},
+
+  // 04 Moodboard — three directions stand side by side; one at a time steps forward and turns to glass.
+  moodboard: { T: 7.5, build(scene){
+    const w = 1.25, h = 1.85, th = .1, geo = rbox(w, h, th, .045);
+    this.p = [-1.55, 0, 1.55].map((x, i) => {
+      const mesh = solid(scene, geo, 0, 0);
+      const f = th/2 + .004, motif = [
+        loop(circlePts(.34, 48, a => [.34*Math.cos(a), f, .34*Math.sin(a) + h*.06])),
+        [[[-.4,f,h*.24],[.4,f,h*.24]], [[-.4,f,h*.06],[.22,f,h*.06]], [[-.4,f,-h*.12],[.32,f,-h*.12]]],
+        loop([[-.38,f,-h*.2],[.38,f,-h*.2],[0,f,h*.3]]),
+      ][i];
+      // motif drawn on the face that looks at us (local +z), so map (u, n, v) → three (u, v, n)
+      const g = new LineSegmentsGeometry(); g.setPositions(motif.flatMap(([a,b]) => [a[0],a[2],a[1], b[0],b[2],b[1]]));
+      const ink = new LineSegments2(g, lineMat('ink', 1.2, true)), amber = new LineSegments2(g, lineMat('light', 1.6, true));
+      mesh.add(ink, amber);
+      return { x, mesh, ink, amber, sh: shadow(scene, 1.6), h };
+    });
+  }, update(p){
+    const k = Math.floor(p*3), local = frac(p*3);
+    this.p.forEach(({ x, mesh, ink, amber, sh, h }, i) => {
+      const lift = i === k ? bump(local, .28, .28) : 0;
+      const y = -.5 + 1.1*lift, z = .3*lift;
+      at(mesh, x, y, z + h/2);
+      setLook(mesh, lift, 1);
+      amber.material.opacity = lift; ink.material.opacity = 1 - lift;
+      placeShadow(sh, x, y + .1, z, 1.5);
+    });
+  }},
+
+  // 05 Explorations — five frames laid out in a row, each a different take; a wave lifts them, glass while in the air.
+  explorations: { T: 5, build(scene){
+    const w = .84, d = 1.1, th = .08, geo = rbox(w, th, d, .035);
+    const on = (u, v) => [u*w, v*d, th/2 + .004];
+    const motifs = [
+      loop(circlePts(.2, 40, a => on(.24*Math.cos(a), .24*Math.sin(a)*w/d))),
+      [[on(-.3,-.25), on(.3,-.25)], [on(-.3,0), on(.15,0)], [on(-.3,.25), on(.25,.25)]],
+      loop([on(-.28,.25), on(.28,.25), on(0,-.28)]),
+      [...loop([on(-.28,-.28), on(.28,-.28), on(.28,.28), on(-.28,.28)]), [on(-.28,-.28), on(.28,.28)]],
+      [[on(-.3,.2), on(-.1,-.2)], [on(-.1,-.2), on(.1,.15)], [on(.1,.15), on(.3,-.25)]],
+    ];
+    this.f = motifs.map((m, i) => {
+      const mesh = solid(scene, geo, 0, 0);
+      const g = new LineSegmentsGeometry(); g.setPositions(m.flatMap(([a,b]) => [a[0],a[2],a[1], b[0],b[2],b[1]]));
+      const ink = new LineSegments2(g, lineMat('ink', 1.2, true)), amber = new LineSegments2(g, lineMat('light', 1.6, true));
+      mesh.add(ink, amber);
+      const t = i - 2; return { x: t*.92, y: -t*.92, i, mesh, ink, amber, sh: shadow(scene, 1.3) };
+    });
+  }, update(p){
+    this.f.forEach(({ x, y, i, mesh, ink, amber, sh }) => {
+      const lift = bump(frac(p - i/5)*2.4, .3, .3), z = 1.0*ease(lift);
+      at(mesh, x, y, z + .04);
+      setLook(mesh, lift, 1);
+      amber.material.opacity = lift; ink.material.opacity = 1 - lift;
+      placeShadow(sh, x, y, z, 1.25);
+    });
+  }},
+
+  // 06 Brand — eight glass blocks come together into one glass cube carrying the mark. Then it all comes apart again.
+  brand: { T: 7, build(scene){
+    this.s = .8; this.cz = 1.1;
+    const small = rbox(this.s, this.s, this.s, .06), big = rbox(this.s*2, this.s*2, this.s*2, .09);
+    this.blocks = [];
+    for (const sx of [-1,1]) for (const sy of [-1,1]) for (const sz of [-1,1])
+      this.blocks.push({ sx, sy, sz, mesh: solid(scene, small, 1, 0, { core: 'sphere' }) });
+    this.cube = solid(scene, big, 1, 1, { core: 'sphere' });
+    // the mark on the face away from the light: a ring and a dot
+    const f = this.s + .006;
+    this.ring = segs(loop(circlePts(.46, 64, a => [f, .46*Math.cos(a), .46*Math.sin(a)])), 'light', 1.8);
+    this.dot = new THREE.Mesh(new THREE.CircleGeometry(.17, 40), new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }));
+    this.dot.rotation.y = Math.PI/2; this.dot.position.x = f;
+    this.cube.add(this.ring, this.dot);
+    this.sh = shadow(scene, 2); this.pulse = segs(loop(circlePts(1)), 'accent', 1.4, true); this.pulse.position.y = .004; scene.add(this.pulse);
+  }, update(p){
+    const e = 1 - ease((p - .12)/.33) + ease((p - .82)/.18), together = e < .002;
+    this.cube.visible = together;
+    at(this.cube, 0, 0, this.cz);
+    this.cube.rotation.y = together ? .25*Math.sin(clamp((p - .45)/.37)*Math.PI)*.4 : 0;
+    this.blocks.forEach(({ sx, sy, sz, mesh }) => {
+      mesh.visible = !together;
+      const o = this.s/2 + e*.45;
+      at(mesh, sx*o, sy*o, this.cz + sz*o + Math.sin((p + (sx + sy + sz)*.05)*TAU)*.05*e);
+      mesh.rotation.y = e*.4*sx*sy;
+      setLook(mesh, 1, (1 - e)*(1 - e)); mesh.userData.halo.visible = false;   // the parts warm up as they close in
+    });
+    setLook(this.cube, 1, 1);
+    if (!together){ const h = this.blocks[0].mesh.userData.halo; h.visible = e < .6; h.position.set(0, .0025, 0);
+      h.scale.set(5.4, 1, 5.4); h.material.uniforms.amount.value = (1 - e)*(1 - e)*P.halo.strength; }
+    placeShadow(this.sh, 0, 0, .3*e, 2.2 + e*.8);
+    const r = (p - .45)/.2; this.pulse.visible = r > 0 && r < 1;
+    if (this.pulse.visible){ const k = 1.1 + r*1.2; this.pulse.scale.set(k, 1, k); this.pulse.material.opacity = 1 - r; }
+  }},
+};
+
+readTheme();
+
+// ---- mount: each card gets a 2D canvas; the shared renderer draws its scene and the frame is copied in
+const cards = [...document.querySelectorAll('.step')].map((el, i) => {
+  const cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true');
+  el.querySelector('.art').appendChild(cv);
+  const def = SCENES[el.dataset.art];
+  return { el, cv, i, g2: cv.getContext('2d'), scene: null, def, visible: false, W: 0, H: 0, clock: def.T*.3, rate: 1, over: 0, tx: 0, ty: 0, x: 0, y: 0, s: 0 };
+});
+const build = c => { if (c.scene) return; c.scene = baseScene(); c.def = Object.create(c.def); c.def.build(c.scene); c.def.update(.55); readTheme(); };   // built the first time it comes near the screen
+const size = () => cards.forEach(c => {
+  const r = c.cv.parentNode.getBoundingClientRect(); c.W = Math.max(2, Math.round(r.width*DPR)); c.H = Math.max(2, Math.round(r.height*DPR));
+  if (c.cv.width !== c.W || c.cv.height !== c.H){ c.cv.width = c.W; c.cv.height = c.H; if (c.scene) draw(c); }
+});
+
+let rw = 0, rh = 0;
+const pivot = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+const draw = c => {
+  if (rw !== c.W || rh !== c.H){ rw = c.W; rh = c.H; renderer.setSize(rw, rh, false);
+    for (const k in LINES) LINES[k].forEach(m => m.resolution.set(rw, rh)); }
+  c.def.update(REDUCED ? .55 : frac(c.clock/c.def.T)); frame(c.W/c.H);
+  if (c.x || c.y || c.s){                                         // walk round the model: sideways turns it, up and down raises the eye
+    pivot.set(0, P.camera.lift, 0); camera.position.sub(pivot).applyAxisAngle(up, -(c.x*.55 + c.s)); camera.position.y += c.y*4; camera.position.add(pivot); camera.lookAt(pivot); }
+  renderer.render(c.scene, camera);
+  c.g2.clearRect(0, 0, c.W, c.H); c.g2.drawImage(renderer.domElement, 0, 0);
+};
+size(); new ResizeObserver(size).observe(document.querySelector('.steps'));
+
+// pointer: the scene under the cursor runs faster and turns to face it. Drag to spin it all the way round; it springs back
+cards.forEach(c => {
+  const el = c.el; let down = null;
+  const aim = e => { const r = el.getBoundingClientRect(); c.tx = (e.clientX - r.left)/r.width*2 - 1; c.ty = (e.clientY - r.top)/r.height*2 - 1; };
+  el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') c.over = 1; });
+  el.addEventListener('pointermove', e => { if (down){ c.st = down.s - (e.clientX - down.x)*.011; if (e.pointerType !== 'mouse') return; } if (e.pointerType === 'mouse') aim(e); });
+  el.addEventListener('pointerleave', () => { c.over = 0; c.tx = c.ty = 0; });
+  el.addEventListener('pointerdown', e => { if (e.button) return; down = { x: e.clientX, s: c.s }; c.st = c.s; el.setPointerCapture(e.pointerId); el.classList.add('held'); });
+  const off = () => { down = null; c.st = 0; el.classList.remove('held'); }; el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); c.st = 0;
+});
+
+let last = 0, turn = 0, raf = 0;
+const tick = ms => {
+  raf = 0; const dt = last ? Math.min(.1, (ms - last)/1000) : 0; last = ms; turn++;
+  const on = cards.filter(c => c.visible); if (!on.length || document.hidden){ last = 0; return; }
+  on.forEach((c, k) => {
+    c.rate += ((c.over ? 1.9 : 1) - c.rate)*Math.min(1, dt*5); c.clock += dt*c.rate; const e = Math.min(1, dt*6);
+    c.x += (c.tx - c.x)*e; c.y += (c.ty - c.y)*e; c.s += (c.st - c.s)*Math.min(1, dt*(c.el.classList.contains('held') ? 18 : 4)); if (Math.abs(c.s) < .001 && !c.st) c.s = 0;
+    if (c.over || on.length < 3 || (turn + k)%2 === 0) draw(c);                                   // many on screen: take turns, the one in hand goes every frame
+  });
+  raf = requestAnimationFrame(tick);
+};
+const wake = () => { if (REDUCED){ cards.forEach(c => c.visible && draw(c)); return; } if (!raf) raf = requestAnimationFrame(tick); };
+const io = new IntersectionObserver(es => { es.forEach(e => { const c = cards.find(c => c.el === e.target); c.visible = e.isIntersecting; if (e.isIntersecting) build(c); }); wake(); }, { rootMargin: '120px' });
+cards.forEach(c => io.observe(c.el)); document.addEventListener('visibilitychange', wake);
+new MutationObserver(() => { readTheme(); if (REDUCED) wake(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); cards.forEach(c => { c.visible = false; io.unobserve(c.el); }); });   // the last picture stays up
+</script>
+</body>
+</html>

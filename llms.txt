@@ -8,6 +8,12 @@ Every startup starts as a story. I help founders tell it through brand, product 
 - Focus: brand, product and marketing design for fintech, AI and crypto startups
 - Experience: 5+ years working at Fampay, MARA, Flipkart, Zinc, Nothing and Dezerv
 
+## Pages
+
+- [About](https://tejasrajagopal.com/about): background, interests and work history
+- [Process](https://tejasrajagopal.com/process): how a brand gets made, in six steps
+- [Résumé](https://tejasrajagopal.com/resume): one page, also as a [PDF](https://tejasrajagopal.com/Tejas-Rajagopal-Resume.pdf)
+
 ## Selected work
 
 - [Nyuway](https://tejasrajagopal.com/#project-nyuway): Enterprise AI security and compliance. Brand and web design.

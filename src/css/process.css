@@ -1,0 +1,39 @@
+  /* ==== PROCESS ==========================================================================================================
+     Loose lines fall into a grid as you scroll, the grid becomes the frame of the six steps, then the archetype wheel. */
+  .mess{height:210vh;position:relative}
+  .mess-pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;place-items:center}
+  .mess canvas{position:absolute;inset:0;width:100%;height:100%}
+  .mess-t{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--s-5);text-align:center;padding:clamp(24px,4vw,56px);width:min(1000px,100% - 32px);margin-top:-6vh}
+  .mess-t::before{content:"";position:absolute;inset:-6% -4%;z-index:-1;background:radial-gradient(closest-side,var(--bg) 70%,transparent)}
+  .mess h1{color:var(--ink);opacity:1;font-family:var(--font-display);font-weight:400;font-size:clamp(42px,min(7vw,13vh),108px);line-height:1;letter-spacing:-.035em;text-wrap:balance;cursor:default;width:100%}
+  .steps-w{padding:0 var(--s-7)}
+  .steps{list-style:none;max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);border:solid var(--color-hairline);border-width:1px 0 0 1px;background:var(--bg)}
+  .step{position:relative;display:flex;flex-direction:column;min-height:clamp(440px,42vw,560px);padding:var(--s-6) var(--s-6) 0;border:solid var(--color-hairline);border-width:0 1px 1px 0;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden}
+  .step.held{cursor:grabbing}
+  .step::after{content:"";position:absolute;right:-3px;bottom:-3px;width:5px;height:5px;border-radius:50%;background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 34%,transparent)}
+  .step{overflow:visible} .num{font-family:var(--font-ui);font-size:var(--text-sm);letter-spacing:-.03em;color:var(--color-text-subtle);transition:color .3s}
+  .step h3{margin-top:var(--s-3);font-family:var(--font-display);font-weight:400;font-size:clamp(28px,2.7vw,38px);line-height:1.08;letter-spacing:-.03em}
+  .step p{margin-top:var(--s-3);max-width:34ch;font-size:var(--text-md);line-height:1.45;color:var(--color-text-muted)}
+  .art{position:relative;flex:1;min-height:230px;margin:var(--s-3) calc(1px - var(--s-6)) 1px;overflow:hidden} .art canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  @media (hover:hover) and (pointer:fine){ .step:hover .num{color:var(--color-accent)} }
+
+  .arch{max-width:1240px;margin:0 auto;padding:clamp(96px,13vw,190px) var(--s-7);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,6vw,96px);align-items:center}
+  .arch-t .pg-lede{margin-top:var(--s-4)}
+  .who{margin-top:clamp(32px,5vw,72px);min-height:270px;border-top:1px solid var(--color-hairline);padding-top:var(--s-5)}
+  .who h3{font-family:var(--font-display);font-weight:400;font-size:clamp(40px,5vw,72px);line-height:1;letter-spacing:-.035em}
+  .who p{margin-top:var(--s-3);max-width:42ch;font-size:var(--text-lg);line-height:1.45;color:var(--color-text-muted)} .who #whoE{color:var(--ink)}
+  .wants{font-family:var(--font-ui);letter-spacing:-.03em} .wants b{font-weight:400;color:var(--ink)}
+  .wheel{position:relative;aspect-ratio:1;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none} .wheel.held{cursor:grabbing}
+  .wheel svg{width:100%;height:100%;overflow:visible;display:block} .wheel input{position:absolute;opacity:0;pointer-events:none;inset:auto 0 0 0}
+  .wheel:has(input:focus-visible) svg{outline:1px solid var(--ink);outline-offset:6px;border-radius:50%}
+  .dl{fill:none;stroke:color-mix(in srgb,var(--ink) 22%,transparent);stroke-width:1} .dt{fill:var(--bg);stroke:color-mix(in srgb,var(--ink) 40%,transparent)}
+  .wd{fill:transparent;stroke:color-mix(in srgb,var(--ink) 22%,transparent);stroke-width:1;transition:fill .35s} .wd.hv{fill:color-mix(in srgb,var(--ink) 5%,transparent)}
+  .wg-i{color:color-mix(in srgb,var(--ink) 62%,transparent);transition:color .35s} .wg-i.on{color:var(--color-accent)}
+  .wg-i text{font:400 14px/1 var(--font-ui);letter-spacing:-.03em;fill:currentColor;text-anchor:middle} .needle{fill:var(--color-accent)} .hub-i{color:var(--ink)}
+  .last{border-top:1px solid var(--color-hairline);padding:clamp(80px,11vw,160px) var(--s-5) calc(clamp(80px,11vw,160px) + 80px);display:flex;flex-direction:column;align-items:center;gap:var(--s-6);text-align:center}
+  .last p{display:flex;gap:var(--s-6)}
+  @media (max-width:1023px){ .steps{grid-template-columns:1fr 1fr} .steps-w{padding:0 var(--s-5)} .arch{padding-inline:var(--s-5);grid-template-columns:1fr} .arch-t{display:contents} .arch-t .pg-lede{margin-top:calc(var(--s-5)*-1)} .wheel{width:min(100%,560px);margin:0 auto} .who{order:2;min-height:270px;margin-top:0} }
+  @media (max-width:599px){ .steps{grid-template-columns:1fr} .steps-w{padding:0 var(--s-3)} .step{min-height:460px;padding:var(--s-5) var(--s-5) 0} .art{margin-inline:calc(1px - var(--s-5))} .arch{padding-inline:var(--s-4)} .wg-i text{font-size:16px} .mess{height:180vh} }
+  @media (prefers-reduced-motion:reduce){ .mess{height:100vh;height:100svh} }
+  .no-gl .step,html:not(.js) .step{min-height:0;padding-bottom:var(--s-6);cursor:auto}
+  html:not(.js) .mess{height:100vh} .no-gl .art,html:not(.js) .art,html:not(.js) .wheel{display:none}

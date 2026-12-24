@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>About — Tejas Rajagopal</title>
+<meta name="description" content="Tejas Rajagopal is a brand-led generalist designer in Bengaluru, working across brand, product and marketing for fintech, AI and crypto startups.">
+<link rel="canonical" href="https://tejasrajagopal.com/about">
+<meta property="og:title" content="About — Tejas Rajagopal">
+<meta property="og:description" content="Tejas Rajagopal is a brand-led generalist designer in Bengaluru, working across brand, product and marketing for fintech, AI and crypto startups.">
+<meta property="og:url" content="https://tejasrajagopal.com/about">
+@@include parts/head.html@@
+<style>
+@@include css/tokens.css@@
+@@include css/base.css@@
+@@include css/desktop.css@@
+@@include css/phone.css@@
+@@include css/button.css@@
+@@include css/phone-bar.css@@
+@@include css/page.css@@
+@@include css/about.css@@
+</style>
+</head>
+<body data-page="about">
+<div class="sky" id="sky" aria-hidden="true"></div>
+<canvas class="motes" id="motes" aria-hidden="true"></canvas>
+<main id="main">
+<section class="hero" id="hero" aria-label="Hello">
+  <div class="hero-in">
+    <h1 id="line">I design things that tickle my brain</h1>
+    <p class="hero-sub">Tejas Rajagopal, a brand-led generalist designer for fintech, AI and crypto.</p>
+  </div>
+  <div class="clock" id="clock" hidden><span class="clock-t" id="clockT" aria-hidden="true"></span><span id="phase"></span><button type="button" id="now">Bengaluru now</button></div>
+  <p class="hero-hint" id="hint" hidden>Drag the sun</p>
+</section>
+
+<div class="sheet"><div class="sheet-in">
+  <section class="band story" id="story" aria-label="Who I am">
+    <p class="say" id="say">Every startup starts as a story. I help founders tell it through brand, product and marketing, so the idea feels real from day one.</p>
+    <p class="say" id="say2">Off the clock I’m a <button type="button" class="toy" data-toy="music">music</button> enthusiast, a <button type="button" class="toy" data-toy="book">book</button> nerd and an ardent <button type="button" class="toy" data-toy="paneer">paneer</button> fanboy, for obvious protein reasons.</p>
+    <div class="pit" id="pit"><p id="protein" role="status"></p></div>
+  </section>
+
+  <section class="band work" id="work" aria-labelledby="workH">
+    <h2 class="pg-h2" id="workH" data-in>Where I’ve been so far</h2>
+    <div class="jobs-wrap">
+      <div class="peek" id="peek" aria-hidden="true"><div class="year" id="year"></div><div class="peek-f"><div class="peek-w" id="peekW"></div><i></i><i></i><i></i><i></i></div><p id="peekD"></p></div>
+      <ol class="jobs" id="jobs" role="list">
+<li class="job" data-y="2025" data-m="" data-c=""><button type="button" aria-describedby="jd0"><b>ActiveSet</b><span>Freelance</span><time>2025 to present</time></button><p id="jd0">End-to-end branding: websites, pitch decks and everything a brand needs around them.</p></li>
+<li class="job" data-y="2026" data-m="works/nyuway-1.webp" data-c="Nyuway"><button type="button" aria-describedby="jd1"><b>Enframe</b><span>Design collaboration</span><time>2026</time></button><p id="jd1">A design duo with Yash Arora, helping startups make their product and brand stand out.</p></li>
+<li class="job" data-y="2025" data-m="" data-c=""><button type="button" aria-describedby="jd2"><b>Ra Health</b><span>Design lead, freelance</span><time>2025 to 2026</time></button><p id="jd2"></p></li>
+<li class="job" data-y="2025" data-m="works/river-1.webp" data-c="River"><button type="button" aria-describedby="jd3"><b>Twospoon</b><span>Freelance</span><time>2025</time></button><p id="jd3">The brand and the product for River, an AI agent for performance marketing.</p></li>
+<li class="job" data-y="2025" data-m="" data-c=""><button type="button" aria-describedby="jd4"><b>Superlaunch Studio</b><span>Full-time</span><time>May to Aug 2025</time></button><p id="jd4">Brand assets, product screens and pitch decks for Swiggy, IDFC, Snabbit and Kotak.</p></li>
+<li class="job" data-y="2025" data-m="logo:dezerv" data-c=""><button type="button" aria-describedby="jd5"><b>Dezerv</b><span>Contract</span><time>2025</time></button><p id="jd5">Performance marketing design that helped them grow their user base and read the market.</p></li>
+<li class="job" data-y="2024" data-m="" data-c=""><button type="button" aria-describedby="jd6"><b>super.money</b><span>Contract</span><time>2024 to 2025</time></button><p id="jd6">Communication design and graphics.</p></li>
+<li class="job" data-y="2024" data-m="logo:zinc" data-c=""><button type="button" aria-describedby="jd7"><b>Zinc</b><span>Part-time</span><time>Jun 2024 to May 2025</time></button><p id="jd7">Communication design.</p></li>
+<li class="job" data-y="2024" data-m="logo:mara" data-c=""><button type="button" aria-describedby="jd8"><b>MARA</b><span>Full-time</span><time>Jun 2024 to Mar 2025</time></button><p id="jd8">Web design.</p></li>
+<li class="job" data-y="2022" data-m="logo:fampay" data-c=""><button type="button" aria-describedby="jd9"><b>FamPay</b><span>Full-time</span><time>2022 to 2024</time></button><p id="jd9">Communication design and graphics.</p></li>
+<li class="job" data-y="2021" data-m="" data-c=""><button type="button" aria-describedby="jd10"><b>Teen Tribune</b><span>Visual designer</span><time>2021</time></button><p id="jd10">Where it started.</p></li>
+      </ol>
+    </div>
+<template id="logo-dezerv">
+@@include logos/dezerv.svg@@
+</template>
+<template id="logo-zinc">
+@@include logos/zinc.svg@@
+</template>
+<template id="logo-mara">
+@@include logos/mara.svg@@
+</template>
+<template id="logo-fampay">
+@@include logos/fampay.svg@@
+</template>
+  </section>
+
+  <section class="band names" aria-labelledby="namesH">
+    <h2 class="sr-only" id="namesH">Brands I’ve designed for</h2>
+    <ul class="wall" id="wall" role="list"><li>Swiggy</li><li>Kotak</li><li>IDFC</li><li>Snabbit</li><li>FamPay</li><li>super.money</li><li>MARA</li><li>Zinc</li><li>Dezerv</li><li>Nyuway</li><li>Avant</li><li>River</li></ul>
+    <p class="pg-lede" data-in>A few of the brands I’ve designed for, in-house, in studios and side by side with founders.</p>
+  </section>
+
+  <section class="band cv" aria-labelledby="cvH">
+    <div class="cv-t"><h2 class="pg-h2" id="cvH" data-in>All of this on one page</h2>
+      <p class="pg-lede" data-in>My résumé, for when you need something to forward.</p>
+      <p class="cv-a" data-in><a class="pg-link" href="resume.html">Read it here</a><a class="pg-link" href="Tejas-Rajagopal-Resume.pdf" download>Download the PDF</a></p></div>
+    <a class="cv-sheet" id="cvSheet" href="resume.html" aria-label="Open my résumé"><span class="cv-card"><img src="works/resume.webp" alt="" width="900" height="1273" loading="lazy" decoding="async"><b></b></span></a>
+  </section>
+</div></div>
+
+<section class="end" id="end" aria-labelledby="endH">
+  <div class="end-in">
+    <h2 id="endH">Tomorrow is a good day to start something</h2>
+    <!--email_off--><a class="cta btn" id="cta" href="mailto:tejasrajagopal2004@gmail.com"><span class="btn-l">Get in touch</span></a><!--/email_off-->
+  </div>
+  <p class="end-l"><button type="button" class="pg-link" data-copy>Copy my email</button><a class="pg-link" href="https://www.linkedin.com/in/tejasrajagopal" target="_blank" rel="noopener">LinkedIn</a><a class="pg-link" href="https://x.com/tejasrajagopal" target="_blank" rel="noopener">X</a></p>
+</section>
+</main>
+@@include parts/dock.html@@
+<script src="vendor/lenis.min.js"></script>
+<script src="vendor/golden-field.js"></script>
+<script>
+(() => {
+@@include js/page.js@@
+@@include js/button.js@@
+@@include js/about.js@@
+})();
+</script>
+</body>
+</html>

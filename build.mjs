@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Builds the pages from src/: each "@@include path@@" line is replaced by that file from src/. No dependencies.
-// Pages: src/index.html → index.html (the site) and src/styleguide.html → styleguide.html (the design system reference).
+// Pages: index (the site), about, process, resume and styleguide (the design system reference).
 // Run `node build.mjs` after editing anything in src/; `node build.mjs --check` exits 1 if a built page is out of date.
 import { readFileSync, writeFileSync } from 'node:fs';
 const root = new URL('.', import.meta.url);
 const read = p => readFileSync(new URL(p, root), 'utf8');
-const PAGES = [['src/index.html', 'index.html'], ['src/styleguide.html', 'styleguide.html']];
+const PAGES = ['index', 'about', 'process', 'resume', 'styleguide'].map(n => [`src/${n}.html`, `${n}.html`]);
 let stale = 0;
 for (const [src, dest] of PAGES){
   const out = read(src).replace(/^@@include (.+?)@@\n/gm, (_, p) => read('src/' + p));

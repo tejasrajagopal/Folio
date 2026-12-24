@@ -31,7 +31,7 @@ Open the page with `#tune` at the end of the URL, for example `http://localhost:
 index.html   the whole page: markup, styles and script
 fonts/       Jeju Myeongjo, Geist Mono and Geist Pixel (WOFF2, subset to Latin)
 works/       work images (WebP, 1280px)
-vendor/      DialKit (tuning panel) and Lenis (smooth scroll)
+vendor/      DialKit (tuning panel), Lenis (smooth scroll), Matter (loose letters, paneer), golden-field.js (the sky on About), three-process.min.js (the scenes on Process)
 404.html     real 404 page (stops every unknown URL returning the homepage)
 robots.txt, sitemap.xml, llms.txt, favicon.svg, apple-touch-icon.png, og-image.jpg, og-video.mp4   search and sharing (the last two: node tools/share.cjs)
 _headers     cache rules for Cloudflare
@@ -58,7 +58,9 @@ The head carries the description, canonical URL (`https://tejasrajagopal.com/`),
 After any change:
 
 ```
-node build.mjs          # rebuild index.html from src/
+node build.mjs          # rebuild index, about, process, resume and styleguide from src/
+node tools/resume.cjs   # after editing src/resume.html: reprint the PDF and the picture of it on About
+node tests/pages.cjs    # checks About, Process and the résumé (tests/smoke.cjs checks the home page)
 node tests/smoke.cjs    # load it at desktop + phone sizes and check it (needs Playwright with Chromium)
 ```
 

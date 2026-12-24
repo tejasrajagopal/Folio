@@ -183,7 +183,7 @@
       showLogos:true,
       yearsLabel:"5+ Years working at",
       ctaLabel:"Get in touch",
-      aboutLink:"#",
+      aboutLink:"about.html",
       ctaLink:"mailto:tejasrajagopal2004@gmail.com",
       showCta:true,
       textAboveCards:true,

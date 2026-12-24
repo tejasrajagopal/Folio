@@ -1,0 +1,50 @@
+  /* ==== INNER PAGES (About, Process) =====================================================================================
+     Loaded after the site's own tokens, bar and button styles. Adds: the bar as one plain sheet of glass (the home page's
+     splitting glass needs its script), page type, the blueprint sheet and the closing contact row. Behaviour: src/js/page.js. */
+  html,body{overflow-x:clip}
+  body{transition:background-color .5s ease,color .5s ease}
+  .pg-h2{font-family:var(--font-display);font-weight:400;font-size:clamp(32px,4.2vw,60px);line-height:1.06;letter-spacing:-.03em;text-wrap:balance}
+  .pg-lede{max-width:46ch;font-size:clamp(16px,1.25vw,20px);line-height:1.5;color:var(--color-text-muted);text-wrap:pretty}
+  a.pg-link,button.pg-link{font:400 var(--text-md)/1.4 var(--font-ui);letter-spacing:-.03em;color:inherit;background:none;border:0;padding:10px 0;cursor:pointer;text-decoration:none;
+    background:linear-gradient(currentColor,currentColor) 0 calc(100% - 8px)/100% 1px no-repeat;transition:background-size .45s var(--ease-out-expo)}
+  .pg-link:focus-visible,.pg-theme:focus-visible{outline:1px solid currentColor;outline-offset:3px}
+  @media (hover:hover) and (pointer:fine){ .pg-link:hover{animation:pg-line .7s var(--ease-out-expo)} }
+  @keyframes pg-line{0%{background-size:100% 1px;background-position:100% calc(100% - 8px)}45%{background-size:0 1px;background-position:100% calc(100% - 8px)}46%{background-size:0 1px;background-position:0 calc(100% - 8px)}100%{background-size:100% 1px;background-position:0 calc(100% - 8px)}}
+
+  main h1,main h2,main h3{text-transform:none}
+
+  /* the sheet: the site's hairline frame, a dot on each crossing */
+  .sheet{position:relative;z-index:2;background:var(--bg);transition:background-color .5s ease}
+  .sheet-in{position:relative;width:min(1240px,100% - 2*var(--s-7));margin:0 auto;border-inline:1px solid var(--color-hairline)}
+  .band{position:relative;padding:clamp(72px,10vw,144px) clamp(20px,5vw,72px)}
+  .band + .band{border-top:1px solid var(--color-hairline)}
+  .band + .band::before,.band + .band::after{content:"";position:absolute;top:-3px;width:5px;height:5px;border-radius:50%;background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 34%,transparent)}
+  .band + .band::before{left:-4px} .band + .band::after{right:-4px}
+
+  /* bar */
+  .dock-more[data-nav][aria-current="page"]{color:var(--ink)!important}
+  html:not(.m-list) .dock .dock-more:nth-last-child(3){padding-right:var(--s-3)}
+  .dock-home svg{width:44px;display:block} .dock-home path{fill:currentColor}
+  .pg-theme{flex:none;display:grid;place-items:center;width:46px;height:46px;border:0;background:none;color:inherit;border-radius:var(--radius-md);cursor:pointer}
+  .pg-theme svg{width:20px;height:20px;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;transition:transform .6s var(--ease-out-expo)}
+  .pg-theme .ray{transition:transform .5s var(--ease-out-expo),opacity .3s;transform-origin:12px 12px}
+  .pg-theme .disc{fill:var(--ink);stroke:none;transition:r .5s var(--ease-out-expo)} .pg-theme .bite{transition:cx .5s var(--ease-out-expo),cy .5s var(--ease-out-expo)}
+  html[data-theme="dark"] .pg-theme svg{transform:rotate(-24deg)} html[data-theme="dark"] .pg-theme .ray{transform:scale(.3) rotate(60deg);opacity:0}
+  @media (hover:hover) and (pointer:fine){ .pg-theme:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)} .pg-theme:hover svg{transform:rotate(30deg)} }
+  .m-list .dock-right > .pg-theme{display:none}
+  @media (min-width:600px){
+    html:not(.m-list) .dock{background:color-mix(in srgb,var(--color-surface) 78%,transparent);border-color:var(--color-hairline)}
+    html:not(.m-list) .dock::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6)}
+  }
+  @media (prefers-reduced-transparency:reduce){ html:not(.m-list) .dock{background:var(--color-surface)} }
+  html:not(.js) .pg-theme,html:not(.js) .dock-menu{display:none}
+
+  /* letters that can move on their own; the whole word stays readable to screen readers */
+  .ltrs .w{display:inline-block;white-space:nowrap} .ltrs .w i{display:inline-block;font-style:normal;will-change:transform}
+
+  /* content that comes in on scroll: visible unless the script is there to bring it in */
+  .js [data-in]{opacity:0;transform:translateY(22px)}
+  .js [data-in].in{opacity:1;transform:none;transition:opacity .9s var(--ease-out-expo) var(--d,0s),transform .9s var(--ease-out-expo) var(--d,0s)}
+  @media (prefers-reduced-motion:reduce){ .js [data-in]{opacity:1;transform:none} body,.sheet{transition:none} }
+  @media (max-width:1023px){ .sheet-in{width:calc(100% - 2*var(--s-5))} }
+  @media (max-width:599px){ .sheet-in{width:calc(100% - 2*var(--s-3))} }
