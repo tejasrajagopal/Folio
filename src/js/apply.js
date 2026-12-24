@@ -37,10 +37,10 @@
       return `<article class="wcell" data-cat="projects" data-id="${c.id}"><div class="wframe"><div class="wimg" style="background-image:url(${blurSrc('tiles', c.id)})"><img data-src="works/avif/${c.id}${innerWidth < 700 ? '-s' : ''}.avif" data-alt-src="works/${c.id}.webp" alt="${c.title}" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-${pvSlug(project)}">${project}</a></h3></article>`; };
     const empty = '<p class="wempty" hidden>Nothing in the lab yet.</p>';
     if (rows){
-      // two shapes in rows that line up: a row of 16:9 tiles (two; one on phones), a row of 4:5 tiles (three; two on phones),
+      // phones: one 16:9 tile to a row, so every picture is shown whole. Wider: two shapes in rows that line up, a row of 16:9 tiles (two), a row of 4:5 tiles (three),
       // by turns. The number of each kind of row is chosen so the pictures fill the rows exactly whenever that is possible.
       const n = innerWidth < 700 ? 2 : 3, wide = n === 3 ? 2 : 1, N = shown.length; let best = null;
-      for (let b = 0; b * n <= N; b++){ const a = (N - b * n) / wide; if (Number.isInteger(a) && (!best || Math.abs(a - b) < Math.abs(best[0] - best[1]))) best = [a, b]; }
+      for (let b = 0; b * n <= (n === 2 ? 0 : N); b++){ const a = (N - b * n) / wide; if (Number.isInteger(a) && (!best || Math.abs(a - b) < Math.abs(best[0] - best[1]))) best = [a, b]; }
       let [a, b] = best || [Math.ceil(N / wide), 0], k = 0, html = '', w = a >= b;
       while (a + b > 0){
         if (w ? !a : !b) w = !w;
@@ -69,6 +69,7 @@
       if (en.isIntersecting){ const im = en.target; im.src = im.dataset.src; gridIO.unobserve(im); }
     }), { rootMargin: '300px 0px' }) : null;
     wg.querySelectorAll('img[data-src]').forEach(im => im.addEventListener('error', () => { if (im.dataset.altSrc){ im.src = im.dataset.altSrc; delete im.dataset.altSrc; } }));   // no AVIF: the WebP
+    oneByOne();
     wg.querySelectorAll('img[data-src]').forEach(im => gridIO ? gridIO.observe(im) : (im.src = im.dataset.src));
   }
   function applyStatic(v){

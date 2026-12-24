@@ -90,7 +90,7 @@
     transition:color .15s ease,opacity .3s ease,filter .3s ease,transform .3s ease,visibility 0s .3s}
   html.ui-in .theme-toggle{opacity:1;visibility:visible;filter:none;transform:none;
     transition:color .15s ease,opacity .6s var(--ease-out-quad),filter .6s var(--ease-out-quad),transform .6s var(--ease-out-quad),visibility 0s}
-  html.ui-in.ui-hide .theme-toggle,html.ui-in.bar-on:not(.m-list) .theme-toggle{opacity:0;visibility:hidden;filter:blur(6px);transform:scale(.96);
+  html.ui-in.ui-hide .theme-toggle,html.ui-in.bar-on .theme-toggle{opacity:0;visibility:hidden;filter:blur(6px);transform:scale(.96);
     transition:color .15s ease,opacity .3s ease,filter .3s ease,transform .3s ease,visibility 0s .3s}
   @media (prefers-reduced-motion: reduce){ .theme-toggle,html.ui-in .theme-toggle{filter:none!important;transform:none!important} }
   .theme-toggle svg{width:20px;height:20px;display:block;transition:transform .3s var(--ease-out-expo)}

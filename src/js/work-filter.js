@@ -1,5 +1,5 @@
   // ---- work filter: All / Projects / Lab. On desktop a toggle beside the menu bar (liquid-bar.js moves it); on phones and tablets
-  // with the framed hero, three cells across the top of the work.
+  // with the framed hero it floats just above the bar.
   // It only exists once some of the work belongs in the Lab (LAB in config.js). Until then the preview shows it with
   // empty sample tiles, so it can be tried; the site itself stays as it is.
   const workFilter = (() => {
@@ -29,7 +29,7 @@
         const on = active();
         worksEl.classList.toggle('filtering', on);
         const place = !on ? '' : isList(V) ? 'page' : 'bar';
-        if (place !== at){ at = place; liquidBar.toggle(null); row.remove(); row.style.cssText = ''; if (on && place === 'page') wg.before(row); else if (on) liquidBar.toggle(row); if (on) slide(); }
+        if (place !== at){ at = place; liquidBar.toggle(null); row.remove(); row.style.cssText = ''; if (on && place === 'page') $('dock').after(row); else if (on) liquidBar.toggle(row); if (on) slide(); }
         return on ? list.concat(samples()).filter(c => cat === 'all' || kind(c) === cat) : list; },
       sample: (c, ar) => `<article class="wcell wsample" data-cat="lab"><div class="wframe" style="--ar:${ar}"><div class="wimg"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle">Lab ${c.sample}<span> — Sample</span></h3></article>`,
     };

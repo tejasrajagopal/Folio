@@ -22,3 +22,26 @@
   .m-list .dock-mode{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;height:60px;padding:0 var(--s-3) 0 var(--s-5);border-bottom:0;
     font-family:var(--font-ui);font-size:var(--text-md);letter-spacing:-.03em;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 74%,transparent)}
   .m-list .dock-mode .hc button{width:46px}
+
+  /* All / Projects / Lab: a second, smaller piece of the same glass floating just above the bar. It comes and goes with the bar and makes way for the open menu */
+  .m-list .work-toggle{position:fixed;left:50%;right:auto;bottom:calc(var(--s-4) + 62px + env(safe-area-inset-bottom,0px));z-index:198;display:flex;box-sizing:border-box;padding:var(--s-1);border:.5px solid var(--color-hairline);border-radius:var(--radius-lg);
+    background:var(--color-surface);box-shadow:var(--shadow-bar);opacity:0;visibility:hidden;transform:translate(-50%,12px);transition:opacity .15s ease,transform .15s ease,visibility 0s .15s}
+  .m-list .dock.show:not(.menu-open) + .work-toggle{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .25s ease .06s,transform .4s var(--ease-out-expo) .06s}
+  @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    .m-list .work-toggle{--pb-tint:74%;background:color-mix(in srgb,var(--color-surface) var(--pb-tint),transparent);-webkit-backdrop-filter:blur(10px) saturate(1.7);backdrop-filter:blur(10px) saturate(1.7)}
+    html[data-theme="dark"].m-list .work-toggle{--pb-tint:80%}
+  }
+  @media (prefers-reduced-transparency:reduce){ .m-list .work-toggle{--pb-tint:100%!important} }
+  .m-list .work-toggle::after{display:none}
+  .m-list .work-toggle button{position:relative;flex:none;height:38px;padding:0 var(--s-4);border:0;border-radius:var(--radius-md);background:none;cursor:pointer;
+    font-family:var(--font-ui);font-size:var(--text-sm);letter-spacing:-.02em;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 74%,transparent);transition:color .15s ease}
+  .m-list .work-toggle button::before{content:"";position:absolute;inset:-4px 0}                       /* 46px to tap */
+  .m-list .work-toggle button[aria-pressed="true"]{color:var(--ink)} .m-list .work-toggle button:focus-visible{outline:1px solid var(--ink);outline-offset:-3px}
+  .m-list .work-toggle i{position:absolute;top:var(--s-1);bottom:var(--s-1);height:auto;border-radius:var(--radius-md);background:color-mix(in srgb,var(--ink) 9%,transparent);transition:right .24s var(--ease-out-quad),left .5s var(--ease-out-expo) .04s}
+  .m-list .work-toggle i.back{transition:left .24s var(--ease-out-quad),right .5s var(--ease-out-expo) .04s}
+  @media (prefers-reduced-motion:reduce){ .m-list .work-toggle,.m-list .work-toggle i{transition:none!important} }
+
+  /* phones: the work is one picture at a time, and each comes in as it is reached (src/js/grid-build.js) */
+  .wcell.one .wframe{opacity:0;transform:translateY(28px) scale(.965)} .wcell.one .wtitle{opacity:0;transform:translateY(10px)}
+  .wcell.one.go .wframe{opacity:1;transform:none;transition:opacity .5s ease,transform .9s cubic-bezier(.22,1,.36,1)}
+  .wcell.one.go .wtitle{opacity:1;transform:none;transition:opacity .5s ease .18s,transform .8s cubic-bezier(.22,1,.36,1) .18s}

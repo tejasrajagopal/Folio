@@ -36,15 +36,6 @@
   .hm-strip > div{flex:1;min-width:0} .hero-m .hm-strip .logos-win{width:100%}
   @media (prefers-reduced-motion:reduce){ .hero-m .stage .hm-row,.hero-m .stage .hm-strip,.hero-m .stage .hf-line rect{transition:none!important} }
 
-  /* All / Projects / Lab: three cells across the top of the work, the block under the one in use */
-  .m-list .work-toggle{position:relative;left:auto;bottom:auto;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);visibility:visible;padding:0;height:52px;border:0;border-top:1px solid var(--color-border);border-radius:0}
-  .m-list .work-toggle::after{display:none}
-  .m-list .work-toggle button{position:relative;height:auto;padding:0;border:0;border-radius:0;background:none;font-family:var(--font-ui);font-size:var(--text-sm);letter-spacing:.02em;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 70%,transparent)} .m-list .work-toggle button[aria-pressed="true"]{color:var(--ink)}
-  .m-list .work-toggle button + button{border-left:1px solid var(--color-border)}
-  .m-list .work-toggle button:focus-visible{outline:1px solid var(--ink);outline-offset:-3px}
-  .m-list .work-toggle i{position:absolute;transition:right .24s var(--ease-out-quad),left .5s var(--ease-out-expo) .04s;top:0;bottom:0;height:auto;border-radius:0;background:color-mix(in srgb,var(--ink) 6%,transparent)}
-  .m-list .work-toggle i.back{transition:left .24s var(--ease-out-quad),right .5s var(--ease-out-expo) .04s}
-  @media (prefers-reduced-motion:reduce){ .m-list .work-toggle i{transition:none} }
   .m-list .works.filtering{min-height:100vh}
   /* guide lines round the paragraph, kept clear of the screen's edges */
   .hero-m.m-list .st-guides{display:block;z-index:0}

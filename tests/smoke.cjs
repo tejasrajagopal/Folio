@@ -59,14 +59,14 @@ async function run(browser, base, name, opts){
   check(name, 'first work image has loaded', await ev(() => { const im = document.querySelector('.wcell:not([hidden]) img'); return !!im && im.naturalWidth > 0; }));
   const cells = () => ev(() => [...document.querySelectorAll('.wcell')].filter(c => !c.hidden).length);
   const all = await cells();
-  // the work: every picture is a tile, in rows of 16:9 (two; one on phones) and rows of 4:5 (three; two on phones) by turns;
+  // the work: every picture is a tile, in rows of 16:9 (two) and rows of 4:5 (three) by turns; on phones one 16:9 tile to a row;
   // the rows are filled exactly and every tile in a row is the same height
   const mas = await ev(() => { const bands = [...document.querySelectorAll('#worksGrid .wg-band')], n = innerWidth < 700 ? 2 : 3;
-    return { projects: new Set([...document.querySelectorAll('.wcell:not([hidden]) .wtitle a')].map(a => a.getAttribute('href'))).size,
+    return { want: n === 2 ? '16/9' : '16/9 4/5', projects: new Set([...document.querySelectorAll('.wcell:not([hidden]) .wtitle a')].map(a => a.getAttribute('href'))).size,
       ratios: [...new Set([...document.querySelectorAll('.wcell:not([hidden]) .wframe')].map(f => f.style.getPropertyValue('--ar')))].sort().join(' '),
       full: bands.every(b => !b.querySelector('.wg-fill') && b.children.length === (b.classList.contains('wg-wide') ? (n === 3 ? 2 : 1) : n)),
       level: bands.every(b => new Set([...b.children].map(c => Math.round(c.getBoundingClientRect().height))).size === 1) }; });
-  check(name, 'work is rows of 16:9 and 4:5 tiles, filled and level, across the three projects', all === 17 && mas.projects === 3 && mas.ratios === '16/9 4/5' && mas.full && mas.level, all + ' items ' + JSON.stringify(mas));
+  check(name, 'work is rows of 16:9 and 4:5 tiles (phones: one 16:9 tile a row), filled and level, across the three projects', all === 17 && mas.projects === 3 && mas.ratios === mas.want && mas.full && mas.level, all + ' items ' + JSON.stringify(mas));
   if (phone){
     // the statement fills one screen and the page snaps: from the statement, one scroll lands on the work
     const snapped = await ev(async () => { const it = document.getElementById('mIntro');
