@@ -24,6 +24,20 @@
     else if (k === 'blur') o.filter = `blur(${v}px)`; else if (k === 'ease') o.easing = v; else o[k] = v; } return o; };
   const REST = { translate:'0px 0px', scale:'1', rotate:'0deg', opacity:null, clipPath:'inset(0 0 0 0)', filter:'blur(0px)', strokeDashoffset:'0' };
 
+  // one small WebGL canvas, shared by every tile that sways
+  let gust; const wind = () => { if (gust !== undefined) return gust; gust = null; const c = document.createElement('canvas'), g = c.getContext('webgl', { premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: true }); if (!g) return null;
+    const sh = (k, t) => { const s = g.createShader(k); g.shaderSource(s, t); g.compileShader(s); return s; }, p = g.createProgram();
+    g.attachShader(p, sh(g.VERTEX_SHADER, 'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}'));
+    g.attachShader(p, sh(g.FRAGMENT_SHADER, `precision highp float;varying vec2 v;uniform sampler2D s;uniform float t,amp,foot,flow,q,r;
+void main(){float up=smoothstep(0.,1.,clamp((1.-v.y-foot)/(1.-foot),0.,1.)),e=smoothstep(0.,.14,v.x)*smoothstep(0.,.14,1.-v.x)*smoothstep(0.,.12,v.y);
+float w=sin(t*1.05-v.x*q*1.7+v.y*1.3)*.62+sin(t*1.9-v.x*q*4.1+v.y*2.7)*.26+sin(t*2.9+v.x*q*7.3)*.12,l=sin(t*1.3+v.y*r*22.+v.x*q*1.1)*.6+sin(t*2.1-v.y*r*37.+v.x*q*2.3)*.4;
+gl_FragColor=texture2D(s,v+vec2(mix(w*up,l*smoothstep(0.,.12,1.-v.y),flow)*amp*e,0.));}`));
+    g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) return null; g.useProgram(p); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.bindAttribLocation(p, 0, 'a'); g.vertexAttribPointer(g.getAttribLocation(p, 'a'), 2, g.FLOAT, false, 0, 0);
+    const u = {}; ['t', 'amp', 'foot', 'flow', 'q', 'r'].forEach(n => u[n] = g.getUniformLocation(p, n)); const tex = new WeakMap(); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); c.addEventListener('webglcontextlost', () => { gust = null; });
+    return gust = { c, draw(img, w, h, o){ if (g.isContextLost()) return false; if (c.width < w || c.height < h){ c.width = Math.max(c.width, w); c.height = Math.max(c.height, h); }
+      let x = tex.get(img); if (x) g.bindTexture(g.TEXTURE_2D, x); else { tex.set(img, x = g.createTexture()); g.bindTexture(g.TEXTURE_2D, x); [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR]].forEach(a => g.texParameteri(g.TEXTURE_2D, ...a)); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, img); }
+      g.viewport(0, 0, w, h); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); g.uniform1f(u.t, o.t); g.uniform1f(u.amp, o.amp); g.uniform1f(u.foot, o.foot); g.uniform1f(u.flow, o.flow); g.uniform1f(u.q, o.freq); g.uniform1f(u.r, h / w * o.freq / 4); g.drawArrays(g.TRIANGLES, 0, 3); return true; } }; };
+
   class Scene {
     constructor(t){ this.t = t; this.wait = []; this.anims = []; this.loops = []; this.stops = []; this.end = 0; this.live = false;
       [this.w, this.h] = t.man.size; this.el = document.createElement('div'); this.el.className = 'live-in'; this.el.style.cssText = `width:${this.w}px;height:${this.h}px`; }
@@ -64,8 +78,15 @@
     loop(els, frames, dur, o = {}){ arr(els).forEach((e, i) => { e = this.mv(e); const a = e.animate(frames.map(kf), { duration: dur, delay: (o.at ?? this.end * .8) + (o.each || 0) * i, easing: o.ease || (frames.some(f => f.ease) ? LIN : LIN), iterations: Infinity, direction: o.alt ? 'alternate' : 'normal', fill: 'none' }); a.pause(); this.loops.push(a); }); }
     // drift: a slow back-and-forth from rest
     drift(els, f, dur, o = {}){ arr(els).forEach((e, i) => { const k = kf(f), r = {}; for (const p in k) r[p] = REST[p] ?? '1'; e = this.mv(e); const a = e.animate([{ ...r, easing: SOFT }, { ...k, easing: SOFT }, r], { duration: dur, delay: (o.at ?? this.end) + (o.each || 0) * i, iterations: Infinity }); a.pause(); this.loops.push(a); }); }
-    // drawn per frame (canvas): fn(seconds since start) while the tile is on screen
-    frame(fn){ this.fn = fn; }
+    // drawn per frame: fn(seconds since start) while the tile is on screen
+    frame(fn){ const f = this.fn; this.fn = f ? (...a) => { f(...a); fn(...a); } : fn; }
+    // a photo layer sways as if in a breeze: most at the top, not at all at its edges, so it stays joined to the picture around it.
+    // amp: px of sway; foot: how far up (0–1) stays planted; flow: 1 = water, moves sideways everywhere. Without WebGL the photo just stays still
+    breeze(img, o = {}){ const c = document.createElement('canvas'); c.style.cssText = img.style.cssText; img.after(c); const x = c.getContext('2d'); let W = 0, H = 0;
+      this.frame((t, rest) => { const g = wind(); if (!g || !img.naturalWidth) return; if (rest || t < .05){ if (W) x.clearRect(0, 0, W, H); return; }
+        const k = Math.min(1, (this.t.el.clientWidth / this.w) * Math.min(devicePixelRatio || 1, 2)), w = Math.round(img.offsetWidth * k), h = Math.round(img.offsetHeight * k);
+        if (w !== W || h !== H){ c.width = W = w; c.height = H = h; }
+        if (g.draw(img, w, h, { t, amp: (o.amp ?? 6) * Math.min(1, t / 2.5) / img.offsetWidth, foot: o.foot ?? .1, flow: o.flow || 0, freq: o.freq || img.offsetWidth / 260 })){ x.clearRect(0, 0, w, h); x.drawImage(g.c, 0, g.c.height - h, w, h, 0, 0, w, h); } }); }
     play(){ if (this.live) return; this.live = true; this.anims.concat(this.loops).forEach(a => a.playState !== 'finished' && a.play());
       if (this.fn){ let last = performance.now(); this.ck ||= 0; const f = n => { if (!this.live) return; this.ck += Math.min(.1, (n - last) / 1000); last = n; this.fn(this.ck); requestAnimationFrame(f); }; requestAnimationFrame(f); } }
     pause(){ if (!this.live) return; this.live = false; this.anims.concat(this.loops).forEach(a => a.playState === 'running' && a.pause()); }
