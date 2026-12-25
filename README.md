@@ -74,6 +74,10 @@ if a file fails to load, visitors get the still from `works/<project>/`. To chan
 (times in ms, distances in the design's own pixels); to turn one off, take its number out of `LIVE` and rebuild. All five boards, including
 Cotravelin and Onli (not on the site yet), can be seen at `prototypes/case-motion/`.
 
+Nyuway tiles 04, 05, 08 and 16 play clips cut from the project's own motion files (`live/nyuway/*.mp4`: silent, about 2.6 MB together,
+already laid over the design's background). In a scene, `s.clip('name', { loop: seconds, twin: true })` plays a clip once, then repeats it from
+`loop`; `twin` keeps a second player ready so a full-size clip repeats without a pause. Browsers that refuse to play video show the still.
+
 ## Spacing
 
 One scale, base 4 (mostly steps of 8), as CSS variables in `src/css/base.css`. Every layout gap, padding and margin uses a

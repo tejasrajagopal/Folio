@@ -6,7 +6,7 @@ const { execFileSync } = require('node:child_process');
 const { chromium } = require('playwright');
 
 const ROOT = path.join(__dirname, '..');
-const TYPES = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.svg':'image/svg+xml', '.webp':'image/webp',
+const TYPES = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.svg':'image/svg+xml', '.webp':'image/webp', '.mp4':'video/mp4', '.json':'application/json',
   '.woff2':'font/woff2', '.png':'image/png', '.jpg':'image/jpeg', '.txt':'text/plain', '.xml':'application/xml' };
 const server = http.createServer((req, res) => {
   let p = path.normalize(decodeURIComponent(req.url.split('?')[0])); if (p.endsWith(path.sep) || p === '/') p = path.join(p, 'index.html');
@@ -142,6 +142,11 @@ async function run(browser, base, name, opts){
   check(name, 'River opens with its 13 tiles, 12 of them moving', gal.n === 13 && gal.moving === 12 && gal.sources === 1 && gal.built >= 2 && !gal.failed, JSON.stringify(gal));
   await page.keyboard.press('Escape'); await page.waitForTimeout(700);
   check(name, 'closing a project stops its tiles', await ev(() => window.Live.tiles.size === 0));
+  // film tiles: a clip plays while on screen, holds still off screen, and is let go of with the page
+  await ev(() => { document.body.insertAdjacentHTML('beforeend', '<div id="filmTest" style="position:fixed;left:0;top:0;width:260px;height:170px;z-index:999" data-live="nyuway/04" data-still="works/nyuway/04.webp"></div>'); const h = document.createElement('div'); h.id = 'filmBox'; const t = document.getElementById('filmTest'); t.replaceWith(h); h.append(t); window.Live.mount(h); });
+  const film = await ev(async () => { const t = document.getElementById('filmTest')._live, wait = ms => new Promise(r => setTimeout(r, ms)); await t.done; if (!t.s) return 'not built'; await wait(900); const v = t.s.clips[0].v, on = !v.paused && v.currentTime > 0;
+    t.el.style.top = '-9999px'; await wait(400); const off = v.paused; window.Live.unmount(document.getElementById('filmBox')); const gone = !v.getAttribute('src'); document.getElementById('filmBox').remove(); return on && off && gone ? 'ok' : JSON.stringify({ on, off, gone }); });
+  check(name, 'film tiles play, stop off screen and are let go of', film === 'ok', film);
   // with reduced motion the same gallery is its still pictures
   await page.emulateMedia({ reducedMotion: 'reduce' }); await ev(() => { location.hash = '#project-river'; }); await page.waitForTimeout(2500);
   const calm = await ev(() => { const im = [...document.querySelectorAll('#projectView .pv-g img')];

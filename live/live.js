@@ -39,7 +39,7 @@ gl_FragColor=texture2D(s,v+vec2(mix(w*up,l*smoothstep(0.,.12,1.-v.y),flow)*amp*e
       g.viewport(0, 0, w, h); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); g.uniform1f(u.t, o.t); g.uniform1f(u.amp, o.amp); g.uniform1f(u.foot, o.foot); g.uniform1f(u.flow, o.flow); g.uniform1f(u.q, o.freq); g.uniform1f(u.r, h / w * o.freq / 4); g.drawArrays(g.TRIANGLES, 0, 3); return true; } }; };
 
   class Scene {
-    constructor(t){ this.t = t; this.wait = []; this.anims = []; this.loops = []; this.stops = []; this.end = 0; this.live = false;
+    constructor(t){ this.t = t; this.wait = []; this.anims = []; this.loops = []; this.stops = []; this.clips = []; this.end = 0; this.live = false;
       [this.w, this.h] = t.man.size; this.el = document.createElement('div'); this.el.className = 'live-in'; this.el.style.cssText = `width:${this.w}px;height:${this.h}px`; }
     url(f){ return `${root}${t2p(this.t.id)}/${f}`; }
     put(el, box, parent){ if (box){ const [x, y, w, h] = box; el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.width = w + 'px'; el.style.height = h + 'px'; } (parent || this.el).append(el); return el; }
@@ -78,6 +78,20 @@ gl_FragColor=texture2D(s,v+vec2(mix(w*up,l*smoothstep(0.,.12,1.-v.y),flow)*amp*e
     loop(els, frames, dur, o = {}){ arr(els).forEach((e, i) => { e = this.mv(e); const a = e.animate(frames.map(kf), { duration: dur, delay: (o.at ?? this.end * .8) + (o.each || 0) * i, easing: o.ease || (frames.some(f => f.ease) ? LIN : LIN), iterations: Infinity, direction: o.alt ? 'alternate' : 'normal', fill: 'none' }); a.pause(); this.loops.push(a); }); }
     // drift: a slow back-and-forth from rest
     drift(els, f, dur, o = {}){ arr(els).forEach((e, i) => { const k = kf(f), r = {}; for (const p in k) r[p] = REST[p] ?? '1'; e = this.mv(e); const a = e.animate([{ ...r, easing: SOFT }, { ...k, easing: SOFT }, r], { duration: dur, delay: (o.at ?? this.end) + (o.each || 0) * i, iterations: Infinity }); a.pause(); this.loops.push(a); }); }
+    // a film clip (no sound), placed like a cut layer: it plays through once, then goes round from `loop` seconds to its end.
+    // twin: a second player waits at `loop`, right under the first, and takes over at the end. A single one holds its last frame for a moment while it jumps back.
+    // The file is fetched whole, so jumping needs nothing from the server. If the browser won't play it, the tile shows its picture
+    clip(n, o = {}){ const m = this.t.man[n]; if (!m) throw Error(`${this.t.id}: no clip ${n}`); const c = { loop: o.loop || 0 }; this.clips.push(c);
+      const make = () => { const v = document.createElement('video'); v.muted = v.defaultMuted = v.playsInline = true; ['muted', 'playsinline', 'disableremoteplayback'].forEach(a => v.setAttribute(a, '')); v.setAttribute('aria-hidden', 'true'); v.preload = 'auto'; v.tabIndex = -1; v.style.cssText = 'object-fit:fill;pointer-events:none'; return this.put(v, m); };
+      const load = v => new Promise((y, z) => { v.onloadeddata = y; v.onloadedmetadata = () => setTimeout(y, 1500); v.onerror = () => z(Error(`clip ${n}`)); v.src = c.src; v.load(); });
+      if (o.twin) c.w = make(); c.v = make(); this.end = Math.max(this.end, c.loop * 1000);
+      this.wait.push(fetch(this.url(`${this.t.n}-${n}.mp4`)).then(r => { if (!r.ok) throw Error(n); return r.blob(); }).then(b => { c.src = URL.createObjectURL(b); return Promise.all([c.v, c.w].filter(Boolean).map(load)); }).then(() => { if (c.w) c.w.currentTime = c.loop; }));
+      const ended = e => { const v = e.target; if (v !== c.v) return; if (!c.w){ v.currentTime = c.loop; if (this.live) this.roll(c); return; }
+        const w = c.w, over = () => { if (c.v !== w) return; w.style.zIndex = 1; v.style.zIndex = 0; v.currentTime = c.loop; }; c.v = w; c.w = v; w.requestVideoFrameCallback ? w.requestVideoFrameCallback(over) : w.addEventListener('timeupdate', over, { once: true }); if (this.live) this.roll(c); };
+      [c.v, c.w].forEach(v => v && (v.onended = ended)); return c.v; }
+    roll(c){ const p = c.v.play(); if (p) p.catch(e => { if (e.name === 'NotAllowedError' && this.live){ this.pause(); still(this.t); } }); }
+    // puts a clip at a moment, whichever of its players is showing
+    cue(c, s){ c.v.pause(); c.v.style.zIndex = 1; if (c.w){ c.w.pause(); c.w.style.zIndex = 0; c.w.currentTime = c.loop; } c.v.currentTime = s; }
     // drawn per frame: fn(seconds since start) while the tile is on screen
     frame(fn){ const f = this.fn; this.fn = f ? (...a) => { f(...a); fn(...a); } : fn; }
     // a photo layer sways as if in a breeze: most at the top, not at all at its edges, so it stays joined to the picture around it.
@@ -93,12 +107,13 @@ gl_FragColor=texture2D(s,v+vec2(mix(w*up,l*smoothstep(0.,.12,1.-v.y),flow)*amp*e
       const i = this.img(n, { in: d, css: `filter:${o.filter || 'brightness(1.9)'}` }), N = o.path.length - 1, on = o.on ?? .5, D = o.path.map(([x, y], k) => ({ x: x - x0, y: y - y0, offset: on * k / N })), z = D[N], e = o.ease || SOFT;
       const f = D.map((p, k) => k < N ? { ...p, ease: N > 1 ? 'linear' : e } : p); this.loop(d, [...f, { x: z.x, y: z.y, offset: 1 }], o.dur, { at: o.at }); this.loop(i, [...f.map(p => ({ ...p, x: -p.x, y: -p.y })), { x: -z.x, y: -z.y, offset: 1 }], o.dur, { at: o.at });
       const v = d.animate([{ opacity: 0 }, { opacity: 1, offset: on * .18 }, { opacity: 1, offset: on * .82 }, { opacity: 0, offset: on }, { opacity: 0 }], { duration: o.dur, delay: o.at ?? this.end * .8, iterations: Infinity }); v.pause(); this.loops.push(v); return d; }
-    play(){ if (this.live) return; this.live = true; this.anims.concat(this.loops).forEach(a => a.playState !== 'finished' && a.play());
+    play(){ if (this.live) return; this.live = true; this.anims.concat(this.loops).forEach(a => a.playState !== 'finished' && a.play()); this.clips.forEach(c => this.roll(c));
       if (this.fn){ let last = performance.now(); this.ck ||= 0; const f = n => { if (!this.live) return; this.ck += Math.min(.1, (n - last) / 1000); last = n; this.fn(this.ck); requestAnimationFrame(f); }; requestAnimationFrame(f); } }
-    pause(){ if (!this.live) return; this.live = false; this.anims.concat(this.loops).forEach(a => a.playState === 'running' && a.pause()); }
-    restart(){ this.ck = 0; this.anims.concat(this.loops).forEach(a => { a.cancel(); a.currentTime = 0; a.pause(); }); this.live = false; this.play(); }
-    seek(ms){ this.live = false; this.anims.concat(this.loops).forEach(a => { a.pause(); a.currentTime = ms; }); if (this.fn) this.fn(ms / 1000); }
-    rest(){ this.live = false; this.loops.forEach(a => a.cancel()); this.anims.forEach(a => a.finish()); if (this.fn) this.fn(0, true); }
+    pause(){ if (!this.live) return; this.live = false; this.anims.concat(this.loops).forEach(a => a.playState === 'running' && a.pause()); this.clips.forEach(c => c.v.pause()); }
+    restart(){ this.ck = 0; this.anims.concat(this.loops).forEach(a => { a.cancel(); a.currentTime = 0; a.pause(); }); this.clips.forEach(c => this.cue(c, 0)); this.live = false; this.play(); }
+    seek(ms){ this.live = false; this.anims.concat(this.loops).forEach(a => { a.pause(); a.currentTime = ms; }); this.clips.forEach(c => { const t = ms / 1000, d = c.v.duration, l = c.loop; this.cue(c, t < d ? t : l + (t - l) % (d - l)); }); if (this.fn) this.fn(ms / 1000); }
+    rest(){ this.live = false; this.loops.forEach(a => a.cancel()); this.anims.forEach(a => a.finish()); this.clips.forEach(c => this.cue(c, c.loop)); if (this.fn) this.fn(0, true); }
+    free(){ this.pause(); this.clips.forEach(c => { [c.v, c.w].forEach(v => { if (!v) return; v.onended = v.onerror = null; v.removeAttribute('src'); v.load(); }); if (c.src) URL.revokeObjectURL(c.src); }); }
   }
   const t2p = id => id.split('/')[0];
   const manifest = p => mans[p] ||= fetch(`${root}${p}/manifest.json`).then(r => { if (!r.ok) throw Error('manifest'); return r.json(); });
@@ -111,7 +126,7 @@ gl_FragColor=texture2D(s,v+vec2(mix(w*up,l*smoothstep(0.,.12,1.-v.y),flow)*amp*e
     try { const [man] = await Promise.all([manifest(t.p), script(t.p)]); t.man = man[t.n]; const fn = scenes[t.p] && scenes[t.p][t.n]; if (!t.man || !fn) throw Error(`no scene ${t.id}`);
       const s = new Scene(t); const box = document.createElement('div'); box.className = 'live'; box.append(s.el); t.el.append(box); fn(s);
       await Promise.race([Promise.all(s.wait), new Promise((_, z) => setTimeout(z, 15000, Error('slow')))]);
-      if (!tiles.has(t)) return; (s.later || []).forEach(f => f()); t.s = s; fit(t); box.classList.add('on'); if (t.vis) s.play(); t.ready?.();
+      if (!tiles.has(t)){ s.free(); return; } (s.later || []).forEach(f => f()); t.s = s; fit(t); box.classList.add('on'); if (t.vis) s.play(); t.ready?.();
     } catch (e){ console.warn('live tile', t.id, e); t.el.querySelector('.live')?.remove(); still(t); t.ready?.(); } }
   // one pair of watchers per scrolling area (the page, or the project view)
   const eyes = new Map(), watch = root => { if (eyes.has(root)) return eyes.get(root);
@@ -126,7 +141,7 @@ gl_FragColor=texture2D(s,v+vec2(mix(w*up,l*smoothstep(0.,.12,1.-v.y),flow)*amp*e
     ok: () => !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window && 'animate' in Element.prototype && CSS.supports('translate', '1px'),
     // turns every [data-live="project/nn"] under el into a live tile; root is the element that scrolls, if not the page
     mount(el, root = null){ const { near, seen } = watch(root); el.querySelectorAll('[data-live]').forEach(e => { if (e._live) return; const id = e.dataset.live, t = { id, p: t2p(id), n: id.split('/')[1], el: e }; t.done = new Promise(y => t.ready = y); t.eyes = [near, seen]; e._live = t; tiles.add(t); ro.observe(e); near.observe(e); seen.observe(e); }); },
-    unmount(el, root = null){ const { near, seen } = watch(root); el.querySelectorAll('[data-live]').forEach(e => { const t = e._live; if (!t) return; t.s?.pause(); tiles.delete(t); ro.unobserve(e); t.eyes.forEach(o => o.unobserve(e)); e._live = null; }); },
+    unmount(el, root = null){ const { near, seen } = watch(root); el.querySelectorAll('[data-live]').forEach(e => { const t = e._live; if (!t) return; t.s?.free(); tiles.delete(t); ro.unobserve(e); t.eyes.forEach(o => o.unobserve(e)); e._live = null; }); },
     tiles
   };
 })();
