@@ -87,6 +87,12 @@ gl_FragColor=texture2D(s,v+vec2(mix(w*up,l*smoothstep(0.,.12,1.-v.y),flow)*amp*e
         const k = Math.min(1, (this.t.el.clientWidth / this.w) * Math.min(devicePixelRatio || 1, 2)), w = Math.round(img.offsetWidth * k), h = Math.round(img.offsetHeight * k);
         if (w !== W || h !== H){ c.width = W = w; c.height = H = h; }
         if (g.draw(img, w, h, { t, amp: (o.amp ?? 6) * Math.min(1, t / 2.5) / img.offsetWidth, foot: o.foot ?? .1, flow: o.flow || 0, freq: o.freq || img.offsetWidth / 260 })){ x.clearRect(0, 0, w, h); x.drawImage(g.c, 0, g.c.height - h, w, h, 0, 0, w, h); } }); }
+    // a brighter copy of layer n seen through a soft moving window, so light seems to travel over the artwork itself.
+    // path: the window's centre, [x, y] points; size: [w, h]; it is dark at both ends, so nothing shows at rest
+    lamp(n, o){ const [w, h] = o.size, [x0, y0] = o.path[0], m = 'radial-gradient(closest-side,#000,rgba(0,0,0,.55) 45%,transparent)', d = this.div([x0 - w / 2, y0 - h / 2, w, h], `overflow:hidden;opacity:0;-webkit-mask:${m};mask:${m};${o.css || ''}`, o.in);
+      const i = this.img(n, { in: d, css: `filter:${o.filter || 'brightness(1.9)'}` }), N = o.path.length - 1, on = o.on ?? .5, D = o.path.map(([x, y], k) => ({ x: x - x0, y: y - y0, offset: on * k / N })), z = D[N], e = o.ease || SOFT;
+      const f = D.map((p, k) => k < N ? { ...p, ease: N > 1 ? 'linear' : e } : p); this.loop(d, [...f, { x: z.x, y: z.y, offset: 1 }], o.dur, { at: o.at }); this.loop(i, [...f.map(p => ({ ...p, x: -p.x, y: -p.y })), { x: -z.x, y: -z.y, offset: 1 }], o.dur, { at: o.at });
+      const v = d.animate([{ opacity: 0 }, { opacity: 1, offset: on * .18 }, { opacity: 1, offset: on * .82 }, { opacity: 0, offset: on }, { opacity: 0 }], { duration: o.dur, delay: o.at ?? this.end * .8, iterations: Infinity }); v.pause(); this.loops.push(v); return d; }
     play(){ if (this.live) return; this.live = true; this.anims.concat(this.loops).forEach(a => a.playState !== 'finished' && a.play());
       if (this.fn){ let last = performance.now(); this.ck ||= 0; const f = n => { if (!this.live) return; this.ck += Math.min(.1, (n - last) / 1000); last = n; this.fn(this.ck); requestAnimationFrame(f); }; requestAnimationFrame(f); } }
     pause(){ if (!this.live) return; this.live = false; this.anims.concat(this.loops).forEach(a => a.playState === 'running' && a.pause()); }
