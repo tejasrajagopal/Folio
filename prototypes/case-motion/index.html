@@ -21,7 +21,7 @@ const P = { avant:'Avant', river:'River', nyuway:'Nyuway', cotravelin:'Cotraveli
 const nav = document.querySelector('nav'), main = document.querySelector('main');
 async function show(p){ Live.unmount(main); main.innerHTML = ''; scrollTo(0, 0); [...nav.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.p === p));
   const man = await fetch(`../../live/${p}/manifest.json`).then(r => r.json()).catch(() => ({})), size = window.SIZES?.[p] || {};
-  const tile = n => { const m = man[n], w = m ? m.size : null, still = `../../works/${p}/${n}.webp`, live = w && !m.still && Live.ok();
+  const tile = n => { const m = man[n], w = m ? m.size : null, still = `${p === 'cotravelin' || p === 'onli' ? '' : '../../works/'}${p}/${n}.webp`, live = w && !m.still && Live.ok();
     return `<div class="t" role="img" aria-label="${P[p]}, ${n}" style="aspect-ratio:${w ? w.join('/') : 'auto'}" ${live ? `data-live="${p}/${n}" data-still="${still}"` : ''}>${live ? '' : `<img src="${still}" alt="" style="display:block;width:100%">`}</div>`; };
   const cell = x => Array.isArray(x) ? `<div class="col">${x.map(tile).join('')}</div>` : tile(x);
   main.innerHTML = LAY[p].map(x => Array.isArray(x) ? `<div class="row">${x.map(cell).join('')}</div>` : tile(x)).join(''); if (Live.ok()) Live.mount(main); history.replaceState(null, '', '?p=' + p); }

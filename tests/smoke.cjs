@@ -134,12 +134,22 @@ async function run(browser, base, name, opts){
   }
   await page.click('.pv-back'); await page.waitForTimeout(900);
   check(name, 'project page: Back returns to the work', await ev(() => !document.getElementById('projectView').classList.contains('open') && location.hash === ''));
-  // a project with its own gallery: every image is there and the first ones have loaded
-  await ev(() => { location.hash = '#project-river'; }); await page.waitForTimeout(2500);
-  const gal = await ev(() => { const im = [...document.querySelectorAll('#projectView .pv-g img')];
-    return { n: im.length, loaded: im.slice(0, 2).filter(i => i.complete && i.naturalWidth > 0).length, sources: document.querySelectorAll('#projectView source[type="image/jxl"]').length }; });
-  check(name, 'River opens with its 13-image gallery (JPEG XL with fallback)', gal.n === 13 && gal.sources === 13 && gal.loaded === 2, JSON.stringify(gal));
+  // a project with its own gallery: every tile is there; the case-study tiles move (live/), the colour tile stays a picture
+  await ev(() => { location.hash = '#project-river'; });
+  await page.waitForFunction(() => document.querySelectorAll('#projectView .live.on').length >= 2, null, { timeout: 12000 }).catch(() => {});
+  const gal = await ev(() => { const q = s => document.querySelectorAll('#projectView ' + s).length;
+    return { n: q('.pv-g .pv-t'), moving: q('[data-live]'), built: q('.live.on'), failed: q('.live-still'), sources: q('source[type="image/jxl"]') }; });
+  check(name, 'River opens with its 13 tiles, 12 of them moving', gal.n === 13 && gal.moving === 12 && gal.sources === 1 && gal.built >= 2 && !gal.failed, JSON.stringify(gal));
   await page.keyboard.press('Escape'); await page.waitForTimeout(700);
+  check(name, 'closing a project stops its tiles', await ev(() => window.Live.tiles.size === 0));
+  // with reduced motion the same gallery is its still pictures
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await ev(() => { location.hash = '#project-river'; }); await page.waitForTimeout(2500);
+  const calm = await ev(() => { const im = [...document.querySelectorAll('#projectView .pv-g img')];
+    return { n: im.length, loaded: im.slice(0, 2).filter(i => i.complete && i.naturalWidth > 0).length, sources: document.querySelectorAll('#projectView source[type="image/jxl"]').length, moving: document.querySelectorAll('#projectView [data-live]').length }; });
+  check(name, 'reduced motion: River shows its 13 pictures (JPEG XL with fallback)', calm.n === 13 && calm.sources === 13 && calm.loaded === 2 && !calm.moving, JSON.stringify(calm));
+  await page.keyboard.press('Escape'); await page.waitForTimeout(700);
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
 
   // theme switch (by hand only)
   await ev(() => document.getElementById('themeToggle').click()); await page.waitForTimeout(1200);

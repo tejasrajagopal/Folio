@@ -2257,12 +2257,25 @@
     }
     return rows;
   }
+  // case-study tiles that move: the artwork rebuilt in layers (live/<project>/, see live/live.js). Every tile keeps its still for
+  // reduced motion, old browsers and failed loads. Colour tiles aren't listed: they stay pictures.
+  const LIVE = { avant: '01 02 03 04 05 06 07 08 09 10 12', river: '01 02 03 04 05 06 07 08 09 11 12 13', nyuway: '01 02 03 04 05 06 07 08 09 10 11 13 14 15 16' };
+  const pvMoves = () => !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window && CSS.supports('translate', '1px');
+  let pvLiveJs;
+  function pvLive(){
+    if (!pvEl.querySelector('[data-live]')) return;
+    pvLiveJs ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'live/live.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
+    pvLiveJs.then(() => { if (pvOpen) window.Live.mount(pvEl, pvEl); })
+      .catch(() => { pvLiveJs = null; pvEl.querySelectorAll('[data-live]').forEach(t => { t.innerHTML = `<img src="${t.dataset.still}" alt="">`; }); });
+  }
+  const pvUnlive = () => { if (window.Live) window.Live.unmount(pvEl); };
   // a project with a gallery (GALLERIES, from tools/gallery-images.py) shows those images: JPEG XL first, WebP for browsers
   // that can't decode it, each in two sizes. Rows follow the images' own shapes: wide = full row, tall + two halves,
   // tall + tall, or two halves side by side. A project without one falls back to its tiles from the work grid.
   function pvGallery(name, slug, items){
-    let i = 0;
+    let i = 0; const live = LIVE[slug] && pvMoves() ? LIVE[slug].split(' ') : [];
     const tile = (it, cls) => { const base = `works/${slug}/${it.n}`, half = Math.round(it.w/2), k = i++;
+      if (live.includes(it.n)) return `<div class="pv-t ${cls}" style="--i:${k}" role="img" aria-label="${name} — ${k + 1} of ${items.length}" data-live="${slug}/${it.n}" data-still="${base}.webp"></div>`;
       const set = ext => `${base}-s.${ext} ${half}w, ${base}.${ext} ${it.w}w`;
       const sizes = it.kind === 'wide' ? '(max-width:700px) 100vw, 68vw' : '(max-width:700px) 100vw, 34vw';
       return `<div class="pv-t ${cls}" style="--i:${k}"><picture><source type="image/jxl" srcset="${set('jxl')}" sizes="${sizes}">` +
@@ -2301,12 +2314,12 @@
     const name = m && [...all.keys()].find(n => pvSlug(n) === m[1]);
     if (name){
       if (!pvOpen){ pvFocusBack = document.activeElement; pvY = scrollY; }
-      pvRender(name, all.get(name)); pvEl.hidden = false; pvEl.scrollTop = 0;
-      pvOpen = true; document.documentElement.classList.add('pv-open'); if (lenis) lenis.stop();
+      pvUnlive(); pvRender(name, all.get(name)); pvEl.hidden = false; pvEl.scrollTop = 0;
+      pvOpen = true; pvLive(); document.documentElement.classList.add('pv-open'); if (lenis) lenis.stop();
       $('main').inert = true;
       requestAnimationFrame(() => { pvEl.classList.add('open'); $('pvTitle').focus({ preventScroll: true }); });
     } else if (pvOpen){
-      pvOpen = false; pvEl.classList.remove('open'); document.documentElement.classList.remove('pv-open');
+      pvOpen = false; pvUnlive(); pvEl.classList.remove('open'); document.documentElement.classList.remove('pv-open');
       // back exactly where the visitor was (the smooth scroller could otherwise resume from a stale position)
       scrollTo(0, pvY); if (lenis){ lenis.start(); lenis.scrollTo(pvY, { immediate: true, force: true }); }
       $('main').inert = false;

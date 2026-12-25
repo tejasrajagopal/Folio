@@ -104,7 +104,7 @@
     },
     // three protections: the print is scanned, the card number streams away as code, the check steps along the row
     '16'(s){
-      s.img('base'); s.lamp('base', { size: [220, 90], path: [[86, 250], [86, 350], [86, 460]], dur: 3800, on: .5, at: 500, filter: 'brightness(1.9)' }); s.lamp('base', { size: [150, 170], path: [[86, 830], [86, 600], [86, 380]], dur: 3800, on: .5, at: 1700, filter: 'brightness(2.2)' });
+      s.img('base'); s.lamp('base', { size: [220, 90], path: [[86, 250], [86, 350], [86, 460]], dur: 3800, on: .5, at: 500, filter: 'brightness(1.9)' }); s.lamp('base', { size: [150, 170], path: [[86, 640], [86, 540], [86, 390]], dur: 3800, on: .5, at: 1700, filter: 'brightness(2.2)' });
       s.lamp('base', { size: [230, 420], path: [[600, 355], [780, 355], [930, 355]], dur: 3800, on: .6, at: 700, filter: 'brightness(1.7)' });
       const e = glow(s, [640, 170, 120, 370], 'rgba(255,150,200,.55)'); breathe(s, e, 3800, 600);
       [[990, 312, 84, 87], [1080, 312, 84, 87], [1258, 312, 84, 87]].forEach((b, i) => { const d = s.div(b, 'border:2px solid transparent;border-image:linear-gradient(60deg,#3f8cff,#ffb27a,#ff3b2f) 1;box-sizing:border-box;box-shadow:inset 0 0 26px rgba(255,110,70,.35);opacity:0'); s.loop(d, [{ opacity: 0 }, { opacity: 1, offset: .05, ease: SOFT }, { opacity: 0, offset: .24 }, { opacity: 0 }], 3800, { at: 900 + i * 560 }); });

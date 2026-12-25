@@ -30,6 +30,7 @@ Open the page with `#tune` at the end of the URL, for example `http://localhost:
 ```
 index.html   the whole page: markup, styles and script
 fonts/       Jeju Myeongjo, Geist Mono and Geist Pixel (WOFF2, subset to Latin)
+live/        the project pages' artwork, rebuilt in layers and animated: live.js runs it, live/<project>/scenes.js holds each tile's motion
 works/       work images (WebP, 1280px)
 vendor/      DialKit (tuning panel) and Lenis (smooth scroll)
 404.html     real 404 page (stops every unknown URL returning the homepage)
@@ -64,6 +65,14 @@ node tests/smoke.cjs    # load it at desktop + phone sizes and check it (needs P
 
 The smoke test fails if `index.html` is out of date with `src/`, on any page error, on sideways scrolling, and on the
 band, bars, filters, images and theme switch misbehaving.
+
+### Moving case-study tiles
+
+A project page's tiles animate when they are listed in `LIVE` in `src/js/project-view.js`; anything not listed stays a picture. Each scene
+starts away from the design and ends on it exactly, then loops quietly from rest to rest, and stops while off screen. With reduced motion, or
+if a file fails to load, visitors get the still from `works/<project>/`. To change a tile, edit its entry in `live/<project>/scenes.js`
+(times in ms, distances in the design's own pixels); to turn one off, take its number out of `LIVE` and rebuild. All five boards, including
+Cotravelin and Onli (not on the site yet), can be seen at `prototypes/case-motion/`.
 
 ## Spacing
 

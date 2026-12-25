@@ -104,7 +104,8 @@ gl_FragColor=texture2D(s,v+vec2(mix(w*up,l*smoothstep(0.,.12,1.-v.y),flow)*amp*e
   const manifest = p => mans[p] ||= fetch(`${root}${p}/manifest.json`).then(r => { if (!r.ok) throw Error('manifest'); return r.json(); });
   const script = p => scenes[p] ? Promise.resolve() : (scripts[p] ||= new Promise((y, z) => { const s = document.createElement('script'); s.src = `${root}${p}/scenes.js`; s.onload = y; s.onerror = z; document.head.append(s); })), scripts = {};
   const still = t => { t.failed = true; const i = new Image(); i.className = 'live-still'; i.alt = ''; i.src = t.el.dataset.still; t.el.append(i); };
-  const fit = t => { if (t.s) t.s.el.style.transform = `scale(${t.el.clientWidth / t.s.w})`; };
+  // covers the tile the way the still does. The design's frames end part-way through a pixel, so the last 1.5 are left outside
+  const fit = t => { if (!t.s) return; const c = getComputedStyle(t.el), w = parseFloat(c.width), h = parseFloat(c.height), W = t.s.w - 1.5, H = t.s.h - 1.5, k = Math.max(w / W, h / H); if (w) t.s.el.style.transform = `translate(${(w - W * k) / 2}px,${(h - H * k) / 2}px) scale(${k})`; };
   const ro = new ResizeObserver(es => es.forEach(e => e.target._live && fit(e.target._live)));
   async function build(t){ if (t.s || t.failed || t.busy) return; t.busy = true;
     try { const [man] = await Promise.all([manifest(t.p), script(t.p)]); t.man = man[t.n]; const fn = scenes[t.p] && scenes[t.p][t.n]; if (!t.man || !fn) throw Error(`no scene ${t.id}`);
@@ -112,17 +113,20 @@ gl_FragColor=texture2D(s,v+vec2(mix(w*up,l*smoothstep(0.,.12,1.-v.y),flow)*amp*e
       await Promise.race([Promise.all(s.wait), new Promise((_, z) => setTimeout(z, 15000, Error('slow')))]);
       if (!tiles.has(t)) return; (s.later || []).forEach(f => f()); t.s = s; fit(t); box.classList.add('on'); if (t.vis) s.play(); t.ready?.();
     } catch (e){ console.warn('live tile', t.id, e); t.el.querySelector('.live')?.remove(); still(t); t.ready?.(); } }
-  const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ near.unobserve(e.target); build(e.target._live); } }), { rootMargin: '900px 0px' });
-  // plays once a third of the tile, or a fifth of the window, is showing; stops when it is gone
-  const seen = new IntersectionObserver(es => es.forEach(e => { const t = e.target._live; if (!t) return; const vh = e.rootBounds ? e.rootBounds.height : innerHeight;
-    if (!e.isIntersecting){ t.vis = false; t.s?.pause(); } else if (e.intersectionRatio >= .33 || e.intersectionRect.height > vh * .33){ t.vis = true; t.s?.play(); } }), { threshold: [0, .1, .2, .33, .5] });
+  // one pair of watchers per scrolling area (the page, or the project view)
+  const eyes = new Map(), watch = root => { if (eyes.has(root)) return eyes.get(root);
+    const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && e.target._live){ near.unobserve(e.target); build(e.target._live); } }), { root, rootMargin: '900px 0px' });
+    // plays once a third of the tile, or a third of the window, is showing; stops when it is gone
+    const seen = new IntersectionObserver(es => es.forEach(e => { const t = e.target._live; if (!t) return; const vh = e.rootBounds ? e.rootBounds.height : innerHeight;
+      if (!e.isIntersecting){ t.vis = false; t.s?.pause(); } else if (e.intersectionRatio >= .33 || e.intersectionRect.height > vh * .33){ t.vis = true; t.s?.play(); } }), { root, threshold: [0, .1, .2, .33, .5] });
+    const o = { near, seen }; eyes.set(root, o); return o; };
   window.Live = {
     scenes: (p, o) => { scenes[p] = o; },
     ease: { OUT, IO, SOFT, LIN },
     ok: () => !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window && 'animate' in Element.prototype && CSS.supports('translate', '1px'),
-    // turns every [data-live="project/nn"] under el into a live tile
-    mount(el){ el.querySelectorAll('[data-live]').forEach(e => { if (e._live) return; const id = e.dataset.live, t = { id, p: t2p(id), n: id.split('/')[1], el: e }; t.done = new Promise(y => t.ready = y); e._live = t; tiles.add(t); ro.observe(e); near.observe(e); seen.observe(e); }); },
-    unmount(el){ el.querySelectorAll('[data-live]').forEach(e => { const t = e._live; if (!t) return; t.s?.pause(); tiles.delete(t); ro.unobserve(e); near.unobserve(e); seen.unobserve(e); e._live = null; }); },
+    // turns every [data-live="project/nn"] under el into a live tile; root is the element that scrolls, if not the page
+    mount(el, root = null){ const { near, seen } = watch(root); el.querySelectorAll('[data-live]').forEach(e => { if (e._live) return; const id = e.dataset.live, t = { id, p: t2p(id), n: id.split('/')[1], el: e }; t.done = new Promise(y => t.ready = y); t.eyes = [near, seen]; e._live = t; tiles.add(t); ro.observe(e); near.observe(e); seen.observe(e); }); },
+    unmount(el, root = null){ const { near, seen } = watch(root); el.querySelectorAll('[data-live]').forEach(e => { const t = e._live; if (!t) return; t.s?.pause(); tiles.delete(t); ro.unobserve(e); t.eyes.forEach(o => o.unobserve(e)); e._live = null; }); },
     tiles
   };
 })();
