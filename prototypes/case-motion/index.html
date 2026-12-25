@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Case studies in motion</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#141414;--mute:#6b6761}@media (prefers-color-scheme:dark){:root{--bg:#0f0f0f;--fg:#f0eee9;--mute:#9a958c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/1.4 system-ui,sans-serif}
+nav{position:sticky;top:0;z-index:5;display:flex;gap:4px;padding:12px 16px;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);overflow-x:auto}
+nav button{font:inherit;color:var(--mute);background:none;border:0;padding:8px 12px;border-radius:8px;cursor:pointer;white-space:nowrap}nav button[aria-pressed=true]{color:var(--fg);background:color-mix(in srgb,var(--fg) 9%,transparent)}nav button:focus-visible{outline:2px solid var(--fg)}
+main{max-width:1500px;margin:0 auto;padding:8px 16px 96px;display:grid;gap:16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.col{display:grid;gap:16px}
+.t{position:relative;overflow:hidden;background:color-mix(in srgb,var(--fg) 7%,transparent)}
+@media (max-width:700px){.row{grid-template-columns:1fr}}
+</style></head><body><nav aria-label="Projects"></nav><main></main>
+<script src="../../live/live.js"></script>
+<script>
+// the case-study boards from Figma, laid out like the project pages. ?p=avant picks one, #nn jumps to a tile
+const P = { avant:'Avant', river:'River', nyuway:'Nyuway', cotravelin:'Cotravelin', onli:'Onli' }, LAY = {
+  avant:['01',['02',['03','04']],'05',['06','07'],'08',['09',['10','11']],'12'],
+  river:['01',['02',['03','04']],'05',['06','07'],'08',[['09','11'],['10','12']],'13'],
+  nyuway:['01',['02',['03','04']],'05',['06','07'],'08',['09','10'],['11','12'],['13','14'],['15','16']],
+  cotravelin:['01',['02',['03','04']],'05',['06','07'],'08',[['10','09'],['11','12']],'13'],
+  onli:['01',['02',['03','04']],'05','06'] };
+const nav = document.querySelector('nav'), main = document.querySelector('main');
+async function show(p){ Live.unmount(main); main.innerHTML = ''; scrollTo(0, 0); [...nav.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.p === p));
+  const man = await fetch(`../../live/${p}/manifest.json`).then(r => r.json()).catch(() => ({})), size = window.SIZES?.[p] || {};
+  const tile = n => { const m = man[n], w = m ? m.size : null, still = `../../works/${p}/${n}.webp`, live = w && !m.still && Live.ok();
+    return `<div class="t" role="img" aria-label="${P[p]}, ${n}" style="aspect-ratio:${w ? w.join('/') : 'auto'}" ${live ? `data-live="${p}/${n}" data-still="${still}"` : ''}>${live ? '' : `<img src="${still}" alt="" style="display:block;width:100%">`}</div>`; };
+  const cell = x => Array.isArray(x) ? `<div class="col">${x.map(tile).join('')}</div>` : tile(x);
+  main.innerHTML = LAY[p].map(x => Array.isArray(x) ? `<div class="row">${x.map(cell).join('')}</div>` : tile(x)).join(''); if (Live.ok()) Live.mount(main); history.replaceState(null, '', '?p=' + p); }
+for (const p in P){ const b = document.createElement('button'); b.textContent = P[p]; b.dataset.p = p; b.onclick = () => show(p); nav.append(b); }
+show(P[new URLSearchParams(location.search).get('p')] ? new URLSearchParams(location.search).get('p') : 'avant');
+</script></body></html>
