@@ -1,0 +1,15 @@
+import {THREE,tex} from './lib.js';import {man} from './man.js';import {Stage,sky,water,pbr,fbm} from './engine.js';import {V,put,terrain,splash,motes,place} from './kit.js';
+const S=new Stage(),s=new THREE.Scene(),c=new THREE.PerspectiveCamera(36,S.W/S.H,.05,900);const moon=V(.02,.36,-1).normalize();
+s.add(sky({zen:'#03060c',hor:'#101c2c',sun:moon,sunc:'#a9c4ee',sunI:12,size:.022,glow:30,halo:.35,stars:.7,cloud:.8}));
+s.add(terrain(120,30,220,60,(x,z)=>.0+Math.max(0,(-z+13)/18)*7*(.35+fbm(x*.10+4,z*.13))*Math.min(1,(16-z)/8)-.7,await pbr('canyon-rock-002','Canyon_Rock_002',[40,10],{color:'#6b5a4c'}))).children.at(-1).position.set(0,0,-34);
+s.add(new THREE.HemisphereLight('#33507c','#0a0a0a',.35));const d=new THREE.DirectionalLight('#a9c6f5',.85);d.position.copy(moon).multiplyScalar(30);d.castShadow=true;Object.assign(d.shadow.camera,{left:-6,right:6,top:6,bottom:-6,far:80});d.shadow.mapSize.set(2048,2048);d.shadow.normalBias=.02;s.add(d);const f=new THREE.DirectionalLight('#8fb0e0',.62);f.position.set(-2,6,5);s.add(f);
+await put(s,3,[.10,.035,-.35],[-Math.PI/2+.05,0,.42],{a:.010,f:6,curl:.45},{glow:.035});
+await put(s,5,[-.72,-.05,-1.75],[-Math.PI/2+.30,.16,-.35],{a:.02,by:.5},{wet:2});
+await put(s,1,[.55,-.34,.72],[-Math.PI/2-.12,.10,-.30],{a:.03,by:.7},{wet:2});
+await put(s,2,[.98,.20,-2.6],[-.75,.35,.5],{a:.03,bx:.9},{wet:2});
+await put(s,4,[-.36,1.42,-2.0],[-.50,.42,-.32],{a:.05,by:1.1,bx:.4},{});
+splash(s,.98,-2.6,0,.34,7,'#b9d2f4',.8,1);
+const w=water({amp:.62,scale:1.0,t:3.1,sun:moon,sunc:'#bcd4ff',sunI:9,deep:'#010305',shallow:'#07131a',clear:1.5,rings:[[.98,-2.6,.75,1.3],[.10,-.35,1.6,.35]]});w.position.y=0;s.add(w);
+motes(s,60,5,r=>[(r()-.5)*5,r()*2.5,-r()*6],.02,'#9ab8e8',.25);
+c.position.set(.05,1.75,3.25);c.lookAt(0,.18,-1.7);
+S.render(s,c,{sun:moon,fog:'#0a1420',fogI:.35,glow:'#8fb2e8',glowI:.10,gp:10,dens:.030,fall:.5,patch:.9,ex:1.12,bloom:.6,vig:.65,sat:1.0,con:1.2,lift:[.002,.008,.018],grain:.055},w);window.done=1;
