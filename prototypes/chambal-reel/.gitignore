@@ -1,2 +1,11 @@
 node_modules/
 out/
+heist/m/
+heist/tex/
+heist/pbr/
+heist/posters/
+heist/f0.png
+heist/*.wav
+heist/shots.json
+heist/b_play_*.js
+heist/figures/clips.json
