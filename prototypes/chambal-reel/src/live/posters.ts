@@ -111,7 +111,7 @@ export const p3 = (c: Ctx, _a: Art, s: S3 = {}) => {
   const q = c.getTransform().a, pw = s.power ?? 1;
   const row = scratch(Math.ceil(PW * q), Math.ceil(240 * q), 0), hi = scratch(Math.ceil(PW * q), Math.ceil(240 * q), 1);
   let last = NaN;
-  for (let r = -2; r < 12; r++) {
+  for (let r = 0; r < 10; r++) {
     const an = s.light?.(r) ?? -Math.PI / 2, lx = Math.cos(an), ly = Math.sin(an);
     if (an !== last) {
       last = an;

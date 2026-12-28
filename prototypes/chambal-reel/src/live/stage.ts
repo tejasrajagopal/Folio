@@ -14,10 +14,10 @@ const FS = `#version 300 es
 precision highp float; precision highp int;
 uniform sampler2D T0,T1,T2,T3,T4;
 uniform int uMode,uA,uB; uniform vec4 uRect,uVis; uniform vec3 uWall; uniform float uShadow; uniform vec2 uJit;
-uniform float u[16]; uniform vec4 uC[5]; uniform vec2 uCw[5];
+uniform float u[16]; uniform vec4 R; uniform float R5; uniform vec4 uC[5]; uniform vec2 uCw[5];
 out vec4 o;
 const vec2 S=vec2(${SW}.,${SH}.); const float PI=3.14159265;
-vec3 tx(int i,vec2 q,float l){ q.y=(q.y+1./6.)*.75; q=clamp(q,vec2(.0007),vec2(.9993));
+vec3 tx(int i,vec2 q,float l){ q.y=(q.y+1./6.)*.75; l=max(0.,l-(i==0?R.x:i==1?R.y:i==2?R.z:i==3?R.w:R5)); q=clamp(q,vec2(.0007),vec2(.9993));
   if(i==0)return textureLod(T0,q,l).rgb; if(i==1)return textureLod(T1,q,l).rgb; if(i==2)return textureLod(T2,q,l).rgb; if(i==3)return textureLod(T3,q,l).rgb; return textureLod(T4,q,l).rgb; }
 float lodOf(float w){ return max(0.,log2(1080./max(w,1.))-.35); }
 float inBox(vec2 p,vec4 b){ return (p.x>=b.x&&p.y>=b.y&&p.x<b.z&&p.y<b.w)?1.:0.; }
@@ -100,13 +100,14 @@ export const makeStage = (cv: HTMLCanvasElement) => {
   gl.activeTexture(gl.TEXTURE5); const acc = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, acc); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA16F, SW, SH);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
   const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, acc, 0);
+  const res = [0, 0, 0, 0, 0]; // how many halvings below 1080 each texture is
   return {
-    upload: (i: number, c: HTMLCanvasElement) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[i]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); },
+    upload: (i: number, c: HTMLCanvasElement) => { res[i] = Math.log2(1080 / c.width); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[i]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); },
     /** look(t) is sampled n times across the shutter. */
     draw: (looks: Look[]) => {
       gl.viewport(0, 0, SW, SH); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.useProgram(main); gl.enable(gl.BLEND); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE); gl.blendColor(0, 0, 0, 1 / looks.length);
-      [0, 1, 2, 3, 4].forEach((i) => gl.uniform1i(U('T' + i), i));
+      [0, 1, 2, 3, 4].forEach((i) => gl.uniform1i(U('T' + i), i)); gl.uniform4fv(U('R'), res.slice(0, 4)); gl.uniform1f(U('R5'), res[4]);
       looks.forEach((k, j) => {
         gl.uniform1i(U('uMode'), MODE[k.mode]); gl.uniform1i(U('uA'), k.a - 1); gl.uniform1i(U('uB'), (k.b ?? 0) - 1);
         gl.uniform4fv(U('uRect'), k.rect); gl.uniform4fv(U('uVis'), k.vis); gl.uniform3fv(U('uWall'), k.wall ?? WALL); gl.uniform1f(U('uShadow'), k.shadow ?? 0);

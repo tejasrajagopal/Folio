@@ -18,7 +18,7 @@ npm run render:vertical   # writes out/chambal-vertical.mp4
 - **`src/live/`** is the vertical film, and works differently:
   - `posters.ts` draws all five posters in code (type, artwork, bars, drag trails, birds, pressed lettering). With no state they match the printed posters; the state object moves their parts. `tools/check.py` measures the match.
   - `stage.ts` is one shader that bends those live posters: stretch from a line, fan, twist, tunnel, engraved strokes, shock ring, rings, turning slats, cards in space.
-  - `Film.tsx` is the edit. Every move starts on a beat. Captions stay clear of the top 200px and bottom 340px, where phone apps put their buttons.
+  - `Film.tsx` is the edit. Every move starts or lands on a beat. The motion rules (curves, lengths, stagger, hand-offs) are written at the top of the file; follow them when changing anything. Captions stay clear of the top 200px and bottom 340px, where phone apps put their buttons.
 - **`public/`** holds the artwork as layers, cut from the posters by `tools/`:
   - `croc_rifle.py` joins the full croc-rifle, tail to muzzle, from posters 2 and 4, with the jaw and lever as separate parts.
   - `figures.py` cuts out the dacoit, the crocodile, the vulture and the embossed CHAMBAL strip.
