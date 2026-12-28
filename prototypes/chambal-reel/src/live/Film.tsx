@@ -210,7 +210,7 @@ const Captions: React.FC<{f: number}> = ({f}) => {
   const i = Math.floor(f / (4 * B)), g = f - i * 4 * B, k = 2.7, x = 92, y = 1482, ln = (type.lines as {x: number}[][])[i];
   return (
     <>
-      <Quote i={i} part={0} x={x} y={y} k={k} fill="#292F24" p={tw(g, 3, 24, 0, 1, io)} />
+      <Quote i={i} part={0} x={x} y={y} k={k} fill="#292F24" p={i ? tw(g, 3, 24, 0, 1, io) : tw(g, 22, 40, 0, 1, io)} />
       <Quote i={i} part={1} x={x} y={y + 84} k={k} fill="#292F24" p={tw(g, B, B + 14, 0, 1, io)} />
       <Quote i={i} part={2} x={x + ((ln[2].x - ln[1].x) * k) / 32} y={y + 84} k={k} fill="#C81316" p={tw(g, 2 * B - 1, 2 * B + 12, 0, 1)} />
     </>
