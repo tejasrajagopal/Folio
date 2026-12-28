@@ -2,7 +2,7 @@
 //
 // Motion language (kinetic + sharp; keep to it when changing anything):
 //   curves      `out` for arrivals, `io` for moves, `inn` for exits; linear only for scans and loops. No overshoot.
-//   unit        8 frames, a quarter beat. Moves last 1, 2, 3, 4 or 6 units.
+//   unit        8 frames, a quarter beat. Moves last 1, 1.5, 2, 3, 4 or 6 units.
 //   stagger     2 frames a letter, 4 for the big ones
 //   hand-offs   a poster opens from a line of itself, or turns into the next one; nothing just swaps
 //   framing     no camera shake, no grain, no flashes; one hero in frame, everything else holds still
