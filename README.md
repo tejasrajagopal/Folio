@@ -74,6 +74,16 @@ if a file fails to load, visitors get the still from `works/<project>/`. To chan
 (times in ms, distances in the design's own pixels); to turn one off, take its number out of `LIVE` and rebuild. All five boards, including
 Cotravelin and Onli (not on the site yet), can be seen at `prototypes/case-motion/`.
 
+Each board moves in character, stated in the first lines of its `scenes.js`, and each tile has one idea, stated above its scene. Avant is a vault
+(a piece travels in, locks, everything waits). River is calm water with something alive in it (uneven gusts, rings that spread and fade). Nyuway
+is a guard in the dark (light moves only when something happens; a secret that shows is covered). Cotravelin is a few friends on a trip, in paper
+(pulled, stuck and unstuck by hand). Onli is people levelling up (whole-pixel steps, one joke at a time). A new tile should have a cause, an
+effect and a pause; `Live.move` has the timing for it (`land`, `knock`, `blink`, `gust`, …).
+
+Three helpers in `live/live.js` do most of it: `s.frame((seconds, rest) => …)` draws every frame, `s.rig(layer, point)` moves a layer from there,
+and `s.puppet({ box, parts })` moves parts of a photo (a head, a hand, a swinging box) about their own joints without cutting them out. Keep a
+puppet's turns small, a few degrees at most, or the picture around it bends.
+
 Four tiles are drawn on the graphics card. River 03 (the agent's orb) and 04 (its small copy) are a 3D orb, and River 05 is water: each is a
 short shader in `live/river/scenes.js`, run with `s.shade(box, code, { name: 'layer' })`, which gives back `draw({ uniform: value })`. Avant 02 is a
 real 3D model: edit `tools/monitor/monitor.mjs`, then rebuild `live/avant/monitor.js` with the command at the top of that file (three.js, about

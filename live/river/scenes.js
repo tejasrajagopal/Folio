@@ -1,10 +1,11 @@
-// River: light runs through the product like water. Timings in ms; positions come from manifest.json.
+// River is calm water with something alive in it, so nothing here ticks: wind comes in uneven gusts with long lulls, a touch spreads outwards and fades, and the agent greets, listens and answers.
+// Timings in ms (seconds inside frame()); positions come from manifest.json.
 (() => {
-  const { OUT, IO, SOFT } = Live.ease;
-  // the dashboard chart, used on three tiles: numbers roll up, the line draws, its tooltip opens, then a pulse rides the line
+  const { OUT, IO, SOFT } = Live.ease, { ramp, glide, land, knock, gust } = Live.move;
+  // the dashboard chart, used on three tiles: numbers roll up, the line draws, its tooltip opens, then a wave runs down the line and the tooltip rides it like a boat
   const chart = (s, at, parent, wash = 'rgba(86,170,255,.9)') => {
     const line = s.svg('line', parent), num = s.svg('num', parent), tip = s.img('tip', { in: parent });
-    s.from(tip, { y: 18, scale: .94, opacity: 0 }, at + 1150, 800); s.drift(tip, { y: -6 }, 5200, { at: at + 2600 });
+    s.from(tip, { y: 18, scale: .94, opacity: 0 }, at + 1150, 800); s.loop(tip, [{ y: 0 }, { y: 3, offset: .19, ease: SOFT }, { y: -15, offset: .26, ease: SOFT }, { y: 5, offset: .33, ease: SOFT }, { y: -2, offset: .4, ease: SOFT }, { y: 0, offset: .48 }, { y: 0 }], 6400, { at: at + 2600 });
     s.after(() => { ['200,349', '15,143'].forEach((n, i) => s.from(s.glyphs(num.q(n)), { y: 18, opacity: 0 }, at + i * 160, 900, { each: 45 }));
       const p = line.q('Vector 3176>0'), len = p.getTotalLength(), w = parseFloat(p.getAttribute('stroke-width')), g = p.cloneNode();
       s.draw(p, at + 250, 1700);
@@ -58,22 +59,26 @@ gl_FragColor=vec4(1.-min(ink,1.),1.);}`;
   Live.scenes('river', {
     // hero: the title lifts in, the product rises over the clouds, the leaves catch the wind
     '01'(s){
-      s.img('base'); s.breeze(s.img('leaf'), { amp: 7, foot: 0 });
+      s.img('base'); s.breeze(s.img('leaf'), { amp: 10, foot: 0, gust: 0 });
       const m = s.t.man.title; [[m[0], 318, m[2], 86], [m[0], 404, m[2], 88]].forEach((b, i) => { const d = s.div(b, 'overflow:hidden'); s.from(s.img('title', { in: d, css:`clip-path:inset(${b[1] - m[1]}px 0 ${Math.max(0, m[1] + m[3] - b[1] - b[3])}px 0)` }), { y: 92 }, 250 + i * 120, 1300); });
       const halo = s.div([1200, 142, 150, 150], 'border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.55),0 0 38px rgba(190,240,255,.8);opacity:0'); s.loop(halo, [{ scale: .92, opacity: 0 }, { scale: 1, opacity: .8, offset: .08, ease: OUT }, { scale: 1.5, opacity: 0, offset: .5 }, { scale: 1.5, opacity: 0 }], 4600, { at: 1400 });
       const w = s.div(s.t.man.win); s.img('win', { in: w }); s.from(w, { y: 872 }, 200, 1900); cloud(s, w); chart(s, 1250, w);
     },
-    // add an integration: the cards rise, current runs along the wires, the mark turns a step each time it lands
+    // add an integration: the agent makes friends. It sends a hello down the wires, the app perks up and answers, and the mark turns to the other side and does it again
     '02'(s){
-      s.img('base'); const back = s.img('back'), c = s.div(s.t.man.card), wash = s.img('card', { in: c });
+      s.img('base'); const back = s.img('back'), c = s.div(s.t.man.card); s.img('card', { in: c });
       s.from(c, { y: 90, opacity: 0 }, 100, 1500); s.from(back, { y: 60, opacity: 0 }, 700, 1200);
-      const wires = s.svg('wires', c), fl = s.svg('flower', c);
-      s.after(() => { const f = fl.q('Vector_14'); s.from(f, { rot: -120, scale: .4, opacity: 0 }, 700, 1500);
-        s.loop(f, [{ rot: 0, ease: IO }, { rot: 60, offset: .24 }, { rot: 60, offset: .333, ease: IO }, { rot: 120, offset: .573 }, { rot: 120, offset: .666, ease: IO }, { rot: 180, offset: .906 }, { rot: 180 }], 7200, { at: 2700 });
-        wires.querySelectorAll('path').forEach((p, i) => { const L = p.getTotalLength(), g = p.cloneNode(), left = p.getBBox().x < 600, out = p.getPointAtLength(0).x < p.getPointAtLength(L).x; g.removeAttribute('id'); g.setAttribute('stroke', '#3f8ff2'); g.setAttribute('stroke-width', 2.6); g.setAttribute('stroke-linecap', 'round');
-          const fwd = left ? out : !out, a = fwd ? L * .32 : -L * 1.02, b = fwd ? -L * 1.02 : L * .32; g.style.cssText = `stroke-dasharray:${L * .3} ${L * 3};stroke-dashoffset:${a}px;opacity:0`; p.after(g);   // both sides feed the mark
-          s.loop(g, [{ strokeDashoffset: a + 'px', opacity: 1 }, { strokeDashoffset: b + 'px', opacity: 1, offset: .62 }, { strokeDashoffset: b + 'px', opacity: 0 }], 2400, { at: 1900 + (i % 4) * 160 }); }); });
-      const bt = s.div([197, 1111, 852, 89], 'overflow:hidden;border-radius:20px', c), sh = s.div([-60, 1111, 220, 89], 'background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent)', bt); s.loop(sh, [{ x: 0, ease: SOFT }, { x: 1330, offset: .3 }, { x: 1330 }], 6200, { at: 2600 });
+      const apps = s.puppet({ layer: 'card', in: c, box: [270, 860, 710, 146], parts: [{ at: [345, 933], size: [92, 64], r: 8, soft: 26 }, { at: [901, 933], size: [64, 72], r: 8, soft: 26, pin: [901, 965] }] });
+      const wires = s.svg('wires', c), fl = s.svg('flower', c), run = [[], []]; let mark;
+      s.after(() => { const f = fl.q('Vector_14'); s.from(f, { rot: -120, scale: .4, opacity: 0 }, 700, 1500); mark = s.rig([f]);
+        wires.querySelectorAll('path').forEach(p => { const L = p.getTotalLength(), left = p.getBBox().x < 600, out = p.getPointAtLength(0).x < p.getPointAtLength(L).x, g = p.cloneNode(); g.removeAttribute('id'); g.setAttribute('stroke', '#3f8ff2'); g.setAttribute('stroke-width', 2.8); g.setAttribute('stroke-linecap', 'round'); g.style.cssText = `stroke-dasharray:${L * .3} ${L * 3};opacity:0`; p.after(g); run[left ? 0 : 1].push([g, L, left ? !out : out]); }); });   // the last one: does the path run away from the mark?
+      const T = 8.4, half = T / 2;
+      s.frame((t, rest) => { const u = rest ? -1 : t - 2.7, n = u < 0 ? 0 : Math.floor(u / half), q = u < 0 ? -1 : u - n * half, side = n % 2, way = side ? 1 : -1;
+        run.forEach((r, i) => r.forEach(([g, L, away], j) => { const o = q - .5 - (j % 4) * .05, b = q - 2 - (j % 4) * .05, out = o > 0 && o < .75, k = out ? ramp(0, .75, o) : ramp(0, .75, b), on = i === side && (out || (b > 0 && b < .75)); g.style.opacity = on ? 1 : 0; const fwd = out ? away : !away; g.style.strokeDashoffset = (fwd ? L * .3 - k * L * 1.32 : -L * 1.02 + k * L * 1.32) + 'px'; }));
+        const a = q - 1.15, perk = [{}, {}]; if (q >= 0) perk[side] = { y: -9 * knock(a, 1.25, 3.4), rot: 9 * knock(a - .04, 1.5, 3) * (side ? 1 : -1), scale: 1 + .13 * knock(a, 1.1, 3.6) }; apps(perk);
+        // it leans towards the one it is talking to, then the answer turns it one petal on
+        const lean = q < 0 ? 0 : ramp(.05, .5, q) * (1 - ramp(2.5, 2.9, q)), got = q - 2.7; mark?.({ x: way * 5 * lean, rot: q < 0 ? 0 : n * 60 + 60 * land(got, .9, 4.6) - 9 * ramp(.1, .5, q) * (1 - ramp(2.55, 2.85, q)), scale: q < 0 ? 1 : 1 + .1 * knock(got, 1.2, 4.5) - .035 * lean }); });
+      const bt = s.div([197, 1111, 852, 89], 'overflow:hidden;border-radius:20px', c), sh = s.div([-60, 1111, 220, 89], 'background:linear-gradient(100deg,transparent,rgba(255,255,255,.2),transparent)', bt); s.loop(sh, [{ x: 0, ease: SOFT }, { x: 1330, offset: .16 }, { x: 1330 }], 8400, { at: 6000 });
     },
     // "Ask River", as a conversation with the agent in the glass orb. It listens while the question is typed, draws the letters in, thinks (the flower parts and turns, light circles inside),
     // answers with a voice in the box, and waits for the next question
@@ -130,48 +135,64 @@ gl_FragColor=vec4(1.-min(ink,1.),1.);}`;
       const k = [...Array(9).keys()], l = s.imgs(k.map(i => 'l' + i)), b = s.imgs(k.map(i => 'b' + i)); s.from(l, { opacity: 0 }, 1100, 900, { each: 90 }); s.from(b, { clip: 'inset(0 0 0 100%)' }, 1150, 1600, { each: 90, ease: IO });
     },
     // the dashboard in the meadow: the chart comes alive, the flowers lean in the breeze below it
-    '06'(s){ s.img('base'); s.breeze(s.img('field'), { amp: 11, foot: .02 }); chart(s, 300); },
-    // the mark: the grid lights up line by line and the flower turns
+    '06'(s){ s.img('base'); s.breeze(s.img('field'), { amp: 14, foot: .02, gust: 1 }); chart(s, 300); },
+    // the mark is a flower. It gathers itself, opens, and the light it lets go runs outwards along the grid like a ring on water
     '07'(s){
-      s.img('base');
+      s.img('base'); const mid = [623, 822];
       const L = [[1543.5, 13.3, 'translate(-105.3px,1020.8px)'], [1351, 13.5, 'translate(1px,817.1px)'], [1749.5, 13.5, 'translate(-344.3px,613.5px)'], [1950.2, 13.5, 'matrix(0,-1,1,0,813.3,1805)'], [1822.5, 13, 'matrix(0,-1,1,0,414.4,1690.4)'], [1866, 13.5, 'matrix(0,-1,1,0,544.5,1740.7)'], [1802.7, 13.5, 'matrix(0,-1,1,0,686.2,1690.4)'],
         [576.6, 13.3, 'translate(-7.5px,1100.9px) rotate(-30deg)'], [763.1, 13.3, 'translate(671.8px,709.4px) rotate(-30deg)'], [827.7, 13.3, 'translate(-132px,1335.8px) rotate(-30deg)'], [766, 13.3, 'translate(735.2px,835.1px) rotate(-30deg)'], [717.1, 13.3, 'matrix(-.866,-.5,-.5,.866,1378.2,1169.7)'], [812.1, 13.3, 'matrix(-.866,-.5,-.5,.866,599.1,720.6)'], [748.7, 13.3, 'matrix(-.866,-.5,-.5,.866,1331.5,1305.7)'], [643.2, 13.3, 'matrix(-.866,-.5,-.5,.866,529.2,842.4)']];
-      L.forEach(([w, h, t], i) => { const d = s.div([0, 0, w, h], `overflow:hidden;transform-origin:0 0;transform:${t}`), g = s.div([-420, 0, 420, h], 'background:linear-gradient(90deg,transparent,rgba(255,255,255,.5) 82%,transparent)', d);
-        s.loop(g, [{ x: 0, ease: SOFT }, { x: w + 420, offset: .4 }, { x: w + 420 }], 7600, { at: 300 + (i * 5 % 15) * 480 }); });
-      const f = s.svg('logo'); s.after(() => { const m = s.group([f.q('Vector')]); m.style.transformOrigin = '50% 50%'; s.from(m, { scale: .6, rot: -120, opacity: 0 }, 150, 1900);
-        s.loop(m, [{ rot: 0, ease: IO }, { rot: 60, offset: .18 }, { rot: 60 }], 7600, { at: 3000 }); });
+      const W = 300, ways = L.map(([w, h, t]) => { const d = s.div([0, 0, w, h], `overflow:hidden;transform-origin:0 0;transform:${t}`), c = new DOMMatrix(t).inverse().transformPoint(new DOMPoint(...mid)), g = [1, -1].map(k => s.div([0, 0, W, h], `background:linear-gradient(${90 * k}deg,transparent,rgba(255,255,255,.62) 88%,transparent);opacity:0`, d)); return { g, x: c.x, off: c.y - h / 2 }; });
+      const f = s.svg('logo'), T = 7.4; let set; s.after(() => { const m = s.group([f.q('Vector')]); m.style.transformOrigin = '50% 50%'; s.from(m, { scale: .5, rot: -120, opacity: 0 }, 150, 1900); set = s.rig([m]); });
+      s.frame((t, rest) => { const u = rest ? -1 : t - 2.4, q = u < 0 ? -1 : u % T, n = Math.floor(u / T), shut = q < 0 ? 0 : ramp(0, 1.7, q) * (q < 1.95 ? 1 : 1 - land(q - 1.95, .75, 3.6));
+        set?.({ scale: 1 - .13 * shut, rot: q < 0 ? 0 : -24 * shut + 60 * (n % 6) + (q < 1.95 ? 0 : 60 * land(q - 1.95, .75, 3.6)) });
+        const R = u < 0 ? t * 620 - 60 : (q - 2) * 620, dim = Math.min(1, Math.max(0, R / 120)) * Math.max(0, 1 - R / 1500); ways.forEach(({ g, x, off }) => { const in_ = R * R - off * off, r = in_ > 0 ? Math.sqrt(in_) : -1; g.forEach((e, k) => { e.style.opacity = r < 0 || rest ? 0 : (dim * Math.min(1, r / 160)).toFixed(3); if (r > 0) e.style.translate = `${(k ? x - r : x + r - W).toFixed(1)}px 0`; }); }); });
     },
-    // the funnel opens from its middle line, step by step, and the drop-off chips follow
+    // the funnel is a river that narrows: a swell comes in on the left, lifts every step and chip as it passes, quickens as the channel tightens, and lands on the three who bought
     '08'(s){
-      s.img('base'); const k = [...Array(9).keys()]; s.from(s.imgs(k.map(i => 'n' + i)), { y: 14, opacity: 0 }, 350, 800, { each: 90 });
-      const h = s.svg('hex'); const c = s.imgs([0, 1, 2, 3, 4, 5, 6, 7].map(i => 'c' + i));
-      s.from(c, { scale: .4, opacity: 0 }, 1150, 800, { each: 90 });
-      s.after(() => { const b = [...h.q('Frame 2147229915').children]; const v = b.length === 1 ? [...b[0].children] : b; s.from(v, { sy: 0, opacity: 0 }, 450, 1300, { each: 90 });
-        s.loop(v, [{ filter:'brightness(1)' }, { filter:'brightness(1.09) saturate(1.25)', offset: .05 }, { filter:'brightness(1)', offset: .18 }, { filter:'brightness(1)' }], 5600, { at: 3000, each: 170 }); });
-      s.loop(c, [{ scale: 1 }, { scale: 1.12, offset: .04, ease: SOFT }, { scale: 1, offset: .14 }, { scale: 1 }], 5600, { at: 3110, each: 170 });
+      s.img('base'); const N = s.imgs([...Array(9).keys()].map(i => 'n' + i)); s.from(N, { y: 14, opacity: 0 }, 350, 800, { each: 90 });
+      const h = s.svg('hex'), C = s.imgs([0, 1, 2, 3, 4, 5, 6, 7].map(i => 'c' + i)); s.from(C, { scale: .4, opacity: 0 }, 1150, 800, { each: 90 });
+      const chip = C.map((e, i) => { const [x, y, w, hh] = s.t.man['c' + i]; return s.rig([e], [x + w / 2, y + hh / 2]); }), num = s.rig([N[8]], [2004, 437]); let bar = [], shine;
+      s.after(() => { const b = [...h.q('Frame 2147229915').children], v = b.length === 1 ? [...b[0].children] : b; s.from(v, { sy: 0, opacity: 0 }, 450, 1300, { each: 90 });
+        const ns = 'http://www.w3.org/2000/svg', el = (t, o, p) => { const e = document.createElementNS(ns, t); for (const k in o) e.setAttribute(k, o[k]); p.append(e); return e; }; v.sort((a, b) => a.getBoundingClientRect().x - b.getBoundingClientRect().x);
+        const sv = v[0].ownerSVGElement, defs = el('defs', {}, sv), cp = el('clipPath', { id: s.t.p + s.t.n + 'pour' }, defs), g = el('linearGradient', { id: s.t.p + s.t.n + 'lit' }, defs); [[0, 0], [.6, .55], [.82, .75], [1, 0]].forEach(([o, a]) => el('stop', { offset: o, 'stop-color': '#fff', 'stop-opacity': a }, g));
+        v.forEach(e => (e.matches('path,rect,polygon') ? [e] : [...e.querySelectorAll('path,rect,polygon')]).forEach(p => { const k = p.cloneNode(); k.removeAttribute('id'); k.removeAttribute('style'); cp.append(k); }));
+        const bb = v.map(e => e.getBBox()), x0 = Math.min(...bb.map(b => b.x)), x1 = Math.max(...bb.map(b => b.x + b.width)), y0 = Math.min(...bb.map(b => b.y)), y1 = Math.max(...bb.map(b => b.y + b.height)), wrap = el('g', { 'clip-path': `url(#${cp.id})` }, h.q('Frame 2147229915')), r = el('rect', { x: x0 - 420, y: y0, width: 420, height: y1 - y0, fill: `url(#${g.id})` }, wrap); shine = k => r.style.translate = `${k * (x1 - x0 + 420)}px 0`; bar = v.map(e => s.rig([e])); });
+      const at = i => 2.9 * (1 - Math.pow(Math.max(0, 1 - ((i + .2) / 9 * 1370 + 50) / 1790), 1 / 1.45)), T = 7.8;   // when the light reaches step i
+      s.frame((t, rest) => { const q = rest || t < 3 ? -1 : (t - 3) % T, k = Math.min(1, Math.max(0, q / 2.9)); shine?.(q < 0 ? 0 : 1 - Math.pow(1 - k, 1.45));
+        bar.forEach((b, i) => b({ sx: 1, sy: 1 + (.05 + i * .012) * knock(q - at(i), .9, 3.2) })); chip.forEach((c, i) => c({ y: -(9 + i) * knock(q - at(i + .8), 1.05, 3.2), rot: 3.5 * knock(q - at(i + .8) - .08, 1.2, 3) }));
+        bar[8]?.({ scale: 1 + .2 * knock(q - at(8.4), 1.2, 3.6) }); num({ y: -14 * knock(q - at(9), 1.1, 3.4), scale: 1 + .16 * knock(q - at(9), 1.1, 3.4) }); });
     },
     // type: the sentence rises, light streams past behind the stones, the grass moves
     '09'(s){
       s.img('base');
       const card = s.div([163, 115, 921, 578], 'overflow:hidden;border-radius:92px'), rows = [[509, 42], [559, 43], [610, 42], [659, 33]];
       rows.forEach(([y, h], i) => { const d = s.div([440, y, 644, h], 'overflow:hidden;mix-blend-mode:multiply', card), g = s.div([100, y, 340, h], 'background:linear-gradient(90deg,transparent,#cdf3ff 30%,#79b9fb 66%,transparent)', d); s.loop(g, [{ x: 0 }, { x: 1000 }], [6200, 7600, 6800, 8200][i], { at: 200 + [0, 2600, 1300, 3600][i] }); });
-      s.img('rocks', { in: card }); s.breeze(s.img('grass', { in: card }), { amp: 6, foot: .12 });
+      s.img('rocks', { in: card }); s.breeze(s.img('grass', { in: card }), { amp: 8, foot: .12, gust: 2 });
       const t = s.svg('line'); s.after(() => s.from(s.glyphs(t.q('We enable buisness to run lean, at scale for all sizes'), 'word'), { y: 26, opacity: 0 }, 250, 1100, { each: 60 }));
     },
-    // audience: the cities open on the map and pulse in turn, the bars grow in
+    // audience: money falls on the map like rain. A drop lands on a city, its circle dips and rings spread; now and then a big one, and the chart beside it feels it
     '11'(s){
-      s.img('base');
-      const pin = [6, 5, 1, 0, 3, 4, 2].map(i => 'p' + i).filter(n => s.t.man[n]).map((n, i) => { const m = s.t.man[n], hue = s.div([m[0] + 5, m[1] + 5, m[2] - 10, m[3] - 10], 'border-radius:50%;background:rgba(72,150,255,.32);opacity:0'), e = s.img(n, { css:'border-radius:50%' }); s.from(e, { scale: 0, opacity: 0 }, 300 + i * 110, 1100);
-        s.loop(hue, [{ scale: .9, opacity: 0 }, { scale: 1, opacity: 1, offset: .08, ease: OUT }, { scale: 1.45, opacity: 0, offset: .5 }, { scale: 1.45, opacity: 0 }], 5200, { at: 2000 + i * 420 }); return e; });
-      s.from(s.img('card'), { y: 16, scale: .95, opacity: 0 }, 900, 900);
-      s.from(s.imgs(['b0', 'b1']), { clip:'inset(100% 0 0 0)' }, 500, 1300, { each: 130, ease: IO }); s.from(s.imgs(['g0', 'g1', 'g2']), { clip:'inset(0 100% 0 0)' }, 750, 1300, { each: 110, ease: IO });
+      s.img('base'); s.breeze(s.img('wind'), { amp: 5, foot: .05, gust: 3 });
+      const names = [6, 5, 1, 0, 3, 4, 2].map(i => 'p' + i).filter(n => s.t.man[n]), map = s.div([400, 160, 604, 648], 'overflow:hidden');
+      const pin = names.map((n, i) => { const m = s.t.man[n], c = [m[0] + m[2] / 2, m[1] + m[3] / 2], r = m[2] * .5, ring = [0, 1].map(() => s.div([c[0] - r, c[1] - r, r * 2, r * 2], 'border-radius:50%;box-shadow:inset 0 0 0 1.6px rgba(64,140,250,.75);opacity:0', map)), e = s.img(n, { css: 'border-radius:50%' }); s.from(e, { scale: 0, opacity: 0 }, 300 + i * 110, 1100); return { set: s.rig([e], c), ring, r }; });
+      const card = s.img('card'), bars = s.imgs(['b0', 'b1']), gs = s.imgs(['g0', 'g1', 'g2']); s.from(card, { y: 16, scale: .95, opacity: 0 }, 900, 900);
+      s.from(bars, { clip:'inset(100% 0 0 0)' }, 500, 1300, { each: 130, ease: IO }); s.from(gs, { clip:'inset(0 100% 0 0)' }, 750, 1300, { each: 110, ease: IO });
+      const tip = s.rig([card], [829, 361]), up = ['b0', 'b1'].map((n, i) => s.rig([bars[i]], [s.t.man[n][0], 487])), out = ['g0', 'g1', 'g2'].map((n, i) => s.rig([gs[i]], [1080, s.t.man[n][1]]));
+      const rain = [[0, 'p1'], [.9, 'p4'], [1.35, 'p5'], [3.7, 'p0'], [4.25, 'p6'], [6.1, 'p3'], [6.9, 'p2']], T = 9;
+      s.frame((t, rest) => { const q = rest || t < 2.4 ? -1 : (t - 2.4) % T; names.forEach((n, i) => { const p = pin[i], d = q < 0 ? -1 : q - (rain.find(r => r[1] === n)?.[0] ?? 99), big = n === 'p5' ? .6 : 1; p.set({ scale: 1 - .11 * big * knock(d, 1.5, 4.2) });
+          p.ring.forEach((e, k) => { const z = (d - .06 - k * .3) / 2; e.style.opacity = z <= 0 || z >= 1 ? 0 : ((1 - z) ** 1.7 * (k ? .5 : .85) * Math.min(1, z * 12)).toFixed(3); e.style.scale = 1 + (1 - (1 - Math.max(0, Math.min(1, z))) ** 2.4) * (26 / p.r + .55) * (k ? .7 : 1); }); });
+        const b = q < 0 ? -1 : q - 1.55; tip({ y: -7 * knock(b, 1.1, 3.4), rot: 1.2 * knock(b - .05, 1.2, 3) }); up.forEach((e, i) => e({ sx: 1, sy: 1 + .07 * knock(b - .16 - i * .09, 1.1, 3.2) })); out.forEach((e, i) => e({ sx: 1 + .05 * knock(b - .34 - i * .08, 1.1, 3.2), sy: 1 })); });
     },
-    // the billboard: the line rises word by word, the wildflowers sway
+    // the billboard: a gust goes through the wildflowers and lifts the words above them one after another, then it is still again
     '12'(s){
-      s.img('base'); s.breeze(s.img('flow'), { amp: 13, foot: .02 });
-      const t = s.svg('text'); s.after(() => s.from(s.glyphs(t.q('We bring clarity so your business blooms>0'), 'word'), { y: 24, opacity: 0 }, 250, 1200, { each: 90 }));
+      s.img('base'); s.breeze(s.img('flow'), { amp: 17, foot: .02, gust: 4 }); const t = s.svg('text'); let w = [];
+      s.after(() => { const g = s.glyphs(t.q('We bring clarity so your business blooms>0'), 'word'); s.from(g, { y: 24, opacity: 0 }, 250, 1200, { each: 90 }); w = g.map(e => s.rig(e)); for (let p = g[0]; p; p = p.parentElement){ p.removeAttribute('clip-path'); const k = p.getAttribute('filter')?.slice(5, -1), z = k && document.getElementById(k); if (z){ z.setAttribute('y', z.getAttribute('y') - 20); z.setAttribute('height', +z.getAttribute('height') + 40); } } });   // room for the words to rise in
+      s.frame((T, rest) => w.forEach((e, i) => { const k = rest ? 0 : gust(T - .35 - i * .22, 4) * ramp(1.6, 4, T); e({ y: -7 * k + 1.6 * k * Math.sin(T * 2.3 - i * .9), rot: .9 * k * Math.sin(T * 1.9 - i * .8) }); }));
     },
-    // the dashboard by the stream
-    '13'(s){ s.img('base'); cloud(s); chart(s, 300); }
+    // the dashboard by the stream: the water never stops, the trees move only when the wind does
+    '13'(s){ s.img('base');
+      const wild = s.puppet({ box: [0, 0, 2538, 1428], parts: [{ at: [1420, 1396], size: [2000, 90], r: 4, soft: 30 }, { at: [100, 420], size: [200, 700], r: 40, soft: 70 }, { at: [2440, 380], size: [150, 620], r: 40, soft: 70 }] });
+      s.frame((t, rest) => { const g = rest ? 0 : ramp(0, 2.5, t), w = g * (.25 + gust(t, 5)); wild([{ sway: [10 * g, 3.4 * g], len: 46, t: t * 1.15 }, { sway: [5 * w, 4 * w], len: 90, t: t * 1.5 }, { sway: [5 * w, 4 * w], len: 90, t: t * 1.4 + 2 }]); });
+      cloud(s); chart(s, 300); }
   });
 })();

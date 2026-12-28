@@ -1,124 +1,141 @@
-// Avant: pixels step, beams run, stacks breathe. Timings in ms; positions come from manifest.json.
+// Avant makes real things ownable, so its motion is a vault's: a piece travels in, steps into place, locks with weight, and everything waits. Always cause, effect, rest.
+// Timings in ms (seconds inside frame()); positions come from manifest.json.
 const LOGO = ['M1340.57 759.39C1334.5 759.39 1329.58 754.47 1329.58 748.4V667.78H1386.32C1404.76 667.78 1419.77 681.61 1419.77 698.59V748.4C1419.77 754.47 1414.85 759.39 1408.78 759.39C1402.71 759.39 1397.8 754.47 1397.8 748.4V698.59C1397.8 692.76 1392.65 688.02 1386.32 688.02H1351.56V748.4C1351.56 754.47 1346.64 759.39 1340.57 759.39Z', 'M1136.68 759.39L1136.68 679.23C1136.68 673.16 1141.6 668.25 1147.67 668.25C1153.73 668.25 1158.65 673.16 1158.65 679.23L1158.65 736.4C1184.87 732.31 1205.26 713.31 1205.26 688.02L1205.26 679.26C1205.26 673.2 1210.18 668.28 1216.25 668.28C1222.32 668.28 1227.24 673.2 1227.24 679.26V688.02C1227.24 727.4 1188.13 759.39 1136.68 759.39Z', 'M1495.64 707.63C1495.64 702.17 1491.21 697.74 1485.74 697.74H1439.67V717.53H1485.74C1491.21 717.53 1495.64 713.1 1495.64 707.63Z', 'M1495.64 750.19C1495.64 755.65 1491.21 760.08 1485.75 760.08H1462.92C1442.18 760.08 1425.32 744.55 1425.32 725.45V679.28C1425.32 673.35 1430.13 668.54 1436.06 668.54C1441.99 668.54 1446.8 673.35 1446.8 679.28V725.45C1446.8 733.63 1454.03 740.29 1462.92 740.29H1485.75C1491.21 740.29 1495.64 744.72 1495.64 750.19Z', 'M1323.55 740.61V760.08L1261.97 760.08C1245.95 760.08 1232.95 748.11 1232.95 733.35C1232.95 724.33 1237.74 715.9 1245.79 710.74L1277.42 687.83L1242.8 687.81C1237.43 687.8 1233.08 683.45 1233.08 678.09C1233.08 672.72 1237.44 668.37 1242.8 668.37L1300.43 668.35C1312.96 668.35 1323.56 677.9 1323.56 689.44L1323.54 724.56C1323.53 730.05 1319.08 734.5 1313.59 734.5C1308.09 734.5 1303.64 730.04 1303.64 724.55V695.87L1257.84 726.74H1257.87C1255.51 728.25 1254.12 730.73 1254.12 733.36C1254.12 737.36 1257.64 740.61 1261.99 740.61H1323.56H1323.55Z', 'M1130.13 739.68V759.16H1068.56C1052.53 759.16 1039.54 747.19 1039.54 732.42C1039.54 723.41 1044.33 714.97 1052.37 709.81L1084.43 687.5L1049.81 687.48C1044.44 687.47 1040.09 683.12 1040.09 677.75C1040.09 672.39 1044.44 668.03 1049.81 668.03L1107.44 668.02C1119.96 668.02 1130.11 677.38 1130.11 688.91V723.63C1130.11 729.12 1125.66 733.57 1120.17 733.57C1114.67 733.57 1110.22 729.12 1110.22 723.63V694.94L1064.43 725.81H1064.45C1062.09 727.32 1060.7 729.8 1060.7 732.43C1060.7 736.44 1064.22 739.68 1068.57 739.68H1130.15H1130.13Z'];   // the wordmark's outlines, for the monitor's screen
+const { ramp, glide, land, knock, blink, gust } = Live.move;
 Live.scenes('avant', {
-  // hero: the plate opens, the pixels climb out from its corners, the beams run off the edges, and light keeps travelling along them
+  // hero: value arrives. A parcel of light comes in along a beam, climbs the three pixels and locks into the plate, which takes the knock; after a pause it leaves by another corner
   '01'(s){
     s.img('base');
-    const dir = ['up', 'right', 'left', 'right', 'down', 'left'], off = { up:'inset(100% 0 0 0)', down:'inset(0 0 100% 0)', left:'inset(0 0 0 100%)', right:'inset(0 100% 0 0)' };
-    // each corner: three pixels, and the beams they feed (beam, the pixel it leaves from)
-    const px = s.imgs([...Array(12).keys()].map(i => 's' + i)), beams = [];
-    const feed = [0, 2, 5, 8, 9, 11];                                      // b0 leaves pixel 0, b1 pixel 2, …
-    for (let i = 0; i < 6; i++){ const m = s.t.man['b' + i], d = s.div(m, 'overflow:hidden'); s.img('b' + i, { in: d }); beams.push(d); }
-    const plate = s.div([990.5, 619.6, 554.1, 188.7], 'background:#fcfdfd'), logo = s.svg('logo');
+    const off = { up:'inset(100% 0 0 0)', down:'inset(0 0 100% 0)', left:'inset(0 0 0 100%)', right:'inset(0 100% 0 0)' }, dir = ['up', 'right', 'left', 'right', 'down', 'left'], feed = [0, 2, 5, 8, 9, 11];   // beam i starts at pixel feed[i]
+    const beams = dir.map((_, i) => { const d = s.div(s.t.man['b' + i], 'overflow:hidden'); s.img('b' + i, { in: d }); return d; }), px = s.imgs([...Array(12).keys()].map(i => 's' + i));
+    const plate = s.div([990.5, 619.6, 554.1, 188.7], 'background:#fcfdfd'), logo = s.svg('logo'), hit = s.rig([plate, logo], [1267, 714]);
     s.from(plate, { clip:'inset(0 50% 0 50%)' }, 100, 1000, { ease: Live.ease.IO });
-    s.after(() => { const L = [...logo.q('Group 1362789215').querySelectorAll('path')].sort((a, b) => a.getBBox().x - b.getBBox().x);
-      s.from(L, { y: 26, opacity: 0 }, 620, 900, { each: 55 }); });
-    [0, 1, 2, 3].forEach(c => { const o = c * 3; [0, 1, 2].forEach(i => s.from(px[o + i], { opacity: 0, scale: .2 }, 900 + i * 110 + c * 40, 420)); });
-    beams.forEach((b, i) => { s.from(b, { clip: off[dir[i]] }, 1020 + (feed[i] % 3) * 110, 1300, { ease: Live.ease.IO });
-      const v = dir[i] === 'up' || dir[i] === 'down', m = s.t.man['b' + i], len = v ? m[3] : m[2], back = dir[i] === 'up' || dir[i] === 'left';
-      const g = s.div(v ? [m[0], m[1] + (back ? len : -260), m[2], 260] : [m[0] + (back ? len : -260), m[1], 260, m[3]], `background:linear-gradient(${v ? 180 : 90}deg,transparent,rgba(190,255,228,.5) ${back ? '30%' : '70%'},transparent);mix-blend-mode:screen`, b);
-      const far = (back ? -1 : 1) * (len + 260); s.loop(g, [{ [v ? 'y' : 'x']: 0, ease: Live.ease.SOFT }, { [v ? 'y' : 'x']: far, offset: .42 }, { [v ? 'y' : 'x']: far }], 5200, { at: 2700 + i * 430 }); });
-    px.forEach((p, i) => { const c = Math.floor(i / 3); s.loop(p, [{ filter:'brightness(1)' }, { filter:'brightness(1.32)', offset: .05 }, { filter:'brightness(1)', offset: .16 }, { filter:'brightness(1)' }], 5200, { at: 2360 + (i % 3) * 110 + c * 640 }); });
+    px.forEach((p, i) => s.from(p, { opacity: 0, scale: .2 }, 900 + (i % 3) * 110 + Math.floor(i / 3) * 40, 420)); beams.forEach((b, i) => s.from(b, { clip: off[dir[i]] }, 1020 + (feed[i] % 3) * 110, 1300, { ease: Live.ease.IO }));
+    // the parcel: a bright head with a tail in each beam, and a white face on each pixel
+    const tails = dir.map((d, i) => { const m = s.t.man['b' + i], v = d === 'up' || d === 'down', e = s.div(v ? [m[0], m[1], m[2], 320] : [m[0], m[1], 320, m[3]], 'mix-blend-mode:screen;opacity:0', beams[i]); return { e, v, m, away: d === 'right' || d === 'down' ? 1 : -1 }; });
+    const face = px.map((_, i) => s.div(s.t.man['s' + i], 'background:#eafff5;opacity:0'));
+    // a corner's pixels in the order a parcel leaves by beam b: nearest the plate first
+    const steps = b => { const k = Math.floor(feed[b] / 3) * 3, near = i => { const [x, y, w, h] = s.t.man['s' + i]; return Math.max(Math.abs(x + w / 2 - 1267.5) - 277, 0) + Math.max(Math.abs(y + h / 2 - 714) - 94, 0); }, all = [k, k + 1, k + 2].sort((a, b) => near(a) - near(b)), to = feed[b]; return all.slice(0, all.indexOf(to) + 1); };
+    const trips = [[2, 1], [3, 5], [0, 4], [5, 0], [1, 2], [4, 3]], T = 6.4; let letters = [];
+    s.after(() => { const L = [...logo.q('Group 1362789215').querySelectorAll('path')].sort((a, b) => a.getBBox().x - b.getBBox().x); letters = L.map(e => s.rig([e])); s.from(L, { y: 26, opacity: 0 }, 620, 900, { each: 55 }); });
+    const beam = (b, k, out) => { const { e, v, m, away } = tails[b], len = v ? m[3] : m[2], at = (away > 0 ? 0 : len) + away * len * (out ? k : 1 - k), to = away * (out ? 1 : -1), from = v ? m[1] : m[0], head = from + at; e.style.background = `linear-gradient(${v ? 180 : 90}deg,${to > 0 ? 'transparent,rgba(214,255,238,.75)' : 'rgba(214,255,238,.75),transparent'})`; e.style[v ? 'top' : 'left'] = (to > 0 ? head - 320 : head) - from + 'px'; e.style.opacity = k > 0 && k < 1 ? 1 : 0; };
+    s.frame((t, rest) => { const u = rest ? -1 : t - 2.6, n = Math.max(0, Math.floor(u / T)), q = u < 0 ? -1 : u - n * T, [a, b] = trips[n % trips.length], lit = Array(12).fill(0);
+      tails.forEach(o => o.e.style.opacity = 0); if (q >= 0){ const A = steps(a).reverse(), B = steps(b), S = .15, dock = 1 + A.length * S; beam(a, ramp(0, 1, q) ** 1.25, false); const go = dock + 1.55; beam(b, ((q - go - B.length * S) / 1.15) ** 1.6 || 0, true);
+        const on = (i, at) => { const d = q - at; if (d > 0) lit[i] = Math.max(lit[i], d < .05 ? d / .05 : Math.exp(-(d - .05) * 4.2)); }; A.forEach((i, k) => on(i, 1 + k * S)); B.forEach((i, k) => on(i, go + k * S));
+        const w = tails[a].v ? 0 : 1, way = -tails[a].away, k = knock(q - dock, 2.1, 5.5), pre = -ramp(go - .28, go - .04, q) * (q < go ? 1 : 0), out = knock(q - go, 2.4, 7);
+        const oy = -tails[b].away; hit({ x: w ? way * 13 * k : 0, y: w ? 0 : way * 13 * k, scale: 1 - .012 * pre * -1 - .01 * out });
+        letters.forEach((l, i) => { const o = way > 0 ? i : 5 - i; l({ y: -15 * knock(q - dock - .05 - o * .055, 1.6, 6) }); }); }
+      else { hit({ x: 0, y: 0, scale: 1 }); letters.forEach(l => l({ y: 0 })); }
+      face.forEach((f, i) => f.style.opacity = (lit[i] * .85).toFixed(3)); });
   },
-  // the monitor, a real 3D object (tools/monitor/monitor.mjs): its screen switches on, then the whole machine turns, slowing down each time it faces us.
+  // the monitor, a real 3D object (tools/monitor/monitor.mjs): an old friend. It wakes, looks round, turns, and blinks when it sees us.
   // Behind it a wave of light climbs the dotted beam; around it circles a ring of Avant's pixels
   '02'(s){
     s.img('base'); const col = s.div([273, 0, 700, 1277], 'overflow:hidden;mix-blend-mode:soft-light;mask-image:linear-gradient(#000 55%,transparent 97%);-webkit-mask-image:linear-gradient(#000 55%,transparent 97%)');
     [0, 1].forEach(i => { const b = s.div([273, 1277, 700, 460], 'background:linear-gradient(transparent,rgba(255,255,255,.8) 14%,transparent)', col); s.loop(b, [{ y: 0 }, { y: -1760 }], 8000, { at: 200 + i * 4000 }); });
     let m; s.part('monitor.js', 'monitor', [0, 0, s.w, s.h], (make, c) => m = make(c, { size: [s.w, s.h], logo: LOGO, box: [1040, 667.8, 456, 92] })); s.end = 2600;
-    const T = 18, two = Math.PI * 2; let q = 1, was = 0, slow = 0; s.frame((t, rest) => {
+    // it behaves: the head looks first and the heavy base follows; facing us it slows, gives a small nod and blinks
+    const T = 18, two = Math.PI * 2, way = p => two * (Math.floor(p) + (p % 1) - .72 * Math.sin(two * p) / two); let q = 1, was = 0, slow = 0; s.frame((t, rest) => {
       const now = performance.now(), gap = now - was; was = now; if (gap < 200) slow = slow * .95 + (gap > 27 ? .05 : 0); if (slow > .6 && q > .5){ q *= .75; slow = 0; }   // a machine that can't keep up gets a coarser picture instead of a jerky one
-      const u = rest ? 0 : Math.max(0, t - 2.4), p = (u % T) / T, start = Math.min(1, u / 2.5), e = rest ? 1 : 1 - Math.pow(1 - Math.min(1, t / 2.2), 3);
-      const turn = two * (p - .62 * Math.sin(two * p) / two);                                      // one turn, unhurried in front, quicker round the back
-      m.draw(rest ? 0 : t, { turn: turn - (1 - e) * .5, look: rest ? 0 : start * .13 * Math.sin(two * p * 2), nod: rest ? 0 : start * .018 * Math.sin(t * .9), on: rest ? 1 : Math.min(1, Math.max(0, (t - .5) / 1.3)), ring: rest ? 0 : Math.min(1, Math.max(0, (t - 1.6) / 1.6)) }, s.dpr() * q); });
+      const u = rest ? 0 : Math.max(0, t - 2.4), e = rest ? 1 : land(t / 1.5, .5, 3.2), head = way(u / T), base = way(Math.max(0, u - .42) / T), z = (u + T / 2) % T - T / 2, near = Math.exp(-z * z / 6);   // z: seconds since it last faced us
+      const eye = u < 1 ? 0 : Math.max(blink(z + 1.1), blink(z - .9), blink(z - 1.24), blink((u % 5.3) - 3.9)), nod = u < 3 ? 0 : -.075 * ramp(-.2, .25, z) * (1 - land(z - .5, 1.1, 4)) * (z < 4 ? 1 : 0);
+      m.draw(rest ? 0 : t, { turn: base - (1 - e) * .55, look: head - base + (rest ? 0 : .06 * near * Math.sin(u * .9)), nod, on: rest ? 1 : Math.min(1, Math.max(0, (t - .5) / 1.3)) * (1 - .78 * eye), ring: rest ? 0 : Math.min(1, Math.max(0, (t - 1.6) / 1.6)) }, s.dpr() * q); });
   },
-  // the vault: the ring of pixels opens from the mark, the four corner eyes look round
+  // the vault has four guards. A pixel sets off round the ring; all four eyes follow it, blink when they like, and look to the middle as it is let in
   '03'(s){
     const v = s.svg('all'), F = 'Frame 21472235', G = 'Group 13627892';
     s.after(() => {
       const mark = s.group(v.qs(G + '19', 'Vector')), ring = v.qs(F + '44', F + '45', F + '41', F + '46', F + '48', F + '47', F + '42', F + '43');
-      const ways = [[0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1], [1, 0], [1, 1]];
+      const ways = [[0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1], [1, 0], [1, 1]], ang = ways.map(([x, y]) => Math.atan2(-y, -x));
+      const core = s.rig([mark]), cells = ring.map(r => s.rig([r])), dark = ring.map(r => { const c = r.cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('*').forEach(e => { e.removeAttribute('id'); if (e.getAttribute('fill') && e.getAttribute('fill') !== 'none') e.setAttribute('fill', '#3ca461'); }); c.setAttribute('fill', '#3ca461'); c.style.opacity = 0; r.after(c); return c; });
       s.from(v.q('Ellipse 12832'), { scale: .9, opacity: 0 }, 0, 1300);
       s.draw([v.q('Ellipse 12837'), v.q('Ellipse 12834'), v.q('Ellipse 12835'), v.q('Ellipse 12836')], 250, 2000, { each: 90 });
-      s.from(mark, { scale: 0 }, 350, 900);
-      ring.forEach((r, i) => { const [x, y] = ways[i]; s.from(r, { x: x * 48, y: y * 48, opacity: 0 }, 760 + i * 45, 900);
-        s.loop(r, [{ x: 0, y: 0, ease: Live.ease.OUT }, { x: -x * 9, y: -y * 9, offset: .16, ease: Live.ease.SOFT }, { x: 0, y: 0, offset: .42 }, { x: 0, y: 0 }], 4400, { at: 2300 + (i % 2) * 90 }); });
-      s.loop(mark, [{ scale: 1, ease: Live.ease.OUT }, { scale: 1.06, offset: .1, ease: Live.ease.SOFT }, { scale: 1, offset: .36 }, { scale: 1 }], 4400, { at: 2240 });
-      const eyes = [['Rectangle 161124067', 1190], ['Rectangle 161124067_2', 1190], ['Rectangle 161124067_3', 0], ['Rectangle 161124067_4', 0]];
+      s.from(mark, { scale: 0 }, 350, 900); ring.forEach((r, i) => s.from(r, { x: ways[i][0] * 48, y: ways[i][1] * 48, opacity: 0 }, 760 + i * 45, 900));
       s.from([['', ''], ['_2', '_2'], ['_3', '_3'], ['_4', '_4']].map(k => v.q('Group 1362789235' + k[0])), { scale: 0 }, 500, 800, { each: 70 });
-      eyes.forEach(([id], i) => { const e = v.q(id), dx = i < 2 ? -21 : 21, dy = i % 2 ? -20 : 20;   // across, down, and home again
-        s.loop(e, [{ x: 0, y: 0 }, { x: 0, y: 0, offset: .1, ease: Live.ease.IO }, { x: dx, y: 0, offset: .16 }, { x: dx, y: 0, offset: .36, ease: Live.ease.IO }, { x: dx, y: dy, offset: .42 }, { x: dx, y: dy, offset: .62, ease: Live.ease.IO }, { x: 0, y: 0, offset: .7 }, { x: 0, y: 0 }], 8800, { at: 2600 }); });
+      const eyes = ['', '_2', '_3', '_4'].map((k, i) => ({ set: s.rig([v.q('Rectangle 161124067' + k)]), dx: i < 2 ? -21 : 21, dy: i % 2 ? -20 : 20, x: 0, y: 0, lag: [.09, .16, .12, .2][i], late: [0, .05, .02, .09][i] }));
+      const T = 9.6, blinks = [[.6], [3.1, 3.42], [7.55], [8.9]], clamp = x => Math.min(1, Math.max(0, x)); let was = 0;
+      s.frame((t, rest) => { const u = rest ? -1 : t - 2.6, q = u < 0 ? -1 : u % T, dt = Math.min(.1, Math.max(0, t - was)); was = t;
+        // round it goes, step by step with a breath between, once and a quarter; then in
+        const step = q < .9 ? -1 : Math.min(10, Math.floor((q - .9) / .5)), at = (step + 8) % 8, home = .9 + 5.5, inn = q - home;
+        cells.forEach((c, i) => { const on = step >= 0 && i === at && inn < 0 ? 1 : 0, d = q - .9 - step * .5, k = on ? land(d, 2.6, 9) : 0, prev = step > 0 && i === (at + 7) % 8 && inn < 0 ? Math.exp(-d * 7) : 0, all = inn > 0 ? knock(inn - .12 - (i % 2) * .05, 1.5, 4) : 0; dark[i].style.opacity = q < 0 ? 0 : Math.min(1, on * Math.min(1, d * 14) + prev).toFixed(3); const g = -7 * k + 13 * all; c({ x: q < 0 ? 0 : ways[i][0] * -1 * -g, y: q < 0 ? 0 : ways[i][1] * -1 * -g }); dark[i].style.translate = `${q < 0 ? 0 : ways[i][0] * g}px ${q < 0 ? 0 : ways[i][1] * g}px`; });
+        core({ scale: q < 0 ? 1 : 1 + .09 * knock(inn, 1.6, 4.2) - .05 * ramp(home - .5, home - .05, q) * (inn < 0 ? 1 : 0), rot: q < 0 ? 0 : 0 });
+        // gaze: each eye turns after its own delay; between trips it drifts home
+        const look = step >= 0 && inn < 0 ? [Math.cos(ang[at]), Math.sin(ang[at])] : inn >= 0 && inn < 1.9 ? 'mid' : null;
+        eyes.forEach((e, i) => { const left = i > 1, top = i % 2 === 0; let fx = 0, fy = 0; if (look === 'mid') fx = fy = .92; else if (look){ fx = clamp(.55 + .6 * look[0] * (left ? 1 : -1)); fy = clamp(.55 + .6 * look[1] * (top ? 1 : -1)); }
+          if (q < 0) e.x = e.y = 0; else { const k = 1 - Math.exp(-dt / e.lag); e.x += (fx - e.x) * k; e.y += (fy - e.y) * k; } const b = q < 0 ? 0 : Math.max(...blinks.flat().map(z => blink(q - z - e.late * (z > 5 ? 2 : 1))), i === 2 ? blink(q - 5.1) : 0); e.set({ x: e.dx * e.x, y: e.dy * e.y, sx: 1 + .18 * b, sy: 1 - .92 * b }); }); });
     });
   },
-  // the box: the picture settles
-  '04'(s){ const i = s.img('base', { css: 'transform-origin:44% 60%' }); s.from(i, { scale: 1.08 }, 0, 2800); s.drift(i, { scale: 1.025 }, 16000); },
-  // loans: the window opens between its pixel corners, the steps arrive in order and the coins stack up in the vault
+  // the box: something real, and heavy. It swings from the hand, slows and hangs
+  '04'(s){
+    s.img('base'); const swing = s.puppet({ box: [350, 150, 580, 658], parts: [{ at: [606, 520], size: [450, 470], r: 16, soft: 74, pin: [596, 262] }] });
+    s.frame((t, rest) => { if (rest) return swing([{}]); const q = t % 9.5, push = Math.exp(-q * .42) * Math.sin(q * 3.3) * ramp(0, .8, q); swing([{ rot: 1.9 * push + .22 * Math.sin(t * .8), y: 1.2 * Math.abs(push) }]); });
+  },
+  // loans, told by the vault: the top coin drops in and the pile takes its weight (deposit); the ring wakes, pixel by pixel (borrow); the coins lift free again (repay). The step being told is outlined
   '05'(s){
     s.img('base');
-    const bs = s.imgs(['bl0', 'bl1', 'br0', 'br1']); bs.forEach((b, i) => s.from(b, { clip: i < 2 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)' }, 900, 1200, { ease: Live.ease.IO }));
+    s.imgs(['bl0', 'bl1', 'br0', 'br1']).forEach((b, i) => s.from(b, { clip: i < 2 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)' }, 900, 1200, { ease: Live.ease.IO }));
     s.imgs([0, 1, 2, 3, 4, 5, 6, 7].map(i => 's' + i)).forEach((p, i) => s.from(p, { opacity: 0, scale: .2 }, 640 + (i % 2) * 130 + (i >> 1) * 30, 420));
-    const m = s.t.man.win, w = s.div(m); s.img('win', { in: w });
-    s.from(w, { clip: 'inset(0 0 100% 0)' }, 100, 1300, { ease: Live.ease.IO });
-    const st = s.imgs(['st0', 'st1', 'st2'], { in: w }); s.from(st, { y: 46, opacity: 0 }, 1000, 1000, { each: 130 });
-    const ring = s.svg('ring', w);
-    const coins = s.imgs(['c0', 'c1', 'c2', 'c3', 'c4'], { in: w });
-    coins.forEach((c, i) => { s.from(c, { y: -240 - i * 24, opacity: 0, rot: i % 2 ? -14 : 12 }, 1150 + i * 150, 1150, { ease: 'cubic-bezier(.3,1.12,.5,1)' }); s.drift(c, { y: -(3 + i * 4), rot: [0, .6, -1, 1.4, -1.6][i] }, 5200, { at: 3000 }); });
-    s.after(() => { const F = 'Frame 21472235', R = [F + '44', F + '45', F + '41', F + '46', F + '48', F + '47', F + '42', F + '43'].map(ring.q);
-      s.from(R, { opacity: 0 }, 1100, 500, { each: 60 }); s.loop(R, [{ opacity: 1 }, { opacity: .35, offset: .08 }, { opacity: 1, offset: .26 }, { opacity: 1 }], 3200, { at: 2800, each: 90 }); });
-    // a highlight walks through the three steps
-    [0, 1, 2].forEach(i => { const b = s.t.man['st' + i], h = s.div([b[0], b[1], b[2], b[3]], 'box-shadow:inset 0 0 0 3px #007d5d;opacity:0', w); s.loop(h, [{ opacity: 0 }, { opacity: 1, offset: .04 }, { opacity: 1, offset: .24 }, { opacity: 0, offset: .3 }, { opacity: 0 }], 9000, { at: 3200 + i * 2700 }); });
+    const m = s.t.man.win, w = s.div(m); s.img('win', { in: w }); s.from(w, { clip: 'inset(0 0 100% 0)' }, 100, 1300, { ease: Live.ease.IO });
+    s.from(s.imgs(['st0', 'st1', 'st2'], { in: w }), { y: 46, opacity: 0 }, 1000, 1000, { each: 130 });
+    const ring = s.svg('ring', w), coins = s.imgs(['c0', 'c1', 'c2', 'c3', 'c4'], { in: w }), hold = coins.map((c, i) => { const b = s.t.man['c' + i]; return s.rig([c], [b[0] + b[2] / 2, b[1] + b[3] / 2]); });
+    coins.forEach((c, i) => s.from(c, { y: -240 - i * 24, opacity: 0, rot: i % 2 ? -14 : 12 }, 1150 + i * 150, 1150, { ease: 'cubic-bezier(.3,1.12,.5,1)' }));
+    const told = [0, 1, 2].map(i => s.div(s.t.man['st' + i], 'box-shadow:inset 0 0 0 3px #007d5d;opacity:0', w)); let R = [];
+    s.after(() => { const F = 'Frame 21472235', P = [F + '44', F + '45', F + '41', F + '46', F + '48', F + '47', F + '42', F + '43'].map(ring.q); s.from(P, { opacity: 0 }, 1100, 500, { each: 60 }); R = P.map(e => s.rig([e])); });
+    s.frame((t, rest) => { const u = rest ? -1 : t - 3.4, q = u < 0 ? -1 : u % 13.2, S = i => q < 0 ? 0 : ramp(i * 4, i * 4 + .3, q) * (1 - ramp(i * 4 + 3.5, i * 4 + 3.9, q)); told.forEach((e, i) => e.style.opacity = S(i).toFixed(3));
+      const up = q < 0 ? 0 : glide(.2, 1.15, q), fall = q > 1.35 ? Math.min(1, ((q - 1.35) / .3) ** 2) : 0, hit = q - 1.65, open = q < 0 ? 0 : glide(8.2, 9.5, q) * (1 - glide(10.9, 11.9, q));
+      hold.forEach((h, i) => { const top = i === 4, y = q < 0 ? 0 : (top ? -120 * up * (1 - fall) : 0) + (4 - i) * 0 + knock(hit - (4 - i) * .045, 2, 5.5) * (10 + i * 3.5) - open * (i * 24 + 8) - Math.sin(t * 1.1 + i * .7) * 5 * open; h({ y, rot: q < 0 ? 0 : (top ? 7 * up * (1 - fall) : 0) + knock(hit - (4 - i) * .045, 2.4, 5) * (i % 2 ? 1.6 : -1.6) + open * (i % 2 ? 2.4 : -2.4) }); });
+      R.forEach((r, i) => { const d = q - 4.3 - i * .17, on = q < 0 ? 0 : ramp(3.95, 4.25, q) * (1 - ramp(0, .12, d)) * .75, pop = q < 0 ? 0 : knock(d, 1.5, 6); r({ opacity: (1 - on).toFixed(3), scale: 1 + .3 * pop }); }); });
   },
-  // the lounge: the ceiling light comes on
+  // the lounge: the lights stutter on; afterwards a cloud drifts across the skylight, the room dims a moment later, and it clears
   '06'(s){
     const all = s.div([0, 0, s.w, s.h], 'transform-origin:50% 30%'); s.img('base', { in: all }); s.from(all, { scale: 1.07 }, 0, 3000);
-    const off = s.div([0, 0, s.w, s.h], 'background:#010f0a;opacity:0', all);
-    s.once(off, [{ opacity: .9 }, { opacity: .9, offset: .16 }, { opacity: .45, offset: .19 }, { opacity: .86, offset: .23 }, { opacity: .4, offset: .3 }, { opacity: .7, offset: .33, ease: Live.ease.OUT }, { opacity: 0 }], 0, 2600);
-    const glow = s.div([-60, -40, 1366, 760], 'background:radial-gradient(ellipse 46% 40% at 50% 40%,rgba(214,255,236,.32),transparent);mix-blend-mode:screen;opacity:0', all);
-    s.loop(glow, [{ opacity: 0, ease: Live.ease.SOFT }, { opacity: 1, ease: Live.ease.SOFT }, { opacity: 0 }], 6400, { at: 2600 });
+    const roof = s.div([48, 106, 1156, 388], 'overflow:hidden;border-radius:50%;mix-blend-mode:multiply', all), cloud = s.div([-1452, -100, 1400, 800], 'background:radial-gradient(38% 44% at 34% 46%,#7d9a91 20%,transparent),radial-gradient(34% 40% at 60% 58%,#86a299 10%,transparent),radial-gradient(30% 34% at 78% 40%,#93ada5,transparent)', roof);
+    const dim = s.div([0, 0, s.w, s.h], 'background:linear-gradient(#0a2a20 30%,#04160f);mix-blend-mode:multiply;opacity:0;-webkit-mask:radial-gradient(ellipse 580px 196px at 626px 300px,transparent 97%,#000 100%);mask:radial-gradient(ellipse 580px 196px at 626px 300px,transparent 97%,#000 100%)', all);
+    const off = s.div([0, 0, s.w, s.h], 'background:#010f0a;opacity:0', all); s.once(off, [{ opacity: .9 }, { opacity: .9, offset: .16 }, { opacity: .45, offset: .19 }, { opacity: .86, offset: .23 }, { opacity: .4, offset: .3 }, { opacity: .7, offset: .33, ease: Live.ease.OUT }, { opacity: 0 }], 0, 2600);
+    s.frame((t, rest) => { const q = rest || t < 3 ? -1 : (t - 3) % 17; cloud.style.translate = `${q < 0 ? 0 : Math.min(1, q / 12.5) * 2780}px 0`; dim.style.opacity = q < 0 ? 0 : (.5 * ramp(2.6, 6.2, q) * (1 - ramp(7.2, 11.4, q))).toFixed(3); });
   },
-  // borrow: the card opens, the figures land row by row, the amount types itself in
+  // borrow: a decision. The dots light up to the amount, the total agrees, the button is pressed; the eight corner pixels clamp shut on the card and the credit note lights up
   '07'(s){
-    s.img('base'); const c = s.div(s.t.man.card, 'overflow:hidden'); s.img('card', { in: c });
-    s.from(c, { clip: 'inset(50% 0 50% 0)' }, 100, 1200, { ease: Live.ease.IO });
-    s.imgs([0, 1, 2, 3, 4, 5, 6, 7].map(i => 's' + i)).forEach((p, i) => { s.from(p, { opacity: 0, scale: .2 }, 820 + (i > 3 ? 130 : 0) + (i % 4) * 30, 420); s.loop(p, [{ opacity: 1 }, { opacity: .55, offset: .06 }, { opacity: 1, offset: .2 }, { opacity: 1 }], 4600, { at: 2900 + (i > 3 ? 130 : 0) }); });
-    const rows = s.imgs(['r0', 'r1', 'r2'], { in: c }), sl = s.svg('sl', c); rows.push(sl, ...s.imgs(['r3', 'r4', 'r5', 'r6', 'r7', 'bt'], { in: c }));
-    s.from(rows, { y: 26, opacity: 0 }, 640, 900, { each: 60 });
-    const amt = s.svg('amt', c);
-    s.after(() => {
-      const [num, pct] = amt.q('0.375 (20%)').children, caret = amt.q('Line 32');
-      s.from(s.glyphs(num), { opacity: 0 }, 1500, 1, { each: 120, ease: 'linear' }); s.from(pct, { opacity: 0 }, 2250, 400);
-      s.loop(caret, [{ opacity: 1 }, { opacity: 1, offset: .5 }, { opacity: 0, offset: .501 }, { opacity: 0 }], 1100, { at: 2400 });
-      s.draw(sl.q('Line 33'), 1200, 1300); const dots = [...sl.q('Frame 2147223521').children]; s.from(dots, { scale: 0 }, 1250, 500, { each: 170 });
-      s.loop(dots, [{ scale: 1 }, { scale: 1.7, offset: .05 }, { scale: 1, offset: .2 }, { scale: 1 }], 4600, { at: 3000, each: 170 });
-    });
-    const b = s.t.man.bt, clip = s.div(b, 'overflow:hidden', c), sheen = s.div([b[0] - 260, b[1], 220, b[3]], 'background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent)', clip);
-    s.loop(sheen, [{ x: 0, ease: Live.ease.IO }, { x: b[2] + 300, offset: .26 }, { x: b[2] + 300 }], 4600, { at: 3600 });
+    s.img('base'); const C = s.t.man.card, c = s.div(C, 'overflow:hidden'); s.img('card', { in: c }); const mid = [C[0] + C[2] / 2, C[1] + C[3] / 2]; s.from(c, { clip: 'inset(50% 0 50% 0)' }, 100, 1200, { ease: Live.ease.IO });
+    const pix = s.imgs([0, 1, 2, 3, 4, 5, 6, 7].map(i => 's' + i)); pix.forEach((p, i) => s.from(p, { opacity: 0, scale: .2 }, 820 + (i > 3 ? 130 : 0) + (i % 4) * 30, 420));
+    const jaw = pix.map((p, i) => { const [x, y, w, h] = s.t.man['s' + i]; return [s.rig([p], [x + w / 2, y + h / 2]), Math.sign(mid[0] - x), Math.sign(mid[1] - y)]; });
+    const I = s.imgs(['r0', 'r1', 'r2'], { in: c }), sl = s.svg('sl', c), J = s.imgs(['r3', 'r4', 'r5', 'r6', 'r7'], { in: c }), B = s.t.man.bt, bt = s.div(B, '', c), slab = s.img('bt', { in: bt }), amt = s.svg('amt', c);
+    const note = s.t.man.r7, glow = s.div(note, 'background:#7dffc4;mix-blend-mode:multiply;opacity:0', c), flash = s.div(B, 'background:#8dffd0;mix-blend-mode:screen;opacity:0', bt);
+    const under = s.div(B, 'background:#fcfdfd;opacity:0', c); bt.before(under); s.from([...I, sl, ...J, bt], { y: 26, opacity: 0 }, 640, 900, { each: 60 });
+    const press = s.rig([bt], [B[0] + B[2] / 2, B[1] + B[3] / 2]), box = s.rig([c], mid), tot = s.rig([J[3]], [1021, 1037]); let dots = [];
+    s.after(() => { const [num, pct] = amt.q('0.375 (20%)').children, caret = amt.q('Line 32'); s.from(s.glyphs(num), { opacity: 0 }, 1500, 1, { each: 150, ease: 'linear' }); s.from(pct, { opacity: 0 }, 2450, 300);
+      s.loop(caret, [{ opacity: 1 }, { opacity: 1, offset: .5 }, { opacity: 0, offset: .501 }, { opacity: 0 }], 1100, { at: 2400 }); s.draw(sl.q('Line 33'), 1200, 1300); const D = [...sl.q('Frame 2147223521').children].sort((a, b) => a.getBBox().x - b.getBBox().x); s.from(D, { scale: 0 }, 1250, 500, { each: 170 }); dots = D.map(e => s.rig([e])); });
+    s.frame((t, rest) => { const q = rest || t < 3.2 ? -9 : (t - 3.2) % 9.2; dots.forEach((d, i) => d({ scale: 1 + 1.5 * knock(q - .2 - i * .16, .9, 4.5) })); tot({ scale: 1 + .06 * knock(q - 1.25, .9, 4.5) });
+      const p = q - 2.5, down = p < 0 ? 0 : Math.min(1, p / .08) * (1 - land(p - .2, 2.1, 8)); press({ scale: 1 - .04 * down }); under.style.opacity = down ? 1 : 0; flash.style.opacity = p > .08 ? (.4 * Math.exp(-(p - .08) * 5)).toFixed(3) : 0;
+      const k = q - 2.86, grip = k < 0 ? -.3 * ramp(2.2, 2.7, q) : 1 - .3 * 0, shut = q < 0 ? 0 : k < 0 ? grip * (1 - ramp(-.1, 0, k)) + ramp(-.1, 0, k) : (1 - glide(1.9, 2.9, k)); jaw.forEach(([j, x, y], i) => j({ x: x * 11 * shut + x * 5 * knock(k, 4, 9), y: y * 11 * shut + y * 5 * knock(k, 4, 9) })); box({ scale: 1 - .011 * knock(k, 2.2, 6) });
+      const n = q - 3.35; glow.style.opacity = n < 0 ? 0 : (.75 * ramp(0, .16, n) * (1 - ramp(1.5, 2.8, n))).toFixed(3); });
   },
-  // marketplace: the page slides up and fills in
+  // the marketplace: someone is reading. The whiskey settles in its glass while the marker goes through the tabs, unevenly, as people do, and then the button is pressed
   '08'(s){
-    s.img('base'); const [x, y, w, h] = [452, 204, 1637, 1224], win = s.div([x, y, w, h], 'overflow:hidden;background:#fff');
-    s.from(win, { y: 330, opacity: 0 }, 100, 1500);
-    // the page arrives in bands: notice, asset, tabs, details
-    const bands = [[296, 110], [406, 344], [750, 100], [850, 260], [1110, 318]]; bands.forEach(([t, hh], i) => { const d = s.div([x, t, w, hh], 'overflow:hidden', win); s.img('page', { in: d }); s.from(d, { y: 54, opacity: 0 }, 620 + i * 110, 1100); });
-    const inv = s.img('inv', { in: win }); s.from(inv, { x: 60, opacity: 0 }, 1100, 1200);
-    const head = s.img('head', { in: win });
-    const b = [1579, 1104, 437, 61], clip = s.div(b, 'overflow:hidden', win), sheen = s.div([b[0] - 200, b[1], 160, b[3]], 'background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent)', clip);
-    s.loop(sheen, [{ x: 0, ease: Live.ease.IO }, { x: b[2] + 240, offset: .24 }, { x: b[2] + 240 }], 4800, { at: 2600 });
-    // the reader moves along the tabs and back
-    const tab = s.div([526, 825, 89, 3], 'background:#007250;transform-origin:0 50%', win), hide = s.div([520, 823, 100, 8], 'background:#fff', win); win.insertBefore(hide, tab); s.from([tab, hide], { opacity: 0 }, 900, 500);
-    s.loop(tab, [[0, 1], [152, 1.39], [338, 1.34], [521, .91], [667, 1.08], [0, 1]].flatMap(([tx, k], i) => [{ x: tx, sx: k, sy: 1, offset: Math.min(1, i * .18 + (i ? .06 : 0)), ease: 'linear' }, { x: tx, sx: k, sy: 1, offset: Math.min(1, i * .18 + .18), ease: Live.ease.IO }]).slice(0, 11), 11000, { at: 2800 });
+    s.img('base'); const [x, y, w, h] = [452, 204, 1637, 1224], win = s.div([x, y, w, h], 'overflow:hidden;background:#fff'); s.from(win, { y: 330, opacity: 0 }, 100, 1500);
+    const bands = [[296, 110], [406, 344], [750, 100], [850, 260], [1110, 318]].map(([t, hh], i) => { const d = s.div([x, t, w, hh], 'overflow:hidden', win); s.img('page', { in: d }); s.from(d, { y: 54, opacity: 0 }, 620 + i * 110, 1100); return d; });
+    const glass = s.puppet({ layer: 'page', box: [560, 545, 150, 110], in: bands[1], parts: [{ at: [636, 596], size: [82, 44], r: 10, soft: 9 }, { at: [634, 582], size: [30, 24], soft: 10 }, { at: [660, 580], size: [28, 24], soft: 9 }] });
+    const inv = s.img('inv', { in: win }); s.from(inv, { x: 60, opacity: 0 }, 1100, 1200); s.img('head', { in: win });
+    const b = [1579, 1104, 437, 61], bb = s.div(b, 'overflow:hidden', win); s.img('inv', { in: bb }); s.from(bb, { x: 60, opacity: 0 }, 1100, 1200); const back = s.div([b[0] - 1, b[1] - 1, b[2] + 2, b[3] + 2], 'background:#efefef;opacity:0', win); bb.before(back); const press = s.rig([bb], [b[0] + b[2] / 2, b[1] + b[3] / 2]), flash = s.div(b, 'background:#b9ffe0;opacity:0;mix-blend-mode:screen', bb);
+    const hide = s.div([520, 823, 100, 8], 'background:#fff', win), tab = s.div([526, 825, 89, 3], 'background:#007250;transform-origin:0 50%', win); s.from([tab, hide], { opacity: 0 }, 900, 500);
+    // where the tabs are, how wide, and how long each is read for
+    const tabs = [[0, 1, 1.5], [152, 1.39, 1.1], [338, 1.34, 1.9], [521, .91, .7], [667, 1.08, 1.7], [0, 1, 2.4]], T = tabs.reduce((n, a) => n + a[2], 0);
+    s.frame((t, rest) => { const u = rest ? 0 : Math.max(0, t - 2.8), q = u % T; let at = 0, k = 0; while (q > at + tabs[k][2]) at += tabs[k++][2]; const p = tabs[(k + tabs.length - 1) % tabs.length], n = tabs[k], e = u < 1.5 ? 1 : land(q - at, 1.3, 9); tab.style.transform = `translateX(${p[0] + (n[0] - p[0]) * e}px) scaleX(${p[1] + (n[1] - p[1]) * e})`;
+      const c = u ? q - 9 : -1, d = c > 0 ? Math.min(1, c / .09) * (1 - land(c - .16, 2.2, 9)) : 0; press({ scale: 1 - .035 * d }); back.style.opacity = d ? 1 : 0; flash.style.opacity = c > .1 ? (.35 * Math.exp(-(c - .1) * 5)).toFixed(3) : 0;
+      const g = rest ? 0 : ramp(1.2, 3, t), z = u % 7.3 - 1.4; glass([{ sway: [1.5 * g, .8 * g], len: 16, t: t * 1.5 }, { y: g * (1.1 * Math.sin(t * 1.2) + 3 * knock(z, 1.1, 2.4)), rot: g * (3 * Math.sin(t * .8) + 7 * knock(z, 1, 2.2)) }, { y: g * (Math.sin(t * 1.05 + 1.5) - 2.4 * knock(z - .1, 1.1, 2.4)), rot: g * (-3 * Math.sin(t * .7) - 6 * knock(z - .1, 1, 2.2)) }]); });
   },
-  // the poster: opens, the name rises, the emblem hovers and light walks down the blocks
+  // the poster: the emblem is a key. It lifts, comes down on the top block, and light runs down the pyramid from where it touched
   '09'(s){
     s.img('base'); const bar = s.img('bar'), c = s.div(s.t.man.card, 'overflow:hidden'); s.img('card', { in: c });
     s.from(c, { clip: 'inset(100% 0 0 0)' }, 100, 1500, { ease: Live.ease.IO }); s.from(bar, { clip: 'inset(0 100% 0 0)' }, 0, 1000, { ease: Live.ease.IO });
     const logo = s.svg('logo', c), tag = s.img('tag', { in: c }), tops = s.svg('tops', c), glow = s.div([424, 720, 400, 360], 'background:radial-gradient(closest-side,rgba(180,255,220,.38),transparent);mix-blend-mode:screen;opacity:0', c), em = s.img('em', { in: c });
     s.from(tag, { clip: 'inset(0 100% 0 0)' }, 1700, 1100, { ease: Live.ease.IO });
-    s.from(em, { y: -120, opacity: 0 }, 1300, 1300); s.drift(em, { y: -16 }, 4800, { at: 2600 });
-    s.loop(glow, [{ opacity: 0, ease: Live.ease.SOFT }, { opacity: 1, ease: Live.ease.SOFT }, { opacity: 0 }], 4800, { at: 2600 });
+    s.from(em, { y: -120, opacity: 0 }, 1300, 1300); const key = s.rig([em], [623, 906]); let row = [];
     s.after(() => { const L = [...logo.q('Group 1362789241').querySelectorAll('path')].sort((a, b) => a.getBBox().x - b.getBBox().x); s.from(L, { y: 60, opacity: 0 }, 900, 1100, { each: 60 });
       const T = [4, 5, 6, 7, 8, 9, 10, 11].map(i => tops.q('top-rect_' + i).firstElementChild), when = [0, 260, 260, 520, 620, 860, 620, 860];
-      T.forEach((t, i) => { t.setAttribute('fill', '#c9ffe4'); t.style.opacity = 0; t.style.mixBlendMode = 'soft-light'; s.loop(t, [{ opacity: 0, ease: Live.ease.OUT }, { opacity: .75, offset: .08, ease: Live.ease.SOFT }, { opacity: 0, offset: .34 }, { opacity: 0 }], 4800, { at: 2500 + when[i] }); }); });
+      T.forEach((t, i) => { t.setAttribute('fill', '#c9ffe4'); t.style.opacity = 0; t.style.mixBlendMode = 'soft-light'; row.push([t, when[i] / 1000]); }); });
+    s.frame((t, rest) => { const q = rest || t < 2.8 ? -9 : (t - 2.8) % 7, up = q < 0 ? 0 : glide(0, 1.5, q) * (q < 1.85 ? 1 : Math.max(0, 1 - ((q - 1.85) / .2) ** 2)), hit = q - 2.05; key({ y: -46 * up + 16 * knock(hit, 1.7, 4.6), rot: q < 0 ? 0 : 2.4 * Math.sin(q * 1.9) * up, sx: 1 + .05 * knock(hit, 1.9, 6), sy: 1 - .09 * knock(hit, 1.9, 6) });
+      glow.style.opacity = hit < 0 ? (.25 * up).toFixed(3) : Math.exp(-hit * 1.3).toFixed(3); row.forEach(([e, at]) => { const d = hit - .1 - at * 1.15; e.style.opacity = d < 0 ? 0 : (.95 * Math.min(1, d / .08) * Math.exp(-Math.max(0, d - .08) * 1.9)).toFixed(3); }); });
   },
   // book, coins, ground: attention walks from card to card (its lower bar loads, light runs along its arcs) and the solid in it comes apart.
   // The book opens into its pages while the emblem's pixels step round; the coins part from the bottom up and turn on their milled edges; the ground ripples out from the emblem
@@ -179,18 +196,18 @@ Live.scenes('avant', {
     });
     s.frame((t, rest) => go && go(t, rest));
   },
-  // the sign-off: the vault's outline is drawn, the line reads in order
+  // the sign-off is spoken: "the place for … real world assets." Each step dips under its word as if walked on, then the mark answers and there is quiet
   '12'(s){
     const v = s.svg('all');
     s.after(() => {
       const G = 'Rectangle 161124', step = ['257_2', '258_2', '259_2', '257', '258', '259'].map(i => v.q(G + i)), word = ['the', 'place', 'for', 'real', 'world', 'assets'].map(v.q);
       s.draw([v.q('Ellipse 12858'), v.q(G + '256')], 100, 2400, { each: 200 }); s.from(v.q('Group 1362789248'), { opacity: 0, scale: .94 }, 300, 1800);
-      const L = [...v.q('Group 1362789241').querySelectorAll('path')].sort((a, b) => a.getBBox().x - b.getBBox().x); s.from(L, { y: 44, opacity: 0 }, 500, 1100, { each: 55 });
+      const L = [...v.q('Group 1362789241').querySelectorAll('path')].sort((a, b) => a.getBBox().x - b.getBBox().x), let_ = L.map(e => s.rig([e])); s.from(L, { y: 44, opacity: 0 }, 500, 1100, { each: 55 });
       s.from(v.q('Avant is a pioneering platform that revolutionizes the way you invest.'), { opacity: 0 }, 1300, 900);
       const chain = [...v.q('Frame 2147223564').children]; s.from(chain, { opacity: 0, x: -12 }, 1300, 500, { each: 30 }); s.from([v.q('Vector 1'), v.q('Frame 2147223567')], { opacity: 0 }, 1900, 500);
-      step.forEach((e, i) => { const at = 1000 + i * 170, up = i < 3 ? 1 : -1; s.from(e, { y: 40 * up, opacity: 0 }, at, 900); s.from(word[i], { y: 24 * up, opacity: 0 }, at + 120, 900);
-        s.loop([e, word[i]], [{ y: 0, ease: Live.ease.IO }, { y: -16 * up, offset: .1, ease: Live.ease.IO }, { y: 0, offset: .22 }, { y: 0 }], 5200, { at: 3200 + (i % 3) * 170 }); });
-      s.loop(chain, [{ y: 0, ease: Live.ease.SOFT }, { y: -7, offset: .06, ease: Live.ease.SOFT }, { y: 0, offset: .14 }, { y: 0 }], 5200, { at: 3500, each: 42 });
+      const say = [0, .24, .62, 1.24, 1.6, 2.02], loud = [.6, 1, .7, 1, .85, 1.25], rs = step.map(e => s.rig([e])), rw = word.map(e => s.rig([e])), rc = chain.map(e => s.rig([e])); step.forEach((e, i) => { const up = i < 3 ? 1 : -1; s.from(e, { y: 40 * up, opacity: 0 }, 1000 + say[i] * 420, 900); s.from(word[i], { y: 24 * up, opacity: 0 }, 1100 + say[i] * 420, 900); });
+      s.frame((t, rest) => { const u = rest ? -1 : t - 3.4, q = u < 0 ? -1 : u % 8; rs.forEach((r, i) => { const up = i < 3 ? 1 : -1, d = q - say[i], y = q < 0 ? 0 : 15 * loud[i] * knock(d, 1.35, 4.4) * up; r({ y }); rw[i]({ y: q < 0 ? 0 : -13 * loud[i] * knock(d - .03, 1.2, 4) * up }); });
+        let_.forEach((l, i) => l({ y: q < 0 ? 0 : -9 * knock(q - 3 - i * .05, 1.4, 5) })); rc.forEach((r, i) => r({ y: q < 0 ? 0 : -8 * knock(q - 3.3 - i * .035, 1.5, 6) })); });
     });
   }
 });
