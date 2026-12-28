@@ -74,6 +74,11 @@ if a file fails to load, visitors get the still from `works/<project>/`. To chan
 (times in ms, distances in the design's own pixels); to turn one off, take its number out of `LIVE` and rebuild. All five boards, including
 Cotravelin and Onli (not on the site yet), can be seen at `prototypes/case-motion/`.
 
+Four tiles are drawn on the graphics card. River 03 (the agent's orb) and 04 (its small copy) are a 3D orb, and River 05 is water: each is a
+short shader in `live/river/scenes.js`, run with `s.shade(box, code, { name: 'layer' })`, which gives back `draw({ uniform: value })`. Avant 02 is a
+real 3D model: edit `tools/monitor/monitor.mjs`, then rebuild `live/avant/monitor.js` with the command at the top of that file (three.js, about
+140 KB compressed, loaded only when that tile is near the screen). Without WebGL, visitors get the still.
+
 Nyuway tiles 04, 05, 08 and 16 play clips cut from the project's own motion files (`live/nyuway/*.mp4`: silent, about 2.6 MB together,
 already laid over the design's background). In a scene, `s.clip('name', { loop: seconds, twin: true })` plays a clip once, then repeats it from
 `loop`; `twin` keeps a second player ready so a full-size clip repeats without a pause. Browsers that refuse to play video show the still.

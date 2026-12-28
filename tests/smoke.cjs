@@ -142,6 +142,13 @@ async function run(browser, base, name, opts){
   check(name, 'River opens with its 13 tiles, 12 of them moving', gal.n === 13 && gal.moving === 12 && gal.sources === 1 && gal.built >= 2 && !gal.failed, JSON.stringify(gal));
   await page.keyboard.press('Escape'); await page.waitForTimeout(700);
   check(name, 'closing a project stops its tiles', await ev(() => window.Live.tiles.size === 0));
+  // tiles drawn on the graphics card: something is really painted, the drawing is let go of with the page, and a lost graphics card brings the still back
+  const gl = await ev(async () => { const h = document.createElement('div'); h.id = 'glBox'; document.body.append(h); const wait = ms => new Promise(r => setTimeout(r, ms)), out = {};
+    for (const id of ['river/03', 'avant/02']){ h.innerHTML = `<div style="position:fixed;left:0;top:0;width:240px;height:240px;z-index:999" data-live="${id}" data-still="works/${id}.webp"></div>`; window.Live.mount(h); const t = h.firstChild._live; await t.done; if (!t.s){ out[id] = 'not built'; continue; }
+      await wait(500); t.s.rest(); const c = t.s.el.querySelector('canvas'), k = document.createElement('canvas'); k.width = k.height = 24; const x = k.getContext('2d'); x.drawImage(c, 0, 0, 24, 24); const solid = [...x.getImageData(0, 0, 24, 24).data].filter((v, i) => i % 4 === 3 && v > 200).length;
+      if (id === 'river/03') c.dispatchEvent(new Event('webglcontextlost')); await wait(100); const still = id !== 'river/03' || t.failed; window.Live.unmount(h); out[id] = solid > 40 && still ? 'ok' : JSON.stringify({ solid, still }); }
+    h.remove(); return out; });
+  check(name, '3D tiles draw, and fall back to the still', Object.values(gl).every(v => v === 'ok'), JSON.stringify(gl));
   // film tiles: a clip plays while on screen, holds still off screen, and is let go of with the page
   await ev(() => { document.body.insertAdjacentHTML('beforeend', '<div id="filmTest" style="position:fixed;left:0;top:0;width:260px;height:170px;z-index:999" data-live="nyuway/04" data-still="works/nyuway/04.webp"></div>'); const h = document.createElement('div'); h.id = 'filmBox'; const t = document.getElementById('filmTest'); t.replaceWith(h); h.append(t); window.Live.mount(h); });
   const film = await ev(async () => { const t = document.getElementById('filmTest')._live, wait = ms => new Promise(r => setTimeout(r, ms)); await t.done; if (!t.s) return 'not built'; await wait(900); const v = t.s.clips[0].v, on = !v.paused && v.currentTime > 0;

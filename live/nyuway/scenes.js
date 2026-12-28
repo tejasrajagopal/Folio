@@ -1,6 +1,6 @@
 // Nyuway: light is the material. Signs switch on, light crosses the artwork, secrets lock as they are typed. Timings in ms; positions come from manifest.json.
 (() => {
-  const { OUT, IO, SOFT } = Live.ease, whole = s => [0, 0, s.w, s.h];
+  const { OUT, IO, SOFT } = Live.ease, whole = s => [0, 0, s.w, s.h], LENS = [373, 369, 360];   // the lens's centre and radius within its layer
   // a lit sign switching on in the dark: a dimmed copy of the picture stutters, then lets go
   const wake = (s, dim = 'brightness(.24) saturate(.7)', at = 0) => { const d = s.img('base', { css: `filter:${dim};opacity:0` }); s.once(d, [{ opacity: 1 }, { opacity: 1, offset: .2 }, { opacity: .35, offset: .23 }, { opacity: .95, offset: .27 }, { opacity: .95, offset: .4 }, { opacity: .2, offset: .43 }, { opacity: .75, offset: .47, ease: OUT }, { opacity: 0 }], at, 2100); return d; };
   const glow = (s, box, c, parent) => s.div(box, `background:radial-gradient(closest-side,${c},transparent);mix-blend-mode:screen;opacity:0`, parent);
@@ -34,22 +34,18 @@
       s.img('base'); s.clip('clip', { loop: 5.9, twin: true });
       s.from(s.img('h0'), { y: 46, opacity: 0 }, 250, 1300); s.from(s.img('h1'), { y: 46, opacity: 0 }, 370, 1300); s.from(s.img('p'), { y: 30, opacity: 0 }, 560, 1200); s.from(s.img('b'), { y: 24, opacity: 0 }, 720, 1100);
     },
-    // the disks slide up out of the dark; light runs down the slot, a sheen turns on the hub
+    // the disks rise into the light; then one soft, wide light passes over the blue one now and again
     '06'(s){
-      s.img('base'); s.from(s.img('red'), { x: -190 }, 500, 1500); s.from(s.img('yel'), { x: 190 }, 580, 1500);
-      const b = s.div(s.t.man.blue, 'overflow:hidden'); s.from(b, { y: 660 }, 100, 1700); s.img('blue', { in: b });
-      s.lamp('blue', { in: b, size: [520, 1100], path: [[-60, 300], [640, 500], [1380, 760]], dur: 7400, on: .5, at: 2000, filter: 'brightness(1.35)' });
-      s.lamp('blue', { in: b, size: [70, 260], path: [[756, 140], [756, 370], [756, 600]], dur: 3700, on: .55, at: 1900, filter: 'brightness(1.8) saturate(1.2)' });
-      const h = s.div([478, 516, 340, 340], 'border-radius:50%;background:conic-gradient(transparent 0 8%,rgba(170,240,255,.36) 16%,transparent 25% 58%,rgba(170,240,255,.3) 66%,transparent 75%);mix-blend-mode:screen;-webkit-mask:radial-gradient(closest-side,transparent 14%,#000 30% 82%,transparent);mask:radial-gradient(closest-side,transparent 14%,#000 30% 82%,transparent)', b);
-      s.from(h, { opacity: 0 }, 1500, 1200); s.loop(h, [{ rot: 0 }, { rot: 360 }], 11000, { at: 0 });
+      s.img('base'); s.from(s.img('red'), { x: -60, opacity: 0 }, 250, 1600); s.from(s.img('yel'), { x: 60, opacity: 0 }, 250, 1600);
+      const b = s.div(s.t.man.blue, 'overflow:hidden'); s.from(b, { y: 90, opacity: 0 }, 50, 1700); s.img('blue', { in: b });
+      s.lamp('blue', { in: b, size: [900, 1500], path: [[-280, 420], [640, 520], [1580, 640]], dur: 11000, on: .7, at: 1800, filter: 'brightness(1.13)' });
     },
     // the dock: the icons arrive, then Nyuway hops, asking to be opened
     '07'(s){
-      s.img('base'); const r = 'border-radius:27px', d = s.img('dot', { css: 'border-radius:12px' }), n = s.img('n', { css: r }), g = s.img('gear', { css: r }), w = s.img('gear', { css: 'clip-path:circle(46px at 58.5px 59px);transform-origin:58.5px 59px' });
-      s.from([n, g, w], { y: 60, opacity: 0 }, 250, 1100, { each: 0 }); s.from(d, { scale: 0 }, 800, 800);
+      s.img('base'); const r = 'border-radius:27px', n = s.img('n', { css: r }), g = s.img('gear', { css: r }), w = s.img('gear', { css: 'clip-path:circle(48px at 59.3px 58.3px);transform-origin:59.3px 58.3px' });
+      s.from([n, g, w], { y: 60, opacity: 0 }, 250, 1100, { each: 0 });
       s.loop(w, [{ rot: 0, ease: IO }, { rot: 180, offset: .3 }, { rot: 180, offset: .5, ease: IO }, { rot: 360, offset: .8 }, { rot: 360 }], 9000, { at: 1900 });
       const up = 'cubic-bezier(.2,.7,.4,1)', dn = 'cubic-bezier(.6,0,.8,.3)'; s.loop(n, [{ y: 0, ease: up }, { y: -66, offset: .07, ease: dn }, { y: 0, offset: .14, ease: up }, { y: -40, offset: .2, ease: dn }, { y: 0, offset: .26, ease: up }, { y: -12, offset: .29, ease: dn }, { y: 0, offset: .32 }, { y: 0 }], 5200, { at: 1700 });
-      s.loop(d, [{ scale: 1 }, { scale: 1.25, offset: .08, ease: SOFT }, { scale: 1, offset: .24 }, { scale: 1 }], 5200, { at: 1700 });
     },
     // code protected, from the project's own film: the code types itself, scrambles as light runs through it and comes back coloured, then the tools dock
     '08'(s){ s.div(whole(s), 'background:#050505'); s.clip('clip', { loop: 6.367, twin: true }); },
@@ -72,13 +68,11 @@
       [357, 420, 483].forEach((y, i) => s.lamp('lit', { size: [300, 84], path: [[110, y], [650, y], [1190, y]], dur: 6400, on: .26, at: 3600 + i * 560, filter: 'brightness(1.6)' }));
       const g = s.div([198, 240, 904, 22], 'overflow:hidden;mix-blend-mode:screen'), l = s.div([-122, 240, 320, 22], 'background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,.2) 40%,transparent)', g); s.loop(l, [{ x: 0, ease: SOFT }, { x: 1230, offset: .34 }, { x: 1230 }], 6400, { at: 3000 });
     },
-    // the lens: light turns on the disc as on a CD, its four corners blink as it finds focus
+    // the lens: the glass turns, very slowly, inside its frame. The frame, its corners and the cross-hair stay put
     '11'(s){
-      s.img('base'); const m = s.t.man.disc, [x, y, w, h] = m, mask = 'conic-gradient(transparent 0 4%,#000 11%,transparent 19% 52%,#000 61%,transparent 70%)';
-      const d = s.div(m, 'border-radius:50%;overflow:hidden;clip-path:circle(366px at 370px 369px)'), o = s.div(m, `-webkit-mask:${mask};mask:${mask}`, d), i = s.img('disc', { in: o, css: 'filter:brightness(1.55) saturate(1.35)' });
-      s.from(d, { opacity: 0 }, 300, 1200); s.loop(o, [{ rot: 0 }, { rot: 360 }], 12000, { at: 0 }); s.loop(i, [{ rot: 0 }, { rot: -360 }], 12000, { at: 0 });
-      const dark = s.div(m, 'border-radius:50%;background:#050505;clip-path:circle(367px at 370px 369px);opacity:0'); s.once(dark, [{ opacity: .94, scale: 1, ease: SOFT }, { opacity: 0, scale: 1 }], 0, 1700);
-      [[273, 488], [1028, 488], [1028, 1244], [273, 1244]].forEach(([cx, cy], k) => { const g = glow(s, [cx - 60, cy - 60, 120, 120], 'rgba(255,240,235,.95)'); s.loop(g, [{ opacity: 0 }, { opacity: 1, offset: .04, ease: SOFT }, { opacity: 0, offset: .2 }, { opacity: 0 }], 4800, { at: 700 + k * 240 }); });
+      s.img('base'); const [x, y, w, h] = s.t.man.disc, d = s.div([x, y, w, h], `clip-path:circle(${LENS[2]}px at ${LENS[0]}px ${LENS[1]}px)`), i = s.img('disc', { in: d, css: `transform-origin:${LENS[0]}px ${LENS[1]}px` });
+      s.loop(i, [{ rot: 0 }, { rot: 360 }], 140000, { at: 0 }); s.img('ticks');
+      s.once(s.div(whole(s), 'background:#050505;opacity:0'), [{ opacity: .9, ease: SOFT }, { opacity: 0 }], 0, 1700);
     },
     // the cards on the desk: a lamp passes over them
     '13'(s){ const a = s.div(whole(s)); s.img('base', { in: a }); s.from(a, { scale: 1.07 }, 0, 2800); s.lamp('base', { in: a, size: [760, 1300], path: [[-460, 300], [650, 420], [1760, 540]], dur: 8600, on: .55, at: 900, filter: 'brightness(1.4)' }); },

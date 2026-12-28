@@ -12,24 +12,29 @@
     s.loop(run, back ? [{ x: 0, y: 0 }, { x: -dx, y: -dy }] : [{ x: 0, y: 0 }, { x: dx, y: dy }], dur, { at: 0 }); });
 
   Live.scenes('cotravelin', {
-    // hero: the destinations run past overhead, the name climbs out of the grass, two pins on the map ping
+    // hero: the logo never moves. Behind it the destinations run past, the grass sways and two pins on the map ping
     '01'(s){
-      s.img('base'); const [, y, w, h] = s.t.man.tick, t = s.div([0, y, s.w, h], 'overflow:hidden'), run = s.div([0, y, s.w, h], '', t); for (let i = 0; i < 5; i++) s.img('tick', { in: run, box: [i * w, y, w + .6, h] }); s.loop(run, [{ x: 0 }, { x: -w }], 11000, { at: 0 });
-      [[1300, 273], [2202, 352]].forEach(([x, y], i) => { const p = s.div([x - 27, y - 27, 54, 54], 'border-radius:50%;border:5px solid #f6f6de;box-sizing:border-box;opacity:0'); s.loop(p, [{ scale: 1, opacity: 0 }, { scale: 1, opacity: 1, offset: .04, ease: OUT }, { scale: 2.3, opacity: 0, offset: .4 }, { scale: 2.3, opacity: 0 }], 3600, { at: 1600 + i * 900 }); });
-      const l = s.svg('logo'); s.after(() => { s.from(kids(l.q('Vector_52')).map(e => [e.getBBox().x, e]).sort((a, b) => a[0] - b[0]).map(a => a[1]), { y: 340 }, 300, 1300, { each: 60 }); s.from(s.group([l.q('Vector_51')]), { x: -520, rot: -90 }, 200, 1500); });
+      s.img('base'); s.breeze(s.img('g0'), { amp: 9, foot: .06 }); s.breeze(s.img('g1'), { amp: 8, foot: .06 });
+      const [, y, w, h] = s.t.man.tick, t = s.div([0, y, s.w, h], 'overflow:hidden'), run = s.div([0, y, s.w, h], '', t); for (let i = 0; i < 5; i++) s.img('tick', { in: run, box: [i * w, y, w + .6, h] }); s.loop(run, [{ x: 0 }, { x: -w }], 13000, { at: 0 });
+      [[1300, 273], [2202, 352]].forEach(([x, y], i) => { const p = s.div([x - 27, y - 27, 54, 54], 'border-radius:50%;border:4px solid #f6f6de;box-sizing:border-box;opacity:0'); s.loop(p, [{ scale: 1, opacity: 0 }, { scale: 1, opacity: .8, offset: .04, ease: OUT }, { scale: 1.9, opacity: 0, offset: .4 }, { scale: 1.9, opacity: 0 }], 4800, { at: 900 + i * 1600 }); });
+      s.svg('logo');
     },
-    // the jump: both divers fall into frame and keep floating
-    '02'(s){
-      s.img('base'); words(s, s.svg('head'), 'make travel', 300, 'line', 130, 70); const lg = s.svg('logo'); s.after(() => { const g = s.group([lg.q('Vector')]); s.from(g, { scale: 0, rot: -40 }, 900, 900, { ease: SLAP }); });
-      const a = s.img('men', { css: 'clip-path:polygon(860px 0,100% 0,100% 1180px,920px 1180px,920px 1115px,860px 1115px);transform-origin:80% 30%' }), b = s.img('men', { css: 'clip-path:polygon(0 1010px,860px 1010px,860px 1115px,1000px 1115px,1000px 1700px,0 1700px);transform-origin:20% 70%' });
-      s.from(a, { y: -900, rot: 10 }, 250, 1700); s.from(b, { x: -900, y: 260, rot: -12 }, 420, 1700); s.drift(a, { x: -16, y: 26, rot: -1.6 }, 5200, { at: 2100 }); s.drift(b, { x: 22, y: -20, rot: 1.8 }, 6100, { at: 2200 });
-      words(s, s.svg('sub'), "all about", 900, 'line', 90, 26);
-    },
-    // the badge stretches open, the letters hop in; now and then a wave runs through them
+    // the sticker: pressed on from one end, then a corner lifts and lies flat again
     '03'(s){
-      s.img('base'); const v = s.svg('all'); s.after(() => { const pill = v.q('Vector'), rest = v.q('Group 2147229215'), parts = kids(rest), box = e => e.getBBox(); const glb = parts.sort((a, b) => box(a).x - box(b).x)[0], L = kids(parts[1]).sort((a, b) => box(a).x - box(b).x);
-        s.from(pill, { sx: .16, sy: 1, opacity: 0 }, 150, 1100); s.from(glb, { scale: 0, rot: -120 }, 450, 900, { ease: SLAP }); s.from(L, { y: 60, opacity: 0 }, 600, 760, { each: 45, ease: SLAP });
-        s.loop(L, [{ y: 0, ease: OUT }, { y: -13, offset: .05, ease: SOFT }, { y: 0, offset: .13 }, { y: 0 }], 5200, { at: 2300, each: 60 }); s.loop(glb, [{ rot: 0, ease: IO }, { rot: 360, offset: .22 }, { rot: 360 }], 5200, { at: 2200 }); });
+      s.img('base'); const v = s.svg('all'); s.after(() => { const NS = 'http://www.w3.org/2000/svg', svg = v.querySelector('svg'), art = svg.firstElementChild, d = v.q('Vector').getAttribute('d');
+        const add = (t, a, to = svg) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); to.append(e); return e; }, defs = add('defs', {});
+        const cut = id => add('polygon', {}, add('clipPath', { id }, defs)), keep = cut('peel-a'), off = cut('peel-b');
+        const g = add('linearGradient', { id: 'peel-g', gradientUnits: 'userSpaceOnUse' }, defs); [[0, '#d9d23a'], [.16, '#fffde0'], [.42, '#f8f4a2'], [1, '#efe98a']].forEach(([o, c]) => add('stop', { offset: o, 'stop-color': c }, g));
+        const front = add('g', { 'clip-path': 'url(#peel-a)' }); front.append(art); const back = add('g', {});
+        const flap = f => add('path', { d, ...f, 'clip-path': 'url(#peel-b)' }, back), shade = [[7, 9, .05], [5, 6, .06], [2.5, 3, .07]].map(([x, y, o]) => [flap({ fill: '#1d3a08', 'fill-opacity': o }), x, y]), top = flap({ fill: 'url(#peel-g)' });
+        // the fold runs across the sticker at a slant. at: how far along [nx, ny] it stands; beyond it the paper is turned over
+        const nx = Math.cos(.38), ny = -Math.sin(.38), END = nx * 1038 + ny * 337 - 4, L = 2600, ease = x => x < 0 ? 0 : x > 1 ? 1 : 1 - Math.pow(1 - x, 3.2), soft = x => { x = Math.min(1, Math.max(0, x)); return x * x * x * (x * (x * 6 - 15) + 10); };
+        const half = (k, side) => { const px = nx * k, py = ny * k, q = [[-L, 0], [L, 0], [L, side * L], [-L, side * L]]; return q.map(([a, b]) => `${px - ny * a + nx * b},${py + nx * a + ny * b}`).join(' '); };
+        const fold = k => { back.style.display = k >= END ? 'none' : ''; k = Math.min(k, END + 20); keep.setAttribute('points', half(k, -1)); if (k >= END) return; off.setAttribute('points', half(k, 1));
+          const m = (x, y) => `matrix(${1 - 2 * nx * nx} ${-2 * nx * ny} ${-2 * nx * ny} ${1 - 2 * ny * ny} ${2 * k * nx + x} ${2 * k * ny + y})`; top.setAttribute('transform', m(0, 0)); shade.forEach(([e, x, y]) => e.setAttribute('transform', m(-x, y)));
+          const w = Math.min(120, 26 + (END - k) * .5); g.setAttribute('x1', nx * k); g.setAttribute('y1', ny * k); g.setAttribute('x2', nx * (k + w)); g.setAttribute('y2', ny * (k + w)); };
+        // pressed on from the left; from then on its corner lifts a little now and again, and lies flat
+        s.end = 1700; s.frame((t, rest) => { if (rest) return fold(END + 20); const p = (t - 3) % 6.4, lift = t < 3 ? 0 : soft(p / 1.3) - soft((p - 1.7) / 1.1); fold(END + 6 - 560 * (1 - ease((t - .1) / 1.6)) - 78 * lift); }); s.from(v, { opacity: 0 }, 0, 260); });
     },
     // the strip of tickets keeps sliding by
     '04'(s){
@@ -38,43 +43,39 @@
     },
     // the collage: everything is stuck down in turn, the ticket last, then it all wobbles like cut paper
     '05'(s){
-      s.img('base'); const n = ['s3', 's1', 's0', 'm3', 's2', 'm2', 'm1'].filter(k => s.t.man[k]), e = s.imgs(n); e.forEach((i, k) => { slap(s, i, 200 + k * 110, k % 2 ? 9 : -9); s.loop(i, [{ rot: 0, ease: 'step-end' }, { rot: k % 2 ? 1.4 : -1.4, offset: .25, ease: 'step-end' }, { rot: k % 2 ? .4 : -.6, offset: .5, ease: 'step-end' }, { rot: k % 2 ? -1 : 1, offset: .75, ease: 'step-end' }, { rot: 0 }], 2000, { at: 2400 + k * 70 }); });
+      s.img('base'); const n = ['s3', 's1', 's0', 'm3', 's2', 'm2', 'm1'].filter(k => s.t.man[k]), e = s.imgs(n); e.forEach((i, k) => { slap(s, i, 200 + k * 110, k % 2 ? 9 : -9); s.loop(i, [{ rot: 0, ease: 'step-end' }, { rot: k % 2 ? .7 : -.7, offset: .25, ease: 'step-end' }, { rot: k % 2 ? .2 : -.3, offset: .5, ease: 'step-end' }, { rot: k % 2 ? -.5 : .5, offset: .75, ease: 'step-end' }, { rot: 0 }], 2800, { at: 2400 + k * 70 }); });
       const c = s.div([600, 460, 1342, 510]); s.img('card', { in: c }); const h = s.svg('head', c); s.from(c, { scale: 1.2, rot: -4, opacity: 0 }, 950, 720, { ease: SLAP }); s.after(() => s.from(s.glyphs(h.q('Small Groups Big Adventures')), { y: 40, opacity: 0 }, 1250, 700, { each: 22 }));
     },
-    // the poster: two globes rise behind the group like a sunrise
+    // the poster: no intro. The two globes rise and sink behind the group, forever
     '06'(s){
-      s.img('base'); const a = s.svg('e0'), b = s.svg('e1'), t = s.svg('qb'); const m = s.img('men'), q = s.svg('qa');
-      s.after(() => { const x = s.group([a.q('Group 2147229409')]), y = s.group([b.q('Group 2147229410')]); s.from(x, { y: 900 }, 250, 1700); s.from(y, { y: 760 }, 100, 1600); s.drift(x, { y: 14 }, 6400, { at: 2300 }); s.drift(y, { y: -12 }, 6400, { at: 2300 });
-        s.from(s.glyphs(t.q('Epic group trips starts here'), 'word'), { y: 46, opacity: 0 }, 1000, 1000, { each: 80 }); s.from(s.glyphs(q.querySelector('path'), 'line'), { y: 28, opacity: 0 }, 1300, 1000, { each: 120 }); });
+      s.img('base'); const a = s.svg('e0'), b = s.svg('e1'); s.svg('qb'); s.img('men'); s.svg('qa');
+      s.after(() => { s.drift(s.group([a.q('Group 2147229409')]), { y: 30 }, 7000, { at: 0 }); s.drift(s.group([b.q('Group 2147229410')]), { y: -26 }, 7000, { at: 0 }); });
     },
-    // the pinboard: photos and stickers are pressed on, the tapes run in opposite directions
+    // the pinboard: no intro. The tapes run in opposite directions, three stickers rock a little
     '07'(s){
-      s.img('base'); const P = (n, at, r) => { const i = s.img(n); slap(s, i, at, r); return i; };
-      P('w0', 500, -14); P('p0', 200, 8); const c = P('w1', 1150, 14); P('p1', 380, -7); P('p2', 300, 9); P('p3', 460, -9);
-      s.from(s.img('t0'), { x: -1290, y: -252 }, 500, 1100); const x0 = s.svg('x0'); s.from(x0, { opacity: 0 }, 1000, 500); tape(s, x0, ['Rectangle 161123684', '50+ epic destinations', 'Rectangle 161123685', '400+ Trips_2'], [911.4, 177.9], 13000);
-      s.from(s.img('t1'), { x: 1290, y: -187 }, 600, 1100); const x1 = s.svg('x1'); s.from(x1, { opacity: 0 }, 1100, 500); tape(s, x1, ['Rectangle 161123683', '400+ Trips_3', 'Rectangle 161123684_2', '50+ epic destinations_3'], [908.1, -131.8], 13000, true);
-      P('p4', 260, -8); const d = P('w3', 1000, -16), e = P('w4', 1250, 18); P('w2', 900, 12); const l = s.svg('logo'); s.after(() => { const g = s.group([l.q('Vector_3')]); s.from(g, { scale: 0, rot: -60 }, 700, 900, { ease: SLAP }); s.loop(g, [{ rot: 0, ease: IO }, { rot: 360, offset: .2 }, { rot: 360 }], 6500, { at: 2600 }); });
-      [c, d, e].forEach((i, k) => s.loop(i, [{ rot: 0, ease: SOFT }, { rot: k % 2 ? 5 : -5, offset: .06, ease: SOFT }, { rot: k % 2 ? -3 : 3, offset: .14, ease: SOFT }, { rot: 0, offset: .22 }, { rot: 0 }], 5200, { at: 2800 + k * 1300 }));
+      s.img('base'); const P = n => s.img(n);
+      P('w0'); P('p0'); const c = P('w1'); P('p1'); P('p2'); P('p3');
+      s.img('t0'); tape(s, s.svg('x0'), ['Rectangle 161123684', '50+ epic destinations', 'Rectangle 161123685', '400+ Trips_2'], [911.4, 177.9], 15000);
+      s.img('t1'); tape(s, s.svg('x1'), ['Rectangle 161123683', '400+ Trips_3', 'Rectangle 161123684_2', '50+ epic destinations_3'], [908.1, -131.8], 15000, true);
+      P('p4'); const d = P('w3'), e = P('w4'); P('w2'); s.svg('logo');
+      [c, d, e].forEach((i, k) => s.drift(i, { rot: k % 2 ? 2.6 : -2.6 }, 5600, { at: k * 500 }));
     },
     // ten trips: the title lifts, then the counter walks through all ten
     '08'(s){
       s.img('base'); words(s, s.svg('head'), '10 Curated', 300, 'word', 120, 60);
       const T = 8000; [...Array(9)].forEach((_, i) => { const x = 1241 + (i + 1) * 55.45, d = s.div([x, 412, 51, 51], 'border-radius:50%;background:#26d83e;mix-blend-mode:multiply;opacity:0'), a = .05 + (i + 1) * .075; s.loop(d, [{ opacity: 0, scale: .6 }, { opacity: 0, scale: .6, offset: a, ease: OUT }, { opacity: 1, scale: 1, offset: a + .025 }, { opacity: 1, scale: 1, offset: a + .075 }, { opacity: 0, scale: 1, offset: a + .11 }, { opacity: 0, scale: 1 }], T, { at: 1200 }); });
     },
-    // the map: the sheets are dealt, the compass spins to north, the cities are pinned one after another
+    // the map: no intro. The pins light up one after another, the compass needle swings and settles
     '10'(s){
-      s.img('base'); [['p0', 'Rectangle 161123701', 5], ['p1', 'Rectangle 161123700', 3.5], ['p2', 'Rectangle 161123699', 2.4]].forEach(([n, id, r], i) => { const v = s.svg(n); s.after(() => s.from(v.q(id), { rot: -r, x: -30, opacity: 0 }, 80 + i * 90, 1200)); });
-      const m = s.svg('map'), c = s.svg('comp'), l = s.svg('logo'); s.after(() => { const all = s.group([m.q('Group 2147229416')]); s.from(all, { y: 26, opacity: 0 }, 330, 1000);
-        const w = kids(m.q('World map')).filter(e => e.id && !/-world$/.test(e.id)), pins = []; let k = 0; for (let i = 0; i + 3 < w.length; i += 4){ const [lab, lead, pin, num] = w.slice(i, i + 4), at = 1000 + k * 85; const p = s.group([pin, num]); pins.push(p); s.from(p, { scale: 0 }, at, 600, { ease: SLAP }); s.draw(lead, at + 100, 350); s.from(lab, { scale: 0, opacity: 0 }, at + 220, 560, { ease: SLAP }); k++; }
-        s.loop(pins, [{ scale: 1, ease: OUT }, { scale: 1.45, offset: .03, ease: SOFT }, { scale: 1, offset: .1 }, { scale: 1 }], 7200, { at: 3000, each: 300 });
-        const disc = s.group([c.q('Group 2147229417')]), need = c.q('Vector_51'); s.from(disc, { scale: 0 }, 650, 800, { ease: SLAP }); s.from(need, { rot: -420 }, 750, 2300); s.loop(need, [{ rot: 0, ease: SOFT }, { rot: 22, offset: .1, ease: SOFT }, { rot: -14, offset: .2, ease: SOFT }, { rot: 0, offset: .3 }, { rot: 0 }], 5600, { at: 3400 });
-        s.from(s.group([l.q('Group 2147229415_2')]), { scale: 1.4, rot: -10, opacity: 0 }, 1500, 700, { ease: SLAP }); });
+      s.img('base'); ['p0', 'p1', 'p2'].forEach(n => s.svg(n)); const m = s.svg('map'), c = s.svg('comp'); s.svg('logo');
+      s.after(() => { const w = kids(m.q('World map')).filter(e => e.id && !/-world$/.test(e.id)), pins = []; for (let i = 0; i + 3 < w.length; i += 4) pins.push(s.group([w[i + 2], w[i + 3]]));
+        s.loop(pins, [{ scale: 1, ease: SOFT }, { scale: 1.22, offset: .05, ease: SOFT }, { scale: 1, offset: .13 }, { scale: 1 }], 7200, { at: 300, each: 300 });
+        s.loop(c.q('Vector_51'), [{ rot: 0, ease: SOFT }, { rot: 16, offset: .16, ease: SOFT }, { rot: -9, offset: .32, ease: SOFT }, { rot: 0, offset: .46 }, { rot: 0 }], 7200, { at: 300 }); });
     },
-    // type: the sun with "Aa" comes up in front of the alphabet, which slides slowly behind it
+    // type: the two rows of the alphabet slide slowly past each other. Nothing else moves
     '11'(s){
-      s.img('base'); const a = s.svg('abc'), n = s.svg('name'), d = s.svg('disc'), z = s.svg('aa');
-      s.after(() => { const rows = s.glyphs(a.q('abcdefghijklmnopqrstuvwxyz'), 'line'); rows.forEach((r, i) => { s.from(r, { x: i ? 420 : -420, opacity: 0 }, 120 + i * 120, 1700); s.drift(r, { x: i ? 70 : -90 }, 14000, { at: 1900 }); });
-        s.from(d.q('Ellipse 2'), { y: 460 }, 350, 1500); s.from(s.glyphs(z.q('Aa')), { y: 420 }, 620, 1300, { each: 110 }); s.from(s.glyphs(n.q('Bricolage Grotesque')), { y: 26, opacity: 0 }, 900, 800, { each: 26 }); });
+      s.img('base'); const a = s.svg('abc'); s.svg('name'); s.svg('disc'); s.svg('aa');
+      s.after(() => s.glyphs(a.q('abcdefghijklmnopqrstuvwxyz'), 'line').forEach((r, i) => s.drift(r, { x: i ? 46 : -46 }, 15000, { at: 0 })));
     },
     // the price card unfolds; the globe lines behind it breathe
     '12'(s){
