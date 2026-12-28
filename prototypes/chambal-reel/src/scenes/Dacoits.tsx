@@ -32,7 +32,7 @@ export const Dacoits: React.FC = () => {
   const stretch = 1.42;
   return (
     <Fill c={C.dark}>
-      <Cam {...s}>
+      <Cam {...s} s={1.035}>
         <div style={{position: 'absolute', inset: 0, transformOrigin: `${rx}px ${ry}px`, transform: `translate(${(960 - rx) * Math.min(1, z * 1.6)}px,${(540 - ry) * Math.min(1, z * 1.6)}px) scale(${zoom}) rotate(${z * 24}deg)`}}>
           {pair('w')}
           {bars.map((b, i) => b.w > 0 ? (

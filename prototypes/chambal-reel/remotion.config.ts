@@ -4,3 +4,4 @@ Config.setJpegQuality(95);
 Config.setCodec('h264');
 Config.setCrf(19);
 Config.setOverwriteOutput(true);
+Config.setColorSpace('bt709');

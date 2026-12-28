@@ -14,8 +14,8 @@ export const Standoff: React.FC = () => {
   const z = after ? (second ? 2.15 : 1.34) + (f - (second ? shots[1] : shots[0])) * 0.0011 : 1.29 + tw(f, 0, 3.75 * B, 0, 0.17, lin);
   const fx = second ? 800 : Math.min(1500 - 962 / z, after ? 760 : 790);
   const fy = second ? 1015 : after ? 1085 : 1085 + tw(f, 0, 3.75 * B, 60, 0, lin);
-  const croc = {x: tw(f, 0, 70, -60, 0) - k1 * 46, y: tw(f, 2, 64, 1250, 0) - k1 * 10, r: -k1 * 4 + Math.sin(f / 15) * 0.35};
-  const man = {x: tw(f, 1.25 * B, 2.25 * B, 1100, 0) + k1 * 30, y: k1 * 18 + Math.sin(f / 19) * 1.5};
+  const croc = {x: tw(f, 0, 70, -60, 0) - k1 * 9, y: tw(f, 2, 64, 1250, 0) - k1 * 4, r: -k1 * 0.8 + Math.sin(f / 15) * 0.35};
+  const man = {x: tw(f, 1.25 * B, 2.25 * B, 1100, 0) + k1 * 9, y: k1 * 6 + Math.sin(f / 19) * 1.5};
   const at3 = (src: string, ox: number, oy: number, st: React.CSSProperties) => (
     <Img src={staticFile(src)} style={{position: 'absolute', maxWidth: 'none', left: 0, top: 0, ...st, transform: `translate(${ox}px,${oy}px) ${st.transform ?? ''} scale(${1 / 1.5})`, transformOrigin: '0 0'}} />
   );
@@ -24,7 +24,7 @@ export const Standoff: React.FC = () => {
   return (
     <Fill c={C.red}>
       <div style={{position: 'absolute', inset: 0, filter: inv ? 'invert(1) hue-rotate(180deg)' : undefined}}>
-        <Cam {...s}>
+        <Cam {...s} s={1 + k1 * 0.09}>
           <Rows f={f} speed={after ? 2.2 : 1} />
           <div style={{position: 'absolute', left: 0, top: 0, zIndex: 50, transformOrigin: '0 0', transform: `translate(960px,540px) scale(${z}) translate(${-fx}px,${-fy}px)`}}>
             {shots.map((h) => f >= h && f < h + 14 ? (

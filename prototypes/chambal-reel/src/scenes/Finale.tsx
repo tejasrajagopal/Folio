@@ -21,7 +21,7 @@ export const Burst: React.FC = () => {
     () => <Fill c={C.peach}>{croc(720, 800, 2 + p * 0.2)}</Fill>,
     () => <Fill c={C.hot}><Word text="DACOITS" x={960} y={880} h={680} anchor="c" stretch={0.62 + 0.03 * p} fill={C.dark} /></Fill>,
   ];
-  return <Fill c={C.dark}><Cam {...s}>{cuts[i]()}</Cam></Fill>;
+  return <Fill c={C.dark}><Cam {...s} s={1.045}>{cuts[i]()}</Cam></Fill>;
 };
 
 /** Bar 15. The five posters, whole. */
@@ -54,7 +54,7 @@ export const Lockup: React.FC = () => {
   const S = 0.415, T = 'DACOITS OF CHAMBAL';
   const h = (1700 / widthOf(T, 100)) * 100;
   const y = 440, x = 960, mid = 724;
-  const scan = tw(f, 5 * B, 8 * B, -300, 2300, io);
+  const scan = tw(f, 4.4 * B, 7 * B, -300, 3000, io);
   const hero = (tint: 'w' | 'c') => <Hero ax={mid} ay={238} x={x + tw(f, 0, 34, -2600, 0)} y={y} s={S} jaw={chomp(f, [2 * B, 6 * B], 13)} lever={rack(f, [3 * B])} tint={tint} />;
   return (
     <Fill c={C.dark}>
