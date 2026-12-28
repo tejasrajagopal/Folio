@@ -1,4 +1,4 @@
-import {Img, staticFile, useCurrentFrame} from 'remotion';
+import {Img, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {B, C, Cam, chomp, Fill, Flash, Hero, hits, io, lin, Quote, shake, tw, Word, widthOf} from '../lib';
 import {Bird} from './Vultures';
 
@@ -151,14 +151,15 @@ export const Rebels = () => {
 
 /** The embossed CHAMBAL wall from poster 3, rows sliding against each other. */
 export const Rows: React.FC<{f: number; speed?: number; k?: number; enter?: (row: number) => number}> = ({f, speed = 1, k = 1.36, enter}) => {
-  const w = 1500 * k, p = 215 * k, n = Math.ceil(1080 / p) + 1;
+  const {width: W, height: H} = useVideoConfig();
+  const w = 1500 * k, p = 215 * k, n = Math.ceil(H / p) + 1;
   return (
     <div style={{position: 'absolute', inset: 0, isolation: 'isolate', zIndex: 0}}>
       {Array.from({length: n}, (_, r) => {
         const dir = r % 2 ? 1 : -1;
         const x = (((dir * f * speed + r * 260) % w) + w) % w;
         return (
-          <div key={r} style={{position: 'absolute', left: 0, top: r * p - 30, width: 1920, height: 228 * k, zIndex: n - r, overflow: 'hidden', transform: `translateX(${(enter?.(r) ?? 0) * 1920 * dir}px)`}}>
+          <div key={r} style={{position: 'absolute', left: 0, top: r * p - 30, width: W, height: 228 * k, zIndex: n - r, overflow: 'hidden', transform: `translateX(${(enter?.(r) ?? 0) * W * dir}px)`}}>
             {[-1, 0, 1].map((i) => <Img key={i} src={staticFile('emboss.png')} style={{position: 'absolute', maxWidth: 'none', left: x + i * w - 1, top: 0, width: w + 2, height: 228 * k}} />)}
           </div>
         );

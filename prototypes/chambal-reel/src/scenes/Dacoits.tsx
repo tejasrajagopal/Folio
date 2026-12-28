@@ -2,7 +2,7 @@ import {useCurrentFrame} from 'remotion';
 import {B, C, Cam, chomp, Fill, Flash, Hero, inn, io, lin, rack, RING, shake, tw, Word, widthOf} from '../lib';
 
 /** Bars 4-5. Poster 4: two croc-rifles crossing, scanned by red bars that turn the ink cyan. Ends down the trigger ring. */
-export const Dacoits: React.FC = () => {
+export const Dacoits: React.FC<{word?: {x: number; w: number; stretch: number}}> = ({word = {x: 960, w: 1760, stretch: 1.42}}) => {
   const f = useCurrentFrame();
   const S = 0.86;
   const racks = [4 * B, 6 * B], bites = [5.5 * B, 6.5 * B];
@@ -28,8 +28,8 @@ export const Dacoits: React.FC = () => {
   const z = tw(f, 7 * B, 8 * B, 0, 1, inn);
   const rx = axB + 90 - drift * 0.55 - (RING[0] - 1000) * S, ry = yB + (RING[1] - 238) * S;
   const zoom = Math.pow(26, z);
-  const hd = (1760 / widthOf('DACOITS', 100)) * 100;
-  const stretch = 1.42;
+  const hd = (word.w / widthOf('DACOITS', 100)) * 100;
+  const {stretch} = word;
   return (
     <Fill c={C.dark}>
       <Cam {...s} s={1.035}>
@@ -41,7 +41,7 @@ export const Dacoits: React.FC = () => {
               {pair('c')}
             </div>
           ) : null)}
-          <Word text="DACOITS" x={960} y={1016} h={hd / stretch} stretch={stretch} anchor="c" fill={C.hot}
+          <Word text="DACOITS" x={word.x} y={1016} h={hd / stretch} stretch={stretch} anchor="c" fill={C.hot}
             fx={(i) => { const a = 2 * B + i * 8; return {o: f >= a ? 1 : 0, y: tw(f, a, a + 12, 220, 0), sy: tw(f, a, a + 14, 2.4, 1)}; }} />
         </div>
       </Cam>

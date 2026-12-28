@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "studio": "remotion studio",
-    "render": "remotion render Chambal out/chambal.mp4"
+    "render": "remotion render Chambal out/chambal.mp4",
+    "render:vertical": "remotion render ChambalVertical out/chambal-vertical.mp4"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.552",

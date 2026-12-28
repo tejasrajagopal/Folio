@@ -1,4 +1,4 @@
-import {useCurrentFrame} from 'remotion';
+import {useCurrentFrame, useVideoConfig} from 'remotion';
 import {B, C, Cam, Fill, Flash, Flat, hits, inn, io, Quote, shake, tw, Word} from '../lib';
 
 /** Bars 6-7. Poster 1: the repeat pattern on ratcheting belts, and the red card. Ends bitten shut by white teeth. */
@@ -44,13 +44,14 @@ export const Card: React.FC = () => {
 /** Two rows of teeth closing. p 0 open, 1 shut. */
 export const Teeth: React.FC<{p: number; fill: string}> = ({p, fill}) => {
   if (p <= 0) return null;
-  const n = 11, w = 1920 / n, t = 190;
+  const {width: FW, height: FH} = useVideoConfig();
+  const n = FW > FH ? 11 : 7, w = FW / n, t = 190;
   const row = (o: number, len: number[]) => Array.from({length: n + 1}, (_, i) => `${(i - o) * w},0 ${(i - o + 0.5) * w},${t * len[i % len.length]} ${(i - o + 1) * w},0`).join(' ');
-  const y = (540 + t) * p;
+  const y = (FH / 2 + t) * p;
   return (
-    <svg width={1920} height={1080} style={{position: 'absolute', inset: 0}}>
-      <g transform={`translate(0,${y - t})`}><rect x={0} y={-1080} width={1920} height={1081} fill={fill} /><polygon points={row(0, [1, 0.72, 0.9])} fill={fill} /></g>
-      <g transform={`translate(0,${1080 - y + t}) scale(1,-1)`}><rect x={0} y={-1080} width={1920} height={1081} fill={fill} /><polygon points={row(0.5, [0.85, 1, 0.7])} fill={fill} /></g>
+    <svg width={FW} height={FH} style={{position: 'absolute', inset: 0}}>
+      <g transform={`translate(0,${y - t})`}><rect x={0} y={-FH} width={FW} height={FH + 1} fill={fill} /><polygon points={row(0, [1, 0.72, 0.9])} fill={fill} /></g>
+      <g transform={`translate(0,${FH - y + t}) scale(1,-1)`}><rect x={0} y={-FH} width={FW} height={FH + 1} fill={fill} /><polygon points={row(0.5, [0.85, 1, 0.7])} fill={fill} /></g>
     </svg>
   );
 };
