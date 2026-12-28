@@ -6,14 +6,14 @@ export type Look = {
   mode: keyof typeof MODE; a: number; b?: number;
   /** poster rectangle: centre and size */ rect: number[];
   /** visible window; anything between it and the poster is the poster's own edge, stretched */ vis: number[];
-  u?: number[]; cards?: number[][]; shadow?: number; wall?: number[];
+  u?: number[]; cards?: number[][]; wall?: number[];
 };
 const VS = `#version 300 es
 in vec2 p; void main(){ gl_Position=vec4(p,0.,1.); }`;
 const FS = `#version 300 es
 precision highp float; precision highp int;
 uniform sampler2D T0,T1,T2,T3,T4;
-uniform int uMode,uA,uB; uniform vec4 uRect,uVis; uniform vec3 uWall; uniform float uShadow; uniform vec2 uJit;
+uniform int uMode,uA,uB; uniform vec4 uRect,uVis; uniform vec3 uWall; uniform vec2 uJit;
 uniform float u[16]; uniform vec4 R; uniform float R5; uniform vec4 uC[5]; uniform vec2 uCw[5];
 out vec4 o;
 const vec2 S=vec2(${SW}.,${SH}.); const float PI=3.14159265;
@@ -21,18 +21,17 @@ vec3 tx(int i,vec2 q,float l){ q.y=(q.y+1./6.)*.75; l=max(0.,l-(i==0?R.x:i==1?R.
   if(i==0)return textureLod(T0,q,l).rgb; if(i==1)return textureLod(T1,q,l).rgb; if(i==2)return textureLod(T2,q,l).rgb; if(i==3)return textureLod(T3,q,l).rgb; return textureLod(T4,q,l).rgb; }
 float lodOf(float w){ return max(0.,log2(1080./max(w,1.))-.35); }
 float inBox(vec2 p,vec4 b){ return (p.x>=b.x&&p.y>=b.y&&p.x<b.z&&p.y<b.w)?1.:0.; }
-vec3 wallAt(vec2 p){ // soft shadow under the poster
-  vec2 c=(uVis.xy+uVis.zw)*.5+vec2(0.,26.), h=(uVis.zw-uVis.xy)*.5-14.; vec2 d=abs(p-c)-h;
-  float s=length(max(d,0.))+min(max(d.x,d.y),0.); return uWall*(1.-uShadow*.3*pow(1.-smoothstep(-30.,80.,s),1.5)*vec3(.75,1.,1.)); }
+vec3 wallAt(vec2 p){ // black room, with a low grey pool of light behind the posters so dark ones keep their edge
+  vec2 d=(p-vec2(540.,850.))/vec2(640.,820.); return uWall+(uWall.r<.1?.105*exp(-dot(d,d)*1.25):0.); }
 float lum(vec3 c){ return dot(c,vec3(.3,.59,.11)); }
 vec3 at(vec2 p){
   vec2 q=(p-uRect.xy)/uRect.zw+.5; float L=lodOf(uRect.z);
   if(uMode==3){ // twist: every row of the poster is turned by its own amount
     float y=(p.y-uRect.y)/uRect.w; if(p.y<uVis.y||p.y>=uVis.w) return wallAt(p);
     float a=u[0]+u[1]*y+u[2]*y*y*y, c=cos(a), s=sin(a), X=(p.x-uRect.x)/uRect.z, D=2.6;
-    float x=X*D/(D*c-X*s); if(abs(x)>.5||abs(c)<.002) return uWall;
+    float x=X*D/(D*c-X*s); if(abs(x)>.5||abs(c)<.002) return wallAt(p);
     float sh=1.-.34*abs(s); return tx(c>0.?uA:uB,vec2(c>0.?x+.5:.5-x,q.y),L+max(0.,-log2(abs(c)+.02))*.5)*sh; }
-  if(uMode==9){ vec3 col=uWall; float best=1e9; // cards in space
+  if(uMode==9){ vec3 col=wallAt(p); float best=1e9; // cards in space
     for(int i=0;i<5;i++){ vec4 k=uC[i]; float w=uCw[i].x; if(w<=0.)continue; float c=cos(k.w),s=sin(k.w),F=2600.;
       vec2 r=(p-S*.5)/F; // ray (r,1) from z=-F
       float fr=k.x*s+(k.z+F)*c; if(fr<=0.)continue; float t=fr/(r.x*s+c); vec3 h=vec3(r*t,t-F); vec3 e=h-k.xyz; vec2 g=vec2(e.x*c-e.z*s,e.y); vec2 m=g/vec2(w,w*4./3.)+.5;
@@ -71,7 +70,8 @@ vec3 at(vec2 p){
   return uWall; }
 void main(){ vec2 p=vec2(gl_FragCoord.x,S.y-gl_FragCoord.y)+uJit; o=vec4(at(p),1.); }`;
 const FS2 = `#version 300 es
-precision highp float; uniform sampler2D T; out vec4 o; void main(){ o=vec4(texelFetch(T,ivec2(gl_FragCoord.xy),0).rgb,1.); }`;
+precision highp float; uniform sampler2D T; out vec4 o; float h(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
+void main(){ vec2 p=gl_FragCoord.xy; o=vec4(texelFetch(T,ivec2(p),0).rgb+(h(p)+h(p+71.)-1.)/255.,1.); }`;
 
 export const makeStage = (cv: HTMLCanvasElement) => {
   const gl = cv.getContext('webgl2', {preserveDrawingBuffer: true, antialias: false, alpha: false})!;
@@ -110,7 +110,7 @@ export const makeStage = (cv: HTMLCanvasElement) => {
       [0, 1, 2, 3, 4].forEach((i) => gl.uniform1i(U('T' + i), i)); gl.uniform4fv(U('R'), res.slice(0, 4)); gl.uniform1f(U('R5'), res[4]);
       looks.forEach((k, j) => {
         gl.uniform1i(U('uMode'), MODE[k.mode]); gl.uniform1i(U('uA'), k.a - 1); gl.uniform1i(U('uB'), (k.b ?? 0) - 1);
-        gl.uniform4fv(U('uRect'), k.rect); gl.uniform4fv(U('uVis'), k.vis); gl.uniform3fv(U('uWall'), k.wall ?? WALL); gl.uniform1f(U('uShadow'), k.shadow ?? 0);
+        gl.uniform4fv(U('uRect'), k.rect); gl.uniform4fv(U('uVis'), k.vis); gl.uniform3fv(U('uWall'), k.wall ?? WALL);
         gl.uniform2f(U('uJit'), (((j * 0.7548) % 1) - 0.5) * 0.8, (((j * 0.5698 + 0.31) % 1) - 0.5) * 0.8);
         const u = new Float32Array(16); (k.u ?? []).forEach((v, i) => (u[i] = v)); gl.uniform1fv(U('u[0]'), u);
         const c = new Float32Array(20), w = new Float32Array(10); (k.cards ?? []).forEach((q, i) => { c.set(q.slice(0, 4), i * 4); w.set([q[4], q[5] ?? 0], i * 2); });
@@ -121,4 +121,4 @@ export const makeStage = (cv: HTMLCanvasElement) => {
     },
   };
 };
-export const WALL = [1, 0.765, 0.639];
+export const WALL = [0.02, 0.02, 0.022];

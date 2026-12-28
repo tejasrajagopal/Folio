@@ -5,6 +5,7 @@
 //   unit        8 frames, a quarter beat. Moves last 1, 1.5, 2, 3, 4 or 6 units.
 //   stagger     2 frames a letter, 4 for the big ones
 //   hand-offs   a poster opens from a line of itself, or turns into the next one; nothing just swaps
+//   room        black, with a faint grey pool of light behind the poster; captions in light grey and red
 //   framing     no camera shake, no grain, no flashes; one hero in frame, everything else holds still
 import {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {AbsoluteFill, Audio, cancelRender, continueRender, delayRender, staticFile, useCurrentFrame} from 'remotion';
@@ -26,7 +27,6 @@ const place = (e: number, cy = 900, w = 900) => {
   return {
     rect: [SW / 2, c, W, H],
     vis: [mix(SW / 2 - w / 2, 0, e), mix(cy - (w * 2) / 3, 0, e), mix(SW / 2 + w / 2, SW, e), mix(cy + (w * 2) / 3, SH, e)],
-    shadow: 1 - e,
   };
 };
 /** As place(), but at e = 1 the poster itself covers the phone (sides cropped) instead of running on. */
@@ -84,7 +84,7 @@ const dacoits: Shot = {
   look: (t) => {
     const s = place(1 - tw(t, 6 * B - 8, 6 * B + 24, 0, 1, io));
     if (t < 1.5 * B) return {mode: 'twist', a: 4, b: 5, ...s, u: [-2.5 * PI * (1 - tw(t, 0, 40, 0, 1)), 4.2 * (1 - tw(t, 0, 48, 0, 1)), 0]};
-    if (t >= 7 * B) { const p = tw(t, 7 * B, 8 * B - 1, 0, 1, io); return {mode: 'twist', a: 4, b: 1, ...s, shadow: Math.abs(Math.cos(PI * p)), u: [PI * p, 2.6 * Math.sin(PI * p), 0]}; }
+    if (t >= 7 * B) { const p = tw(t, 7 * B, 8 * B - 1, 0, 1, io); return {mode: 'twist', a: 4, b: 1, ...s, u: [PI * p, 2.6 * Math.sin(PI * p), 0]}; }
     return {mode: 'flat', a: 4, ...s};
   },
 };
@@ -173,7 +173,7 @@ const flips: Shot = {
   posters: (f) => { const q = Math.min(7, Math.floor(f / 16)); return {[ORDER[q]]: {}, [ORDER[q + 1]]: {}} as States; },
   look: (t) => {
     const q = Math.min(7, Math.floor(t / 16)), g = t - q * 16, s = place(0);
-    if (t >= 3.75 * B) return {mode: 'flat', a: 1, ...s, vis: [0, 0, 0, 0], shadow: 0};
+    if (t >= 3.75 * B) return {mode: 'flat', a: 1, ...s, vis: [0, 0, 0, 0]};
     return {mode: 'slats', a: ORDER[q], b: ORDER[q + 1], ...s, u: [CUTS[q], q % 2, tw(g, 0, q === 7 ? 8 : 12, 0, 1, lin), 0.35, q % 4 > 1 ? 1 : 0]};
   },
 };
@@ -221,9 +221,9 @@ const Captions: React.FC<{f: number}> = ({f}) => {
   const i = Math.floor(f / (4 * B)), g = f - i * 4 * B, k = 2.7, x = 92, y = 1482, ln = (type.lines as {x: number}[][])[i];
   return (
     <>
-      <Quote i={i} part={0} x={x} y={y} k={k} fill="#292F24" p={i ? tw(g, 3, 24, 0, 1, io) : tw(g, 22, 40, 0, 1, io)} />
-      <Quote i={i} part={1} x={x} y={y + 84} k={k} fill="#292F24" p={tw(g, B, B + 14, 0, 1, io)} />
-      <Quote i={i} part={2} x={x + ((ln[2].x - ln[1].x) * k) / 32} y={y + 84} k={k} fill="#C81316" p={tw(g, 2 * B - 1, 2 * B + 12, 0, 1)} />
+      <Quote i={i} part={0} x={x} y={y} k={k} fill="#E8E6E1" p={i ? tw(g, 3, 24, 0, 1, io) : tw(g, 22, 40, 0, 1, io)} />
+      <Quote i={i} part={1} x={x} y={y + 84} k={k} fill="#E8E6E1" p={tw(g, B, B + 14, 0, 1, io)} />
+      <Quote i={i} part={2} x={x + ((ln[2].x - ln[1].x) * k) / 32} y={y + 84} k={k} fill="#F0362C" p={tw(g, 2 * B - 1, 2 * B + 12, 0, 1)} />
     </>
   );
 };
