@@ -12,6 +12,6 @@ window.show=async F=>{let i=starts.findLastIndex(x=>F>=x);const [kind,len,o]=v.s
   cam.position.copy(p);cam.lookAt(l);cam.fov=o.cam.f[0]+(o.cam.f[1]-o.cam.f[0])*e;cam.updateProjectionMatrix();cam.updateMatrixWorld();if(fo&&B.aim)B.aim(vec([0,1,-1.2]).add(fo),5);if(B.water){B.water.material.uniforms.t.value=t*(o.wr??1)+3;}
   if(v.flash&&B.h){const fl=v.flash(F-f+g);B.h.intensity=v.hemi[2]*(1+fl*1.2);B.d.intensity=B.d.userData.i*(1+fl*3);L.fogI=v.air.fogI*(1+fl*1.7);L.ex0??=L.ex;L.ex=L.ex0*(1+fl*.35)}
   B.up.forEach(z=>z(cf,t))};
- L.fade=(v.fade??((F,n)=>SC.S(-6,26,F)))(F,n);if(last)L.fk=SC.S(9,0,n-F);{const cc=(o.t0??0)+f*sp,q=kind==='wall'?(cc>152?16:cc>136?11:6):kind==='throw'?7:kind==='under'?(last&&F>n-60?8:4):6;if(!Q.get('fix'))C.sub=q}
+ L.fade=(v.fade??((F,n)=>SC.S(-6,26,F)))(F,n);if(last)L.fk=SC.S(9,0,n-F);{const cc=(o.t0??0)+f*sp,q=kind==='wall'?(cc>152?16:cc>128?12:6):kind==='throw'?7:kind==='under'?(last&&F>n-60?8:4):6;if(!Q.get('fix'))C.sub=q}
  C.frame(B.s,cam,L,B.water,g=>at(g*60),f/60,1/30*.5)};
 window.done=1;
