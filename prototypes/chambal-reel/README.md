@@ -2,7 +2,13 @@
 
 A 39-second, 60fps showreel cut from the five Chambal posters, in two shapes: wide (1920×1080) and vertical (1080×1920). Built with [Remotion](https://remotion.dev).
 
-`chambal.mp4` and `chambal-vertical.mp4` are the finished films. To change them:
+The finished films:
+
+- `chambal.mp4`: the wide cut.
+- `chambal-vertical.mp4`: the vertical cut, posters on black.
+- `chambal-heist.mp4`: the vertical cut with the heist opening in front (52 seconds, First light version). The thieves steal the posters and throw them in the river, and the film starts from one of the sunken posters. The opening is WebGL and has its own folder, [`heist/`](heist/README.md), with four more versions.
+
+To change the wide and vertical cuts:
 
 ```sh
 npm install
