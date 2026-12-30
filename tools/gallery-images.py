@@ -7,7 +7,7 @@
 layout is new, rows.json: [{"n":"01","r":0,"c":0}, …], the row and the column (0 left, 1 right) every image sits in.
 Only what's in <source-dir> is touched: one changed PNG replaces one image, the rest of the galleries stay as they are.
 For each image it writes, into works/<project>/:  NN.jxl + NN.webp at full size and NN-s.jxl + NN-s.webp at half size
-(JPEG XL is the main format; WebP is the fallback for browsers that can't decode JPEG XL yet). It also updates
+(JPEG XL is the main format; WebP is the fallback for browsers that can't decode JPEG XL yet). Both are lossless: the pixels are those of the PNG. It also updates
 src/js/galleries.js, the list the project view reads (file, size, shape and place of every image).
 Needs ffmpeg built with libjxl, and Pillow.
 """
@@ -16,7 +16,7 @@ from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 
 SRC, ROOT = sys.argv[1], os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-JXL_DISTANCE, JXL_EFFORT, WEBP_QUALITY = '1.6', '8', 80        # distance 1.0 ≈ visually lossless; 1.6 is a touch smaller
+JXL_DISTANCE, JXL_EFFORT = '0', '7'                                       # distance 0: lossless
 LIST = os.path.join(ROOT, 'src', 'js', 'galleries.js')
 text = open(LIST).read(); galleries = json.loads(text[text.index('{'):text.rindex('}') + 1])
 
@@ -28,7 +28,7 @@ def convert(job):
     for suffix, img in (('', im), ('-s', im.resize((round(w / 2), round(h / 2)), Image.LANCZOS))):
         tmp, to = os.path.join(out, f'_{n}{suffix}.png'), os.path.join(out, n + suffix); img.save(tmp, compress_level=1)
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tmp, '-c:v', 'libjxl', '-distance', JXL_DISTANCE, '-effort', JXL_EFFORT, to + '.jxl'], check=True)
-        img.save(to + '.webp', 'WEBP', quality=WEBP_QUALITY, method=6); os.remove(tmp)
+        img.save(to + '.webp', 'WEBP', lossless=True, quality=80, method=4); os.remove(tmp)
         for ext in ('jxl', 'webp'): size[ext] += os.path.getsize(f'{to}.{ext}')
     print(f'{project}/{n}  {w}x{h}  {kind:4}  jxl {size["jxl"] // 1024:5d} KB  webp {size["webp"] // 1024:5d} KB', flush=True)
     return project, {'n': n, 'w': w, 'h': h, 'kind': kind}, size
