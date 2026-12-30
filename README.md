@@ -63,6 +63,7 @@ Some images in the projects move. Nyuway's are the studio's films (`works/nyuway
 After any change:
 
 ```
+(cd tools && npm install)   # once: esbuild, which the build uses to minify
 node build.mjs          # rebuild index, about, process, resume and styleguide from src/
 node tools/resume.cjs   # after editing src/resume.html: reprint the PDF and the picture of it on About
 node tests/pages.cjs    # checks About, Process and the résumé (tests/smoke.cjs checks the home page)
