@@ -1,0 +1,38 @@
+  /* The animated gallery images (scenes.js). .tm covers its tile the way object-fit:cover does, so parts line up with the still picture below. */
+  .pv-t[data-m]{container-type:size}
+  .tm{--d:8s;--w:0s;position:absolute;left:50%;top:50%;width:max(100cqw,100cqh*var(--ar));aspect-ratio:var(--ar);transform:translate(-50%,-50%);container-type:size;overflow:hidden;opacity:0;transition:opacity .4s ease}
+  .tm.in{opacity:1}
+  .pv-t .tm img{position:absolute;inset:auto;width:auto;height:auto;object-fit:fill;max-width:none}
+  .tm div,.tm i,.tm svg.wires{position:absolute} .tm .clip,.tm .lane,.tm .tape,.tm .blocks{overflow:hidden}
+  .tm *{animation-play-state:paused!important} .tm.run *{animation-play-state:running!important}
+  .tm [class*="a-"]{animation-duration:var(--d);animation-delay:var(--w);animation-iteration-count:infinite;animation-fill-mode:both}
+  .tm .mq{display:flex;animation-timing-function:linear!important;will-change:transform} .pv-t .tm .mq img{position:static;flex:0 0 calc(100%/var(--k));width:calc(100%/var(--k));height:100%}
+  .tm .a-run{animation-name:tm-run} @keyframes tm-run{to{transform:translateX(calc(-100%/var(--k)))}}
+  .tm .a-back{animation-name:tm-back} @keyframes tm-back{from{transform:translateX(calc(-100%/var(--k)))}}
+  .tm .a-petal{--d:2.6s;animation-name:tm-petal;animation-timing-function:cubic-bezier(.65,0,.25,1)} @keyframes tm-petal{0%,45%{transform:none}100%{transform:rotate(60deg)}}
+  .tm .a-turn{--d:28s;animation-name:tm-turn;animation-timing-function:linear} @keyframes tm-turn{to{transform:rotate(360deg)}}
+  .tm .wires{inset:0;width:100%;height:100%;fill:none;stroke:#3f9cf5;stroke-width:3;stroke-linecap:round} .tm .wires path{stroke-dasharray:22 178;animation:tm-wire 2.2s linear var(--w) infinite} @keyframes tm-wire{from{stroke-dashoffset:-104}to{stroke-dashoffset:26}}
+  .tm .lane{border-radius:.4cqw} .tm .lane i{inset:0 auto 0 0;width:62%;background:linear-gradient(90deg,transparent,#b7d2f8 22%,#a9ecf8 46%,#c0dcfb 68%,#a5c6f6 80%,transparent);animation:tm-lane var(--d) linear var(--w) infinite} @keyframes tm-lane{from{transform:translateX(-100%)}to{transform:translateX(165%)}}
+  .tm .a-wipe{animation-name:tm-wipe;animation-timing-function:cubic-bezier(.3,0,.2,1)} @keyframes tm-wipe{0%{clip-path:inset(0 100% 0 0);opacity:1}22%,92%{clip-path:inset(0 0 0 0);opacity:1}99%{clip-path:inset(0 0 0 0);opacity:0}100%{clip-path:inset(0 100% 0 0);opacity:0}}
+  .tm .a-drop{animation-name:tm-drop;animation-timing-function:cubic-bezier(.3,0,.2,1)} @keyframes tm-drop{0%{clip-path:inset(0 0 100% 0);opacity:1}26%,92%{clip-path:inset(0);opacity:1}99%{clip-path:inset(0);opacity:0}100%{clip-path:inset(0 0 100% 0);opacity:0}}
+  .tm .a-rise{animation-name:tm-rise;animation-timing-function:steps(9)} @keyframes tm-rise{0%{clip-path:inset(100% 0 0 0)}20%,94%{clip-path:inset(0)}100%{clip-path:inset(100% 0 0 0)}}
+  .tm .a-pop{animation-name:tm-pop;animation-timing-function:cubic-bezier(.2,1.3,.4,1)} @keyframes tm-pop{0%,17%{opacity:0;transform:translateY(8%) scale(.92)}23%,91%{opacity:1;transform:none}97%,100%{opacity:0;transform:none}}
+  .tm .a-grow{--d:9s;animation-name:tm-grow;animation-timing-function:cubic-bezier(.2,.8,.2,1)} @keyframes tm-grow{0%{transform:scaleY(0)}11%,88%{transform:none}96%,100%{transform:scaleY(0)}}
+  .tm .a-chip{--d:9s;animation-name:tm-chip;animation-timing-function:cubic-bezier(.2,1.4,.4,1)} @keyframes tm-chip{0%,8%{opacity:0;transform:scale(.5)}13%,84%{opacity:1;transform:none}88%,100%{opacity:0;transform:scale(.5)}}
+  .tm .a-shift{--d:5s;--x:0%;--y:0%;animation-name:tm-shift;animation-timing-function:cubic-bezier(.65,0,.3,1)} @keyframes tm-shift{0%,12%,92%,100%{transform:none}42%,62%{transform:translate(var(--x),var(--y))}}
+  .tm .blocks i{width:26.9%;height:18.8%;background:#4fd08f;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);opacity:0;animation:tm-block 5s ease-in-out var(--w) infinite} @keyframes tm-block{0%,8%{opacity:0}18%{opacity:.42}40%,100%{opacity:0}}
+  .tm .a-bob{--d:5s;animation-name:tm-bob;animation-timing-function:ease-in-out} @keyframes tm-bob{0%,60%,100%{transform:none}14%{transform:translateY(-34%)}30%{transform:none}}
+  .tm .a-ridge{--d:4.4s;animation-name:tm-ridge;animation-timing-function:ease-in-out} @keyframes tm-ridge{0%,100%{transform:none}50%{transform:translateY(var(--y))}}
+  .tm .ping::before,.tm .ping::after{content:"";position:absolute;inset:0;border-radius:50%;border:.16cqw solid #fff;animation:tm-ping 2.8s cubic-bezier(.2,.6,.3,1) var(--w) infinite} .tm .ping::after{animation-delay:calc(var(--w) + .5s)} .tm:not(.run) .ping::before,.tm:not(.run) .ping::after{animation-play-state:paused}
+  @keyframes tm-ping{from{transform:none;opacity:.9}70%,to{transform:scale(2.7);opacity:0}}
+  .tm .tape{background:#f9f045;box-shadow:0 .5cqw 1cqw rgb(40 20 0/.16)}
+  .tm .a-sway{--d:5.6s;animation-name:tm-sway;animation-timing-function:ease-in-out} @keyframes tm-sway{0%,100%{transform:none}50%{transform:rotate(var(--r))}}
+  .tm .a-beat{--d:3.4s;animation-name:tm-beat;animation-timing-function:ease-in-out} @keyframes tm-beat{0%,100%{transform:none}50%{transform:scale(1.05)}}
+  .tm .a-step{--d:3.2s;animation-name:tm-step;animation-timing-function:steps(4)} @keyframes tm-step{0%,30%{transform:none}50%,75%{transform:translateX(var(--x))}100%{transform:none}}
+  .tm .a-scroll{--d:16s;animation-name:tm-scroll;animation-timing-function:cubic-bezier(.6,0,.2,1)} @keyframes tm-scroll{0%,12%{transform:none}42%,60%{transform:translateY(var(--y))}90%,100%{transform:none}}
+  .tm .a-icon{--d:4.6s;animation-name:tm-icon;animation-timing-function:cubic-bezier(.3,1.4,.4,1)} @keyframes tm-icon{0%{transform:none}7%{transform:scale(1.32) rotate(-5deg)}18%,100%{transform:none}}
+  .tm .a-fan{--d:6s;animation-name:tm-fan;animation-timing-function:cubic-bezier(.6,0,.3,1)} @keyframes tm-fan{0%,30%,100%{transform:none}60%,70%{transform:scale(var(--s))}}
+  .tm .a-bar{animation-name:tm-bar;transform-origin:50% 100%;animation-timing-function:cubic-bezier(.2,1.2,.3,1)} @keyframes tm-bar{0%{transform:scaleY(0)}12%,92%{transform:none}99%,100%{transform:scaleY(0)}}
+  .tm .a-arc{animation-name:tm-arc;--d:2.4s;animation-timing-function:linear;-webkit-mask:linear-gradient(115deg,#000 35%,rgb(0 0 0/.25) 50%,#000 65%) 0 0/300% 100%;mask:linear-gradient(115deg,#000 35%,rgb(0 0 0/.25) 50%,#000 65%) 0 0/300% 100%} @keyframes tm-arc{from{-webkit-mask-position:120% 0;mask-position:120% 0}to{-webkit-mask-position:-30% 0;mask-position:-30% 0}}
+  .tm .a-float{--d:6.8s;--x:0%;animation-name:tm-float;animation-timing-function:ease-in-out} @keyframes tm-float{0%,100%{transform:none}50%{transform:translate(var(--x),var(--y))}}
+  .tm .fill{background:#e6e6e4;transform-origin:100% 50%;animation:tm-fill 7s cubic-bezier(.5,0,.2,1) var(--w) infinite} @keyframes tm-fill{0%{transform:none}28%,90%{transform:scaleX(0)}100%{transform:none}}

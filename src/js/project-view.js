@@ -17,23 +17,21 @@
     return rows;
   }
   // a project with a gallery (GALLERIES, from tools/gallery-images.py) shows those images: JPEG XL first, WebP for browsers
-  // that can't decode it, each in two sizes. Rows follow the images' own shapes: wide = full row, tall + two halves,
-  // tall + tall, or two halves side by side. A project without one falls back to its tiles from the work grid.
+  // that can't decode it, each in two sizes. Every image knows its row and column (r, c), as laid out in Figma: a row is one
+  // full-width image, or two columns of one tall image or one or two halves. A project without one falls back to its tiles from the work grid.
   function pvGallery(name, slug, items){
-    let i = 0;
+    let i = 0; const moves = (MOTION[slug] || '').split(' ');
     const tile = (it, cls) => { const base = `works/${slug}/${it.n}`, half = Math.round(it.w/2), k = i++;
       const set = ext => `${base}-s.${ext} ${half}w, ${base}.${ext} ${it.w}w`;
       const sizes = it.kind === 'wide' ? '(max-width:700px) 100vw, 68vw' : '(max-width:700px) 100vw, 34vw';
-      return `<div class="pv-t ${cls}" style="--i:${k}"><picture><source type="image/jxl" srcset="${set('jxl')}" sizes="${sizes}">` +
+      return `<div class="pv-t ${cls}"${moves.includes(it.n) ? ` data-m="${slug}/${it.n}"` : ''} style="--i:${k}"><picture><source type="image/jxl" srcset="${set('jxl')}" sizes="${sizes}">` +
         `<img src="${base}-s.webp" srcset="${set('webp')}" sizes="${sizes}" width="${it.w}" height="${it.h}" alt="${name} — ${k + 1} of ${items.length}" loading="${k > 1 ? 'lazy' : 'eager'}" decoding="async"></picture></div>`; };
     let html = '';
     for (let j = 0; j < items.length; ){
-      const a = items[j], b = items[j+1], c = items[j+2];
-      if (a.kind === 'wide'){ html += tile(a, 'pv-wide'); j += 1; }
-      else if (a.kind === 'tall' && b && b.kind === 'half' && c && c.kind === 'half'){ html += `<div class="pv-row mix">${tile(a, 'pv-tall')}<div class="pv-col">${tile(b, 'pv-half')}${tile(c, 'pv-half')}</div></div>`; j += 3; }
-      else if (a.kind === 'tall' && b && b.kind === 'tall'){ html += `<div class="pv-row">${tile(a, 'pv-tall')}${tile(b, 'pv-tall')}</div>`; j += 2; }
-      else if (a.kind === 'half' && b && b.kind === 'half'){ html += `<div class="pv-row">${tile(a, 'pv-half')}${tile(b, 'pv-half')}</div>`; j += 2; }
-      else { html += tile(a, a.kind === 'tall' ? 'pv-tall pv-solo' : 'pv-wide'); j += 1; }
+      const row = []; for (const r = items[j].r; j < items.length && items[j].r === r; j++) (row[items[j].c] = row[items[j].c] || []).push(items[j]);
+      const draw = it => tile(it, 'pv-' + it.kind), stack = row.some(c => c.length > 1), tall = row.some(c => c[0].kind === 'tall');
+      html += row.length === 1 ? row[0].map(draw).join('')
+        : `<div class="pv-row${stack && tall ? ' mix' : ''}">${row.map(c => c.length > 1 ? `<div class="pv-col">${c.map(draw).join('')}</div>` : draw(c[0])).join('')}</div>`;
     }
     return html;
   }
@@ -53,6 +51,18 @@
       `</div></div><div class="pv-g">${rows}</div></div>`;
     pvEl.setAttribute('aria-label', name);
   }
+  // some gallery images move (MOTION in config.js): their code, in case-motion.js, is only fetched when a project with one opens
+  let pvMotionEnd = null;
+  function pvMotion(){
+    if (pvMotionEnd){ pvMotionEnd(); pvMotionEnd = null; }
+    if (!pvOpen || !pvEl.querySelector('[data-m]') || matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection || {}).saveData) return;
+    const go = () => { if (pvOpen && !pvMotionEnd) pvMotionEnd = window.caseMotion(pvEl); };
+    if (window.caseMotion) return go();
+    if (document.getElementById('caseMotion')) return;                        // on its way
+    const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'case-motion.css?v=@@hash case-motion.css@@';
+    const j = document.createElement('script'); j.id = 'caseMotion'; j.src = 'case-motion.js?v=@@hash case-motion.js@@'; j.onerror = () => { j.remove(); c.remove(); };
+    c.onload = () => { j.onload = go; document.head.append(j); }; document.head.append(c);
+  }
   let pvFocusBack = null, pvCameFromSite = false, pvLeaving = false, pvY = 0;   // leaving: going back takes a moment, and a second Esc must not go back again
   function pvSync(){
     pvLeaving = false;
@@ -61,11 +71,11 @@
     if (name){
       if (!pvOpen){ pvFocusBack = document.activeElement; pvY = scrollY; }
       pvRender(name, all.get(name)); pvEl.hidden = false; pvEl.scrollTop = 0;
-      pvOpen = true; document.documentElement.classList.add('pv-open'); if (lenis) lenis.stop();
+      pvOpen = true; document.documentElement.classList.add('pv-open'); if (lenis) lenis.stop(); pvMotion();
       $('main').inert = true;
       requestAnimationFrame(() => { pvEl.classList.add('open'); $('pvTitle').focus({ preventScroll: true }); });
     } else if (pvOpen){
-      pvOpen = false; pvEl.classList.remove('open'); document.documentElement.classList.remove('pv-open');
+      pvOpen = false; pvMotion(); pvEl.classList.remove('open'); document.documentElement.classList.remove('pv-open');
       // back exactly where the visitor was (the smooth scroller could otherwise resume from a stale position)
       scrollTo(0, pvY); if (lenis){ lenis.start(); lenis.scrollTo(pvY, { immediate: true, force: true }); }
       $('main').inert = false;

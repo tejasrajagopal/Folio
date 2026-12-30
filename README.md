@@ -29,8 +29,9 @@ Open the page with `#tune` at the end of the URL, for example `http://localhost:
 
 ```
 index.html   the whole page: markup, styles and script
-fonts/       Jeju Myeongjo, Geist Mono and Geist Pixel (WOFF2, subset to Latin)
-works/       work images (WebP, 1280px)
+fonts/       Jeju Myeongjo, Geist Mono and Geist Pixel (WOFF2, subset to Latin); Rethink Sans and Schibsted Grotesk only for Timelaps' globe
+works/       work images (WebP, 1280px); works/<project>/ the gallery of a project (tools/gallery-images.py), and in m/ the parts of its animated images
+case-motion.js, case-motion.css   the animated gallery images; only loaded when a project that has some is opened
 vendor/      DialKit (tuning panel), Lenis (smooth scroll), Matter (loose letters, paneer), golden-field.js (the sky on About), three-process.min.js (the scenes on Process)
 404.html     real 404 page (stops every unknown URL returning the homepage)
 robots.txt, sitemap.xml, llms.txt, favicon.svg, apple-touch-icon.png, og-image.jpg, og-video.mp4   search and sharing (the last two: node tools/share.cjs)
@@ -44,6 +45,10 @@ The site is plain static files, so it can be hosted on GitHub Pages, Vercel, Net
 ## SEO
 
 The head carries the description, canonical URL (`https://tejasrajagopal.com/`), Open Graph and Twitter tags, and a JSON-LD graph (WebSite, ProfilePage, Person, and the work as an ItemList). The subtitle, statement and work grid are also written into the initial HTML, so crawlers that don't run JavaScript still see them; the script then rebuilds them as before. If you change the name, subtitle, statement or works in `cfg`/`WORKS`, update the matching head tags, JSON-LD, initial HTML and `llms.txt` too.
+
+## Animated gallery images
+
+Some images in the projects move. Which ones is `MOTION` in `src/js/config.js`; each has a scene of the same name in `src/motion/scenes.js`, built from parts cut out of the Figma file (`works/<project>/m/`, places in `src/motion/layers.js`), with the motion in `src/motion/motion.css`. The parts lie over the still image, which stays as the fallback: nothing extra loads with reduced motion or data saving on, and a scene only runs while it is on screen. Timelaps' globe (`src/motion/globe.js`) is all code: drag it to turn it. Its coloured points sit on real cities, but they are not Timelaps' actual list of markets.
 
 ## Working on the site
 

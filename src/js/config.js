@@ -6,8 +6,8 @@
   const ORBIT = ["doud","river-spend","paw","nyuway-shelter","cotravelin-stickers","then","wayfind","avant-vault",
     "onli-logo","bento","nyuway-code","cotravelin-map","booking","health","onli-cards","ideas"];
   // The work. Every entry is a tile (works/<id>.webp; its proportions, from Figma's Works page, are in TILE, blur.js), in reading order.
-  // Nyuway, Avant and River are the projects: their tiles open the project's gallery (GALLERIES, works/<project>/). Everything else is
-  // in the Lab, and its tiles open in the lightbox. GRID is the short selection the old grid layout shows.
+  // GRID holds the six projects: their tiles open the project's gallery (GALLERIES, works/<project>/). Everything else is
+  // in the Lab, and its tiles open in the lightbox.
   const WORKS = [
     ["nyuway-1","Nyuway — Wordmark"],["avant-1","Avant — Identity"],["river-1","River — AI agent for e-commerce"],
     ["realised-1","Realised — Poster"],["cotravelin-1","Cotravelin — Campaign"],["then-1","Then — Identity"],
@@ -28,9 +28,9 @@
     ["cotravelin-7","Cotravelin — Landing page"],["care-4","Palliative care — Companion"],["avant-5","Avant — Icons"],
     ["care-5","Elder care — Statistics"]
   ];
-  const GRID = new Set(["nyuway-1","avant-1","river-1"]);
+  const GRID = new Set(["nyuway-1","avant-1","river-1","cotravelin-1","onli-1","timelaps-1"]);
   const BIG = GRID;                                                             // what the Projects tab shows: one 16:9 tile for each project
-  const LAB = new Set(WORKS.map(w => w[0]).filter(id => !/^(nyuway|avant|river)-/.test(id)));   // the Lab tab
+  const LAB = new Set(WORKS.map(w => w[0]).filter(id => !/^(nyuway|avant|river)-/.test(id) && !GRID.has(id)));   // the Lab tab
   const HIDDEN = {}, SIZES = {};
   // what the project view says about each project (descriptions as on enframe.studio; `_default` is the Figma placeholder)
   const PROJECT_INFO = {
@@ -41,7 +41,15 @@
       description: 'Avant is a wealth management platform for crypto treasury teams to collateralize bitcoin and earn real-world yield. Users borrow stablecoins against their bitcoin collateral and trade ownership stakes of whiskey, real estate, and clean energy.' },
     'River': { industry: 'AI / Marketing', disciplines: 'Brand/Product',
       description: 'River is an AI-powered tool that gives you a clear, actionable audit of your Meta Ads campaigns. It pinpoints what’s working, what’s wasting budget, and what to do next — all explained in plain English, not marketing jargon.' },
+    'Cotravelin': { industry: 'Travel', disciplines: 'Brand/Web',
+      description: 'Cotravelin runs expert-led group trips for people who want more than just a holiday. Small groups, big adventures: solo, with friends or with a better half, on 50+ epic destinations.' },
+    'Onli': { industry: 'AI / Education', disciplines: 'Brand/Web',
+      description: 'Onli is a club where people learn AI by building, guided by experts and surrounded by others taking the same first step. Every session ends with something they made.' },
+    'Timelaps': { industry: 'AI / Brand tracking', disciplines: 'Brand/Web',
+      description: 'Timelaps is AI-native brand intelligence for consumer brands. It tracks 82 markets with one consistent methodology, so the numbers are comparable everywhere.' },
   };
+  // the gallery images that move (scenes in src/motion/scenes.js)
+  const MOTION = { river: '02 03 04 06 08', avant: '10', cotravelin: '01 04 07', onli: '01 02 06 10', timelaps: '03 05 07 10 12 14' };
   const MAX_DUMMIES = 30;
 
   // ---------- DialKit config (defaults = Tejas's tuned values) ----------

@@ -66,7 +66,7 @@ async function run(browser, base, name, opts){
       full: bands.every(b => Math.abs(b.lastElementChild.getBoundingClientRect().right - bands[0].lastElementChild.getBoundingClientRect().right) < 2),
       level: bands.every(b => { const h = [...b.children].map(c => c.querySelector('.wframe').getBoundingClientRect().height); return Math.max(...h) - Math.min(...h) < 3; }),
       single: innerWidth >= 600 || bands.every(b => b.children.length === 1) }; });
-  check(name, 'work: 52 tiles in their own proportions, in level, filled rows (phones: one to a row), with the three projects linked', all === 52 && mas.projects === 3 && !mas.cropped && mas.full && mas.level && mas.single, all + ' items ' + JSON.stringify(mas));
+  check(name, 'work: 52 tiles in their own proportions, in level, filled rows (phones: one to a row), with the six projects linked', all === 52 && mas.projects === 6 && !mas.cropped && mas.full && mas.level && mas.single, all + ' items ' + JSON.stringify(mas));
   if (phone){
     // the statement fills one screen and the page snaps: from the statement, one scroll lands on the work
     const snapped = await ev(async () => { const it = document.getElementById('mIntro');
@@ -136,9 +136,19 @@ async function run(browser, base, name, opts){
   check(name, 'project page: Back returns to the work', await ev(() => !document.getElementById('projectView').classList.contains('open') && location.hash === ''));
   // a project with its own gallery: every image is there and the first ones have loaded
   await ev(() => { location.hash = '#project-river'; }); await page.waitForTimeout(2500);
-  const gal = await ev(() => { const im = [...document.querySelectorAll('#projectView .pv-g img')];
+  const gal = await ev(() => { const im = [...document.querySelectorAll('#projectView .pv-g picture img')];
     return { n: im.length, loaded: im.slice(0, 2).filter(i => i.complete && i.naturalWidth > 0).length, sources: document.querySelectorAll('#projectView source[type="image/jxl"]').length }; });
   check(name, 'River opens with its 13-image gallery (JPEG XL with fallback)', gal.n === 13 && gal.sources === 13 && gal.loaded === 2, JSON.stringify(gal));
+  // the images that move: every scene of every project mounts with all its parts, runs on screen and rests off it
+  for (const [slug, n] of [['river', 5], ['avant', 1], ['cotravelin', 3], ['onli', 4], ['timelaps', 6]]){
+    await page.evaluate(s => { location.hash = '#project-' + s; }, slug); await page.waitForTimeout(500);
+    const m = await page.evaluate(async n => { const wait = async (f, t = 6000) => { const e = performance.now() + t; while (!f() && performance.now() < e) await new Promise(r => setTimeout(r, 40)); return f(); };
+      const tiles = [...document.querySelectorAll('#projectView [data-m]')], bad = [];
+      for (const t of tiles){ t.scrollIntoView({ block: 'center', behavior: 'instant' }); if (!await wait(() => !!t.querySelector('.tm.in.run'))) bad.push(t.dataset.m); }
+      const last = tiles[tiles.length - 1]; document.getElementById('projectView').scrollTo({ top: 0, behavior: 'instant' }); const rests = tiles.length < 2 || await wait(() => !last.querySelector('.tm.run'), 2000);
+      return { ok: tiles.length === n && !bad.length && rests, tiles: tiles.length, bad, rests }; }, n);
+    check(name, slug + ': the animated images run, and rest off screen', m.ok, JSON.stringify(m));
+  }
   await page.keyboard.press('Escape'); await page.waitForTimeout(700);
 
   // theme switch (by hand only)

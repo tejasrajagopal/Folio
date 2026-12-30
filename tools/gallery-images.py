@@ -3,46 +3,51 @@
 
   python3 tools/gallery-images.py <source-dir>
 
-<source-dir> holds one folder per project (river/, avant/, …) with PNGs named in gallery order (01.png, 02.png, …).
+<source-dir> holds one folder per project (river/, avant/, …) with PNGs named in gallery order (01.png, 02.png, …) and, if the
+layout is new, rows.json: [{"n":"01","r":0,"c":0}, …], the row and the column (0 left, 1 right) every image sits in.
+Only what's in <source-dir> is touched: one changed PNG replaces one image, the rest of the galleries stay as they are.
 For each image it writes, into works/<project>/:  NN.jxl + NN.webp at full size and NN-s.jxl + NN-s.webp at half size
-(JPEG XL is the main format; WebP is the fallback for browsers that can't decode JPEG XL yet). It also writes
-src/js/galleries.js, the list the project view reads (file, size and shape of every image).
+(JPEG XL is the main format; WebP is the fallback for browsers that can't decode JPEG XL yet). It also updates
+src/js/galleries.js, the list the project view reads (file, size, shape and place of every image).
 Needs ffmpeg built with libjxl, and Pillow.
 """
 import json, os, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 
 SRC, ROOT = sys.argv[1], os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 JXL_DISTANCE, JXL_EFFORT, WEBP_QUALITY = '1.6', '8', 80        # distance 1.0 ≈ visually lossless; 1.6 is a touch smaller
+LIST = os.path.join(ROOT, 'src', 'js', 'galleries.js')
+text = open(LIST).read(); galleries = json.loads(text[text.index('{'):text.rindex('}') + 1])
 
-def jxl(src_png, out):
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src_png, '-c:v', 'libjxl', '-distance', JXL_DISTANCE, '-effort', JXL_EFFORT, out], check=True)
+def convert(job):
+    project, n = job; src = os.path.join(SRC, project, n + '.png'); out = os.path.join(ROOT, 'works', project); os.makedirs(out, exist_ok=True)
+    im = Image.open(src).convert('RGB'); w, h = im.size
+    kind = 'tall' if w < h else 'wide' if w >= 2000 else 'half'              # full-width, portrait, or half-width landscape
+    size = {'png': os.path.getsize(src), 'jxl': 0, 'webp': 0}
+    for suffix, img in (('', im), ('-s', im.resize((round(w / 2), round(h / 2)), Image.LANCZOS))):
+        tmp, to = os.path.join(out, f'_{n}{suffix}.png'), os.path.join(out, n + suffix); img.save(tmp, compress_level=1)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tmp, '-c:v', 'libjxl', '-distance', JXL_DISTANCE, '-effort', JXL_EFFORT, to + '.jxl'], check=True)
+        img.save(to + '.webp', 'WEBP', quality=WEBP_QUALITY, method=6); os.remove(tmp)
+        for ext in ('jxl', 'webp'): size[ext] += os.path.getsize(f'{to}.{ext}')
+    print(f'{project}/{n}  {w}x{h}  {kind:4}  jxl {size["jxl"] // 1024:5d} KB  webp {size["webp"] // 1024:5d} KB', flush=True)
+    return project, {'n': n, 'w': w, 'h': h, 'kind': kind}, size
 
-galleries, total = {}, {'jxl': 0, 'webp': 0, 'png': 0}
-for project in sorted(os.listdir(SRC)):
-    pdir = os.path.join(SRC, project)
-    if not os.path.isdir(pdir): continue
-    out = os.path.join(ROOT, 'works', project); os.makedirs(out, exist_ok=True)
-    items = []
-    for f in sorted(x for x in os.listdir(pdir) if x.endswith('.png')):
-        n, path = f[:-4], os.path.join(pdir, f)
-        im = Image.open(path).convert('RGB'); w, h = im.size
-        ratio = w / h
-        kind = 'tall' if ratio < 1 else 'wide' if w >= 2000 else 'half'      # full-width, portrait, or half-width landscape
-        small = im.resize((round(w / 2), round(h / 2)), Image.LANCZOS)
-        tmp = os.path.join(out, '_tmp.png')
-        for suffix, img in (('', im), ('-s', small)):
-            img.save(tmp); jxl(tmp, os.path.join(out, f'{n}{suffix}.jxl'))
-            img.save(os.path.join(out, f'{n}{suffix}.webp'), 'WEBP', quality=WEBP_QUALITY, method=6)
-        os.remove(tmp)
-        total['png'] += os.path.getsize(path)
-        for ext in ('jxl', 'webp'): total[ext] += os.path.getsize(os.path.join(out, f'{n}.{ext}')) + os.path.getsize(os.path.join(out, f'{n}-s.{ext}'))
-        items.append({'n': n, 'w': w, 'h': h, 'kind': kind})
-        print(f'{project}/{n}  {w}x{h}  {kind:4}  jxl {os.path.getsize(os.path.join(out, n + ".jxl"))//1024:5d} KB  webp {os.path.getsize(os.path.join(out, n + ".webp"))//1024:5d} KB')
-    galleries[project] = items
+jobs = [(p, f[:-4]) for p in sorted(os.listdir(SRC)) if os.path.isdir(os.path.join(SRC, p)) for f in sorted(os.listdir(os.path.join(SRC, p))) if f.endswith('.png')]
+total = {'png': 0, 'jxl': 0, 'webp': 0}
+with ThreadPoolExecutor(3) as ex:
+    for project, item, size in ex.map(convert, jobs):
+        items = {i['n']: i for i in galleries.get(project, [])}; items[item['n']] = {**items.get(item['n'], {}), **item}
+        galleries[project] = [items[k] for k in sorted(items)]
+        for k in total: total[k] += size[k]
+for project in galleries:
+    f = os.path.join(SRC, project, 'rows.json')
+    if os.path.exists(f):
+        place = {i['n']: i for i in json.load(open(f))}
+        for i in galleries[project]: i.update(r=place[i['n']]['r'], c=place[i['n']]['c'])
 
-with open(os.path.join(ROOT, 'src', 'js', 'galleries.js'), 'w') as f:
-    f.write('  // generated by tools/gallery-images.py: the images of each project gallery, in order (files in works/<project>/)\n')
+with open(LIST, 'w') as f:
+    f.write('  // generated by tools/gallery-images.py: the images of each project gallery, in order (files in works/<project>/); r and c: row and column\n')
     f.write('  const GALLERIES = ' + json.dumps(galleries, separators=(',', ':')) + ';\n')
-mb = lambda b: f'{b/1e6:.1f} MB'
+mb = lambda b: f'{b / 1e6:.1f} MB'
 print(f"\nsource PNG {mb(total['png'])} → JPEG XL {mb(total['jxl'])} (both sizes), WebP fallback {mb(total['webp'])} (both sizes)")

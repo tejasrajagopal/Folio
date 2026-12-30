@@ -1,0 +1,17 @@
+  /* Timelaps' globe card, rebuilt in code (globe.js). Sizes are the design's pixels: --p is one pixel of the 2472px wide original. */
+  .tg{--p:calc(100cqw / 2472);position:absolute;inset:0;background:linear-gradient(#3bc88d,#ddf5eb);font-family:"Rethink Sans",var(--font-body,sans-serif);color:#1f1f1f;overflow:hidden;text-align:left}
+  .tg-p{position:absolute;left:calc(395*var(--p));top:calc(164*var(--p));width:calc(1683*var(--p));height:calc(1060*var(--p));border-radius:calc(54*var(--p));background:#fcf9f5;box-shadow:0 0 0 calc(14*var(--p)) rgb(255 255 255/.42)}
+  .tg h4{position:absolute;left:calc(109*var(--p));top:calc(82*var(--p));margin:0;font-size:calc(43*var(--p));font-weight:500;line-height:calc(52*var(--p));letter-spacing:-.025em}
+  .tg p{margin:0;font-family:"Schibsted Grotesk",var(--font-body,sans-serif)}
+  .tg-l{position:absolute;right:calc(109*var(--p));top:calc(115*var(--p));font-size:calc(22.5*var(--p));line-height:calc(32.5*var(--p));color:#6d6a68;text-align:right;white-space:nowrap}
+  .tg-g{position:absolute;left:calc(434*var(--p));top:calc(240*var(--p));width:calc(815*var(--p));height:calc(526*var(--p))}
+  .tg-g canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y} .tg-g canvas.grab{cursor:grabbing}
+  .tg-d{position:absolute;left:calc(109*var(--p));top:calc(680*var(--p));width:calc(1466*var(--p));height:calc(56*var(--p));display:flex;align-items:center;gap:calc(17*var(--p));padding-left:calc(25*var(--p));box-sizing:border-box;border-radius:calc(14*var(--p));
+    background:rgb(255 255 255/.72);box-shadow:0 calc(1.5*var(--p)) calc(2*var(--p)) rgb(60 40 20/.06);font-size:calc(19*var(--p));letter-spacing:-.005em;white-space:nowrap;pointer-events:none}
+  .tg svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block} .tg-d svg{width:calc(24*var(--p));color:#77736f}
+  .tg-r{position:absolute;left:calc(109*var(--p));top:calc(760*var(--p));width:calc(1466*var(--p));display:grid;grid-template-columns:repeat(3,1fr);gap:calc(12*var(--p))}
+  .tg-c{height:calc(214*var(--p));box-sizing:border-box;padding:calc(25*var(--p)) calc(23*var(--p));border-radius:calc(14*var(--p));background:#fff;box-shadow:0 calc(1.5*var(--p)) calc(2*var(--p)) rgb(60 40 20/.06)}
+  .tg-c i{display:grid;place-items:center;width:calc(36*var(--p));height:calc(36*var(--p));border-radius:calc(7*var(--p));color:#fff} .tg-c i svg{width:70%}
+  .tm .tg-r .tg-c,.tm .tg-c i{position:static}
+  .tg-c b{display:block;margin-top:calc(12*var(--p));font-size:calc(23.5*var(--p));line-height:calc(34*var(--p));font-weight:500;letter-spacing:-.02em;white-space:nowrap}
+  .tg-c p{margin-top:calc(8*var(--p));font-size:calc(16.500*var(--p));line-height:calc(24.6*var(--p));color:#484542;white-space:nowrap}
