@@ -48,8 +48,10 @@
     'Timelaps': { industry: 'AI / Brand tracking', disciplines: 'Brand/Web',
       description: 'Timelaps is AI-native brand intelligence for consumer brands. It tracks 82 markets with one consistent methodology, so the numbers are comparable everywhere.' },
   };
+  // gallery images that are white to their edges: a light grey line keeps them apart from the page
+  const LINED = { avant: '11', river: '04', timelaps: '03 04 05 07 12' };
   // the gallery images that move (scenes in src/motion/scenes.js)
-  const MOTION = { river: '02 03 04 06 08', avant: '10', cotravelin: '01 04 07', onli: '01 02 06 10', timelaps: '03 05 07 10 12 14' };
+  const MOTION = { nyuway: '04 05 08 10 11 12 16', river: '02 03 04 06 08', avant: '10', cotravelin: '01 04 07', onli: '01 02 06 10', timelaps: '03 05 07 10 12 14' };
   const MAX_DUMMIES = 30;
 
   // ---------- DialKit config (defaults = Tejas's tuned values) ----------

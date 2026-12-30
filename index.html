@@ -838,6 +838,7 @@
   .pv-col{display:flex;flex-direction:column;gap:var(--s-4);min-width:0}
   .pv-t{position:relative;overflow:hidden;background:color-mix(in srgb,var(--ink) 8%,var(--bg));min-height:0}
   .pv-t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .pv-t.lined::after{content:"";position:absolute;inset:0;z-index:2;border:1px solid #dcdcdf;border-radius:inherit;pointer-events:none}
   .pv-wide{aspect-ratio:16/9} .pv-tall{aspect-ratio:3/4} .pv-half{aspect-ratio:479/311}
   .pv-solo{width:calc(50% - 8.5px)}
   .pv-row.mix .pv-col .pv-half{aspect-ratio:auto;flex:1}       /* two stacked beside a tall one: together exactly its height */
@@ -1244,8 +1245,10 @@
     'Timelaps': { industry: 'AI / Brand tracking', disciplines: 'Brand/Web',
       description: 'Timelaps is AI-native brand intelligence for consumer brands. It tracks 82 markets with one consistent methodology, so the numbers are comparable everywhere.' },
   };
+  // gallery images that are white to their edges: a light grey line keeps them apart from the page
+  const LINED = { avant: '11', river: '04', timelaps: '03 04 05 07 12' };
   // the gallery images that move (scenes in src/motion/scenes.js)
-  const MOTION = { river: '02 03 04 06 08', avant: '10', cotravelin: '01 04 07', onli: '01 02 06 10', timelaps: '03 05 07 10 12 14' };
+  const MOTION = { nyuway: '04 05 08 10 11 12 16', river: '02 03 04 06 08', avant: '10', cotravelin: '01 04 07', onli: '01 02 06 10', timelaps: '03 05 07 10 12 14' };
   const MAX_DUMMIES = 30;
 
   // ---------- DialKit config (defaults = Tejas's tuned values) ----------
@@ -2269,11 +2272,11 @@
   // that can't decode it, each in two sizes. Every image knows its row and column (r, c), as laid out in Figma: a row is one
   // full-width image, or two columns of one tall image or one or two halves. A project without one falls back to its tiles from the work grid.
   function pvGallery(name, slug, items){
-    let i = 0; const moves = (MOTION[slug] || '').split(' ');
+    let i = 0; const moves = (MOTION[slug] || '').split(' '), lined = (LINED[slug] || '').split(' ');
     const tile = (it, cls) => { const base = `works/${slug}/${it.n}`, half = Math.round(it.w/2), k = i++;
       const set = ext => `${base}-s.${ext} ${half}w, ${base}.${ext} ${it.w}w`;
       const sizes = it.kind === 'wide' ? '(max-width:700px) 100vw, 68vw' : '(max-width:700px) 100vw, 34vw';
-      return `<div class="pv-t ${cls}"${moves.includes(it.n) ? ` data-m="${slug}/${it.n}"` : ''} style="--i:${k}"><picture><source type="image/jxl" srcset="${set('jxl')}" sizes="${sizes}">` +
+      return `<div class="pv-t ${cls}${lined.includes(it.n) ? ' lined' : ''}"${moves.includes(it.n) ? ` data-m="${slug}/${it.n}"` : ''} style="--i:${k}"><picture><source type="image/jxl" srcset="${set('jxl')}" sizes="${sizes}">` +
         `<img src="${base}-s.webp" srcset="${set('webp')}" sizes="${sizes}" width="${it.w}" height="${it.h}" alt="${name} — ${k + 1} of ${items.length}" loading="${k > 1 ? 'lazy' : 'eager'}" decoding="async"></picture></div>`; };
     let html = '';
     for (let j = 0; j < items.length; ){
@@ -2308,8 +2311,8 @@
     const go = () => { if (pvOpen && !pvMotionEnd) pvMotionEnd = window.caseMotion(pvEl); };
     if (window.caseMotion) return go();
     if (document.getElementById('caseMotion')) return;                        // on its way
-    const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'case-motion.css?v=77c3aeac49';
-    const j = document.createElement('script'); j.id = 'caseMotion'; j.src = 'case-motion.js?v=86b54603bd'; j.onerror = () => { j.remove(); c.remove(); };
+    const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'case-motion.css?v=4c2d52e482';
+    const j = document.createElement('script'); j.id = 'caseMotion'; j.src = 'case-motion.js?v=de64b6d87e'; j.onerror = () => { j.remove(); c.remove(); };
     c.onload = () => { j.onload = go; document.head.append(j); }; document.head.append(c);
   }
   let pvFocusBack = null, pvCameFromSite = false, pvLeaving = false, pvY = 0;   // leaving: going back takes a moment, and a second Esc must not go back again

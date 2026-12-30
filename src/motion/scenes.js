@@ -1,18 +1,30 @@
   // ---- The animated gallery images. A scene rebuilds its image from the parts cut out of the Figma file (LAYERS: works/<project>/m/) and
   // lies exactly over the still picture, which stays underneath: it is what shows until the parts are in, with reduced motion, or without
   // JavaScript. im() places a part; the motion itself is in motion.css (classes a-…), tuned per part with --d (duration) and --w (delay).
+  // The Nyuway scenes are the studio's own motion pieces (works/nyuway/v/, silent H.264 cut from the source films, and VP9), laid over the same drawing in the still.
+  const SIZES = { 'timelaps/07': [1213, 786], 'nyuway/04': [1300, 850], 'nyuway/05': [2640, 1498], 'nyuway/08': [2640, 1498], 'nyuway/10': [1300, 847], 'nyuway/11': [1300, 1733], 'nyuway/12': [1300, 1733], 'nyuway/16': [1300, 847] };
   const pc = (v, of) => (v / of * 100).toFixed(3) + '%';
   function sceneKit(id){
-    const [proj, n] = id.split('/'), D = LAYERS[id] || { s: id === 'timelaps/07' ? [1213, 786] : [2472, 1389], l: {} }, [W, H] = D.s;
+    const [proj, n] = id.split('/'), D = LAYERS[id] || { s: SIZES[id] || [2472, 1389], l: {} }, [W, H] = D.s;
     const src = (name, from) => `works/${proj}/m/${from || n}-${name}.webp`;
     const box = (x, y, w, h, st = '') => `left:${pc(x, W)};top:${pc(y, H)};width:${pc(w, W)};height:${pc(h, H)};${st}`;
     const im = (name, cls = '', st = '') => { const [x, y, w, h] = D.l[name]; return `<img class="${cls}" src="${src(name)}" alt="" decoding="async" style="${box(x, y, w, h, st)}">`; };
     const div = (x, y, w, h, cls, st, inner = '') => `<div class="${cls}" style="${box(x, y, w, h, st)}">${inner}</div>`;
     // a picture strip repeated k times that moves by one repeat and starts over
     const strip = (url, x, y, w, h, k, cls, st) => div(x, y, w * k, h, 'mq ' + cls, `--k:${k};${st || ''}`, `<img src="${url}" alt="">`.repeat(k));
-    return { W, H, L: D.l, im, div, strip, src };
+    const vid = (name, x, y, w, h) => `<video muted loop playsinline preload="auto" disablepictureinpicture tabindex="-1" style="${box(x, y, w, h)}">${["webm", "mp4"].map(t => `<source src="works/${proj}/v/${name}.${t}" type="video/${t}">`).join("")}</video>`;
+    return { W, H, L: D.l, im, div, strip, src, vid };
   }
+  const film = (n, bg, x, y, w, h) => ({ div, vid, W, H }) => div(0, 0, W, H, 'bg', 'background:' + bg) + vid(n, x, y, w, h);
   const SCENES = {
+    // Nyuway: chat encrypted, the network on the website, code protected, headline, crossing, colours, the three cards
+    'nyuway/04': film('04', '#0d0d0d', 0, 0, 1300, 849),
+    'nyuway/05': ({ im, vid }) => im('plate') + vid('05', 282, 461, 2013, 1036),
+    'nyuway/08': film('08', '#050505', 4, 0, 2628, 1498),
+    'nyuway/10': film('10', '#050505', 0, 63, 1300, 745),
+    'nyuway/11': film('11', '#050505', -18, 273, 1335, 1188),
+    'nyuway/12': film('12', '#050505', -109, 111, 1518, 1512),
+    'nyuway/16': ({ div, vid }) => [['16a', -185], ['16b', 377], ['16c', 939]].map(([n, x]) => div(x + 2, 150, 538, 411, 'bg', 'background:#121212') + vid(n, x + 2, 150, 538, 411)).join(''),
     // River: the integration card. The mark turns one petal at a time, light runs down the wires into it
     'river/02': ({ im, W, H }) => { const wire = ['M361.8 505H340.700C332.500 505 325.800 498.300 325.800 490.100V482.700C325.800 472.100 317.300 463.600 306.700 463.600H289.900', 'M362 515.400H338.300C325.400 515.400 315 505 315 492.100V484.700C315 478.800 310.200 474.100 304.400 474.100H290.100',
         'M361.800 533.800H340.700C332.500 533.800 325.800 540.400 325.800 548.600V556.100C325.800 566.600 317.300 575.200 306.700 575.200H289.900', 'M362 523.300H338.300C325.400 523.300 315 533.700 315 546.600V554C315 559.900 310.200 564.600 304.400 564.600H290.100'].map((d, i) => `<path d="${d}" pathLength="100" style="--w:${-i * .55}s"/>`).join('');
@@ -48,23 +60,27 @@
       return im('plate') + ['c1', 'c2', 'c3', 'c4'].map((n, i) => im(n, 'a-float', `--y:${[6, -6, 5, -5][i]}%;--w:${-i * 1.7}s`)).join('') + badge('b3', -8, 0, [150, 115, 186, 17]) + badge('b4', 8, -2, [945, 129, 160, 17]) + badge('b2', -8, -3.5, [975, 522, 164, 17]) + badge('b1', 8, -1); },
     'timelaps/10': null                                                        // the globe: timelapsGlobe(), all code
   };
+  let paint = (m, kit) => { m.el.innerHTML = SCENES[m.id](kit); };                 // the preview page swaps this for one that knows the options (options.js)
   // mounts the scenes of an open project; each loads as it nears the screen and only runs while it's on it
   window.caseMotion = function (root){
     const made = [], io = new IntersectionObserver(es => es.forEach(e => { const m = e.target._m; m.near = e.isIntersecting; if (m.near && !m.el) mount(m); else if (m.el) run(m); }), { root, rootMargin: '30% 0px' });
     const seen = new IntersectionObserver(es => es.forEach(e => { const m = e.target._m; m.on = e.isIntersecting; if (m.el) run(m); }), { root, threshold: .05 });
-    const run = m => { const go = m.on && !document.hidden; m.el.classList.toggle('run', go); if (m.globe) m.globe.play(go); };
+    const run = m => { const go = m.on && !document.hidden; m.el.classList.toggle('run', go); if (m.globe) m.globe.play(go); if (m.play) m.play(go);
+      if (m.ready) m.el.querySelectorAll('video').forEach(v => go ? v.play().catch(() => {}) : v.pause()); };
     function mount(m){
       const el = m.el = document.createElement('div'), id = m.id, kit = sceneKit(id); el.className = 'tm'; el.setAttribute('aria-hidden', 'true'); el.style.setProperty('--ar', kit.W / kit.H);
       m.tile.append(el);
       if (id === 'timelaps/10'){
         const face = (n, f) => { const x = new FontFace(n, `url(fonts/${f}.woff2)`, { weight: '400 800' }); document.fonts.add(x); return x.load(); };
-        Promise.allSettled([face('Rethink Sans', 'RethinkSans'), face('Schibsted Grotesk', 'SchibstedGrotesk')]).then(() => { if (!el.isConnected) return; m.globe = timelapsGlobe(el); el.classList.add('in'); run(m); });
+        Promise.allSettled([face('Rethink Sans', 'RethinkSans'), face('Schibsted Grotesk', 'SchibstedGrotesk')]).then(() => { if (m.el !== el || !el.isConnected) return; m.globe = timelapsGlobe(el, m.opt); el.classList.add('in'); run(m); });
         return;
       }
-      el.innerHTML = SCENES[id](kit);
-      Promise.all([...el.querySelectorAll('img')].map(i => i.decode())).then(() => { el.classList.add('in'); run(m); }, () => { el.remove(); io.unobserve(m.tile); seen.unobserve(m.tile); });   // a part is missing: the still picture stays
+      paint(m, kit);
+      // a part is missing, or the phone won't play films by itself (low power mode): the still picture stays
+      Promise.all([...[...el.querySelectorAll('img')].map(i => i.decode()), ...[...el.querySelectorAll('video')].map(v => { v.muted = true; return v.play(); })])
+        .then(() => { m.ready = true; el.classList.add('in'); run(m); }, () => { if (m.el === el){ el.remove(); io.unobserve(m.tile); seen.unobserve(m.tile); } });
     }
-    root.querySelectorAll('.pv-t[data-m]').forEach(tile => { const m = tile._m = { tile, id: tile.dataset.m }; made.push(m); if (m.id in SCENES){ io.observe(tile); seen.observe(tile); } });
+    root.querySelectorAll('.pv-t[data-m]').forEach(tile => { const m = tile._m = { tile, id: tile.dataset.m, mount: () => mount(m) }; made.push(m); if (m.id in SCENES){ io.observe(tile); seen.observe(tile); } });
     const vis = () => made.forEach(m => m.el && run(m)); document.addEventListener('visibilitychange', vis);
     return () => { io.disconnect(); seen.disconnect(); document.removeEventListener('visibilitychange', vis); made.forEach(m => m.globe && m.globe.end()); };
   };

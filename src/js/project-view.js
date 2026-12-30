@@ -20,11 +20,11 @@
   // that can't decode it, each in two sizes. Every image knows its row and column (r, c), as laid out in Figma: a row is one
   // full-width image, or two columns of one tall image or one or two halves. A project without one falls back to its tiles from the work grid.
   function pvGallery(name, slug, items){
-    let i = 0; const moves = (MOTION[slug] || '').split(' ');
+    let i = 0; const moves = (MOTION[slug] || '').split(' '), lined = (LINED[slug] || '').split(' ');
     const tile = (it, cls) => { const base = `works/${slug}/${it.n}`, half = Math.round(it.w/2), k = i++;
       const set = ext => `${base}-s.${ext} ${half}w, ${base}.${ext} ${it.w}w`;
       const sizes = it.kind === 'wide' ? '(max-width:700px) 100vw, 68vw' : '(max-width:700px) 100vw, 34vw';
-      return `<div class="pv-t ${cls}"${moves.includes(it.n) ? ` data-m="${slug}/${it.n}"` : ''} style="--i:${k}"><picture><source type="image/jxl" srcset="${set('jxl')}" sizes="${sizes}">` +
+      return `<div class="pv-t ${cls}${lined.includes(it.n) ? ' lined' : ''}"${moves.includes(it.n) ? ` data-m="${slug}/${it.n}"` : ''} style="--i:${k}"><picture><source type="image/jxl" srcset="${set('jxl')}" sizes="${sizes}">` +
         `<img src="${base}-s.webp" srcset="${set('webp')}" sizes="${sizes}" width="${it.w}" height="${it.h}" alt="${name} — ${k + 1} of ${items.length}" loading="${k > 1 ? 'lazy' : 'eager'}" decoding="async"></picture></div>`; };
     let html = '';
     for (let j = 0; j < items.length; ){

@@ -4,6 +4,7 @@
   .tm.in{opacity:1}
   .pv-t .tm img{position:absolute;inset:auto;width:auto;height:auto;object-fit:fill;max-width:none}
   .tm div,.tm i,.tm svg.wires{position:absolute} .tm .clip,.tm .lane,.tm .tape,.tm .blocks{overflow:hidden}
+  .pv-t .tm video{position:absolute;object-fit:fill;mix-blend-mode:lighten;pointer-events:none}   /* the films are on black: only their light is added */
   .tm *{animation-play-state:paused!important} .tm.run *{animation-play-state:running!important}
   .tm [class*="a-"]{animation-duration:var(--d);animation-delay:var(--w);animation-iteration-count:infinite;animation-fill-mode:both}
   .tm .mq{display:flex;animation-timing-function:linear!important;will-change:transform} .pv-t .tm .mq img{position:static;flex:0 0 calc(100%/var(--k));width:calc(100%/var(--k));height:100%}

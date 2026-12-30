@@ -48,7 +48,7 @@ The head carries the description, canonical URL (`https://tejasrajagopal.com/`),
 
 ## Animated gallery images
 
-Some images in the projects move. Which ones is `MOTION` in `src/js/config.js`; each has a scene of the same name in `src/motion/scenes.js`, built from parts cut out of the Figma file (`works/<project>/m/`, places in `src/motion/layers.js`), with the motion in `src/motion/motion.css`. The parts lie over the still image, which stays as the fallback: nothing extra loads with reduced motion or data saving on, and a scene only runs while it is on screen. Timelaps' globe (`src/motion/globe.js`) is all code: drag it to turn it. Its coloured points sit on real cities, but they are not Timelaps' actual list of markets.
+Some images in the projects move. Nyuway's are the studio's films (`works/nyuway/v/`, WebM and MP4, silent). `src/motion/options.js` holds five more ways for each of the others to move; it is only used in the preview page and is not on the site. Which ones is `MOTION` in `src/js/config.js`; each has a scene of the same name in `src/motion/scenes.js`, built from parts cut out of the Figma file (`works/<project>/m/`, places in `src/motion/layers.js`), with the motion in `src/motion/motion.css`. The parts lie over the still image, which stays as the fallback: nothing extra loads with reduced motion or data saving on, and a scene only runs while it is on screen. Timelaps' globe (`src/motion/globe.js`) is all code: drag it to turn it. Its coloured points sit on real cities, but they are not Timelaps' actual list of markets. White images get a grey edge (`LINED` in `config.js`).
 
 ## Working on the site
 

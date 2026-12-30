@@ -140,7 +140,7 @@ async function run(browser, base, name, opts){
     return { n: im.length, loaded: im.slice(0, 2).filter(i => i.complete && i.naturalWidth > 0).length, sources: document.querySelectorAll('#projectView source[type="image/jxl"]').length }; });
   check(name, 'River opens with its 13-image gallery (JPEG XL with fallback)', gal.n === 13 && gal.sources === 13 && gal.loaded === 2, JSON.stringify(gal));
   // the images that move: every scene of every project mounts with all its parts, runs on screen and rests off it
-  for (const [slug, n] of [['river', 5], ['avant', 1], ['cotravelin', 3], ['onli', 4], ['timelaps', 6]]){
+  for (const [slug, n] of [['nyuway', 7], ['river', 5], ['avant', 1], ['cotravelin', 3], ['onli', 4], ['timelaps', 6]]){
     await page.evaluate(s => { location.hash = '#project-' + s; }, slug); await page.waitForTimeout(500);
     const m = await page.evaluate(async n => { const wait = async (f, t = 6000) => { const e = performance.now() + t; while (!f() && performance.now() < e) await new Promise(r => setTimeout(r, 40)); return f(); };
       const tiles = [...document.querySelectorAll('#projectView [data-m]')], bad = [];
@@ -148,6 +148,9 @@ async function run(browser, base, name, opts){
       const last = tiles[tiles.length - 1]; document.getElementById('projectView').scrollTo({ top: 0, behavior: 'instant' }); const rests = tiles.length < 2 || await wait(() => !last.querySelector('.tm.run'), 2000);
       return { ok: tiles.length === n && !bad.length && rests, tiles: tiles.length, bad, rests }; }, n);
     check(name, slug + ': the animated images run, and rest off screen', m.ok, JSON.stringify(m));
+    if (slug === 'nyuway'){ const f = await ev(() => { const v = [...document.querySelectorAll('#projectView video')]; return { n: v.length, quiet: v.every(x => x.muted && x.playsInline && x.loop), off: v.slice(-3).every(x => x.paused) }; });
+      check(name, 'nyuway: the films are silent and stop off screen', f.n === 9 && f.quiet && f.off, JSON.stringify(f)); }
+    if (slug === 'timelaps') check(name, 'timelaps: white images have a grey edge', await ev(() => { const l = [...document.querySelectorAll('#projectView .lined')]; return l.length === 5 && l.every(t => getComputedStyle(t, '::after').borderTopWidth === '1px'); }));
   }
   await page.keyboard.press('Escape'); await page.waitForTimeout(700);
 
