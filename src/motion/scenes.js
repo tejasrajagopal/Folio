@@ -5,7 +5,7 @@
   const SIZES = { 'timelaps/07': [1213, 786], 'onli/06': [1246, 1661], 'nyuway/04': [1300, 850], 'nyuway/05': [2640, 1498], 'nyuway/08': [2640, 1498], 'nyuway/10': [1300, 847], 'nyuway/11': [1300, 1733], 'nyuway/12': [1300, 1733], 'nyuway/16': [1300, 847] };
   const STEPS = Array.from({ length: 13 }, (_, i) => i);
   // Osmo's "3D Cards Tornado" in plain JavaScript: same numbers, same maths. Lengths are in em, where a card is 18em wide; em says how much of the picture's width that is
-  const TOR = { em: 1.8, angle: 30, gap: .3, edgeOffset: 2, depth: 35, auto: .00325, scroll: .015, drag: 5, ease: .1, max: .2, edgeScale: .5, dark: .75, blur: .5 };
+  const TOR = { em: 2.7, angle: 30, gap: .3, edgeOffset: 2, depth: 35, auto: 1 / 120, scroll: .015, drag: 5, ease: .1, max: .2, edgeScale: .5, light: .58, blur: .3 };
   const pc = (v, of) => (v / of * 100).toFixed(3) + '%';
   function sceneKit(id){
     const [proj, n] = id.split('/'), D = LAYERS[id] || { s: SIZES[id] || [2472, 1389], l: {} }, [W, H] = D.s;
@@ -132,14 +132,14 @@
         run(-640, 0, 11.3, '#fff', tail); run(0, 560, 49.1, tint); });
     },
     'timelaps/12': (go, el, kit, m) => {
-      const cards = [...el.querySelectorAll('.card3')], n = cards.length, gap = 18 * TOR.gap, half = kit.H / kit.W * 100 / TOR.em / 2, clamp = (a, b, v) => Math.max(a, Math.min(b, v)); let pos = 0, v = TOR.auto, dir = 1, on = false, held = null;
-      const push = d => { if (!d || !on) return; dir = d > 0 ? 1 : -1; v = clamp(-TOR.max, TOR.max, v + d * TOR.scroll / 100); };
+      const cards = [...el.querySelectorAll('.card3')], n = cards.length, gap = 18 * TOR.gap, half = kit.H / kit.W * 100 / TOR.em / 2, clamp = (a, b, v) => Math.max(a, Math.min(b, v)); let pos = 0, v = TOR.auto, on = false, held = null;
+      const push = d => { if (!d || !on) return; v = clamp(-TOR.max, TOR.max, v + d * TOR.scroll / 100); };
       const wheel = e => push(e.deltaY), down = e => { held = [e.clientX, e.clientY]; }, up = () => { held = null; }, move = e => { if (!held) return; const x = e.clientX - held[0], y = e.clientY - held[1]; held = [e.clientX, e.clientY]; push((Math.abs(x) > Math.abs(y) ? x : y) * TOR.drag); };
       const touch = e => { const p = e.touches[0]; if (e.type === 'touchstart' || !held) held = [p.clientX, p.clientY]; else move(p); }, mouse = f => e => e.pointerType === 'touch' || f(e);
       const ev = [['wheel', wheel], ['pointerdown', mouse(down)], ['pointermove', mouse(move)], ['pointerup', mouse(up)], ['pointercancel', mouse(up)], ['touchstart', touch], ['touchmove', touch], ['touchend', up]]; ev.forEach(([k, f]) => addEventListener(k, f, { passive: true, capture: true }));
-      frames(m, (t, dt) => { const f = dt * 60; v += (TOR.auto * dir - v) * (1 - (1 - TOR.ease) ** f); pos += v * f;
+      frames(m, (t, dt) => { const f = dt * 60; v += (TOR.auto - v) * (1 - (1 - TOR.ease) ** f); pos += v * f;
         cards.forEach((c, i) => { const l = ((i + pos) % n + n) % n, q = l > n / 2 ? l - n : l, a = q * TOR.angle * Math.PI / 180, y = q * gap, u = clamp(0, 1, (half + 18 * TOR.edgeOffset - Math.abs(y)) / (18 * TOR.edgeScale)), s = u < .5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2, back = (1 - Math.cos(a)) / 2, mid = 1 - Math.min(Math.abs(q) / (n / 2), 1);
-          c.style.transform = `translate(-50%,-50%) translate3d(${(Math.sin(a) * TOR.depth).toFixed(3)}em,${y.toFixed(3)}em,${((Math.cos(a) - 1) * TOR.depth).toFixed(3)}em) rotateY(${(q * TOR.angle).toFixed(2)}deg) scale(${s.toFixed(3)})`; c.style.filter = `brightness(${(1 - back * TOR.dark).toFixed(3)}) blur(${(back * TOR.blur).toFixed(3)}em)`; c.style.zIndex = Math.round(mid * 1000); }); },
+          c.style.transform = `translate(-50%,-50%) translate3d(${(Math.sin(a) * TOR.depth).toFixed(3)}em,${y.toFixed(3)}em,${((Math.cos(a) - 1) * TOR.depth).toFixed(3)}em) rotateY(${(q * TOR.angle).toFixed(2)}deg) scale(${s.toFixed(3)})`; c.style.filter = `invert(1) brightness(${(1 - back * TOR.light).toFixed(3)}) invert(1) blur(${(back * TOR.blur).toFixed(3)}em)`; c.style.zIndex = Math.round(mid * 1000); }); },
         () => ev.forEach(([k, f]) => removeEventListener(k, f, { capture: true })));
       const play = m.play; m.play = x => { on = x; play(x); }; m.frame(0, 0);
     },
@@ -161,28 +161,14 @@
       go('.pin', pop(-.04, 'translateY(-60%) scale(.4)'), T); go('.lab', pop(.24, 'scale(.3)'), T);
       go('.lead', i => keys(T, [0, trip(1)], [land(i) + .1, trip(1), EOUT], [land(i) + .36, trip(0)], [out + i * .05, trip(0)], [out + i * .05 + .2, trip(1)], [T, trip(1)]), T);
     },
-    // every icon does its own small thing, and the drawing around it stays put
+    // the icons draw themselves line by line, row after row; the yellow marks pop in once their drawing stands, and at the end the lines run out again
     'onli/06': (go, el) => {
-      const N0 = tf('none'), at = (i, q, f, s, o) => go(el.querySelectorAll(`.i${i} ${q}`), f, s, o), line = o => ({ strokeDashoffset: o });
-      const twinkle = keys(3.6, [0, N0, EIO], [.7, tf('scale(.3) rotate(45deg)'), EIO], [1.3, tf('scale(1.25) rotate(90deg)'), SOFT], [1.8, tf('rotate(90deg)')], [3.6, tf('rotate(90deg)')]);
-      [1, 2, 3, 5, 7].forEach((n, k) => at(n, '.spark', twinkle, 3.6, { w: -k * .7 }));
-      at(0, '.ray', keys(4, [0, line(0), EIO], [.6, line(1), EOUT], [1.3, line(0)], [4, line(0)]), 4, { w: i => i * .16 });                                                       // cube: the inner edges pull back and shoot out again
-      at(1, '.s,.cap', keys(3.6, [0, { stroke: '#fff' }], [1.2, { stroke: '#fff' }], [1.3, { stroke: '#f9e232' }], [1.42, { stroke: '#fff' }], [1.55, { stroke: '#f9e232' }], [2.5, { stroke: '#f9e232' }, EIO], [2.9, { stroke: '#fff' }], [3.6, { stroke: '#fff' }]), 3.6);   // bulb: flickers on
-      at(2, '.star', keys(5, [0, N0, EIO], [1.4, tf('rotate(90deg)')], [2.5, tf('rotate(90deg)'), EIO], [3.9, tf('rotate(180deg)')], [5, tf('rotate(180deg)')]), 5);              // star: quarter turns
-      at(3, '.left', [N0, tf('translateX(-4px)'), N0], 3, { e: SOFT }); at(3, '.right', [N0, tf('translateX(4px)'), N0], 3, { e: SOFT });                                         // brain: breathes apart
-      at(4, '.cursor', [{ opacity: 1, easing: 'steps(1)' }, { opacity: 0, offset: .5, easing: 'steps(1)' }, { opacity: 1 }], 1); at(4, '.chev', keys(3, [0, N0, EIO], [.35, tf('translateX(6px)'), EIO], [.8, N0], [3, N0]), 3);
-      const off = { opacity: 0 }, lit = { opacity: 1 }; at(5, '.step', i => keys(3.8, [0, off], [.2 + i * .4, off], [.35 + i * .4, lit], [.8 + i * .4, lit], [1.2 + i * .4, off], [3.8, off]), 3.8);   // doorway: light climbs the steps
-      const hop = [[-52, 9], [-31, -10], [-10, -30], [9, -52]], h = (x, y) => tf(`translate(${x}px,${y}px) scale(.62)`), H = n => h(...hop[n]);                                    // stairs: the sparkle hops up them
-      at(6, '.hop', keys(5.2, [0, N0], [.6, N0, EIO], [1.2, H(0), EIO], [1.45, h(-46, -3), EIO], [1.7, H(1)], [1.9, H(1), EIO], [2.15, h(-24, -25), EIO], [2.4, H(2)], [2.6, H(2), EIO], [2.85, h(-2, -46), EIO], [3.1, H(3)], [3.6, H(3), EIO], [4.3, N0], [5.2, N0]), 5.2);
-      at(7, '.ball', keys(4, [0, N0, EIO], [.7, tf('translate(5px,5px)'), EIO], [1.4, N0], [4, N0]), 4); at(7, '.tri', keys(4, [0, N0, EIO], [.7, tf('translate(-4px,-4px)'), EIO], [1.4, N0], [4, N0]), 4);
-      at(8, '.ltr', keys(3, [0, N0, 'steps(2)'], [.2, tf('translateY(-7px)'), 'steps(2)'], [.45, N0], [3, N0]), 3, { w: i => i * .22 });                                          // shield: the letters jump in pixel steps
-      at(9, '.pupil', keys(6, [0, N0, EIO], [.4, tf('translateX(-13px)')], [1.4, tf('translateX(-13px)'), EIO], [1.8, tf('translateX(13px)')], [2.8, tf('translateX(13px)'), EIO], [3.2, N0], [6, N0]), 6);
-      at(9, '.eye', keys(6, [0, N0], [3.9, N0, SOFT], [4.02, tf('scaleY(.06)'), SOFT], [4.18, N0], [4.4, N0, SOFT], [4.52, tf('scaleY(.06)'), SOFT], [4.68, N0], [6, N0]), 6);   // eye: looks around, blinks twice
-      spin(go, el, 5);                                                                                                                                                             // globe: the meridians turn
-      at(11, '.line', keys(4.4, [0, line(1), EIO], [1.3, line(0)], [3.6, line(0), EIO], [4.3, line(-1)], [4.4, line(-1)]), 4.4);                                                  // chart: draws itself
-      at(12, '.coin', keys(4, [0, N0, 'ease-in'], [.3, tf('scaleX(0)'), 'ease-out'], [.6, tf('scaleX(-1)'), 'ease-in'], [.9, tf('scaleX(0)'), 'ease-out'], [1.2, N0], [4, N0]), 4);   // trophy: the 1 flips like a coin
-      const gold = N0, silver = tf('translate(30px,25px)'), bronze = tf('translate(-30px,50px)'); at(13, '.lift', keys(4.8, [0, gold], [1, gold, EIO], [1.45, silver], [2.2, silver, EIO], [2.75, bronze], [3.5, bronze, EIO], [4.1, gold], [4.8, gold]), 4.8);   // podium: the mark visits every place
-      at(14, '.led', i => [1, .15, 1, 1, .15, .15, 1, 1].map((o, k, l) => ({ opacity: l[(k + i * 3) % 8], easing: 'steps(1)' })), 2);
+      const T = 7, when = p => { const ic = p.closest('.ic'), i = [...ic.parentNode.children].indexOf(ic); return i % 3 * .03 + Math.floor(i / 3) * .045; }, dash = (o, opacity, offset, easing = 'linear') => ({ strokeDashoffset: o, opacity, offset, easing });
+      el.querySelectorAll('.icons path[pathLength]').forEach(p => { const a = when(p) + (p.classList.contains('y') ? .1 : 0); p.style.strokeDasharray = '1 1';
+        go([p], [dash(1, 0, 0), dash(1, 0, a), dash(1, 1, a + .002, EIO), dash(0, 1, a + .22), dash(0, 1, .86, EIO), dash(-1, 1, .985), dash(-1, 0, 1)], T); });
+      el.querySelectorAll('.icons :is(.f:not(.step),rect.l,ellipse,.grid path)').forEach(p => { if (p.matches('.mer[opacity="0"]')) return;                                  // the globe's spare meridians stay hidden
+        const a = when(p) + .14, f = p.classList.contains('f'), off = { opacity: 0, ...(f && { transform: 'scale(0)' }) }, on = { opacity: 1, ...(f && { transform: 'none' }) };
+        go([p], [{ ...off, offset: 0 }, { ...off, offset: a, easing: EBACK }, { ...on, offset: a + .08 }, { ...on, offset: .88 }, { ...off, offset: .96 }, { ...off, offset: 1 }], T); });
     }
   };
   let paint = (m, kit) => { m.el.innerHTML = SCENES[m.id](kit); if (LIVE[m.id]) LIVE[m.id](mover(m), m.el, kit, m); };                 // the preview page swaps this for one that knows the options (options.js)
