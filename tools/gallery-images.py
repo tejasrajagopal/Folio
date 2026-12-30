@@ -9,6 +9,7 @@ Only what's in <source-dir> is touched: one changed PNG replaces one image, the 
 For each image it writes, into works/<project>/:  NN.jxl + NN.webp at full size and NN-s.jxl + NN-s.webp at half size
 (JPEG XL is the main format; WebP is the fallback for browsers that can't decode JPEG XL yet). Both are lossless: the pixels are those of the PNG. It also updates
 src/js/galleries.js, the list the project view reads (file, size, shape and place of every image).
+Then run tools/repack-images.py works/<project>: same pixels, smaller files.
 Needs ffmpeg built with libjxl, and Pillow.
 """
 import json, os, subprocess, sys

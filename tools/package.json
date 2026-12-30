@@ -1,0 +1,1 @@
+{"private":true,"description":"What build.mjs needs; run `npm install` in this folder once. The site itself ships no packages.","devDependencies":{"esbuild":"0.28.2"}}

@@ -24,8 +24,8 @@
     const tile = (it, cls) => { const base = `works/${slug}/${it.n}`, half = Math.round(it.w/2), k = i++;
       const set = ext => `${base}-s.${ext} ${half}w, ${base}.${ext} ${it.w}w`;
       const sizes = it.kind === 'wide' ? '(max-width:700px) 100vw, 68vw' : '(max-width:700px) 100vw, 34vw';
-      return `<div class="pv-t ${cls}${lined.includes(it.n) ? ' lined' : ''}"${moves.includes(it.n) ? ` data-m="${slug}/${it.n}"` : ''} style="--i:${k}"><picture><source type="image/jxl" srcset="${set('jxl')}" sizes="${sizes}">` +
-        `<img src="${base}-s.webp" srcset="${set('webp')}" sizes="${sizes}" width="${it.w}" height="${it.h}" alt="${name} — ${k + 1} of ${items.length}" loading="${k > 1 ? 'lazy' : 'eager'}" decoding="async"></picture></div>`; };
+      return `<div class="pv-t ${cls}${lined.includes(it.n) ? ' lined' : ''}"${moves.includes(it.n) ? ` data-m="${slug}/${it.n}"` : ''} style="--i:${k}"><picture><source type="image/jxl" ${k > 1 ? 'data-' : ''}srcset="${set('jxl')}" sizes="${sizes}">` +
+        `<img ${k > 1 ? 'data-' : 'fetchpriority="high" '}srcset="${set('webp')}" sizes="${sizes}" width="${it.w}" height="${it.h}" alt="${name} — ${k + 1} of ${items.length}" decoding="async"></picture></div>`; };
     let html = '';
     for (let j = 0; j < items.length; ){
       const row = []; for (const r = items[j].r; j < items.length && items[j].r === r; j++) (row[items[j].c] = row[items[j].c] || []).push(items[j]);
@@ -51,6 +51,14 @@
       `</div></div><div class="pv-g">${rows}</div></div>`;
     pvEl.setAttribute('aria-label', name);
   }
+  // the first two images load at once, each other one when it's less than a screen away: loading="lazy" reaches so far ahead that opening a project fetched all of it
+  let pvNear = null;
+  function pvLoad(){
+    if (pvNear) pvNear.disconnect();
+    pvNear = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; pvNear.unobserve(e.target);
+      e.target.querySelectorAll('[data-srcset]').forEach(n => { n.srcset = n.dataset.srcset; n.removeAttribute('data-srcset'); }); }), { root: pvEl, rootMargin: '100% 0px' });
+    pvEl.querySelectorAll('.pv-t:has([data-srcset])').forEach(t => pvNear.observe(t));
+  }
   // some gallery images move (MOTION in config.js): their code, in case-motion.js, is only fetched when a project with one opens
   let pvMotionEnd = null;
   function pvMotion(){
@@ -70,7 +78,7 @@
     const name = m && [...all.keys()].find(n => pvSlug(n) === m[1]);
     if (name){
       if (!pvOpen){ pvFocusBack = document.activeElement; pvY = scrollY; }
-      pvRender(name, all.get(name)); pvEl.hidden = false; pvEl.scrollTop = 0;
+      pvRender(name, all.get(name)); pvEl.hidden = false; pvEl.scrollTop = 0; pvLoad();
       pvOpen = true; document.documentElement.classList.add('pv-open'); if (lenis) lenis.stop(); pvMotion();
       $('main').inert = true;
       requestAnimationFrame(() => { pvEl.classList.add('open'); $('pvTitle').focus({ preventScroll: true }); });
