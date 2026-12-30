@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Makes the lossless pictures smaller without changing a pixel.
 
+  python3 tools/repack-images.py formats                    only the last step: which format each gallery image is served in
   python3 tools/repack-images.py [folder or file ...]       default: works/*/ (galleries) and works/*/m (the parts of the animated ones)
 
 Re-encodes every lossless WebP, and the JPEG XL beside it, with the slowest and strongest settings. A new file replaces the old one only
-if it is smaller AND decodes to exactly the same picture; anything else is left alone, lossy WebPs included. Slow: about half an hour
+if it is smaller AND decodes to exactly the same picture; anything else is left alone, lossy WebPs included. Where the WebPs of a
+gallery image end up smaller than its JPEG XLs, those are removed and src/js/galleries.js marks it webp:1 (run build.mjs after). Slow: about half an hour
 for everything on four cores. Needs Pillow, numpy and pillow-jxl-plugin.
 """
-import glob, io, os, sys
+import glob, io, json, os, sys
 from concurrent.futures import ProcessPoolExecutor, as_completed
 import numpy as np
 from PIL import Image
@@ -30,7 +32,22 @@ def repack(job):
         os.replace(path + '.tmp', path)
     return path, was, len(best) if best else was, ''
 
+def formats():
+    path = os.path.join(ROOT, '..', 'src', 'js', 'galleries.js'); text = open(path).read(); a, b = text.index('{'), text.rindex('}') + 1; G = json.loads(text[a:b])
+    for project, items in G.items():
+        for i in items:
+            size = lambda ext: sum(os.path.getsize(f) for s in ('', '-s') if os.path.exists(f := f"{ROOT}/{project}/{i['n']}{s}.{ext}"))
+            i.pop('webp', None)
+            if size('jxl') and size('jxl') < size('webp'): continue
+            i['webp'] = 1
+            for s in ('', '-s'):
+                f = f"{ROOT}/{project}/{i['n']}{s}.jxl"
+                if os.path.exists(f): os.remove(f)
+            print('WebP only:', project, i['n'])
+    open(path, 'w').write(text[:a] + json.dumps(G, separators=(',', ':')) + text[b:])
+
 if __name__ == '__main__':
+    if sys.argv[1:] == ['formats']: formats(); sys.exit()
     names = sys.argv[1:] or [d for d in glob.glob(ROOT + '/*/') + glob.glob(ROOT + '/*/m/') if '/orbit/' not in d and '/avif/' not in d]
     webp = [f for n in names for f in (glob.glob(os.path.join(n, '*.webp')) if os.path.isdir(n) else [n]) if lossless(f)]
     # the biggest first, so no core ends up with one long job alone at the end
@@ -41,3 +58,4 @@ if __name__ == '__main__':
             path, a, b, note = f.result(); t = total.setdefault(path[-4:], [0, 0]); t[0] += a; t[1] += b
             print(f'{os.path.relpath(path, ROOT):28} {a:9} → {b:9} {note}', flush=True)
     for k, (a, b) in total.items(): print(f'{k}: {a / 1e6:.1f} → {b / 1e6:.1f} MB')
+    formats()
