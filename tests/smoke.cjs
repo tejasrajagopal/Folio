@@ -140,7 +140,7 @@ async function run(browser, base, name, opts){
     return { n: im.length, loaded: im.slice(0, 2).filter(i => i.complete && i.naturalWidth > 0).length, sources: document.querySelectorAll('#projectView source[type="image/jxl"]').length }; });
   check(name, 'River opens with its 13-image gallery (JPEG XL with fallback)', gal.n === 13 && gal.sources === 13 && gal.loaded === 2, JSON.stringify(gal));
   // the images that move: every scene of every project mounts with all its parts, runs on screen and rests off it
-  for (const [slug, n] of [['nyuway', 7], ['river', 4], ['avant', 1], ['cotravelin', 4], ['onli', 4], ['timelaps', 6]]){
+  for (const [slug, n] of [['nyuway', 7], ['river', 5], ['avant', 1], ['cotravelin', 4], ['onli', 4], ['timelaps', 7]]){
     await page.evaluate(s => { location.hash = '#project-' + s; }, slug); await page.waitForTimeout(500);
     const m = await page.evaluate(async n => { const wait = async (f, t = 6000) => { const e = performance.now() + t; while (!f() && performance.now() < e) await new Promise(r => setTimeout(r, 40)); return f(); };
       const tiles = [...document.querySelectorAll('#projectView [data-m]')], bad = [];

@@ -4,7 +4,7 @@
   .tg h4{position:absolute;left:calc(109*var(--p));top:calc(82*var(--p));margin:0;font-size:calc(43*var(--p));font-weight:500;line-height:calc(52*var(--p));letter-spacing:-.025em}
   .tg p{margin:0;font-family:"Schibsted Grotesk",var(--font-body,sans-serif)}
   .tg-l{position:absolute;right:calc(109*var(--p));top:calc(115*var(--p));font-size:calc(22.5*var(--p));line-height:calc(32.5*var(--p));color:#6d6a68;text-align:right;white-space:nowrap}
-  .tg-g{position:absolute;left:calc(434*var(--p));top:calc(240*var(--p));width:calc(815*var(--p));height:calc(526*var(--p))}
+  .tg-g{position:absolute;left:calc(374*var(--p));top:calc(200*var(--p));width:calc(935*var(--p));height:calc(566*var(--p))}
   .tg-g canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y} .tg-g canvas.grab{cursor:grabbing}
   .tg-d{position:absolute;left:calc(109*var(--p));top:calc(680*var(--p));width:calc(1466*var(--p));height:calc(56*var(--p));display:flex;align-items:center;gap:calc(17*var(--p));padding-left:calc(25*var(--p));box-sizing:border-box;border-radius:calc(14*var(--p));
     background:rgb(255 255 255/.72);box-shadow:0 calc(1.5*var(--p)) calc(2*var(--p)) rgb(60 40 20/.06);font-size:calc(19*var(--p));letter-spacing:-.005em;white-space:nowrap;pointer-events:none}

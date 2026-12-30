@@ -3,6 +3,9 @@
   // JavaScript. im() places a part; the motion itself is in motion.css (classes a-…), tuned per part with --d (duration) and --w (delay).
   // The Nyuway scenes are the studio's own motion pieces (works/nyuway/v/, silent H.264 cut from the source films, and VP9), laid over the same drawing in the still.
   const SIZES = { 'timelaps/07': [1213, 786], 'onli/06': [1246, 1661], 'nyuway/04': [1300, 850], 'nyuway/05': [2640, 1498], 'nyuway/08': [2640, 1498], 'nyuway/10': [1300, 847], 'nyuway/11': [1300, 1733], 'nyuway/12': [1300, 1733], 'nyuway/16': [1300, 847] };
+  const STEPS = Array.from({ length: 13 }, (_, i) => i);
+  // Osmo's "3D Cards Tornado" in plain JavaScript: same numbers, same maths. Lengths are in em, where a card is 18em wide; em says how much of the picture's width that is
+  const TOR = { em: 1.8, angle: 30, gap: .3, edgeOffset: 2, depth: 35, auto: .00325, scroll: .015, drag: 5, ease: .1, max: .2, edgeScale: .5, dark: .75, blur: .5 };
   const pc = (v, of) => (v / of * 100).toFixed(3) + '%';
   function sceneKit(id){
     const [proj, n] = id.split('/'), D = LAYERS[id] || { s: SIZES[id] || [2472, 1389], l: {} }, [W, H] = D.s;
@@ -22,6 +25,9 @@
   const heads = ({ im, div, L, W, H }) => div(0, 0, W, H, 'bg', 'background:#351526') + [0, 1, 2, 3, 4, 5].map(i => im('h' + i, 'hd')).join('') + im('bar') + im('txt') + im('bl') + im('br');
   // Timelaps: the row of cards, fading out at both sides
   const row = y => ({ div, strip, src, W, H }) => div(0, y === 293 ? 285 : 0, W, y === 293 ? 216 : H, 'bg', 'background:#fff') + div(0, 280, W, 230, 'clip fade', '', `<div class="mq row" style="--k:2;left:0;top:${pc(y - 280, 230)};height:${pc(201, 230)};width:${pc(3804, W)}">${'<img src="works/timelaps/m/03-strip.webp" alt="">'.repeat(2)}</div>`);
+  const flower = ({ im, L, div }, a, b) => im('plate') + div(...L.shape, 'fl ' + a, '--m:url(works/river/m/03-shape.webp)', `<img class="${b}" src="works/river/m/03-hue.webp" alt="" style="inset:0;width:100%;height:100%">`);
+  // a window in the picture: what lies in it keeps the picture's own coordinates and is cut off at the window's edge
+  const win = ({ div, W, H }, x, y, w, h, st, inner) => div(x, y, w, h, 'clip', st, `<div style="left:${pc(-x, w)};top:${pc(-y, h)};width:${pc(W, w)};height:${pc(H, h)}">${inner}</div>`);
   const SCENES = {
     // Nyuway: chat encrypted, the network on the website, code protected, headline, crossing, colours, the three cards
     'nyuway/04': film('04', '#0d0d0d', 0, 0, 1300, 849),
@@ -35,9 +41,13 @@
     'river/02': ({ im, W, H }) => { const wire = ['M361.8 505H340.700C332.500 505 325.800 498.300 325.800 490.100V482.700C325.800 472.100 317.300 463.600 306.700 463.600H289.900', 'M362 515.400H338.300C325.400 515.400 315 505 315 492.100V484.700C315 478.800 310.200 474.100 304.400 474.100H290.100',
         'M361.800 533.800H340.700C332.500 533.800 325.800 540.400 325.800 548.600V556.100C325.800 566.600 317.300 575.200 306.700 575.200H289.900', 'M362 523.300H338.300C325.400 523.300 315 533.700 315 546.600V554C315 559.900 310.200 564.600 304.400 564.600H290.100'].map((d, i) => `<path d="${d}" pathLength="100" style="--w:${-i * .55}s"/>`).join('');
       return im('plate') + `<svg class="wires" viewBox="0 0 ${W} ${H}"><g transform="translate(153 414)">${wire}</g><g transform="translate(1092.800 414) scale(-1 1)">${wire}</g></svg>` + im('mark', 'a-petal'); },
-    'river/03': ({ im }) => im('disc', 'a-turn'),
+    // River: the button. Glass and rings stay exactly where they are; only the flower in the middle turns, and the light on it stays put too
+    'river/03': kit => flower(kit, 'a-turn', 'a-turn r'),
     // River: data runs from Shopify into River
     'river/04': kit => lanes(kit, i => `<i style="--d:${[2.6, 3.3, 2.9, 3.6, 2.7, 3.1][i]}s;--w:${[-.4, -2.1, -1.2, -2.9, -.8, -2.3][i]}s"></i>`),
+    // River: light runs through the wall of bricks, wind goes through the grass (LIVE)
+    'river/09': kit => { const { im, L } = kit, lw = L.light[2], wall = [[-9, 442, 509, 0], [451, 1195, 509, 0], [107, 1019, 559, 1], [1028, 1635, 559, 1], [-86, 647, 610, 2], [655, 1325, 610, 2], [-389, 516, 660, 3], [525, 1224, 660, 3]];
+      return win(kit, 162.7, 114.8, 920.6, 578.4, 'border-radius:6.257cqw', im('bricks') + wall.map(([a, b, y, r]) => `<div class="brick" style="left:${pc(a, 1246)};top:${pc(y, 808)};width:${pc(b - a, 1246)};height:${pc(43.8, 808)}">${`<i class="r${r}" style="left:${pc(-a, b - a)};width:${pc(lw, b - a)};background-image:url(works/river/m/09-light.webp)"></i>`.repeat(2)}</div>`).join('') + im('rocks', 'rocks') + '<canvas></canvas>'); },
     'river/08': ({ im }) => im('plate') + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => im('f' + i, 'a-grow', `--w:${i * .12}s`)).join('') + [0, 1, 2, 3, 4, 5, 6, 7].map(i => im('k' + i, 'a-chip', `--w:${i * .12}s`)).join(''),
     // Avant: the plates and the coins come apart and close again, light walks over the blocks
     'avant/10': ({ im, div }) => im('plate') + [0, 1, 2].map(i => im('a' + i, 'a-shift', `--x:${[-26, 0, 26][i]}%;--y:${[-7, 0, 7][i]}%`)).join('') +
@@ -62,10 +72,13 @@
     'onli/10': heads,
     'timelaps/03': row(293),
     'timelaps/07': row(301),
-    // Timelaps: the moment loop. Every card draws its own data
-    'timelaps/05': ({ im }) => im('plate') + im('arc2') + im('arc3') + im('arc1', 'a-arc') + im('card') + im('pct', 'a-rise') + [0, 1, 2, 3, 4, 5, 6, 7].map(i => im('b' + i, 'a-bar', `--w:${i * .08}s`)).join('') +
+    // Timelaps: the skyline behind the woman. Every step takes the height of the next one along, so the data runs through it
+    'timelaps/04': kit => kit.im('plate') + win(kit, 163, 218, 887, 1182, 'mix-blend-mode:multiply', STEPS.map((x, i) => kit.im('l' + i, 'sky')).join('')) + kit.im('woman'),
+    // Timelaps: the moment loop. The coloured part runs round the oval behind the cards, and every card draws its own data
+    'timelaps/05': ({ im }) => im('plate') + '<canvas></canvas>' + im('tl') + im('tr') + im('br') + im('card') + im('pct', 'a-rise') + [0, 1, 2, 3, 4, 5, 6, 7].map(i => im('b' + i, 'a-bar', `--w:${i * .08}s`)).join('') +
       [0, 1, 2].map(i => im('s' + i, 'a-wipe', `--w:${.3 + i * .15}s`)).join('') + [0, 1, 2].map(i => im('n' + i, 'a-pop', `--w:${.3 + i * .15}s`)).join('') + im('dots', 'a-drop', '--w:.2s'),
-    'timelaps/12': ({ im, div, W, H }) => div(0, 0, W, H, 'bg', 'background:#fff') + [0, 1, 2, 3, 4].map(i => im('c' + i, 'a-float', `--y:${[2.2, 2.2, -2.4, 2.4, -2.2][i]}%;--x:${[-.8, .8, .6, -.6, .5][i]}%;--w:${[-1, -3.2, -2.1, -4.3, 0][i]}s`)).join(''),
+    'timelaps/12': ({ div, W, H }) => { const need = H / W * 100 / TOR.em / 2 + 18 * TOR.edgeOffset + 18 * TOR.edgeScale, n = Math.ceil((Math.ceil(need / (18 * TOR.gap)) * 2 + 3) / 5) * 5;
+      return div(0, 0, W, H, 'bg', 'background:#fff') + `<div class="tornado" style="font-size:${TOR.em}cqw">${Array.from({ length: n }, (_, i) => `<div class="card3"><img src="works/timelaps/m/12-c${i % 5}.webp" alt="" draggable="false"></div>`).join('')}</div>`; },
     'timelaps/14': ({ im, div, L }) => { const badge = (n, dy, w, bar) => { const [x, y, bw, h] = L[n]; return div(x, y, bw, h, 'a-float', `--y:${dy}%;--w:${w}s`, `<img src="works/timelaps/m/14-${n}.webp" alt="" style="left:0;top:0;width:100%;height:100%">` + (bar ? `<i class="fill" style="left:${pc(bar[0] - x, bw)};top:${pc(bar[1] - y, h)};width:${pc(bar[2], bw)};height:${pc(bar[3], h)};--w:${w / 4 + 1.5}s"></i>` : '')); };
       return im('plate') + ['c1', 'c2', 'c3', 'c4'].map((n, i) => im(n, 'a-float', `--y:${[6, -6, 5, -5][i]}%;--w:${-i * 1.7}s`)).join('') + badge('b3', -8, 0, [150, 115, 186, 17]) + badge('b4', 8, -2, [945, 129, 160, 17]) + badge('b2', -8, -3.5, [975, 522, 164, 17]) + badge('b1', 8, -1); },
     'timelaps/10': null                                                        // the globe: timelapsGlobe(), all code
@@ -76,7 +89,60 @@
   const mover = m => { const all = [], el = m.el; m.play = on => all.forEach(a => on ? a.play() : a.pause()); m.stop = () => all.forEach(a => a.cancel());
     return (parts, frames, sec, { w, e } = {}) => (typeof parts === 'string' ? [...el.querySelectorAll(parts)] : parts).forEach((p, i) => { const f = (typeof frames === 'function' ? frames(i) : frames).map(x => e && !x.easing ? { ...x, easing: e } : x);
       const a = p.animate(f, { duration: sec * 1000, delay: (typeof w === 'function' ? w(i) : w || 0) * 1000, iterations: Infinity, fill: 'both' }); a.pause(); all.push(a); }); };
+  // the globe of the icons: two meridians half a turn apart
+  const spin = (go, el, sec) => go(el.querySelectorAll('.i10 .mer'), Array.from({ length: 25 }, (_, k) => ({ opacity: 1, rx: Math.max(.4, 42 * Math.abs(Math.cos(k / 24 * Math.PI))).toFixed(1) + 'px' })), sec, { w: i => -sec * (.85 + i * .5) });
+  // a scene drawn frame by frame: fn(seconds since the start, seconds since the last frame)
+  const frames = (m, fn, off) => { let raf = 0, last = 0, t = 0; const play = m.play, stop = m.stop, tick = now => { raf = requestAnimationFrame(tick); const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; fn(t += dt, dt); };
+    m.frame = fn; m.play = on => { play(on); cancelAnimationFrame(raf); if (on){ last = performance.now(); raf = requestAnimationFrame(tick); } }; m.stop = () => { stop(); cancelAnimationFrame(raf); if (off) off(); }; };
+  const fit = c => { const d = Math.min(2, devicePixelRatio || 1), w = Math.round(c.clientWidth * d), h = Math.round(c.clientHeight * d); if (c.width !== w || c.height !== h){ c.width = w; c.height = h; } return w; };
   const LIVE = {
+    'river/09': (go, el, kit, m) => {
+      [[13, -9.2], [16, -9.6], [14, -11.7], [17.5, -13.4]].forEach(([d, w], r) => go('.r' + r, [tf('translateX(-60%)'), tf('translateX(275%)')], d, { w: i => w + i % 2 * d / 2 }));   // two lights a row, half a round apart
+      const img = el.querySelector('.rocks'), cv = el.querySelector('canvas'), gl = cv.getContext('webgl2', { premultipliedAlpha: true, antialias: false }); if (!gl) return cv.remove();
+      const [X, Y, w, h] = kit.L.rocks; Object.assign(cv.style, { left: img.style.left, top: img.style.top, width: img.style.width, height: img.style.height });
+      let at = null, gone = false; const sh = (k, s) => { const o = gl.createShader(k); gl.shaderSource(o, '#version 300 es\n' + s); gl.compileShader(o); return o; };
+      // GROUND: where the grass grows out of the rock. A stem bends more the higher it stands above it; the gusts travel from left to right
+      const start = () => { const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'out vec2 p;void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);p=vec2(q.x,1.-q.y);gl_Position=vec4(q*2.-1.,0,1);}'));
+        gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, `precision highp float;in vec2 p;out vec4 c;uniform sampler2D s;uniform float t;
+          const vec2 G[10]=vec2[10](vec2(140,488),vec2(200,496),vec2(232,512),vec2(262,523),vec2(345,546),vec2(368,566),vec2(388,596),vec2(422,628),vec2(470,652),vec2(620,700));
+          void main(){vec2 q=vec2(${X}.,${Y}.)+p*vec2(${w}.,${h}.);float g=G[9].y;for(int i=0;i<9;i++)if(q.x>=G[i].x&&q.x<G[i+1].x)g=mix(G[i].y,G[i+1].y,(q.x-G[i].x)/(G[i+1].x-G[i].x));
+          float u=min(1.7,max(0.,g-6.-q.y)/100.),f=q.x*.016,gust=.55+.45*sin(t*.55-f*.7);float d=pow(u,1.45)*(6.5*gust*sin(t*1.7-f)+1.6*sin(t*3.9-q.x*.07));c=texture(s,p-vec2(d/${w}.,0));}`)); gl.linkProgram(pr); gl.useProgram(pr);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
+        for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return gl.getProgramParameter(pr, gl.LINK_STATUS) && gl.getUniformLocation(pr, 't'); };
+      cv.addEventListener('webglcontextlost', () => { gone = true; img.style.opacity = ''; });
+      frames(m, t => { if (gone || !img.complete || !img.naturalWidth) return; if (!at){ at = start(); if (!at){ gone = true; return; } } fit(cv); gl.viewport(0, 0, cv.width, cv.height); gl.uniform1f(at, t); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); img.style.opacity = 0; },
+        () => { const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); });
+    },
+    'timelaps/04': (go, el, kit) => { const top = STEPS.map(i => kit.L['l' + i][1]), n = STEPS.length, S = .85, T = n * S; go('.sky', i => keys(T, ...STEPS.flatMap(k => { const at = q => tf(`translateY(${((top[(i + q) % n] - top[i]) / kit.W * 100).toFixed(3)}cqw)`); return [[k * S, at(k)], [k * S + .3, at(k), EIO], [(k + 1) * S, at(k + 1)]]; })), T, { w: i => i * .035 - 1 }); },
+    'timelaps/05': (go, el, kit, m) => {
+      const cv = el.querySelector('canvas'), g = cv.getContext('2d'), X = 268, Y = 240, W = 1936, H = 900, R = 390.8, x0 = 324.63 + R, x1 = x0 + 1041.8, cy = 298.75 + R, A = Math.PI * R, LAP = 2 * (A + 1041.8);
+      cv.style.cssText = `left:${pc(X, kit.W)};top:${pc(Y, kit.H)};width:${pc(W, kit.W)};height:${pc(H, kit.H)}`;
+      // a point of the oval, s along it from its leftmost point, clockwise, and the direction out of it
+      const at = s => { s = ((s + A / 2) % LAP + LAP) % LAP; if (s < A){ const a = Math.PI / 2 + s / R; return [x0 + Math.cos(a) * R, cy + Math.sin(a) * R, Math.cos(a), Math.sin(a)]; } s -= A; if (s < 1041.8) return [x0 + s, cy - R, 0, -1]; s -= 1041.8;
+        if (s < A){ const a = -Math.PI / 2 + s / R; return [x1 + Math.cos(a) * R, cy + Math.sin(a) * R, Math.cos(a), Math.sin(a)]; } return [x1 - (s - A), cy + R, 0, 1]; };
+      // the colours along it, from the tail to the head, as they run in the drawing
+      const C = [[-640, 250, 204, 21], [-60, 252, 200, 62], [20, 254, 194, 105], [78, 253, 193, 140], [140, 193, 203, 170], [200, 93, 222, 213], [262, 34, 200, 247], [330, 20, 192, 255], [430, 90, 208, 247], [560, 220, 232, 237]];
+      const tint = s => { let i = 0; while (i < C.length - 2 && s > C[i + 1][0]) i++; const a = C[i], b = C[i + 1], k = Math.max(0, Math.min(1, (s - a[0]) / (b[0] - a[0]))); return `rgb(${[1, 2, 3].map(j => Math.round(a[j] + (b[j] - a[j]) * k))})`; };
+      const run = (from, to, wide, col, alpha) => { for (let s = from; s < to; s += 8){ const e = Math.min(to, s + 8), n = [s, (s + e) / 2, e + .7].map(q => at(off + q)); g.beginPath(); n.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0], p[1])); g.lineWidth = wide; g.strokeStyle = typeof col === 'string' ? col : col(s + 4); g.globalAlpha = alpha ? alpha(s) : 1; g.stroke(); } g.globalAlpha = 1; };
+      let off = 0; const tail = s => Math.min(1, Math.max(0, (s + 640) / 150));
+      frames(m, t => { const k = fit(cv) / W; off = t * 300 % LAP; g.setTransform(k, 0, 0, k, -X * k, -Y * k); g.clearRect(X, Y, W, H);
+        g.lineWidth = 51.5; g.strokeStyle = '#dbe8ed'; g.beginPath(); g.moveTo(x0, cy - R); g.lineTo(x1, cy - R); g.arc(x1, cy, R, -Math.PI / 2, Math.PI / 2); g.lineTo(x0, cy + R); g.arc(x0, cy, R, Math.PI / 2, Math.PI * 1.5); g.closePath(); g.stroke();
+        run(-640, 0, 49.1, '#fff1c7', tail);
+        for (let s = -9; s > -640; s -= 18.2){ const [x, y, nx, ny] = at(off + s), [a, b, mx, my] = at(off + s + 9.1); g.globalAlpha = tail(s); for (const [p, q, c] of [[27, 49.5, '#fbcb1a'], [-49.5, -27, '#fec283']]){ g.fillStyle = c; g.beginPath(); g.moveTo(x + nx * p, y + ny * p); g.lineTo(x + nx * q, y + ny * q); g.lineTo(a + mx * q, b + my * q); g.lineTo(a + mx * p, b + my * p); g.fill(); } } g.globalAlpha = 1;
+        run(-640, 0, 11.3, '#fff', tail); run(0, 560, 49.1, tint); });
+    },
+    'timelaps/12': (go, el, kit, m) => {
+      const cards = [...el.querySelectorAll('.card3')], n = cards.length, gap = 18 * TOR.gap, half = kit.H / kit.W * 100 / TOR.em / 2, clamp = (a, b, v) => Math.max(a, Math.min(b, v)); let pos = 0, v = TOR.auto, dir = 1, on = false, held = null;
+      const push = d => { if (!d || !on) return; dir = d > 0 ? 1 : -1; v = clamp(-TOR.max, TOR.max, v + d * TOR.scroll / 100); };
+      const wheel = e => push(e.deltaY), down = e => { held = [e.clientX, e.clientY]; }, up = () => { held = null; }, move = e => { if (!held) return; const x = e.clientX - held[0], y = e.clientY - held[1]; held = [e.clientX, e.clientY]; push((Math.abs(x) > Math.abs(y) ? x : y) * TOR.drag); };
+      const touch = e => { const p = e.touches[0]; if (e.type === 'touchstart' || !held) held = [p.clientX, p.clientY]; else move(p); }, mouse = f => e => e.pointerType === 'touch' || f(e);
+      const ev = [['wheel', wheel], ['pointerdown', mouse(down)], ['pointermove', mouse(move)], ['pointerup', mouse(up)], ['pointercancel', mouse(up)], ['touchstart', touch], ['touchmove', touch], ['touchend', up]]; ev.forEach(([k, f]) => addEventListener(k, f, { passive: true, capture: true }));
+      frames(m, (t, dt) => { const f = dt * 60; v += (TOR.auto * dir - v) * (1 - (1 - TOR.ease) ** f); pos += v * f;
+        cards.forEach((c, i) => { const l = ((i + pos) % n + n) % n, q = l > n / 2 ? l - n : l, a = q * TOR.angle * Math.PI / 180, y = q * gap, u = clamp(0, 1, (half + 18 * TOR.edgeOffset - Math.abs(y)) / (18 * TOR.edgeScale)), s = u < .5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2, back = (1 - Math.cos(a)) / 2, mid = 1 - Math.min(Math.abs(q) / (n / 2), 1);
+          c.style.transform = `translate(-50%,-50%) translate3d(${(Math.sin(a) * TOR.depth).toFixed(3)}em,${y.toFixed(3)}em,${((Math.cos(a) - 1) * TOR.depth).toFixed(3)}em) rotateY(${(q * TOR.angle).toFixed(2)}deg) scale(${s.toFixed(3)})`; c.style.filter = `brightness(${(1 - back * TOR.dark).toFixed(3)}) blur(${(back * TOR.blur).toFixed(3)}em)`; c.style.zIndex = Math.round(mid * 1000); }); },
+        () => ev.forEach(([k, f]) => removeEventListener(k, f, { capture: true })));
+      const play = m.play; m.play = x => { on = x; play(x); }; m.frame(0, 0);
+    },
     'onli/01': go => { const S = 'steps(6)', shut = (a, b) => keys(5, [0, a, S], [1.1, b], [4, b, S], [4.85, a], [5, a]); go('.bar', shut({ clipPath: 'inset(0 48% 0 48%)' }, { clipPath: 'inset(0 0% 0 0%)' }), 5); go('.bl', shut(tf('translateX(212%)'), tf('none')), 5); go('.br', shut(tf('translateX(-212%)'), tf('none')), 5); },
     'onli/10': go => go('.hd', [{ filter: 'brightness(1)' }, { filter: 'brightness(1.5)', offset: .14 }, { filter: 'brightness(1)', offset: .34 }, { filter: 'brightness(1)' }], 3, { w: i => (5 - i) * .22 - 4, e: SOFT }),
     'timelaps/03': go => go('.row', [tf('translateX(-50%)'), tf('none')], 26),
@@ -97,28 +163,29 @@
     },
     // every icon does its own small thing, and the drawing around it stays put
     'onli/06': (go, el) => {
-      const on = (i, q) => el.querySelectorAll(`.i${i} ${q}`), N0 = tf('none'), at = (i, q, f, s, o) => go(on(i, q), f, s, o);
-      at(0, '.face', keys(4.2, [0, N0], [.3, N0, EIO], [.8, tf('scale(.8)'), EIO], [1.5, N0], [4.2, N0]), 4.2, { w: i => i * .45 });                                                  // cube: light leaks between the faces
-      [1, 2, 3, 5, 7].forEach((n, k) => at(n, '.spark', keys(3.6, [0, N0, EIO], [.7, tf('scale(.35) rotate(45deg)'), EIO], [1.3, tf('scale(1.25) rotate(90deg)'), SOFT], [1.8, tf('rotate(90deg)')], [3.6, tf('rotate(90deg)')]), 3.6, { w: -k * .7 }));
-      at(2, '.star', keys(5, [0, N0, EIO], [1.4, tf('rotate(90deg)')], [2.5, tf('rotate(90deg)'), EIO], [3.9, tf('rotate(180deg)')], [5, tf('rotate(180deg)')]), 5);                      // star: quarter turns
-      at(3, '.half:not(.r)', [N0, tf('translateX(3.5px)'), N0], 3, { e: SOFT }); at(3, '.half.r', [N0, tf('translateX(-3.5px)'), N0], 3, { e: SOFT });                                                                                          // brain: breathes apart
+      const N0 = tf('none'), at = (i, q, f, s, o) => go(el.querySelectorAll(`.i${i} ${q}`), f, s, o), line = o => ({ strokeDashoffset: o });
+      const twinkle = keys(3.6, [0, N0, EIO], [.7, tf('scale(.3) rotate(45deg)'), EIO], [1.3, tf('scale(1.25) rotate(90deg)'), SOFT], [1.8, tf('rotate(90deg)')], [3.6, tf('rotate(90deg)')]);
+      [1, 2, 3, 5, 7].forEach((n, k) => at(n, '.spark', twinkle, 3.6, { w: -k * .7 }));
+      at(0, '.ray', keys(4, [0, line(0), EIO], [.6, line(1), EOUT], [1.3, line(0)], [4, line(0)]), 4, { w: i => i * .16 });                                                       // cube: the inner edges pull back and shoot out again
+      at(1, '.s,.cap', keys(3.6, [0, { stroke: '#fff' }], [1.2, { stroke: '#fff' }], [1.3, { stroke: '#f9e232' }], [1.42, { stroke: '#fff' }], [1.55, { stroke: '#f9e232' }], [2.5, { stroke: '#f9e232' }, EIO], [2.9, { stroke: '#fff' }], [3.6, { stroke: '#fff' }]), 3.6);   // bulb: flickers on
+      at(2, '.star', keys(5, [0, N0, EIO], [1.4, tf('rotate(90deg)')], [2.5, tf('rotate(90deg)'), EIO], [3.9, tf('rotate(180deg)')], [5, tf('rotate(180deg)')]), 5);              // star: quarter turns
+      at(3, '.left', [N0, tf('translateX(-4px)'), N0], 3, { e: SOFT }); at(3, '.right', [N0, tf('translateX(4px)'), N0], 3, { e: SOFT });                                         // brain: breathes apart
       at(4, '.cursor', [{ opacity: 1, easing: 'steps(1)' }, { opacity: 0, offset: .5, easing: 'steps(1)' }, { opacity: 1 }], 1); at(4, '.chev', keys(3, [0, N0, EIO], [.35, tf('translateX(6px)'), EIO], [.8, N0], [3, N0]), 3);
-      const lit = (a, s) => keys(s, [0, { fill: '#351526' }], [a, { fill: '#351526' }], [a + .15, { fill: '#f9e232' }], [a + .55, { fill: '#f9e232' }], [a + 1, { fill: '#351526' }], [s, { fill: '#351526' }]);
-      at(5, '.step', i => lit(.2 + i * .4, 3.8), 3.8);                                                                                                                                 // doorway: light climbs the steps
-      const hop = [[-52, 9], [-31, -10], [-10, -30], [9, -52]], h = (n, up = 0) => tf(`translate(${hop[n][0]}px,${hop[n][1] - up}px) scale(.62)`);                                     // stairs: the spark hops up them
-      at(6, '.hop', keys(5.2, [0, N0], [.6, N0, EIO], [1.2, h(0), EIO], [1.45, tf('translate(-46px,-3px) scale(.62)'), EIO], [1.7, h(1)], [1.9, h(1), EIO], [2.15, tf('translate(-24px,-25px) scale(.62)'), EIO], [2.4, h(2)], [2.6, h(2), EIO], [2.85, tf('translate(-2px,-46px) scale(.62)'), EIO], [3.1, h(3)], [3.6, h(3), EIO], [4.3, N0], [5.2, N0]), 5.2);
+      const off = { opacity: 0 }, lit = { opacity: 1 }; at(5, '.step', i => keys(3.8, [0, off], [.2 + i * .4, off], [.35 + i * .4, lit], [.8 + i * .4, lit], [1.2 + i * .4, off], [3.8, off]), 3.8);   // doorway: light climbs the steps
+      const hop = [[-52, 9], [-31, -10], [-10, -30], [9, -52]], h = (x, y) => tf(`translate(${x}px,${y}px) scale(.62)`), H = n => h(...hop[n]);                                    // stairs: the sparkle hops up them
+      at(6, '.hop', keys(5.2, [0, N0], [.6, N0, EIO], [1.2, H(0), EIO], [1.45, h(-46, -3), EIO], [1.7, H(1)], [1.9, H(1), EIO], [2.15, h(-24, -25), EIO], [2.4, H(2)], [2.6, H(2), EIO], [2.85, h(-2, -46), EIO], [3.1, H(3)], [3.6, H(3), EIO], [4.3, N0], [5.2, N0]), 5.2);
       at(7, '.ball', keys(4, [0, N0, EIO], [.7, tf('translate(5px,5px)'), EIO], [1.4, N0], [4, N0]), 4); at(7, '.tri', keys(4, [0, N0, EIO], [.7, tf('translate(-4px,-4px)'), EIO], [1.4, N0], [4, N0]), 4);
-      at(8, '.ltr', keys(3, [0, N0, 'steps(2)'], [.2, tf('translateY(-7px)'), 'steps(2)'], [.45, N0], [3, N0]), 3, { w: i => i * .22 });                                                  // shield: the letters jump in pixel steps
+      at(8, '.ltr', keys(3, [0, N0, 'steps(2)'], [.2, tf('translateY(-7px)'), 'steps(2)'], [.45, N0], [3, N0]), 3, { w: i => i * .22 });                                          // shield: the letters jump in pixel steps
       at(9, '.pupil', keys(6, [0, N0, EIO], [.4, tf('translateX(-13px)')], [1.4, tf('translateX(-13px)'), EIO], [1.8, tf('translateX(13px)')], [2.8, tf('translateX(13px)'), EIO], [3.2, N0], [6, N0]), 6);
-      at(9, '.eye', keys(6, [0, N0], [3.9, N0, SOFT], [4.02, tf('scaleY(.06)'), SOFT], [4.18, N0], [4.4, N0, SOFT], [4.52, tf('scaleY(.06)'), SOFT], [4.68, N0], [6, N0]), 6);           // eye: looks around, blinks twice
-      at(10, '.mer', Array.from({ length: 25 }, (_, k) => ({ rx: Math.max(.4, 43 * Math.abs(Math.cos(k / 24 * Math.PI))).toFixed(1) + 'px' })), 5, { w: i => -5 + i * -2.5 - 1.7 });              // globe: the meridians turn
-      at(11, '.line', keys(4.4, [0, { clipPath: 'inset(-6px 100% -6px -6px)' }, EIO], [1.3, { clipPath: 'inset(-6px -6px -6px -6px)' }], [3.7, { clipPath: 'inset(-6px -6px -6px -6px)' }, EIO], [4.4, { clipPath: 'inset(-6px -6px -6px 100%)' }]), 4.4);
-      at(12, '.coin', keys(4, [0, N0, 'ease-in'], [.3, tf('scaleX(0)'), 'ease-out'], [.6, tf('scaleX(-1)'), 'ease-in'], [.9, tf('scaleX(0)'), 'ease-out'], [1.2, N0], [4, N0]), 4); at(12, '.shine', keys(4, [0, N0], [1.3, N0, EIO], [2.5, tf('translateX(140px)')], [4, tf('translateX(140px)')]), 4);
-      at(13, '.lift', i => { const d = [76, 27, 52][i], o = i ? 0 : 1; return keys(4.8, [0, tf('none', { opacity: o }), EIO], [1 + i * .15, tf(`translateY(${d}px)`, { opacity: 1 }), EIO], [2 + i * .2, tf('none', { opacity: 1 }), EIO], [2.8, tf(`translateY(${d * .45}px)`, { opacity: 1 }), EIO], [3.6, tf('none', { opacity: 1 })], [4.2, tf('none', { opacity: o })], [4.8, tf('none', { opacity: o })]); }, 4.8);   // podium: levels go up and down
-      at(14, '.led', i => [1, .15, 1, 1, .15, .15, 1, 1].map((o, k, l) => ({ opacity: l[(k + i * 3) % 8], easing: 'steps(1)' })), 1.8 + .2);
+      at(9, '.eye', keys(6, [0, N0], [3.9, N0, SOFT], [4.02, tf('scaleY(.06)'), SOFT], [4.18, N0], [4.4, N0, SOFT], [4.52, tf('scaleY(.06)'), SOFT], [4.68, N0], [6, N0]), 6);   // eye: looks around, blinks twice
+      spin(go, el, 5);                                                                                                                                                             // globe: the meridians turn
+      at(11, '.line', keys(4.4, [0, line(1), EIO], [1.3, line(0)], [3.6, line(0), EIO], [4.3, line(-1)], [4.4, line(-1)]), 4.4);                                                  // chart: draws itself
+      at(12, '.coin', keys(4, [0, N0, 'ease-in'], [.3, tf('scaleX(0)'), 'ease-out'], [.6, tf('scaleX(-1)'), 'ease-in'], [.9, tf('scaleX(0)'), 'ease-out'], [1.2, N0], [4, N0]), 4);   // trophy: the 1 flips like a coin
+      const gold = N0, silver = tf('translate(30px,25px)'), bronze = tf('translate(-30px,50px)'); at(13, '.lift', keys(4.8, [0, gold], [1, gold, EIO], [1.45, silver], [2.2, silver, EIO], [2.75, bronze], [3.5, bronze, EIO], [4.1, gold], [4.8, gold]), 4.8);   // podium: the mark visits every place
+      at(14, '.led', i => [1, .15, 1, 1, .15, .15, 1, 1].map((o, k, l) => ({ opacity: l[(k + i * 3) % 8], easing: 'steps(1)' })), 2);
     }
   };
-  let paint = (m, kit) => { m.el.innerHTML = SCENES[m.id](kit); if (LIVE[m.id]) LIVE[m.id](mover(m), m.el, kit); };                 // the preview page swaps this for one that knows the options (options.js)
+  let paint = (m, kit) => { m.el.innerHTML = SCENES[m.id](kit); if (LIVE[m.id]) LIVE[m.id](mover(m), m.el, kit, m); };                 // the preview page swaps this for one that knows the options (options.js)
   // mounts the scenes of an open project; each loads as it nears the screen and only runs while it's on it
   window.caseMotion = function (root){
     const made = [], io = new IntersectionObserver(es => es.forEach(e => { const m = e.target._m; m.near = e.isIntersecting; if (m.near && !m.el) mount(m); else if (m.el) run(m); }), { root, rootMargin: '30% 0px' });
@@ -140,5 +207,5 @@
     }
     root.querySelectorAll('.pv-t[data-m]').forEach(tile => { const m = tile._m = { tile, id: tile.dataset.m, mount: () => mount(m) }; made.push(m); if (m.id in SCENES){ io.observe(tile); seen.observe(tile); } });
     const vis = () => made.forEach(m => m.el && run(m)); document.addEventListener('visibilitychange', vis);
-    return () => { io.disconnect(); seen.disconnect(); document.removeEventListener('visibilitychange', vis); made.forEach(m => m.globe && m.globe.end()); };
+    return () => { io.disconnect(); seen.disconnect(); document.removeEventListener('visibilitychange', vis); made.forEach(m => { if (m.globe) m.globe.end(); if (m.stop) m.stop(); }); };
   };

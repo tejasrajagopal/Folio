@@ -19,21 +19,21 @@
     const arcs = (opt.arcs || [[2, 18], [15, 60], [36, 64], [71, 77], [11, 48], [54, 66]]).map(([a, b], i) => ({ a: cities[a].p, b: cities[b].p, c: col[i % 4], t: i * 1.3 }));
     const TILT = 18.3 * rad, ct = Math.cos(TILT), st = Math.sin(TILT);
     let w = 0, h = 0, R = 0, cx = 0, cy = 0, lon = 52, v = 0, drag = null, on = false, raf = 0, last = 0, t = 0;
-    const size = () => { const b = box.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); if (!b.width) return; w = b.width; h = b.height; cv.width = Math.round(w * d); cv.height = Math.round(h * d); g.setTransform(d, 0, 0, d, 0, 0); R = w * .4612; cx = w / 2; cy = R + w * .0385; draw(); };
+    const size = () => { const b = box.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); if (!b.width) return; w = b.width; h = b.height; cv.width = Math.round(w * d); cv.height = Math.round(h * d); g.setTransform(d, 0, 0, d, 0, 0); const u = w / 935; R = 375.9 * u; cx = w / 2; cy = R + 71.4 * u; draw(); };
     const turn = p => { const a = lon * rad, s = Math.sin(a), c = Math.cos(a), x = p[0] * c + p[2] * s, z = p[2] * c - p[0] * s; return [x, p[1] * ct - z * st, z * ct + p[1] * st]; };
     const line = (n, f) => { g.beginPath(); let up = true; for (let i = 0; i <= n; i++){ const q = turn(f(i / n)); if (q[2] < 0){ up = true; continue; } g[up ? 'moveTo' : 'lineTo'](cx + q[0] * R, cy - q[1] * R); up = false; } g.stroke(); };
     const lift = (a, b, k) => { const m = a.map((x, i) => x * (1 - k) + b[i] * k), l = Math.hypot(...m) || 1, e = 1 + .16 * Math.sin(Math.PI * k); return m.map(x => x / l * e); };
     function draw(){
       g.clearRect(0, 0, w, h);
-      let gr = g.createRadialGradient(cx, cy, R * .86, cx, cy, R * 1.085); gr.addColorStop(0, 'rgba(248,150,185,0)'); gr.addColorStop(.62, 'rgba(248,150,185,.27)'); gr.addColorStop(1, 'rgba(248,150,185,0)');
+      let gr = g.createRadialGradient(cx, cy, R * .86, cx, cy, R * 1.085); gr.addColorStop(0, 'rgba(59,200,141,0)'); gr.addColorStop(.62, 'rgba(59,200,141,.27)'); gr.addColorStop(1, 'rgba(59,200,141,0)');
       g.fillStyle = gr; g.fillRect(0, 0, w, h);
-      g.lineWidth = Math.max(.5, w * .0009); g.strokeStyle = 'rgba(120,112,116,.2)';
+      g.lineWidth = Math.max(.5, R * .00195); g.strokeStyle = 'rgba(120,112,116,.2)';
       for (let k = 0; k < 360; k += 30) line(60, u => at(k, -84 + 168 * u));
       for (let k = -60; k <= 60; k += 30) line(90, u => at(360 * u, k));
-      g.strokeStyle = 'rgba(210,160,178,.6)'; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.stroke();
+      g.strokeStyle = 'rgba(110,190,155,.6)'; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.stroke();
       const s = Math.max(.7, R * .0076);
       for (let layer = 0; layer < 2; layer++){ g.fillStyle = layer ? 'rgba(104,99,101,.72)' : 'rgba(104,99,101,.42)'; for (const p of pts){ const q = turn(p); if (q[2] <= .02 || (q[2] > .35) !== !!layer) continue; const [k, l, a] = opt.dot ? opt.dot(q, t, p) : [1, 1, 1]; if (a <= 0) continue; g.globalAlpha = a; g.fillRect(cx + q[0] * R * l - s * k / 2, cy - q[1] * R * l - s * k / 2, s * k, s * k); } g.globalAlpha = 1; }
-      for (const a of arcs){ const u = ((t + a.t) % 8) / 8, to = Math.min(1, u * 2.4), from = Math.max(0, u * 2.4 - 1.2); if (from >= 1) continue; g.strokeStyle = a.c; g.globalAlpha = .7; g.lineWidth = Math.max(.7, w * .0016); line(40, k => lift(a.a, a.b, from + (to - from) * k)); g.globalAlpha = 1; }
+      for (const a of arcs){ const u = ((t + a.t) % 8) / 8, to = Math.min(1, u * 2.4), from = Math.max(0, u * 2.4 - 1.2); if (from >= 1) continue; g.strokeStyle = a.c; g.globalAlpha = .7; g.lineWidth = Math.max(.7, R * .0035); line(40, k => lift(a.a, a.b, from + (to - from) * k)); g.globalAlpha = 1; }
       for (const c of cities){ const q = turn(c.p); if (q[2] <= .03) continue; const x = cx + q[0] * R, y = cy - q[1] * R, e = Math.min(1, q[2] * 3), k = (t * .45 + c.t) % 1;
         g.fillStyle = c.c; g.globalAlpha = .34 * (1 - k) * e; g.beginPath(); g.arc(x, y, R * (.014 + .026 * k), 0, 7); g.fill(); g.globalAlpha = .85 * e; g.beginPath(); g.arc(x, y, R * .014, 0, 7); g.fill(); }
       g.globalAlpha = 1;
