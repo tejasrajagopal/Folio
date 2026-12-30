@@ -41,4 +41,4 @@
   .tm .trip{fill:none;stroke:#f26527;stroke-width:2.4;stroke-dasharray:1 2;stroke-dashoffset:1} .tm .hit{fill:none;stroke:#f26527;stroke-width:1.6;opacity:0} .tm svg.map .hit{transform-box:fill-box;transform-origin:50% 50%}
   .tm .finder{opacity:0} .tm .scope{fill:rgb(242 101 39/.14);stroke:#f26527;stroke-width:3} .tm .pin{transform-origin:50% 50%}
   .tm .icons .w{fill:#fff} .tm .icons .k{fill:#351526;stroke:#351526} .tm .icons .y{fill:#f9e232} .tm .icons .wire{fill:none;stroke:#fff;stroke-width:4} .tm .icons .shine{fill:#f9e232;opacity:.55}
-  .tm .icons :is(.glow,.face,.spark,.star,.half,.chev,.cursor,.hop,.tri,.ball,.ltr,.eye,.pupil,.coin,.lift){transform-box:fill-box;transform-origin:50% 50%}
+  .tm .icons :is(.face,.spark,.star,.half,.chev,.cursor,.hop,.tri,.ball,.ltr,.eye,.pupil,.coin,.lift){transform-box:fill-box;transform-origin:50% 50%}

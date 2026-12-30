@@ -2311,8 +2311,8 @@
     const go = () => { if (pvOpen && !pvMotionEnd) pvMotionEnd = window.caseMotion(pvEl); };
     if (window.caseMotion) return go();
     if (document.getElementById('caseMotion')) return;                        // on its way
-    const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'case-motion.css?v=fc8d6a132c';
-    const j = document.createElement('script'); j.id = 'caseMotion'; j.src = 'case-motion.js?v=4b6a4c6d30'; j.onerror = () => { j.remove(); c.remove(); };
+    const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'case-motion.css?v=14668ed528';
+    const j = document.createElement('script'); j.id = 'caseMotion'; j.src = 'case-motion.js?v=b666c86aa3'; j.onerror = () => { j.remove(); c.remove(); };
     c.onload = () => { j.onload = go; document.head.append(j); }; document.head.append(c);
   }
   let pvFocusBack = null, pvCameFromSite = false, pvLeaving = false, pvY = 0;   // leaving: going back takes a moment, and a second Esc must not go back again
