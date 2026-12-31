@@ -69,7 +69,7 @@
     // Onli: brackets that open in pixel steps
     'onli/01': ({ im }) => im('plate') + im('bar', 'bar') + im('bl', 'bl') + im('br', 'br'),
     // the whole email, white frame included, slides over the yellow
-    'onli/02': ({ im, div, W, H, L }) => div(0, 0, W, H, 'bg', 'background:#f4d50a') + im('mail', 'a-scroll', `--y:${pc(H - 104 * 2 - L.mail[3], L.mail[3])}`),
+    'onli/02': ({ im, div, W, H, L }) => div(0, 0, W, H, 'bg', 'background:#f4d50a') + im('email', 'a-scroll', `--y:${pc(H - 104 * 2 - L.email[3], L.email[3])}`),
     'onli/06': ({ div, W, H }) => div(0, 0, W, H, 'bg', 'background:#351526') + `<svg class="icons" viewBox="0 0 ${W} ${H}">${ICONS.map((d, i) => `<g class="ic i${i}">${d}</g>`).join('')}</svg>`,
     'onli/10': heads,
     'timelaps/03': row(293),
