@@ -22,7 +22,7 @@
   function pvGallery(name, slug, items){
     let i = 0; const moves = (MOTION[slug] || '').split(' ');
     const tile = (it, cls) => { const base = `works/${slug}/${it.n}`, half = Math.round(it.w/2), k = i++;
-      const set = ext => `${base}-s.${ext} ${half}w, ${base}.${ext} ${it.w}w`;
+      const q = it.v ? '?v=' + it.v : '', set = ext => `${base}-s.${ext}${q} ${half}w, ${base}.${ext}${q} ${it.w}w`;   // v: a picture changed after it went live, so browsers fetch it again
       const sizes = it.kind === 'wide' ? '(max-width:700px) 100vw, 68vw' : '(max-width:700px) 100vw, 34vw';
       return `<div class="pv-t ${cls}"${moves.includes(it.n) ? ` data-m="${slug}/${it.n}"` : ''} style="--i:${k}"><picture>${it.webp ? '' : `<source type="image/jxl" ${k > 1 ? 'data-' : ''}srcset="${set('jxl')}" sizes="${sizes}">`}` +
         `<img ${k > 1 ? 'data-' : 'fetchpriority="high" '}srcset="${set('webp')}" sizes="${sizes}" width="${it.w}" height="${it.h}" alt="${name} — ${k + 1} of ${items.length}" decoding="async"></picture></div>`; };
