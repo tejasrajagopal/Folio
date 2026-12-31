@@ -37,9 +37,11 @@
     'nyuway/11': film('11', '#050505', -18, 273, 1335, 1188),
     'nyuway/12': film('12', '#050505', -109, 111, 1518, 1512),
     'nyuway/16': ({ div, vid }) => [['16a', -185], ['16b', 377], ['16c', 939]].map(([n, x]) => div(x + 2, 150, 538, 411, 'bg', 'background:#121212') + vid(n, x + 2, 150, 538, 411)).join(''),
-    // River: the integration card. The mark turns one petal at a time, light runs down the wires into it
-    'river/02': ({ im, W, H }) => { const wire = ['M361.8 505H340.700C332.500 505 325.800 498.300 325.800 490.100V482.700C325.800 472.100 317.300 463.600 306.700 463.600H289.900', 'M362 515.400H338.300C325.400 515.400 315 505 315 492.100V484.700C315 478.800 310.200 474.100 304.400 474.100H290.100',
-        'M361.800 533.800H340.700C332.500 533.800 325.800 540.400 325.800 548.600V556.100C325.800 566.600 317.300 575.200 306.700 575.200H289.900', 'M362 523.300H338.300C325.400 523.300 315 533.700 315 546.600V554C315 559.900 310.200 564.600 304.400 564.600H290.100'].map((d, i) => `<path d="${d}" pathLength="100" style="--w:${-i * .55}s"/>`).join('');
+    // River: the integration card. The mark turns one petal at a time, white signals run down the wires into it
+    'river/02': ({ im, W, H }) => { // one signal down the middle of each tube: strokes that share a head, each shorter and brighter than the last, so the tail fades
+      const trail = [[78, .28], [62, .3], [46, .4], [32, .55], [18, 1]];
+      const wire = ['M362 510.200H339.500C329 510.200 320.400 501.700 320.400 491.100V483.700C320.400 475.400 313.800 468.850 305.500 468.850H290', 'M362 528.500H339.500C329 528.500 320.400 537.100 320.400 547.600V555C320.400 563.300 313.800 569.900 305.500 569.900H290']
+        .map((d, i) => trail.map(([l, o]) => `<path d="${d}" pathLength="100" style="stroke-dasharray:${l} 300;opacity:${o};--w:${-i * 1.2}s"/>`).join('')).join('');
       return im('plate') + `<svg class="wires" viewBox="0 0 ${W} ${H}"><g transform="translate(153 414)">${wire}</g><g transform="translate(1092.800 414) scale(-1 1)">${wire}</g></svg>` + im('mark', 'a-petal'); },
     // River: the button. Glass and rings stay exactly where they are; only the flower in the middle turns, and the light on it stays put too
     'river/03': kit => flower(kit, 'a-turn', 'a-turn r'),
