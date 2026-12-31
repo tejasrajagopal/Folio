@@ -67,6 +67,11 @@ async function run(browser, base, name, opts){
       even: (() => { const c = [...document.querySelectorAll('.wcell')].map(c => c.getBoundingClientRect()), d = k => Math.max(...c.map(r => r[k])) - Math.min(...c.map(r => r[k])); return d('width') < 1.5 && d('height') < 1.5; })(),
       single: innerWidth >= 600 || bands.every(b => b.children.length === 1) }; });
   check(name, 'work: 52 tiles in their own proportions, in equal frames that fill the rows (phones: one to a row), with the six projects linked', all === 52 && mas.projects === 6 && !mas.cropped && mas.full && mas.even && mas.single, all + ' items ' + JSON.stringify(mas));
+  // the showreels: in the six projects' tiles only, silent, playing on screen and resting off it
+  { await ev(() => document.querySelector('.wcell[data-id="nyuway-1"]').scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.waitForFunction(() => { const v = document.querySelector('.wcell[data-id="nyuway-1"] video'); return v && v.classList.contains('in') && !v.paused; }, null, { timeout: 15000 }).catch(() => {});
+    const r = await ev(() => { const v = document.querySelector('.wcell[data-id="nyuway-1"] video'), all = [...document.querySelectorAll('#worksGrid video')]; return { on: !!v && !v.paused && v.classList.contains('in'), quiet: all.every(x => x.muted && x.loop && x.playsInline), only: all.every(x => /^(nyuway|avant|river|cotravelin|onli|timelaps)-1$/.test(x.closest('.wcell').dataset.id)) }; });
+    check(name, 'work: a project tile plays its showreel', r.on && r.quiet && r.only, JSON.stringify(r)); }
   if (phone){
     // the statement fills one screen and the page snaps: from the statement, one scroll lands on the work
     const snapped = await ev(async () => { const it = document.getElementById('mIntro');

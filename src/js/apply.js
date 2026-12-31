@@ -70,6 +70,7 @@
     wg.querySelectorAll('img[data-src]').forEach(im => im.addEventListener('error', () => { if (im.dataset.altSrc){ im.src = im.dataset.altSrc; delete im.dataset.altSrc; } }));   // no AVIF: the WebP
     oneByOne();
     wg.querySelectorAll('img[data-src]').forEach(im => gridIO ? gridIO.observe(im) : (im.src = im.dataset.src));
+    reels.start(wg);
   }
   function applyStatic(v){
     { const raw = v._raw || v; v = heroVariant(raw); if (v !== raw) v._raw = raw; }
