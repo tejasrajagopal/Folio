@@ -47,7 +47,7 @@
     html:not(.m-list) .wtitle{font-size:var(--text-md);color:var(--ink)}
     html:not(.m-list) .wtitle a{text-decoration:none;text-underline-offset:3px}
     @media (hover:hover) and (pointer:fine){
-      html:not(.m-list) .wcell:hover .wframe{outline-color:var(--color-border)}
+      html:not(.m-list) .wg:not(.wh-lines) .wcell:hover .wframe{outline-color:var(--color-border)}   /* not with the guides: two frames around one picture */
       html:not(.m-list) .wcell:hover .wframe img{transform:none}
     }
     html:not(.m-list) .works-end{height:var(--s-9)}
@@ -112,8 +112,8 @@
   html:not(.m-list) .wg-hold .wcell{opacity:0;transform:translateY(16px);transition:none}
   @media (prefers-reduced-motion: reduce){ html:not(.m-list) .wg-hold .wcell{transform:none} }
   /* work hover (preview: picker → Work hover). Construction lines: thin guides through each frame edge, 64px past the corners
-     at full strength, growing and fading in with --k (0 far → 1 at the frame); a snap mark at the corner nearest the cursor */
-  .wframe .cl,.wframe .cl-snap,.wframe .wticks,.wimg .wscrub{display:none}
+     at full strength, growing and fading in with --k (0 far → 1 at the frame) */
+  .wframe .cl,.wframe .wticks,.wimg .wscrub{display:none}
   .wh-lines .wframe{--k:0}
   .wh-lines .wframe .cl{display:block;position:absolute;pointer-events:none;opacity:var(--k);border:0 solid color-mix(in srgb,var(--ink) 30%,transparent)}
   .wh-lines .wframe .cl.h{left:-64px;right:-64px;height:0;border-top-width:1px;transform:scaleX(calc(.78 + .22*var(--k)))}
@@ -121,16 +121,13 @@
   .wh-lines .wframe .cl.t{top:-1px} .wh-lines .wframe .cl.b{bottom:-1px} .wh-lines .wframe .cl.l{left:-1px} .wh-lines .wframe .cl.r{right:-1px}
   .wh-lines .wframe .cl.h{-webkit-mask-image:linear-gradient(90deg,transparent,#000 64px,#000 calc(100% - 64px),transparent);mask-image:linear-gradient(90deg,transparent,#000 64px,#000 calc(100% - 64px),transparent)}
   .wh-lines .wframe .cl.v{-webkit-mask-image:linear-gradient(180deg,transparent,#000 64px,#000 calc(100% - 64px),transparent);mask-image:linear-gradient(180deg,transparent,#000 64px,#000 calc(100% - 64px),transparent)}
-  .wh-lines .wframe .cl-snap{display:block;position:absolute;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;pointer-events:none;opacity:var(--k);
-    transform:scale(calc(.4 + .6*var(--k)));background:linear-gradient(var(--ink),var(--ink)) center/1px 100% no-repeat,linear-gradient(var(--ink),var(--ink)) center/100% 1px no-repeat}
-  .cl-snap[data-c="lt"]{left:0;top:0} .cl-snap[data-c="rt"]{left:100%;top:0} .cl-snap[data-c="lb"]{left:0;top:100%} .cl-snap[data-c="rb"]{left:100%;top:100%}
   /* gallery scrub: the image under the cursor swaps through the project's gallery; ticks along the bottom edge show where you are */
   .wh-scrub .wimg .wscrub{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none}
   .wh-scrub .scrubbing .wimg .wscrub{opacity:1}
   .wh-scrub .wframe .wticks{display:flex;position:absolute;left:8px;right:8px;bottom:8px;gap:3px;opacity:0;transition:opacity .15s ease;pointer-events:none}
   .wh-scrub .scrubbing .wframe .wticks{opacity:1}
   .wticks span{flex:1;height:2px;border-radius:1px;background:rgba(255,255,255,.45);box-shadow:0 0 0 .5px rgba(0,0,0,.15)} .wticks span.on{background:#fff}
-  @media (prefers-reduced-motion: reduce){ .wh-lines .wframe .cl,.wh-lines .wframe .cl-snap{transform:none} }
+  @media (prefers-reduced-motion: reduce){ .wh-lines .wframe .cl{transform:none} }
 
 
   /* ---- masonry work (the default): every picture is a tile in 4:5, 16:9 or 1:1, packed into
@@ -156,13 +153,12 @@
   /* equal tiles: the picture in its own shape (--r, width over height), as large as fits in a 16:9 space, centred in it (--w is
      its share of the width; the margins make up the height of a wider one) */
   .wg-even .wframe{--w:min(1,var(--r,1.7778)*.5625);width:calc(var(--w)*100%) !important;margin-block:calc((.5625 - var(--w)/var(--r,1.7778))*50%)}
-  /* hover guides stay inside their own tile: they run from the picture to the tile's edge (the inset) and fade out there */
+  /* hover guides stay inside their own tile: they run past the picture by the width of the inset and fade out there, the same on every side whatever its shape */
   .wg-masonry .wcell{overflow:hidden}
   .wg-masonry.wh-lines .wframe .cl.h{left:calc(-1*var(--wp));right:calc(-1*var(--wp));transform:none;
     -webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--wp),#000 calc(100% - var(--wp)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--wp),#000 calc(100% - var(--wp)),transparent)}
   .wg-masonry.wh-lines .wframe .cl.v{top:calc(-1*var(--wp));bottom:calc(-1*var(--wp));transform:none;
     -webkit-mask-image:linear-gradient(180deg,transparent,#000 var(--wp),#000 calc(100% - var(--wp)),transparent);mask-image:linear-gradient(180deg,transparent,#000 var(--wp),#000 calc(100% - var(--wp)),transparent)}
-  .wg-masonry.wh-lines .wg-even .wframe .cl.h{left:calc(-1*var(--wp) - (1/var(--w) - 1)*50%);right:calc(-1*var(--wp) - (1/var(--w) - 1)*50%)}   /* out to the tile's edge, however narrow the picture */
   .wg-masonry .wtitle{line-height:1.2;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .wg-masonry .wtitle span{color:var(--color-text-subtle)}
   .m-list .wg.wg-masonry{padding:0}
