@@ -59,14 +59,14 @@ async function run(browser, base, name, opts){
   check(name, 'first work image has loaded', await ev(() => { const im = document.querySelector('.wcell:not([hidden]) img'); return !!im && im.naturalWidth > 0; }));
   const cells = () => ev(() => [...document.querySelectorAll('.wcell')].filter(c => !c.hidden).length);
   const all = await cells();
-  // the work: every picture is a tile in its own proportions (nothing cropped); the tiles of a row are equally tall and fill it
+  // the work: every picture is a tile in its own proportions (nothing cropped); all the tiles are the same size, two to a row (phones: one)
   const mas = await ev(() => { const wg = document.getElementById('worksGrid').getBoundingClientRect(), bands = [...document.querySelectorAll('#worksGrid .wg-band')];
     return { projects: new Set([...document.querySelectorAll('.wcell .wtitle a')].map(a => a.getAttribute('href'))).size,
       cropped: [...document.querySelectorAll('.wcell:not(.wsample) img')].filter(m => { const r = m.closest('.wframe').getBoundingClientRect(); return Math.abs(r.width / r.height / (m.getAttribute('width') / m.getAttribute('height')) - 1) > .02; }).length,
       full: bands.every(b => Math.abs(b.lastElementChild.getBoundingClientRect().right - bands[0].lastElementChild.getBoundingClientRect().right) < 2),
-      level: bands.every(b => { const h = [...b.children].map(c => c.querySelector('.wframe').getBoundingClientRect().height); return Math.max(...h) - Math.min(...h) < 3; }),
+      even: (() => { const c = [...document.querySelectorAll('.wcell')].map(c => c.getBoundingClientRect()), d = k => Math.max(...c.map(r => r[k])) - Math.min(...c.map(r => r[k])); return d('width') < 1.5 && d('height') < 1.5; })(),
       single: innerWidth >= 600 || bands.every(b => b.children.length === 1) }; });
-  check(name, 'work: 52 tiles in their own proportions, in level, filled rows (phones: one to a row), with the six projects linked', all === 52 && mas.projects === 6 && !mas.cropped && mas.full && mas.level && mas.single, all + ' items ' + JSON.stringify(mas));
+  check(name, 'work: 52 tiles in their own proportions, in equal frames that fill the rows (phones: one to a row), with the six projects linked', all === 52 && mas.projects === 6 && !mas.cropped && mas.full && mas.even && mas.single, all + ' items ' + JSON.stringify(mas));
   if (phone){
     // the statement fills one screen and the page snaps: from the statement, one scroll lands on the work
     const snapped = await ev(async () => { const it = document.getElementById('mIntro');
@@ -151,7 +151,7 @@ async function run(browser, base, name, opts){
     check(name, slug + ': the animated images run, and rest off screen', m.ok, JSON.stringify(m));
     if (slug === 'nyuway'){ const f = await ev(() => { const v = [...document.querySelectorAll('#projectView video')]; return { n: v.length, quiet: v.every(x => x.muted && x.playsInline && x.loop), off: v.slice(-3).every(x => x.paused) }; });
       check(name, 'nyuway: the films are silent and stop off screen', f.n === 9 && f.quiet && f.off, JSON.stringify(f)); }
-    if (slug === 'timelaps') check(name, 'timelaps: white images have a grey edge', await ev(() => { const l = [...document.querySelectorAll('#projectView .lined')]; return l.length === 5 && l.every(t => getComputedStyle(t, '::after').borderTopWidth === '1px'); }));
+    check(name, slug + ': every image has a hairline border', await ev(() => { const l = [...document.querySelectorAll('#projectView .pv-t')]; return l.length > 0 && l.every(t => { const c = getComputedStyle(t, '::after'); return parseFloat(c.borderTopWidth) * new DOMMatrix(c.transform).a === .5; }); }));
   }
   await page.keyboard.press('Escape'); await page.waitForTimeout(700);
 

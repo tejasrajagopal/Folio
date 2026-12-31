@@ -139,8 +139,6 @@
   .wg.wg-masonry{display:block;padding:0 var(--grid-margin)}
   .wg-band{display:flex;align-items:stretch}
   .wg-wide > .wcell,.wg-tall > .wcell,.wg-fill{flex:1 1 0;min-width:0}
-  /* a row of tiles in their own proportions: the fixed part of each is its inset, the rest is shared by shape (--r, width over height) */
-  .wg-fit > .wcell{flex:calc(var(--r,1.7778)*10) 1 calc(2*var(--wp) + 2px);min-width:0}
   .wg-fill{border:1px solid var(--color-border);margin:0 -1px -1px 0}
   .m-list .wg-fill{border-width:.5px;margin:0 -.5px -.5px 0}
   .wg-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
@@ -155,12 +153,16 @@
                radial-gradient(circle,var(--color-border) 1.8px,transparent 2.3px) calc(var(--wp)/2 - 3px) calc(100% - var(--wp)/2 + 3px)/6px 6px no-repeat,
                radial-gradient(circle,var(--color-border) 1.8px,transparent 2.3px) calc(100% - var(--wp)/2 + 3px) calc(100% - var(--wp)/2 + 3px)/6px 6px no-repeat}
   .wg-masonry .wframe{aspect-ratio:var(--ar,16/9);width:100% !important}
+  /* equal tiles: the picture in its own shape (--r, width over height), as large as fits in a 16:9 space, centred in it (--w is
+     its share of the width; the margins make up the height of a wider one) */
+  .wg-even .wframe{--w:min(1,var(--r,1.7778)*.5625);width:calc(var(--w)*100%) !important;margin-block:calc((.5625 - var(--w)/var(--r,1.7778))*50%)}
   /* hover guides stay inside their own tile: they run from the picture to the tile's edge (the inset) and fade out there */
   .wg-masonry .wcell{overflow:hidden}
   .wg-masonry.wh-lines .wframe .cl.h{left:calc(-1*var(--wp));right:calc(-1*var(--wp));transform:none;
     -webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--wp),#000 calc(100% - var(--wp)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--wp),#000 calc(100% - var(--wp)),transparent)}
   .wg-masonry.wh-lines .wframe .cl.v{top:calc(-1*var(--wp));bottom:calc(-1*var(--wp));transform:none;
     -webkit-mask-image:linear-gradient(180deg,transparent,#000 var(--wp),#000 calc(100% - var(--wp)),transparent);mask-image:linear-gradient(180deg,transparent,#000 var(--wp),#000 calc(100% - var(--wp)),transparent)}
+  .wg-masonry.wh-lines .wg-even .wframe .cl.h{left:calc(-1*var(--wp) - (1/var(--w) - 1)*50%);right:calc(-1*var(--wp) - (1/var(--w) - 1)*50%)}   /* out to the tile's edge, however narrow the picture */
   .wg-masonry .wtitle{line-height:1.2;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .wg-masonry .wtitle span{color:var(--color-text-subtle)}
   .m-list .wg.wg-masonry{padding:0}

@@ -32,7 +32,7 @@
   .tm .tape{background:#f9f045;box-shadow:0 .5cqw 1cqw rgb(40 20 0/.16)}
   .tm .a-sway{--d:5.6s;animation-name:tm-sway;animation-timing-function:ease-in-out} @keyframes tm-sway{0%,100%{transform:none}50%{transform:rotate(var(--r))}}
   .tm .a-beat{--d:3.4s;animation-name:tm-beat;animation-timing-function:ease-in-out} @keyframes tm-beat{0%,100%{transform:none}50%{transform:scale(1.05)}}
-  .tm .a-scroll{--d:16s;animation-name:tm-scroll;animation-timing-function:cubic-bezier(.6,0,.2,1)} @keyframes tm-scroll{0%,12%{transform:none}42%,60%{transform:translateY(var(--y))}90%,100%{transform:none}}
+  .tm .a-scroll{--d:19s;animation-name:tm-scroll;animation-timing-function:cubic-bezier(.6,0,.2,1)} @keyframes tm-scroll{0%,12%{transform:none}42%,60%{transform:translateY(var(--y))}90%,100%{transform:none}}
   .tm .a-bar{animation-name:tm-bar;transform-origin:50% 100%;animation-timing-function:cubic-bezier(.2,1.2,.3,1)} @keyframes tm-bar{0%{transform:scaleY(0)}12%,92%{transform:none}99%,100%{transform:scaleY(0)}}
   .tm .a-arc{animation-name:tm-arc;--d:2.4s;animation-timing-function:linear;-webkit-mask:linear-gradient(115deg,#000 35%,rgb(0 0 0/.25) 50%,#000 65%) 0 0/300% 100%;mask:linear-gradient(115deg,#000 35%,rgb(0 0 0/.25) 50%,#000 65%) 0 0/300% 100%} @keyframes tm-arc{from{-webkit-mask-position:120% 0;mask-position:120% 0}to{-webkit-mask-position:-30% 0;mask-position:-30% 0}}
   .tm .a-float{--d:6.8s;--x:0%;animation-name:tm-float;animation-timing-function:ease-in-out} @keyframes tm-float{0%,100%{transform:none}50%{transform:translate(var(--x),var(--y))}}

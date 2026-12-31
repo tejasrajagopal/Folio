@@ -43,26 +43,11 @@
       return `<article class="wcell" data-cat="projects" data-id="${c.id}"><div class="wframe"><div class="wimg" style="background-image:url(${blurSrc('tiles', c.id)})"><img data-src="works/avif/${c.id}${innerWidth < 600 ? '-s' : ''}.avif" data-alt-src="works/${c.id}.webp?v=2" alt="${c.title}" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-${pvSlug(project)}">${project}</a></h3></article>`; };
     const empty = '<p class="wempty" hidden>Nothing in the lab yet.</p>';
     if (rows){
-      // every picture keeps its own proportions (TILE): the tiles of a row share its width in proportion to their shapes, so they come out
-      // equally tall and nothing is cropped. Phones: one to a row. Two screens (duo): two to a row, like with like.
-      const phone = innerWidth < 600 && !duo, n = phone ? 2 : 3, ar = c => c.sample ? 16/9 : TILE[c.id][0] / TILE[c.id][1];
-      const talls = shown.filter(c => ar(c) < 1), wides = shown.filter(c => ar(c) >= 1), out = [], take = (from, k) => from.splice(0, k);
-      if (phone) shown.forEach(c => out.push([c]));
-      else if (duo) [wides, talls].forEach(l => { while (l.length) out.push(take(l, 2)); });
-      else if (workFilter.grid()){ if (wides.length % 2) out.push(take(wides, 1)); while (wides.length) out.push(take(wides, 2)); }
-      else {
-        // four kinds of row: a set of four posters side by side (once there are enough), a poster beside a wide picture, two wide pictures, three wide ones
-        const set = [], mix = [], two = [], three = [];
-        if (talls.length > 5){ const g = talls.findIndex(c => talls.filter(o => o.title.split('—')[0] === c.title.split('—')[0]).length >= 4); set.push(talls.splice(Math.max(0, g), 4)); }   // four of one work if there are
-        const m = Math.min(talls.length, wides.length), W = wides.length - m; let b = isMobile(v) ? W % 2 : Math.round(W / 6); while (b * 3 <= W && (W - b * 3) % 2) b++;
-        if (b * 3 > W) b = 0;
-        const plan = [[two, Math.ceil((W - b * 3) / 2)], [mix, m], [three, b], [set, set.length]].flatMap(([k, c], t) => Array.from({ length: c }, (_, q) => [(q + .5) / c + t * .001, k])).sort((x, y) => x[0] - y[0]).map(x => x[1]);
-        const f = plan.indexOf(two); if (f > 0) plan.unshift(...plan.splice(f, 1));      // two projects open it
-        let flip = false; for (const k of plan) out.push(k === set ? set.shift() : k === mix ? ((flip = !flip) ? [...take(wides, 1), ...take(talls, 1)] : [...take(talls, 1), ...take(wides, 1)]) : take(wides, k === two ? 2 : 3));
-        while (talls.length) out.push(take(talls, 4));
-      }
-      const html = out.map(r => `<div class="wg-band wg-fit">${r.map(c => tile(c, c.sample ? '16/9' : TILE[c.id].join('/'))).join('')}${duo && r.length < 2 ? '<div class="wg-fill" aria-hidden="true"></div>' : ''}</div>`).join('');
-      wg.dataset.cols = n;
+      // every tile is the same size, the one a 16:9 picture needs: two to a row, one on phones. The picture inside keeps its own
+      // proportions (TILE), as large as fits, so nothing is cropped (.wg-even in desktop.css). Tiles keep their reading order.
+      const n = innerWidth < 600 && !duo ? 1 : 2, out = []; for (let k = 0; k < shown.length; k += n) out.push(shown.slice(k, k + n));
+      const html = out.map(r => `<div class="wg-band wg-wide wg-even">${r.map(c => tile(c, c.sample ? '16/9' : TILE[c.id].join('/'))).join('')}${r.length < n ? '<div class="wg-fill" aria-hidden="true"></div>' : ''}</div>`).join('');
+      wg.dataset.small = innerWidth < 600;
       wg.innerHTML = html + empty;
     } else if (masonry){
       const n = innerWidth < 600 ? 2 : 3, wide = n === 3 ? 2 : 1, stack = n * 2; let k = 0, html = '';
@@ -73,7 +58,7 @@
         const b = shown.slice(k, k + stack); k += stack;
         html += `<div class="wg-band wg-stack">${Array.from({ length: n }, (_, col) => `<div class="wg-col">${b.filter((_, i) => i % n === col).map((c, row) => tile(c, (col + row) % 2 ? '1/1' : '4/5')).join('')}</div>`).join('')}</div>`;
       }
-      wg.dataset.cols = n;
+      wg.dataset.small = innerWidth < 600;
       wg.innerHTML = html + empty;
     } else wg.innerHTML = shown.map(c => tile(c)).join('') + empty;
     // grid images load just before they scroll into view (native lazy-load fetched them all on phones,

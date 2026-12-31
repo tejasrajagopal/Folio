@@ -171,7 +171,7 @@
         go([p], [{ ...off, offset: 0 }, { ...off, offset: a, easing: EBACK }, { ...on, offset: a + .08 }, { ...on, offset: .88 }, { ...off, offset: .96 }, { ...off, offset: 1 }], T); });
     }
   };
-  let paint = (m, kit) => { m.el.innerHTML = SCENES[m.id](kit); if (LIVE[m.id]) LIVE[m.id](mover(m), m.el, kit, m); };                 // the preview page swaps this for one that knows the options (options.js)
+  const paint = (m, kit) => { m.el.innerHTML = SCENES[m.id](kit); if (LIVE[m.id]) LIVE[m.id](mover(m), m.el, kit, m); };
   // mounts the scenes of an open project; each loads as it nears the screen and only runs while it's on it
   window.caseMotion = function (root){
     const made = [], io = new IntersectionObserver(es => es.forEach(e => { const m = e.target._m; m.near = e.isIntersecting; if (m.near && !m.el) mount(m); else if (m.el) run(m); }), { root, rootMargin: '30% 0px' });
@@ -183,7 +183,7 @@
       m.tile.append(el);
       if (id === 'timelaps/10'){
         const face = (n, f) => { const x = new FontFace(n, `url(fonts/${f}.woff2)`, { weight: '400 800' }); document.fonts.add(x); return x.load(); };
-        Promise.allSettled([face('Rethink Sans', 'RethinkSans'), face('Schibsted Grotesk', 'SchibstedGrotesk')]).then(() => { if (m.el !== el || !el.isConnected) return; m.globe = timelapsGlobe(el, m.opt); el.classList.add('in'); run(m); });
+        Promise.allSettled([face('Rethink Sans', 'RethinkSans'), face('Schibsted Grotesk', 'SchibstedGrotesk')]).then(() => { if (m.el !== el || !el.isConnected) return; m.globe = timelapsGlobe(el); el.classList.add('in'); run(m); });
         return;
       }
       paint(m, kit);

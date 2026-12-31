@@ -28,7 +28,8 @@
   .pv-t{position:relative;overflow:hidden;background:color-mix(in srgb,var(--ink) 8%,var(--bg));min-height:0}
   .pv-t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
   .pv-t img[data-srcset]{visibility:hidden}   /* not asked for yet: no alt text in its place */
-  .pv-t.lined::after{content:"";position:absolute;inset:0;z-index:2;border:1px solid #dcdcdf;border-radius:inherit;pointer-events:none}
+  /* half a pixel: browsers round a .5px border up to 1px, so this is a 1px one drawn at twice the size and halved */
+  .pv-t::after{content:"";position:absolute;left:0;top:0;z-index:2;width:calc(200% - 1.5px);height:calc(200% - 1.5px);box-sizing:border-box;border:1px solid #d0d0d5;transform:scale(.5);transform-origin:0 0;pointer-events:none}
   .pv-wide{aspect-ratio:16/9} .pv-tall{aspect-ratio:3/4} .pv-half{aspect-ratio:479/311}
   .pv-solo{width:calc(50% - 8.5px)}
   .pv-row.mix .pv-col .pv-half{aspect-ratio:auto;flex:1}       /* two stacked beside a tall one: together exactly its height */

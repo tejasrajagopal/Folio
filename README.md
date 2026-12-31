@@ -6,7 +6,7 @@ A single static page with no build step:
 
 - **Hero:** selected work orbits the name on a tilted 3D ring, which you can drag to spin and which flies in from the camera on load.
 - **Statement:** a paragraph that reads in as you scroll, with a gradient wave passing through the letters.
-- **Work:** every piece in its own proportions, filterable by All, Projects and Lab. A project opens its own page; a Lab piece opens in a lightbox.
+- **Work:** every piece in its own proportions inside equal frames, filterable by All, Projects and Lab. A project opens its own page; a Lab piece opens in a lightbox.
 - **Light and dark themes:** a toggle switches between them, with a short blur during the switch.
 - **Small screens:** below 1024px wide, the orbit becomes a moving row of pictures; windows under 560px tall get the row too.
 
@@ -48,7 +48,7 @@ The head carries the description, canonical URL (`https://tejasrajagopal.com/`),
 
 ## Animated gallery images
 
-Some images in the projects move. Nyuway's are the studio's films (`works/nyuway/v/`, WebM and MP4, silent). `src/motion/options.js` holds five more ways for each of the others to move; it is only used in the preview page and is not on the site. Which ones is `MOTION` in `src/js/config.js`; each has a scene of the same name in `src/motion/scenes.js`, built from parts cut out of the Figma file (`works/<project>/m/`, places in `src/motion/layers.js`), with the motion in `src/motion/motion.css`. The parts lie over the still image, which stays as the fallback: nothing extra loads with reduced motion or data saving on, and a scene only runs while it is on screen. Timelaps' globe (`src/motion/globe.js`) is all code: drag it to turn it. Its coloured points sit on real cities, but they are not Timelaps' actual list of markets. White images get a grey edge (`LINED` in `config.js`).
+Some images in the projects move. Nyuway's are the studio's films (`works/nyuway/v/`, WebM and MP4, silent). Which ones is `MOTION` in `src/js/config.js`; each has a scene of the same name in `src/motion/scenes.js`, built from parts cut out of the Figma file (`works/<project>/m/`, places in `src/motion/layers.js`), with the motion in `src/motion/motion.css`. The parts lie over the still image, which stays as the fallback: nothing extra loads with reduced motion or data saving on, and a scene only runs while it is on screen. Timelaps' globe (`src/motion/globe.js`) is all code: drag it to turn it. Its coloured points sit on real cities, but they are not Timelaps' actual list of markets. White images get a grey edge (`LINED` in `config.js`).
 
 ## Working on the site
 

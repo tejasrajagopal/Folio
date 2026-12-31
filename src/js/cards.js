@@ -119,5 +119,5 @@
   addEventListener('resize', refold); matchMedia('(horizontal-viewport-segments: 2)').addEventListener('change', refold);
   addEventListener('resize', () => { if (V && isMobile(V) !== wasMobile){ applyStatic(V); } });
   { let t = 0; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (V && document.documentElement.classList.contains('hero-x')) applyStatic(V); }, 180); }); }   // the framed hero's ring is fitted to the window
-  addEventListener('resize', () => { const g = document.getElementById('worksGrid'); if (V && g && g.dataset.cols && +g.dataset.cols !== (innerWidth < 600 ? 2 : 3)) applyStatic(V); });   // masonry: repack when the column count changes
+  addEventListener('resize', () => { const g = document.getElementById('worksGrid'); if (V && g && g.dataset.small && g.dataset.small !== String(innerWidth < 600)) applyStatic(V); });   // the work grid: drawn again when a phone's one column applies or stops applying
 
