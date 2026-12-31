@@ -190,7 +190,7 @@
   .wframe{position:relative;width:100%;aspect-ratio:614/338;border:1px solid var(--wframe)}
   .wframe .wimg{position:absolute;inset:0;overflow:hidden;background-size:cover;background-position:center}   /* its background is a blurred copy, until the picture is in */
   .wframe img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s ease}
-  .wframe .wimg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;transition:opacity .4s ease} .wframe .wimg video.in{opacity:1}   /* the project's showreel (reel.js) */
+  .wframe img.wreel{position:absolute;inset:0;visibility:hidden} .wframe img.wreel.on{visibility:visible}   /* the project's showreel (reel.js): plain cuts */
   @media (hover:hover) and (pointer:fine){ .wcell:hover .wframe img{transform:scale(1.02)} }
   .wframe i{position:absolute;width:8px;height:8px;background:var(--whandle)}
   /* handles sit just outside each corner, touching it diagonally */
