@@ -10,15 +10,15 @@
 <style>
   @font-face{font-family:"Geist Mono";src:url(../../fonts/GeistMono-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%;background:#1c0206;color:#f1d9cf;overflow:hidden;-webkit-font-smoothing:antialiased}
+  html,body{height:100%;background:#cdcfcd;color:#1c1a1a;overflow:hidden;-webkit-font-smoothing:antialiased}
   body{font:400 13px/1.4 "Geist Mono",ui-monospace,monospace}
   #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;opacity:0;transition:opacity 1.2s}
   #c.on{opacity:1} #c.held{cursor:grabbing}
   .bar{position:fixed;left:0;right:0;bottom:20px;display:flex;justify-content:center;align-items:center;gap:18px;pointer-events:none}
   .bar>*{pointer-events:auto}
-  .bar button{font:inherit;color:inherit;background:rgb(20 2 5/.62);border:1px solid rgb(241 217 207/.28);border-radius:999px;height:44px;padding:0 20px;cursor:pointer}
-  .bar button:hover{background:rgb(60 6 12/.8)} .bar button:focus-visible{outline:2px solid #f1d9cf;outline-offset:3px}
-  .bar span{color:rgb(241 217 207/.72);pointer-events:none}
+  .bar button{font:inherit;color:#f1d9cf;background:rgb(20 2 5/.62);border:1px solid rgb(241 217 207/.28);border-radius:999px;height:44px;padding:0 20px;cursor:pointer}
+  .bar button:hover{background:rgb(60 6 12/.8)} .bar button:focus-visible{outline:2px solid #1c1a1a;outline-offset:3px}
+  .bar span{color:#1c1a1a;pointer-events:none}
   #msg{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;pointer-events:none}
   #msg[hidden],.show .bar{display:none}
   @media(max-width:600px){.bar span{display:none}}
@@ -38,7 +38,7 @@
 </head>
 <body>
 <script>if (location.hash === '#show') document.documentElement.classList.add('show');</script>
-<canvas id="c" role="img" aria-label="A stretched sheet of skin laced into a steel frame against a dark red wall. The words Silence of the Lambs tear open from beneath it and bleed."></canvas>
+<canvas id="c" role="img" aria-label="A stretched sheet of skin laced into a steel frame against a light grey wall. The words Silence of the Lambs tear open from beneath it and bleed."></canvas>
 <p id="msg" role="status">Loading</p>
 <div class="bar"><button id="replay" type="button">Tear it open again</button><span>Drag to turn, scroll to zoom</span></div>
 
@@ -381,8 +381,8 @@ const DIALS = {
   Colour: {temperature: [-0.22, -1, 1, .01], tint: [-0.16, -1, 1, .01], saturation: [0.62, 0, 2, .01], vibrance: [0, -1, 1, .01], hue: [0, -180, 180, 1]},
   Wheels: {shadows: wheel(.19, -.31), shadowLevel: level(-.08), midtones: wheel(0, -.11), midtoneLevel: level(0), highlights: wheel(.03, -.11), highlightLevel: level(0)},
   Reds: {hue: [0, -60, 60, 1], saturation: [1.5, 0, 2, .01], brightness: [0.99, .3, 2, .01]},
-  Film: {toneCurve: {type: 'select', options: ['ACES', 'AgX', 'Soft', 'None'], default: 'ACES'}, bloom: [0.04, 0, 1, .01], bloomFrom: [1.3, .2, 4, .05], vignette: [0.45, 0, 1, .01], grain: [0.2, 0, 1, .01], fringe: [0.1, 0, 1, .01]},
-  Light: {_collapsed: true, key: [1, 0, 3, .01], warmth: [0.12, -1, 1, .01], angle: [-51, -90, 90, 1], height: [28, -20, 70, 1], fill: [1.2, 0, 4, .01], reflections: [1, 0, 3, .01], wall: tint('#55070e')},
+  Film: {toneCurve: {type: 'select', options: ['ACES', 'AgX', 'Soft', 'None'], default: 'ACES'}, bloom: [0.04, 0, 1, .01], bloomFrom: [1.3, .2, 4, .05], vignette: [0.15, 0, 1, .01], grain: [0.2, 0, 1, .01], fringe: [0.1, 0, 1, .01]},
+  Light: {_collapsed: true, key: [1, 0, 3, .01], warmth: [0.12, -1, 1, .01], angle: [-51, -90, 90, 1], height: [28, -20, 70, 1], fill: [1.2, 0, 4, .01], reflections: [1, 0, 3, .01], wall: tint('#878687'), wallBounce: [0.45, 0, 1, .01]},
   Blood: {_collapsed: true, flow: [1, 0, 4, .01], weight: [1, .3, 3, .01], gloss: [0.54, 0, 1, .01], darkness: [0.46, .3, 2.5, .01]},
   Skin: {_collapsed: true, swelling: [32, 0, 60, .5], pulse: [1, 0, 3, .05]},
   replay: {type: 'action'}, resetAll: {type: 'action'},
@@ -414,7 +414,7 @@ async function start(){
   const uni = {uT: {value: 0}, uBulge: {value: 32}, uPulse: {value: 1}, uGloss: {value: .8}, uDark: {value: 1}, tSwell: {value: swell}, tTrail: {value: flow.trail.texture}, tDrops: {value: flow.live.texture}};
   files.forEach((f, i) => { const t = maps[i]; t.flipY = false; t.colorSpace = i < 2 ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = i < 3 ? 8 : 2; if (f === 'relief') t.wrapS = t.wrapT = THREE.RepeatWrapping; uni['t' + f[0].toUpperCase() + f.slice(1)] = {value: t}; });
 
-  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x120104); scene.environment = studio(renderer);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x878687); scene.environment = studio(renderer);
   const camera = new THREE.PerspectiveCamera(24, 1, .1, 40);
 
   const patch = depth => sh => { Object.assign(sh.uniforms, uni); sh.vertexShader = (depth ? '#define DEPTH_PASS\n' : '') + VERT(sh.vertexShader); if (!depth) sh.fragmentShader = FRAG(sh.fragmentShader); };
@@ -427,9 +427,9 @@ async function start(){
   const pivot = new THREE.Group(); pivot.position.y = 3; panel.position.y = -3; pivot.add(panel); scene.add(pivot);
 
   const plaster = grain(512, 9, 60); plaster.repeat.set(5, 4);
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(16, 12), new THREE.MeshStandardMaterial({color: 0x55070e, roughness: .82, bumpMap: plaster, bumpScale: .5})); wall.position.z = -.31; wall.receiveShadow = true; scene.add(wall);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(16, 12), new THREE.MeshStandardMaterial({color: 0x878687, roughness: .82, bumpMap: plaster, bumpScale: .5})); wall.position.z = -.31; wall.receiveShadow = true; scene.add(wall);
 
-  const key = new THREE.SpotLight(0xfff0e2, 88, 0, .46, 1, 2); key.target.position.set(.05, 0, 0); key.castShadow = true;
+  const key = new THREE.SpotLight(0xfff0e2, 88, 0, .64, 1, 2); key.target.position.set(.05, 0, 0); key.castShadow = true;
   key.shadow.mapSize.setScalar(small ? 2048 : 4096); key.shadow.camera.near = 2.5; key.shadow.camera.far = 9; key.shadow.bias = -.00012; key.shadow.normalBias = .0025; key.shadow.radius = 3;
   const rim = new THREE.DirectionalLight(0xff8a70, .55); rim.position.set(4, -.6, 2.2); const fill = new THREE.DirectionalLight(0xffdccb, .30); fill.position.set(.6, .8, 5);
   scene.add(key, key.target, rim, fill);
@@ -445,7 +445,7 @@ async function start(){
     g.redHue.value = r.hue*rad; g.redSat.value = r.saturation; g.redLum.value = r.brightness;
     g.tone.value = ['ACES', 'AgX', 'Soft', 'None'].indexOf(f.toneCurve); g.bloom.value = f.bloom; g.vig.value = f.vignette; g.grain.value = f.grain; g.ca.value = f.fringe;
     const a = l.angle*rad, h = l.height*rad; key.position.set(5.38*Math.sin(a)*Math.cos(h), 5.38*Math.sin(h), 5.38*Math.cos(a)*Math.cos(h)); key.intensity = 88*l.key; key.color.setRGB(1 + .25*l.warmth, .885 - .02*l.warmth, .80 - .42*l.warmth);
-    fill.intensity = .30*l.fill; rim.intensity = .55*l.fill; scene.environmentIntensity = .30*l.reflections; wall.material.color.set(l.wall);
+    fill.intensity = .30*l.fill; rim.intensity = .55*l.fill; scene.environmentIntensity = .30*l.reflections; wall.material.color.set(l.wall); wall.material.emissive.set(l.wall); wall.material.emissiveIntensity = l.wallBounce;
     uni.uGloss.value = b.gloss; uni.uDark.value = b.darkness; uni.uBulge.value = k.swelling; uni.uPulse.value = calm ? 0 : k.pulse;
   }
 
@@ -495,7 +495,7 @@ async function start(){
   if (window.DialKit && !/^#(clean|show)$/.test(location.hash) && !window.SILENCE_STILL){
     document.documentElement.style.setProperty('--wheel', wheelImage());
     DialKit.createDialRoot({position: 'top-right', theme: 'dark', defaultOpen: innerWidth > 800});
-    kit = DialKit.createDialKit('Silence', DIALS, {id: 'silence-v2', persist: true, onAction: a => { a = String(a); if (a.includes('replay')) replay(); if (a.includes('resetAll')) kit.resetValues(); }});
+    kit = DialKit.createDialKit('Silence', DIALS, {id: 'silence-v3', persist: true, onAction: a => { a = String(a); if (a.includes('replay')) replay(); if (a.includes('resetAll')) kit.resetValues(); }});
     kit.subscribe(v => { if (lookNow !== null && v.look !== lookNow){ lookNow = v.look; kit.setValues(lookOf(v.look)); return; } lookNow = v.look; apply(v);
       for (const k of ['shadows', 'midtones', 'highlights']){ const p = v.Wheels[k], r = Math.hypot(p.x, p.y); if (r > 1) kit.setValue('Wheels.' + k, {x: Math.trunc(p.x/r*100)/100, y: Math.trunc(p.y/r*100)/100}); } });
   } else apply(BASE);

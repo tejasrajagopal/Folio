@@ -139,7 +139,7 @@ sizes: new Set([...document.querySelectorAll('.wcell .wframe')].map(f => Math.ro
       for (let i = 0; i < 80 && !d.classList.contains('lb-on'); i++) await wait(100);
       const f = d.querySelector('iframe'), r = f.getBoundingClientRect(), w = f.contentWindow, x = d.querySelector('.lb-x').getBoundingClientRect(), top = document.elementFromPoint(x.left + x.width/2, x.top + x.height/2);
       const o = { on: d.classList.contains('lb-on'), full: r.width === innerWidth && Math.abs(r.height - innerHeight) < 1, bare: !w.document.querySelector('.dialkit-root,button,nav'), canvas: !!w.document.querySelector('canvas'), close: !!top.closest('.lb-x') };
-      w.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape' })); await wait(1000); return { ...o, shut: !d.open && !d.querySelector('iframe') && Math.abs(scrollY - y) < 4 }; });
+      w.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape' })); for (let i = 0; i < 40 && (d.open || d.querySelector('iframe')); i++) await wait(100); await wait(200); return { ...o, shut: !d.open && !d.querySelector('iframe') && Math.abs(scrollY - y) < 4 }; });
     check(name, 'lightbox: an interactive piece runs full screen without controls, and closes', Object.values(live).every(Boolean), JSON.stringify(live)); }
   // project view: a tile opens its project over the page; Esc brings the work back where it was
   await page.locator('.wcell:not([hidden]) .wtitle a').first().scrollIntoViewIfNeeded(); await page.waitForTimeout(400);   // the click would scroll otherwise
