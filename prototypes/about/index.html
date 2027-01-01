@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>About, four ways in</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Faculty+Glyphic&family=Google+Sans+Code:wght@400;500&family=Google+Sans+Flex:wght@200..900&display=swap" rel="stylesheet">
+<style>
+  /* ==== DESIGN TOKENS ====================================================================================================
+     Two layers. PRIMITIVES are the raw palette and scales — never used directly by components. SEMANTIC tokens name a job
+     (background, text, border, action…) and point at a primitive; dark mode swaps the semantic layer only. Components use
+     semantic tokens (and the spacing scale --s-* in base.css). The old names (--bg, --ink, --mute, --line, --wframe,
+     --whandle, --cellline) are kept as aliases so older rules keep working.                                              */
+  :root{
+    /* -- primitives: neutrals (warm-black ink, paper for dark-mode text) */
+    --neutral-0:#ffffff; --neutral-50:#f5f5f5; --neutral-100:#ececec; --neutral-200:#d9d9d9; --neutral-300:#cfcfcf; --neutral-500:#7a766f;
+    --neutral-700:#3a3a3a; --neutral-800:#2a2a2a; --neutral-850:#1c1c1c; --neutral-900:#141414; --neutral-950:#0f0f0f; --neutral-1000:#000000;
+    --paper:#f0eee9; --paper-500:#8f8b84;
+    /* -- primitives: brand — one orange (#F94C0D) and the fire around it, from ember to a light orange. No yellow: every step stays at a red-orange hue */
+    --ember-700:#B81D02; --ember-600:#DE3206; --orange-500:#F94C0D; --orange-400:#FF6A24; --orange-300:#FF8A4C; --orange-200:#FFA67A;
+    /* -- primitives: type */
+    --font-display:"Faculty Glyphic","JejuMyeongjo",serif;      /* name, statement, project titles */
+    --font-body:"Google Sans Flex",system-ui,sans-serif;          /* subtitle, descriptions, work titles */
+    --font-ui:"Google Sans Code","Geist Mono",ui-monospace,monospace;   /* buttons, nav, labels, tags */
+    --font-label:"Geist Pixel","Geist Mono",monospace;            /* the small "5+ years working at" */
+    --text-xs:12px; --text-sm:14px; --text-md:16px; --text-lg:18px; --text-xl:20px; --text-2xl:24px; --text-3xl:34px; --text-4xl:40px; --text-display:45px;
+    /* -- layout grid. Breakpoints (media queries can't read variables, so these are the numbers used everywhere):
+          phone  < 600px      one column of work, the phone layout
+          tablet 600–1023px   the phone layout (no orbit), work two to a row
+          desktop ≥ 1024px    the orbit layout (the switch is Mobile.breakpoint in config.js; CSS keys off html.m-list)
+       Columns: 12 on desktop, 8 on tablet, 4 on phones, with a 16px gutter and margin. ?grid in the URL shows them.        */
+    --grid-columns:12; --grid-gutter:16px; --grid-margin:16px;
+    /* -- primitives: shape, depth, time */
+    --radius-sm:4px; --radius-md:8px; --radius-lg:12px; --radius-full:999px;
+    --dur-instant:100ms; --dur-fast:150ms; --dur-base:250ms; --dur-slow:500ms;
+
+    /* -- semantic (light) */
+    --color-bg:var(--neutral-0);                 /* the page */
+    --color-surface:var(--neutral-0);            /* bars, panels, buttons that sit on the page */
+    --color-text:var(--neutral-900);             /* primary text and icons */
+    --color-text-muted:color-mix(in srgb,var(--color-text) 70%,transparent);   /* secondary text (≥ 6.8:1 on the page) */
+    --color-text-subtle:var(--neutral-500);      /* hints and captions (4.5:1) */
+    --color-border:var(--neutral-200);           /* tile edges, image edges, control outlines */
+    --color-hairline:rgba(0,0,0,.14);            /* section frames (hero, statement, work): pure black, or pure white on dark, at low opacity, so they sit on pictures and glass */
+    --color-border-subtle:var(--neutral-100);    /* quiet dividers */
+    --color-border-strong:var(--color-text);     /* tags, focus rings */
+    --color-grid-line:color-mix(in srgb,var(--color-text) 16%,transparent);
+    --color-accent:var(--orange-500);            /* the thin orange edge on the main button (Get in touch) */
+    --color-action:var(--neutral-1000);          /* the main button (Get in touch) */
+    --color-on-action:var(--neutral-0);
+    --color-focus:var(--color-text);
+/* the fire, coolest to hottest; dark mode shifts it one step hotter, so embers don't go muddy on black */
+    --fire-1:var(--ember-700); --fire-2:var(--ember-600); --fire-3:var(--orange-500); --fire-4:var(--orange-400); --fire-5:var(--orange-300);
+    --gradient-brand:linear-gradient(100deg,var(--fire-1) 0%,var(--fire-2) 22%,var(--fire-3) 50%,var(--fire-4) 76%,var(--fire-5) 100%);
+    /* the same fire for text that burns: two rows of flame tongues over the orange. Tiles repeat, so @keyframes blaze loops without a seam */
+    --blaze:radial-gradient(38px 40px at 50% 100%,var(--fire-5),transparent) 0 0/76px 84px,radial-gradient(30px 58px at 50% 100%,var(--fire-4),transparent) 34px 0/58px 112px,
+      radial-gradient(46px 50px at 50% 0%,var(--fire-1),transparent) 0 0/134px 96px,linear-gradient(var(--fire-3),var(--fire-3));
+    /* one light for every floating thing: a tight contact shadow + a wide soft lift (blur ≥ 2× the drop) */
+    --shadow-bar:0 1px 2px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.08);
+    --shadow-control:0 1px 2px rgba(0,0,0,.07);  /* a control inside a bar: the contact shadow only, lighter than its bar */
+
+    /* -- legacy aliases */
+    --bg:var(--color-bg); --ink:var(--color-text); --mute:var(--color-text-subtle); --line:var(--color-border-subtle);
+    --wframe:var(--color-border); --whandle:var(--color-border); --cellline:var(--color-grid-line);
+  }
+  /* -- semantic (dark): only this layer changes */
+  html[data-theme="dark"],[data-theme="dark"]{
+    --fire-1:var(--ember-600); --fire-2:var(--orange-500); --fire-3:var(--orange-400); --fire-4:var(--orange-300); --fire-5:var(--orange-200);
+    --gradient-brand:linear-gradient(100deg,var(--fire-1) 0%,var(--fire-2) 22%,var(--fire-3) 50%,var(--fire-4) 76%,var(--fire-5) 100%);
+    --blaze:radial-gradient(38px 40px at 50% 100%,var(--fire-5),transparent) 0 0/76px 84px,radial-gradient(30px 58px at 50% 100%,var(--fire-4),transparent) 34px 0/58px 112px,
+      radial-gradient(46px 50px at 50% 0%,var(--fire-1),transparent) 0 0/134px 96px,linear-gradient(var(--fire-2),var(--fire-2));
+    --color-bg:var(--neutral-950); --color-surface:var(--neutral-850); --color-text:var(--paper); --color-text-subtle:var(--paper-500);
+    --color-hairline:rgba(255,255,255,.14);
+    --color-border:var(--neutral-800); --color-border-subtle:var(--neutral-850);
+    --color-grid-line:color-mix(in srgb,var(--color-text) 14%,transparent);
+    --color-action:var(--paper); --color-on-action:var(--neutral-950);      /* the main button inverts so it stays visible on dark bars */
+    /* dark: a shadow can't show on black, so bars sit on a lighter surface with a faint light edge */
+    --shadow-bar:0 1px 2px rgba(0,0,0,.5), 0 8px 24px rgba(0,0,0,.5), inset 0 0 0 .5px rgba(255,255,255,.07); --shadow-control:0 1px 2px rgba(0,0,0,.4);
+  }
+  @media (max-width:1023px){ :root{--grid-columns:8} }
+  @media (max-width:599px){ :root{--grid-columns:4} }
+  /* the column overlay (?grid): checks alignment against the grid */
+  .grid-overlay{position:fixed;inset:0;z-index:9000;pointer-events:none;display:grid;grid-template-columns:repeat(var(--grid-columns),1fr);
+    gap:var(--grid-gutter);padding:0 var(--grid-margin)}
+  .grid-overlay i{background:color-mix(in srgb,var(--orange-500) 10%,transparent);border-inline:1px solid color-mix(in srgb,var(--orange-500) 35%,transparent)}
+
+  *{box-sizing:border-box;margin:0}
+  html{background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+  body{overflow-x:clip;background:var(--bg);transition:background-color .4s}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  :root{--hair:var(--color-hairline);--dotc:color-mix(in srgb,var(--ink) 40%,var(--bg));--ghost:color-mix(in srgb,var(--ink) 15%,var(--bg));--hot:var(--orange-500)}
+  .t{font-family:var(--font-display);font-weight:400;letter-spacing:-.03em;line-height:1.1;font-size:clamp(36px,5vw,72px)}
+  .b{font-family:var(--font-body);font-weight:300;letter-spacing:-.01em;line-height:1.55;font-size:clamp(18px,1.55vw,22px)}
+  .big{font-family:var(--font-display);font-weight:400;letter-spacing:-.025em;line-height:1.28;font-size:clamp(23px,2.5vw,36px)}
+  .w{display:inline-block;white-space:nowrap}
+
+  /* an icon is a tile of its own: a hairline square the height of the line, and it draws itself when its word arrives */
+  .ic{display:inline-block;position:relative;width:1.3em;height:1.3em;margin:-.3em .28em -.3em 0;vertical-align:-.08em;border:1px solid var(--hair);border-radius:4px;opacity:0;transition:opacity .3s}
+  .ic svg{position:absolute;inset:16%;width:68%;height:68%;overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .ic svg *{stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .9s cubic-bezier(.6,0,.2,1) calc(.12s + var(--i,0)*.1s),opacity .01s linear calc(.12s + var(--i,0)*.1s),stroke .9s ease .7s;stroke:var(--hot)}
+  .on > .ic,.ic.on{opacity:1} .on > .ic svg *{stroke-dashoffset:0;opacity:1;stroke:var(--ink)}
+
+  /* the preview's own bar */
+  .bar{position:fixed;z-index:50;left:50%;bottom:max(16px,env(safe-area-inset-bottom));translate:-50% 0;display:flex;gap:2px;padding:5px;border:1px solid var(--hair);border-radius:12px;background:color-mix(in srgb,var(--color-surface) 82%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);box-shadow:var(--shadow-bar)}
+  .bar button{height:42px;min-width:42px;padding:0 14px;border:0;border-radius:8px;background:none;color:var(--color-text-muted);font:400 14px/1 var(--font-ui);letter-spacing:-.03em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+  .bar button[aria-pressed="true"]{background:var(--color-action);color:var(--color-on-action)}
+  .bar button:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
+  .bar .sq{padding:0;display:grid;place-items:center} .bar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  @media (hover:hover){ .bar button:not([aria-pressed="true"]):hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)} }
+  @media (max-width:860px){ .bar button span{display:none} .bar button{padding:0 10px} }
+
+  /* ---- 1. Ruled ---- */
+  .v1{position:relative;width:min(820px,100% - 48px);overflow:visible;margin:0 auto;padding:22vh 0 46vh}
+  .v1::before{content:"";position:absolute;inset:0;border-inline:1px solid var(--hair);transform-origin:top;animation:down 1.6s cubic-bezier(.2,.8,.2,1) both;pointer-events:none}
+  @keyframes down{from{clip-path:inset(0 0 100% 0)}}
+  .v1 .row{position:relative;padding:clamp(28px,4vw,52px) clamp(18px,4.4vw,56px)}
+  .v1 .row > hr{position:absolute;top:0;left:calc(var(--over)*-1);right:calc(var(--over)*-1);--over:min(28px,2.4vw + 4px);height:1px;border:0;background:linear-gradient(90deg,transparent,var(--hair) var(--over) calc(100% - var(--over)),transparent);transform:scaleX(var(--r,0))}
+  .v1 .row > i{position:absolute;top:-2.5px;width:6px;height:6px;border-radius:50%;background:var(--dotc);transform:scale(var(--k,0))} .v1 .row > i:nth-of-type(1){left:-2.5px} .v1 .row > i:nth-of-type(2){right:-2.5px}
+  .v1 .ln{position:relative;display:block;white-space:nowrap;width:max-content;max-width:100%}
+  .v1 .ln > span{display:block;overflow-y:clip;overflow-x:visible;padding:.1em 0 .14em;margin:-.1em 0 -.14em}
+  .v1 .w{transform:translateY(120%);will-change:transform}
+  .v1 .ln > b{position:absolute;left:calc(var(--edge)*-1);width:calc(100cqw);bottom:-.02em;height:1px;background:var(--dotc);transform-origin:0 50%;transform:scaleX(0)}
+  .v1 .ln > em{position:absolute;left:calc(var(--edge)*-1 - 3px);bottom:calc(-.02em - 3px);width:7px;height:7px;background:var(--bg);border:1px solid var(--hot);opacity:0}
+  .v1 .row{--edge:clamp(18px,4.4vw,56px)}
+
+  /* ---- 2. Viewfinder ---- */
+  .v2{position:relative;width:min(900px,100% - 56px);margin:0 auto;padding:30vh 0 56vh}
+  .v2 p,.v2 h1{position:relative;width:fit-content} .v2 > * + p{margin-top:clamp(72px,11vh,120px)}
+  .v2 .g{color:var(--ghost)} .v2 .k{position:absolute;inset:0;clip-path:inset(0 100% 100% 0);pointer-events:none}
+  .v2 .g .ic{opacity:.5;border-color:var(--hair)} .v2 .g .ic svg{display:none}
+  .v2 .f{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;--c:color-mix(in srgb,var(--hot) var(--m,0%),color-mix(in srgb,var(--ink) 42%,var(--bg)))}
+  .v2 .f u{position:absolute;background:var(--c)} .v2 .f u:nth-of-type(-n+2){left:-22px;right:-22px;height:1px} .v2 .f u:nth-of-type(n+3){top:-22px;bottom:-22px;width:1px}
+  .v2 .f u:nth-of-type(1){top:0}.v2 .f u:nth-of-type(2){bottom:0}.v2 .f u:nth-of-type(3){left:0}.v2 .f u:nth-of-type(4){right:0}
+  .v2 .f i{position:absolute;width:8px;height:8px;margin:-4px;background:var(--bg);border:1px solid var(--c)}
+
+  /* ---- 3. Chaos to order ---- */
+  .v3{width:min(1180px,100% - 32px);margin:0 auto;padding:14vh 0 44vh;display:grid;grid-template-columns:repeat(12,1fr)}
+  .v3 .cell{position:relative;grid-column:span var(--n);margin:0 -1px -1px 0;padding:clamp(28px,3.6vw,52px);min-height:clamp(200px,24vw,320px);display:flex;align-items:center}
+  .v3 .cell::before{content:"";position:absolute;inset:0;border:1px solid var(--hair);border-radius:inherit;opacity:var(--o,0)}
+  .v3 .cell > i{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--dotc);transform:scale(var(--o,0))}
+  .v3 .cell > i:nth-of-type(1){left:10px;top:10px}.v3 .cell > i:nth-of-type(2){right:10px;top:10px}.v3 .cell > i:nth-of-type(3){left:10px;bottom:10px}.v3 .cell > i:nth-of-type(4){right:10px;bottom:10px}
+  .v3 .cell:first-child{min-height:58vh;border-radius:12px 12px 0 0} .v3 .cell:first-child h1{max-width:13.5em}
+  .v3 .cell:nth-last-child(2){border-radius:0 0 0 12px} .v3 .cell:last-child{border-radius:0 0 12px 0}
+  .v3 .w{position:relative;will-change:transform;opacity:0} .v3 .w::before{content:"";position:absolute;z-index:-1;inset:-.12em -.24em;border:1px solid color-mix(in srgb,var(--ink) 26%,var(--bg));border-radius:4px;background:var(--bg);opacity:var(--q,1)}
+  .v3 p,.v3 h1{position:relative;z-index:1}
+  @media (max-width:799px){ .v3 .cell{grid-column:1/-1;min-height:0} .v3 .cell:first-child{min-height:52vh} .v3 .cell:nth-last-child(2){border-radius:0} .v3 .cell:last-child{border-radius:0 0 12px 12px} }
+
+  /* ---- 4. One frame ---- */
+  .v4{position:relative} .v4 .pin{position:sticky;top:0;height:100vh;height:100svh;display:grid;place-items:center;overflow:clip;padding-bottom:60px}
+  .v4 .fr{position:relative;width:200px;height:120px}
+  .v4 .fr > u{position:absolute;background:var(--hair)} .v4 .fr > u:nth-of-type(-n+2){left:-100vw;right:-100vw;height:1px;-webkit-mask:linear-gradient(90deg,transparent calc(50% - min(49vw,720px)),#000 calc(50% - min(34vw,500px)) calc(50% + min(34vw,500px)),transparent calc(50% + min(49vw,720px)));mask:linear-gradient(90deg,transparent calc(50% - min(49vw,720px)),#000 calc(50% - min(34vw,500px)) calc(50% + min(34vw,500px)),transparent calc(50% + min(49vw,720px)))}
+  .v4 .fr > u:nth-of-type(n+3){top:-100vh;bottom:-100vh;width:1px;-webkit-mask:linear-gradient(transparent calc(50% - 46vh),#000 calc(50% - 26vh) calc(50% + 26vh),transparent calc(50% + 46vh));mask:linear-gradient(transparent calc(50% - 46vh),#000 calc(50% - 26vh) calc(50% + 26vh),transparent calc(50% + 46vh))}
+  .v4 .fr > u:nth-of-type(1){top:0}.v4 .fr > u:nth-of-type(2){bottom:0}.v4 .fr > u:nth-of-type(3){left:0}.v4 .fr > u:nth-of-type(4){right:0}
+  .v4 .fr > i{position:absolute;width:6px;height:6px;margin:-2.5px;border-radius:50%;background:var(--dotc)} .v4 .fr > i:nth-of-type(1){left:0;top:0}.v4 .fr > i:nth-of-type(2){right:0;top:0;margin-right:-2.5px}.v4 .fr > i:nth-of-type(3){left:0;bottom:0}.v4 .fr > i:nth-of-type(4){right:0;bottom:0}
+  .v4 .fr > svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke:var(--hot);stroke-width:1.25}
+  .v4 .tx{position:absolute;left:50%;top:calc(50% - 30px);translate:-50% -50%;width:max-content;max-width:min(820px,100vw - 88px)}
+  .v4 h1.tx{max-width:min(960px,100vw - 72px);text-align:center}
+  .v4 .ln{display:block;white-space:nowrap;overflow:hidden;padding:.1em .1em .16em;margin:-.1em -.1em -.16em} .v4 .ln > span{display:inline-block;transform:translateY(125%)}
+  .v4 h1 .ln,.v4 .mid .ln{text-align:center}
+
+  /* no movement: just the page */
+  .calm .w,.calm .ln > span,.calm .v3 .w{transform:none!important;opacity:1!important} .calm .ic{opacity:1} .calm .ic svg *{stroke-dashoffset:0;opacity:1;stroke:var(--ink);transition:none}
+</style>
+</head>
+<body>
+<main id="main"></main>
+<nav class="bar" aria-label="Variations"><button type="button" data-v="1">1<span>&nbsp;Ruled</span></button><button type="button" data-v="2">2<span>&nbsp;Viewfinder</span></button><button type="button" data-v="3">3<span>&nbsp;Chaos to order</span></button><button type="button" data-v="4">4<span>&nbsp;One frame</span></button><button type="button" class="sq" id="again" aria-label="Play again"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/></svg></button><button type="button" class="sq" id="theme" aria-label="Light or dark"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></button></nav>
+<script>
+(() => {
+  const TITLE = 'Somewhere between curiosity and obsession, I\u00a0found design.';
+  const TEXT = [
+    '{hand}Hello! Lovely to have you in my little corner of the digital world.',
+    'I’m Tejas Rajagopal, an independent brand designer based in {pin}Bangalore, India. For over half a decade, I’ve worked with ambitious startups and Fortune 500 companies, shaping identities, building digital experiences and giving ideas a little more soul.',
+    'I’ve always been fascinated by the little things that make us who we are. How you can recognise a friend by their {steps}footsteps, remember a {book}story told to you as a child, or develop an inexplicable attachment to an otherwise ordinary {cup}object.',
+    'Somewhere along the way, this fascination found its way into my work.',
+    'I see branding as a curious exercise in mimicking humanity. Giving an idea a {voice}voice, a {face}character, a way of behaving and, eventually, a place in someone’s life. Whether I’m working on a visual identity, crafting a narrative or designing a product, I find myself returning to the same question.',
+    'What would make someone {heart}care?',
+    'Outside of work, I often find myself lost in stories older than {temple}civilisations, pondering the peculiarities of human nature, building things to satisfy a passing curiosity or entertaining considerably more {bulb}ideas than I have the time to bring to\u00a0life.',
+    'Occasionally, I {pen}write about them.',
+    'I have a soft spot for thoughtful {compass}craftsmanship, unlikely {nodes}connections and the rather satisfying moment when seemingly unrelated things begin to make sense together.',
+    'I suppose I’ve always enjoyed making sense of the {chaos}chaos.',
+    'Design just happens to be my way of bringing {grid}order\u00a0to\u00a0it.'];
+  const P = (...d) => d.map(x => `<path d="${x}"/>`).join(''), C = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
+  // hand, pin, steps, book, cup, face, heart, temple, bulb and pen are Lucide icons (ISC licence); the rest are drawn for this page
+  const ICON = {
+    hand: P('M18 11V6a2 2 0 0 0-4 0', 'M14 10V4a2 2 0 0 0-4 0v2', 'M10 10.5V6a2 2 0 0 0-4 0v8', 'M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15'),
+    pin: P('M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0') + C(12, 10, 3),
+    steps: P('M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z', 'M4 13h4', 'M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z', 'M16 17h4'),
+    book: P('M12 7v14', 'M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z'),
+    cup: P('M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1', 'M6 2v2', 'M10 2v2', 'M14 2v2'),
+    voice: P('M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z', 'M8 8.5v3', 'M12 7v6', 'M16 8.5v3'),
+    face: C(12, 12, 10) + P('M8 14s1.5 2 4 2 4-2 4-2', 'M9 8.5v1', 'M15 8.5v1'),
+    heart: P('M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z'),
+    temple: P('M12 2 20 7H4Z', 'M6 11v7', 'M10 11v7', 'M14 11v7', 'M18 11v7', 'M3 22h18'),
+    bulb: P('M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5', 'M9 18h6', 'M10 22h4'),
+    pen: P('M21.17 6.83a2.83 2.83 0 0 0-4-4L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z', 'M15 5l4 4'),
+    compass: C(12, 4, 2) + P('M11.2 6 5 21', 'M12.8 6 19 21', 'M7.6 15c2.8 1.6 6 1.6 8.8 0'),
+    nodes: C(5, 6, 2.5) + C(19, 8, 2.5) + C(10, 19, 2.5) + P('M7.5 6.4 16.5 7.6', 'M17.4 10 11.5 17', 'M5.8 8.4 9.2 16.6'),
+    chaos: P('M2.5 16C3 8 8 3 10 5.500S5 17 7.500 18.500 14.500 4 17.500 5.500 12.500 17 15.500 18s5.500-3.500 6-8'),
+    grid: P('M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z', 'M3 12h18', 'M12 3v18') };
+  const icon = n => `<span class="ic"><svg viewBox="0 0 24 24">${ICON[n].replace(/<(path|circle)/g, (() => { let i = 0; return (m, t) => `<${t} pathLength="1" style="--i:${i++}"`; })())}</svg></span>`;
+  const words = s => s.split(' ').map(w => `<span class="w">${w.replace(/^\{(\w+)\}/, (_, n) => icon(n))}</span>`).join(' ');
+  const plain = s => s.replace(/\{\w+\}/g, '');
+  // what's seen is cut into words and lines; screen readers get the whole sentence
+  const block = (tag, cls, s, extra = '') => `<${tag} class="${cls}"><span class="sr">${plain(s)}</span><span aria-hidden="true" class="vis">${words(s)}</span>${extra}</${tag}>`;
+
+  const main = document.getElementById('main'), still = matchMedia('(prefers-reduced-motion: reduce)').matches, root = document.documentElement;
+  const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a)*t, smooth = t => t*t*(3 - 2*t), out = t => 1 - Math.pow(1 - t, 4), io = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2;
+  const vh = () => innerHeight, top = e => e.getBoundingClientRect().top + scrollY;
+  const split = (vis, wrap) => { const rows = []; let y = null; for (const w of [...vis.children]){ const t = w.getBoundingClientRect().bottom; if (y === null || Math.abs(t - y) > 8){ rows.push([]); y = t; } rows.at(-1).push(w); }
+    vis.textContent = ''; return rows.map(r => { const d = document.createElement('span'); d.className = 'ln'; d.innerHTML = wrap; const s = d.querySelector('span'); r.forEach((w, i) => { if (i) s.append(' '); s.append(w); }); vis.append(d); return { el: d, words: r }; }); };
+  const light = w => { if (w.querySelector('.ic')) w.classList.add('on'); };
+
+  const V = {
+    // 1. every line of text has a guide. Its point runs across the column and the words come up out of the line behind it; then the line lets go
+    1(){
+      main.innerHTML = `<article class="v1">${block('h1', 't', TITLE)}${TEXT.map(s => block('p', /care\?$/.test(s) ? 'big' : 'b', s)).join('')}</article>`;
+      const A = main.firstChild, L = []; A.querySelectorAll('h1,p').forEach((e, n) => { const r = document.createElement('div'); r.className = 'row'; e.before(r); r.append(e); if (n) r.insertAdjacentHTML('afterbegin', '<hr><i></i><i></i>'); });
+      A.querySelectorAll('.row').forEach(row => split(row.querySelector('.vis'), '<span></span><b></b><em></em>').forEach((l, i) => L.push({ ...l, row, first: !i, b: l.el.querySelector('b'), tip: l.el.querySelector('em'), c: 0, W: A.clientWidth, pos: null })));
+      L.forEach(l => { const r = l.el.getBoundingClientRect(), a = A.getBoundingClientRect(); l.y = r.bottom + scrollY; l.b.style.width = A.clientWidth + 'px'; l.pos = l.words.map(w => (w.getBoundingClientRect().left - a.left)/a.width); });
+      return dt => { let prev = 1; for (const l of L){ if (l.c >= 1){ prev = 1; continue; }
+          const want = cl((scrollY + vh()*.9 - l.y)/(vh()*.16)) > 0 && prev > .2; if (l.y < scrollY) l.c = 1; else if (want) l.c = Math.min(1, l.c + dt/1.25);      // jumped past: already there
+           prev = l.c; if (!l.c) continue;
+          const a = io(cl(l.c/.62)), gone = 1 - cl((l.c - .74)/.26); l.b.style.transform = `scaleX(${a})`; l.b.style.opacity = gone; l.tip.style.transform = `translateX(${a*l.W}px)`; l.tip.style.opacity = a < .995 ? 1 : gone;
+          l.words.forEach((w, i) => { const k = out(cl((l.c - .06 - l.pos[i]*.42)/.46)); w.style.transform = `translateY(${(1 - k)*120}%)`; if (k > .5) light(w); });
+          if (l.first){ l.row.style.setProperty('--r', out(cl(l.c/.7))); l.row.style.setProperty('--k', out(cl((l.c - .4)/.4))); } } };
+    },
+    // 2. one selection frame for the whole page. It fits itself round the paragraph you are on, and text is ink only once it has been inside it
+    2(){
+      main.innerHTML = `<article class="v2">${[TITLE, ...TEXT].map((s, i) => { const t = i ? 'p' : 'h1'; return `<${t} class="${i ? 'big' : 't'}"><span class="sr">${plain(s)}</span><span class="g" aria-hidden="true">${words(s)}</span><span class="k" aria-hidden="true">${words(s)}</span></${t}>`; }).join('')}<div class="f"><u></u><u></u><u></u><u></u>${[[0,0],[50,0],[100,0],[0,50],[100,50],[0,100],[50,100],[100,100]].map(([x, y]) => `<i style="left:${x}%;top:${y}%"></i>`).join('')}</div></article>`;
+      const A = main.firstChild, f = A.querySelector('.f'), a = A.getBoundingClientRect(), px = innerWidth < 600 ? 12 : 26, py = innerWidth < 600 ? 12 : 20;
+      const B = [...A.querySelectorAll('h1,p')].map(e => { const r = e.getBoundingClientRect(), g = [...e.querySelectorAll('.g .w')].map(w => w.getBoundingClientRect()), R = Math.max(...g.map(q => q.right)), k = e.querySelector('.k');
+        return { k, x: r.left - a.left, y: r.top - a.top, w: R - r.left, h: r.height, ew: r.width, by: 0, bx: 0, ic: [...k.querySelectorAll('.w')].filter(w => w.querySelector('.ic')).map(w => { const q = w.getBoundingClientRect(); return { w, x: q.left - r.left + 20, y: q.bottom - r.top }; }) }; });
+      const box = b => [b.x - px, b.y - py, b.x + b.w + px, b.y + b.h + py], at = box(B[0]), cur = [at[0], at[1], at[0], at[1]]; let heat = 0, age = 0;
+      return dt => { age += dt; const y = scrollY - base; let i = 0; const mid = b => b.y + b.h/2, focus = y + vh()*.48; while (i < B.length - 1 && mid(B[i + 1]) <= focus) i++;
+        const n = B[Math.min(i + 1, B.length - 1)], t = n === B[i] ? 0 : cl((focus - mid(B[i]))/(mid(n) - mid(B[i]))), p = box(B[i]), q = box(n), lead = smooth(cl((t - .22)/.46)), lag = smooth(cl((t - .46)/.46)), side = smooth(cl((t - .3)/.5));
+        const go = [lerp(p[0], q[0], side), lerp(p[1], q[1], lag), lerp(p[2], q[2], side), lerp(p[3], q[3], lead)], e = 1 - Math.exp(-dt*(age < 1.4 ? 3.4 : 11)); let v = 0;
+        for (let k = 0; k < 4; k++){ const d = (go[k] - cur[k])*e; v += Math.abs(d); cur[k] += d; } heat = lerp(heat, cl(v/dt/700), 1 - Math.exp(-dt*6));
+        f.style.transform = `translate(${cur[0]}px,${cur[1]}px)`; f.style.width = cur[2] - cur[0] + 'px'; f.style.height = cur[3] - cur[1] + 'px'; f.style.setProperty('--m', (heat*100).toFixed(0) + '%');
+        for (const b of B){ if (b.done) continue; const ny = cur[3] - b.y, nx = cur[2] - b.x; if (ny <= 0) continue; b.by = Math.max(b.by, ny); b.bx = Math.max(b.bx, nx); if (b.by >= b.h && b.bx >= b.w){ b.done = true; b.k.style.clipPath = 'none'; b.ic.forEach(c => light(c.w)); continue; }
+          b.k.style.clipPath = `inset(-10px ${b.ew - b.bx}px ${b.h - b.by}px -10px)`; b.ic.forEach(c => { if (b.by > c.y && b.bx > c.x) light(c.w); }); } };
+    },
+    // 3. the words begin as loose tiles and find their places; the last thing to arrive is the grid that holds them
+    3(){
+      const N = [12, 5, 7, 7, 5, 7, 5, 7, 5, 6, 6, 12], short = s => plain(s).length < 75;
+      main.innerHTML = `<article class="v3">${[TITLE, ...TEXT].map((s, i) => `<div class="cell" style="--n:${N[i]}"><i></i><i></i><i></i><i></i>${block(i ? 'p' : 'h1', i ? short(s) ? 'big' : 'b' : 't', s)}</div>`).join('')}</article>`;
+      let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647)/2147483647, small = innerWidth < 800;
+      const S = [...main.querySelectorAll('.cell')].map((c, n) => ({ c, y: top(c), h: c.offsetHeight, p: 0, n, ws: [...c.querySelectorAll('.w')].map(w => ({ w, d: rnd()*.45, x: (rnd() - .5)*(small ? 150 : 460), y: (rnd() - .32)*(small ? 190 : 340), r: (rnd() - .5)*46 })) }));
+      return dt => { for (const s of S){ if (s.p >= 1 && s.fin) continue; const want = s.n ? cl((scrollY + vh()*.98 - s.y)/(Math.min(s.h, vh()*.6) + vh()*.14)) : 1;
+          s.p = Math.max(s.p, Math.min(want, s.p + dt/(s.n ? .9 : 2.1))); if (!s.p) continue;
+          for (const o of s.ws){ const k = cl((s.p*1.12 - o.d)/.6), e = io(k); o.w.style.transform = k >= 1 ? 'none' : `translate(${o.x*(1 - e)}px,${o.y*(1 - e)}px) rotate(${o.r*(1 - e)}deg)`; o.w.style.opacity = cl(s.p*9 - o.d*6); o.w.style.setProperty('--q', 1 - cl((k - .82)/.18)); if (k > .85) light(o.w); }
+          s.c.style.setProperty('--o', out(cl((s.p - .78)/.22))); if (s.p >= 1) s.fin = true; } };
+    },
+    // 4. one frame, held in the middle of the screen. Scrolling traces its outline; a lap done, it lets the words go and pulls itself round the next ones
+    4(){
+      const all = [TITLE, ...TEXT], LAP = .8;
+      main.innerHTML = `<article class="v4"><div class="pin"><div class="fr"><u></u><u></u><u></u><u></u><svg><path pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg><i></i><i></i><i></i><i></i></div>${all.map((s, i) => block(i ? 'p' : 'h1', `tx ${i ? 'big' : 't'} ${plain(s).length < 75 ? 'mid' : ''}`, s)).join('')}</div></article>`;
+      const A = main.firstChild, fr = A.querySelector('.fr'), path = fr.querySelector('path'), phone = innerWidth < 600, px = phone ? 20 : 56, py = phone ? 24 : 44; A.style.height = `calc(${all.length*LAP*100}vh + 100vh)`;
+      const T = [...A.querySelectorAll('.tx')].map(e => { const w = Math.ceil(Math.max(...[...e.querySelectorAll('.w')].map(q => q.getBoundingClientRect().right)) - Math.min(...[...e.querySelectorAll('.w')].map(q => q.getBoundingClientRect().left))), h = e.offsetHeight; e.style.width = w + 2 + 'px'; const L = split(e.querySelector('.vis'), '<span></span>'); return { e, L: L.map(l => l.el.firstChild), ws: L.flatMap(l => l.words), w: w + 2*px, h: h + 2*py }; });
+      let on = -1, run = 0, sz = [0, 0], anims = []; fr.style.width = fr.style.height = '0px'; const M = { w: 0, h: 0, pw: 0, ph: 0, t: 1 };
+      const show = async i => { const me = ++run, old = T[on], now = T[i], back = i < on; on = i; M.pw = M.w; M.ph = M.h; M.t = 0; M.to = now;
+        if (old) old.L.forEach((l, k) => l.animate({ transform: [getComputedStyle(l).transform, `translateY(${back ? 125 : -125}%)`] }, { duration: 300, delay: k*18, easing: 'cubic-bezier(.6,0,.9,.4)', fill: 'both' }));
+        await new Promise(r => setTimeout(r, old ? 420 : 380)); if (me !== run) return;
+        now.L.forEach((l, k) => l.animate({ transform: [`translateY(${back ? -125 : 125}%)`, 'translateY(0)'] }, { duration: 800, delay: k*60, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'both' }));
+        setTimeout(() => me === run && now.ws.forEach(light), 320); };
+      T.forEach(t => t.L.forEach(l => l.animate({ transform: ['translateY(125%)', 'translateY(125%)'] }, { duration: 1, fill: 'both' })));
+      let lap = 0;
+      return dt => { const s = cl(scrollY/(vh()*LAP), 0, all.length - .001), i = Math.floor(s); if (i !== on){ lap = 0; show(i); }
+        if (M.t < 1){ M.t = Math.min(1, M.t + dt/.85); const e = io(cl((M.t - .12)/.88)); M.w = lerp(M.pw, M.to.w, e); M.h = lerp(M.ph, M.to.h, e); fr.style.width = M.w + 'px'; fr.style.height = M.h + 'px'; path.setAttribute('d', `M0 0H${M.w}V${M.h}H0Z`); }
+        lap = lerp(lap, M.t < .5 ? 0 : s - i, 1 - Math.exp(-dt*14)); path.setAttribute('stroke-dashoffset', 1 - lap); path.style.opacity = lap > .004 ? 1 : 0; };
+    }
+  };
+
+  let step = null, raf = 0, last = 0, id = 1, base = 0, wide = innerWidth;
+  const frame = t => { const dt = Math.min(.05, (t - last)/1000 || .016); last = t; if (step) step(dt); raf = requestAnimationFrame(frame); };
+  // reduced motion: the same text, in place, in a plain column
+  const calm = () => { root.classList.add('calm'); main.innerHTML = `<article class="v1">${block('h1', 't', TITLE)}${TEXT.map(s => block('p', 'b', s)).join('')}</article>`; main.querySelectorAll('h1,p').forEach(e => { e.style.padding = '20px 24px'; }); };
+  const play = (v, keep) => { id = v; step = null; const y = keep ? scrollY : 0; scrollTo({ top: 0, behavior: 'instant' }); document.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === String(v)));
+    try { history.replaceState(null, '', '#' + v); } catch(e){} if (still) return calm(); base = 0; const s = V[v](); if (v === 2) base = top(main.firstChild); if (y) scrollTo({ top: y, behavior: 'instant' }); step = s; };
+  document.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => play(+b.dataset.v)));
+  document.getElementById('again').addEventListener('click', () => play(id));
+  document.getElementById('theme').addEventListener('click', () => { if (root.dataset.theme) delete root.dataset.theme; else root.dataset.theme = 'dark'; });
+  addEventListener('resize', () => { if (innerWidth !== wide){ wide = innerWidth; play(id, true); } });
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  document.fonts.load('40px "Faculty Glyphic"').catch(() => {}).then(() => document.fonts.load('300 20px "Google Sans Flex"')).catch(() => {}).then(() => { play(+(/^#([1-4])$/.exec(location.hash) || [0, 1])[1]); raf = requestAnimationFrame(frame); });
+})();
+</script>
+</body>
+</html>
