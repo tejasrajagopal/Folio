@@ -31,7 +31,6 @@
   // Lab tiles that open something live instead of a picture: the piece itself, full screen, on a page of its own without any controls.
   const LIVE = { "sky": "lab/sky/", "labyrinth": "lab/labyrinth/", "silence": "prototypes/silence/#show", "card-flip": "lab/card-flip/" };
   const CLIPS = new Set(["card-flip"]);                                         // tiles that play a loop (clips.js)
-  const SCALE = [1, .72, .84, 1, .66, .88];                                     // how much of its frame each tile's picture takes, in turn
   const VER = { "nyuway-1": "?v=3" };                                           // a picture changed under the same name: a new address, past the cache
   const GRID = new Set(["nyuway-1","avant-1","river-1","cotravelin-1","onli-1","timelaps-1"]);
   const BIG = GRID;                                                             // what the Projects tab shows: one 16:9 tile for each project

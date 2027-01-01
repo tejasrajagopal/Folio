@@ -66,8 +66,9 @@ async function run(browser, base, name, opts){
       full: bands.every(b => Math.abs(b.lastElementChild.getBoundingClientRect().right - bands[0].lastElementChild.getBoundingClientRect().right) < 2),
 sizes: new Set([...document.querySelectorAll('.wcell .wframe')].map(f => Math.round(f.getBoundingClientRect().width / 20))).size,
       level: (() => { const r = [...document.querySelectorAll('.wg-band > *')].map(c => [c.offsetWidth, c.offsetHeight]); return r.every(x => Math.abs(x[0] - r[0][0]) < 3 && Math.abs(x[1] - r[0][1]) < 3); })(),
+      apart: [...document.querySelectorAll('.wcell .wimg')].map(f => f.getBoundingClientRect()).every((r, i, a) => !i || r.width > r.height * 1.3 || a[i - 1].width > a[i - 1].height * 1.3),
       names: [...document.querySelectorAll('.wtitle')].every(t => !t.textContent.includes('—')) }; });
-  check(name, 'work: 21 tiles in their own proportions, at different sizes inside equal frames, named by the project alone, with the six projects linked', all === 21 && mas.projects === 6 && !mas.cropped && mas.full && mas.sizes >= 3 && mas.level && mas.names, all + ' items ' + JSON.stringify(mas));
+  check(name, 'work: 21 tiles in their own proportions, in equal frames with no two square or upright ones together, named by the project alone, with the six projects linked', all === 21 && mas.projects === 6 && !mas.cropped && mas.full && mas.sizes >= 3 && mas.apart && mas.level && mas.names, all + ' items ' + JSON.stringify(mas));
   // the showreels: in the six projects' tiles and the Lab series' only, one picture at a time, a new one each second, resting off screen
   { await ev(() => document.querySelector('.wcell[data-id="nyuway-1"]').scrollIntoView({ block: 'center', behavior: 'instant' }));
     await page.waitForFunction(() => document.querySelector('.wcell[data-id="nyuway-1"] .wreel.on'), null, { timeout: 15000 }).catch(() => {});

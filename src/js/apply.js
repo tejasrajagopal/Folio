@@ -36,17 +36,20 @@
     const masonry = window.FOLIO_WORKS !== 'grid', rows = masonry && window.FOLIO_WORKS !== 'masonry';   // rows is the default
     wg.classList.toggle('wg-masonry', masonry);
     const shown = workFilter.pick(works.filter(c => c.show && (masonry || GRID.has(c.id) || LAB.has(c.id))));
-    const tile = (c, ar, s = 1) => { if (c.sample) return workFilter.sample(c, ar || '16/9'); const project = c.title.split('—')[0].trim();
+    const tile = (c, ar) => { if (c.sample) return workFilter.sample(c, ar || '16/9'); const project = c.title.split('—')[0].trim();
       // the projects' tiles are links to their page; the Lab's works have none and open in the lightbox
       const lab = LAB.has(c.id), [w, h] = TILE[c.id], name = project;
-      if (masonry) return `<article class="wcell${lab ? ' wlab' : ''}" style="--r:${(w / h).toFixed(4)};--s:${w < h ? Math.max(s, .82) : s}" data-cat="${lab ? 'lab' : 'projects'}" data-id="${c.id}"><div class="wframe" style="--ar:${ar}"><div class="wimg" style="background-image:url(${blurSrc('tiles', c.id)})"><img data-src="works/avif/${c.id}${innerWidth < 600 ? '-s' : ''}.avif${VER[c.id] || ''}" data-alt-src="works/${c.id}.webp${VER[c.id] || '?v=2'}" alt="${c.title}" width="${w}" height="${h}" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle">${lab ? `<button type="button" class="wopen" aria-haspopup="dialog"${SERIES[c.id] ? ` aria-label="${c.title}, ${SERIES[c.id].length} pictures"` : ''}>${name}</button>` : `<a href="#project-${pvSlug(project)}">${name}</a>`}</h3></article>`;
+      if (masonry) return `<article class="wcell${lab ? ' wlab' : ''}" style="--r:${(w / h).toFixed(4)}" data-cat="${lab ? 'lab' : 'projects'}" data-id="${c.id}"><div class="wframe" style="--ar:${ar}"><div class="wimg" style="background-image:url(${blurSrc('tiles', c.id)})"><img data-src="works/avif/${c.id}${innerWidth < 600 ? '-s' : ''}.avif${VER[c.id] || ''}" data-alt-src="works/${c.id}.webp${VER[c.id] || '?v=2'}" alt="${c.title}" width="${w}" height="${h}" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle">${lab ? `<button type="button" class="wopen" aria-haspopup="dialog"${SERIES[c.id] ? ` aria-label="${c.title}, ${SERIES[c.id].length} pictures"` : ''}>${name}</button>` : `<a href="#project-${pvSlug(project)}">${name}</a>`}</h3></article>`;
       return `<article class="wcell" data-cat="projects" data-id="${c.id}"><div class="wframe"><div class="wimg" style="background-image:url(${blurSrc('tiles', c.id)})"><img data-src="works/avif/${c.id}${innerWidth < 600 ? '-s' : ''}.avif" data-alt-src="works/${c.id}.webp?v=2" alt="${c.title}" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-${pvSlug(project)}">${project}</a></h3></article>`; };
     const empty = '<p class="wempty" hidden>Nothing in the lab yet.</p>';
     if (rows){
       // every tile is the same size, the one a 16:9 picture needs: two to a row, one on phones. The picture inside keeps its own
-      // proportions (TILE), so nothing is cropped, and the pictures come in different sizes (SCALE), centred (.wg-even in desktop.css). Tiles keep their reading order.
-      const n = innerWidth < 600 && !duo ? 1 : 2, out = []; for (let k = 0; k < shown.length; k += n) out.push(shown.slice(k, k + n));
-      const html = out.map((r, i) => `<div class="wg-band wg-wide wg-even">${r.map((c, j) => tile(c, c.sample ? '16/9' : TILE[c.id].join('/'), SCALE[(i*n + j) % SCALE.length])).join('')}${r.length < n ? '<div class="wg-fill" aria-hidden="true"></div>' : ''}</div>`).join('');
+      // proportions (TILE), as large as fits, so nothing is cropped (.wg-even in desktop.css). The square and upright
+      // ones are spread evenly among the wide ones, left and right in turn, so pictures of one shape don't bunch up.
+      const wide = c => c.sample || TILE[c.id][0] > TILE[c.id][1] * 1.3, odd = shown.filter(c => !wide(c)), mixed = shown.filter(wide), step = shown.length / odd.length;
+      odd.reduce((last, c, i) => { let at = Math.floor(step * i + step / 2); if (at % 2 === last % 2) at++; mixed.splice(at, 0, c); return at; }, -2);
+      const n = innerWidth < 600 && !duo ? 1 : 2, out = []; for (let k = 0; k < mixed.length; k += n) out.push(mixed.slice(k, k + n));
+      const html = out.map(r => `<div class="wg-band wg-wide wg-even">${r.map(c => tile(c, c.sample ? '16/9' : TILE[c.id].join('/'))).join('')}${r.length < n ? '<div class="wg-fill" aria-hidden="true"></div>' : ''}</div>`).join('');
       wg.dataset.small = innerWidth < 600;
       wg.innerHTML = html + empty;
     } else if (masonry){
