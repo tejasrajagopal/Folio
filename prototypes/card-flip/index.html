@@ -66,14 +66,14 @@ const DIALS = {
     paneWidth: [6.4,2,12,.1],             // cm
     frost: [.12,0,1,.01],
     dispersion: [.25,0,1,.01],
-    reflections: [1,0,3,.01],
+    reflections: [.34,0,3,.01],
     shading: [.5,0,1,.01],                // how dark the grooves are
-    tint: {type:'color', default:'#f5faf8'},
+    tint: {type:'color', default:'#dddddd'},
   },
-  Light: {_collapsed:true, exposure:[1,.5,1.6,.01], key:[1,0,2.5,.01], strips:[1,0,4,.01], fill:[1,0,3,.01], warmth:[0,-1,1,.01], angle:[0,-60,60,1]},
-  Shadow: {_collapsed:true, strength:[1,0,2,.01], softness:[1,.25,2.2,.01], grounding:[1,0,3,.01]},
-  Card: {_collapsed:true, gloss:[1,0,4,.01], roughness:[.13,.03,.5,.01], edge:{type:'color', default:'#d4d6d7'}},
-  Camera: {_collapsed:true, zoom:[1,.5,2.5,.01], height:[10.6,1,24,.1], orbit:[0,-35,35,.5]},
+  Light: {_collapsed:true, exposure:[.95,.5,1.6,.01], key:[1.72,0,2.5,.01], strips:[1,0,4,.01], fill:[1.19,0,3,.01], warmth:[0,-1,1,.01], angle:[2,-60,60,1]},
+  Shadow: {_collapsed:true, strength:[.55,0,2,.01], softness:[1.4,.25,2.2,.01], grounding:[.97,0,3,.01]},
+  Card: {_collapsed:true, gloss:[0,0,4,.01], roughness:[.19,.03,.5,.01], edge:{type:'color', default:'#ffffff'}},
+  Camera: {_collapsed:true, zoom:[.91,.5,2.5,.01], height:[13.4,1,24,.1], orbit:[11,-35,35,.5]},
   hidePanel: {type:'action', label:'Hide everything (H)'},
   reset: {type:'action', label:'Reset this version'},
 };
