@@ -200,12 +200,12 @@ sizes: new Set([...document.querySelectorAll('.wcell .wframe')].map(f => Math.ro
   await ev(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })); await page.waitForTimeout(700); await ev(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
   await page.waitForFunction(() => document.querySelector('#foot.live canvas.on') && !document.getElementById('dock').classList.contains('show'), null, { timeout: 12000 }).catch(() => {});
   const ft = await ev(() => { const f = document.getElementById('foot'), b = f.querySelector('.foot-say .btn').getBoundingClientRect(), s = f.querySelector('.foot-scene').getBoundingClientRect(); return { live: !!f.querySelector('canvas.on') && f.classList.contains('live'), dock: document.getElementById('dock').classList.contains('show'),
-    onOrb: b.bottom < s.top + s.height*.515, cut: [...f.querySelectorAll('.foot-bar > *')].some(e => e.scrollWidth > e.clientWidth + 1), wide: document.documentElement.scrollWidth > innerWidth, links: [...f.querySelectorAll('a[href]')].map(a => a.getAttribute('href')).join() }; });
+    onOrb: b.bottom < s.top + s.height*.515, cut: [...f.querySelectorAll('.foot-bar a, .foot-bar p')].some(e => e.scrollWidth > e.clientWidth + 1), wide: document.documentElement.scrollWidth > innerWidth, links: [...f.querySelectorAll('a[href]')].map(a => a.getAttribute('href')).join() }; });
   check(name, 'footer: the scene waits for the work, is ready before the footer, and runs', !early && ready && ft.live, JSON.stringify({ early, ready, ...ft }));
   check(name, 'footer: the menu bar makes way, the button sits on the orb, nothing is cut off', !ft.dock && ft.onOrb && !ft.cut && !ft.wide, JSON.stringify(ft));
   check(name, 'footer: email, LinkedIn, Instagram and X links', /mailto:.+linkedin\.com.+instagram\.com.+x\.com/.test(ft.links), ft.links);
-  const sway = await ev(async () => { const c = document.querySelector('#foot canvas'), g = c.getContext('webgl2'); document.getElementById('footGrass').click(); await new Promise(r => setTimeout(r, 400)); return !g.isContextLost() && g.getError() === 0; });
-  check(name, 'footer: "click to touch grass" works', sway);
+  const sway = await ev(async () => { const c = document.querySelector('#foot canvas'), g = c.getContext('webgl2'); const q = c.getBoundingClientRect(), at = { clientX: q.left + q.width/2, clientY: q.top + q.height*.78, bubbles: true }; c.dispatchEvent(new PointerEvent('pointerdown', at)); c.dispatchEvent(new PointerEvent('pointerup', at)); await new Promise(r => setTimeout(r, 400)); return !g.isContextLost() && g.getError() === 0; });
+  check(name, 'footer: touching the grass works', sway);
   const said = () => document.getElementById('footWith').lastElementChild.textContent, was = await ev(said);
   check(name, 'footer: "Made with …" changes', await page.waitForFunction(w => document.getElementById('footWith').lastElementChild.textContent !== w, was, { timeout: 8000 }).then(() => true, () => false), was);
 

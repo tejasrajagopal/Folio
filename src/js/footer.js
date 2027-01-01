@@ -1,6 +1,6 @@
   // ---- footer: its scene (footer-scene.js) is fetched once the visitor scrolls into the work, and drawn in the first pause in their scrolling
   // (setting it up takes a moment), or when the footer is a screen and a half away. So it is there on arrival. It only runs while on screen.
-  // "Click to touch grass" sends a ripple through the field; so does a click on the field itself.
+  // A click or tap on the field sends a ripple through it.
   const foot = $('foot');
   { let scene = null;
     const box = foot.querySelector('.foot-scene'), start = () => {
@@ -12,17 +12,18 @@
       addEventListener('scroll', wait, { passive: true }); wait(); near.observe(foot); };
     new IntersectionObserver((l, io) => { if (!l.at(-1).isIntersecting) return; io.disconnect();
       const s = document.createElement('script'); s.src = 'footer-scene.js?v=@@hash footer-scene.js@@'; s.onload = soon; s.onerror = () => s.remove(); document.head.append(s); }, { rootMargin: '1000000px 0px 0px 0px' }).observe($('works'));      // the margin: also when a jump to the end skips the work
-    let n = 0;
-    $('footGrass').addEventListener('click', () => { const w = box.clientWidth, h = box.clientHeight; if (scene) scene.touch(w*[.5, .22, .78][n++ % 3], h*.8); }); }
+  }
 
   // "Made with …": a new pair every few seconds while the footer is on screen. Screen readers, and visitors who ask for less motion, get the first one only
   if (!reduce){
-    const PAIRS = ['order & chaos', 'sweat & tears', 'design & code', 'love & hate', 'biryani & diet coke', 'logic & magic', 'trial & error', 'pixels & patience'], b = $('footWith'); let i = 0, timer = 0;
-    // both phrases are hidden in their own styles, so a slow device can't paint the two on top of each other before the animations start
-    const next = () => { const old = b.lastElementChild, u = document.createElement('u'), roll = { duration: 550, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'both' };
-      b.style.width = old.offsetWidth + 'px'; u.textContent = PAIRS[i = (i + 1) % PAIRS.length]; u.style.cssText = 'position:absolute;left:0;top:0;opacity:0'; old.style.opacity = 0; b.appendChild(u); const w = u.offsetWidth;
-      old.animate([{ transform: 'none', opacity: 1, filter: 'blur(0)' }, { transform: 'translateY(-70%)', opacity: 0, filter: 'blur(4px)' }], { ...roll, duration: 260, easing: 'ease-in' });
-      u.animate([{ transform: 'translateY(70%)', opacity: 0, filter: 'blur(4px)' }, { transform: 'none', opacity: 1, filter: 'blur(0)' }], { ...roll, delay: 170 }).finished.then(a => { old.remove(); u.style.cssText = ''; a.cancel(); b.style.width = ''; }, () => {});
-      b.style.width = w + 'px'; };
-    new IntersectionObserver(l => { clearInterval(timer); if (l.at(-1).isIntersecting) timer = setInterval(() => { if (!document.hidden) next(); }, 2600); }).observe(b);
+    const PAIRS = ['order & chaos', 'sweat & tears', 'design & code', 'biryani & diet coke', 'logic & magic', 'trial & error', 'pixels & patience'], b = $('footWith'); let i = 0, timer = 0;
+    // like the hero's words: the old pair flares and goes, the new one arrives in the fire gradient, and the colour drains to white from left to right.
+    // Both are hidden in their own styles, so a slow device can't paint one on top of the other before the animations start
+    const next = () => { const old = b.lastElementChild, u = document.createElement('u'), fire = getComputedStyle(b).getPropertyValue('--fire-4'), was = b.offsetWidth;
+      u.textContent = PAIRS[i = (i + 1) % PAIRS.length]; u.className = 'fire'; u.style.opacity = 0; old.style.cssText = 'position:absolute;right:0;top:0;opacity:0'; b.appendChild(u);
+      b.previousElementSibling.animate([{ transform: `translateX(${b.offsetWidth - was}px)` }, { transform: 'none' }], { duration: 550, easing: 'cubic-bezier(.16,1,.3,1)' });
+      old.animate([{ opacity: 1, color: '#fff' }, { opacity: 1, color: fire, offset: .5 }, { opacity: 0, color: fire, filter: 'blur(4px)' }], { duration: 320, easing: 'ease-in' });
+      u.animate([{ opacity: 0, transform: 'translateY(40%)', filter: 'blur(4px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 450, delay: 260, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'forwards' });
+      u.animate([{ backgroundPosition: '100% 0' }, { backgroundPosition: '0% 0' }], { duration: 1150, delay: 420, easing: 'cubic-bezier(.45,.05,.4,1)', fill: 'forwards' }).finished.then(() => { old.remove(); u.className = ''; u.style.cssText = ''; u.getAnimations().forEach(a => a.cancel()); }, () => {}); };
+    new IntersectionObserver(l => { clearInterval(timer); if (l.at(-1).isIntersecting) timer = setInterval(() => { if (!document.hidden) next(); }, 3200); }).observe(b);
   }
