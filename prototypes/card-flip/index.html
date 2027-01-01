@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ZINC card flip</title>
+<style>
+  html,body{margin:0;height:100%;background:#fff;color-scheme:light}
+  canvas{display:block;width:100vw;height:100vh;height:100dvh}
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="A ZINC Visa card turning in a white studio, showing a new design each half turn"></canvas>
+<script>
+{
+/* ---------- settings ---------- */
+const CARDS = ['cards/1.jpg','cards/2.jpg','cards/3.jpg','cards/4.jpg','cards/5.jpg','cards/6.jpg'];
+// the chip on each artwork, in px of the 1266 x 2000 file: left, top, right, bottom, corner radius (null = no chip)
+const CHIPS = [[664,148,854,411,17],[664,148,854,411,17],null,[600,238,796,465,34],[600,238,796,465,34],[600,238,796,465,34]];
+const BEAT  = 2;      // seconds per card: the hold plus the flip
+const FLIP  = .66;    // how much of the beat the flip itself takes
+const DRIFT = 8;      // degrees the card keeps creeping during the hold, so the light always moves
+const HOVER = 1.15;   // gap between the card and the floor, cm
+const RISE  = .18;    // how much it lifts mid flip, cm
+
+/* ---------- a real card, in cm (ISO 7810) ---------- */
+const W=5.398, H=8.56, T=.085, R=.318, BEVEL=.018;
+
+const canvas=document.getElementById('c');
+const gl=canvas.getContext('webgl2',{antialias:true,alpha:false,preserveDrawingBuffer:true});
+const N=CARDS.length, LOOP=N*BEAT;
+
+/* ---------- motion ---------- */
+const clamp=(x,a,b)=>Math.min(Math.max(x,a),b);
+function angle(t){
+  const k=t/BEAT, i=Math.floor(k), u=k-i;
+  const x=clamp((u-(1-FLIP)/2)/FLIP,0,1);
+  const s=x*x*x*(x*(6*x-15)+10);
+  const fade=1-16*(u*(1-u))**2;
+  const drift=DRIFT*Math.PI/180*2*(u<.5?u:u-1)*fade;
+  return Math.PI*(i+s)+drift;
+}
+const lift=t=>HOVER+RISE*Math.sin(Math.PI*((t/BEAT)%1))**2;
+
+/* ---------- shaders ---------- */
+// The studio is shared by both shaders: softboxes as rectangles (centre, half-width axis, half-height axis, radiance).
+const STUDIO=`#version 300 es
+precision highp float;
+precision highp int;
+const float PI=3.14159265;
+const int NL=5;
+uniform vec3 Lc[NL],Lu[NL],Lv[NL],Le[NL];
+uniform vec3 C,X,Nf;            // card centre, its width axis, its front normal
+uniform sampler2D front,back;
+const vec2 HALF=vec2(${W/2},${H/2});
+const float RAD=${R};
+const vec3 AMB=vec3(.303); // soft fill from the white room
+float sdCard(vec2 p){vec2 q=abs(p)-HALF+RAD;return length(max(q,0.))+min(max(q.x,q.y),0.)-RAD;}
+float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+vec3 enc(vec3 x){return mix(12.92*x,1.055*pow(max(x,1e-5),vec3(1./2.4))-.055,step(.0031308,x));}
+`;
+const FLOOR_VS=`#version 300 es
+in vec2 p;uniform mat4 iVP;out vec3 a,b;
+void main(){vec4 n=iVP*vec4(p,-1,1),f=iVP*vec4(p,1,1);a=n.xyz/n.w;b=f.xyz/f.w;gl_Position=vec4(p,0,1);}`;
+// Floor: pure white times the share of light the card lets through, plus the colour the card throws back.
+const FLOOR_FS=STUDIO+`
+in vec3 a,b;out vec4 o;
+float edge(vec3 p,vec3 q){ // Lambert form factor of one polygon edge, for a floor facing up
+  float c=clamp(dot(p,q),-.99999,.99999);vec3 k=cross(p,q);return acos(c)*k.z/max(length(k),1e-6);}
+void main(){
+  vec3 d=b-a;o=vec4(1);
+  if(d.z>-1e-4)return;
+  vec3 P=a-d*a.z/d.z;
+  if(length(P.xy)>34.)return;
+  vec3 lit=AMB*PI,all=lit;
+  // how much of the room above this point the card covers (exact)
+  vec3 z=vec3(0,0,HALF.y),x=X*HALF.x,Q=C-P;
+  vec3 c0=normalize(Q-x-z),c1=normalize(Q+x-z),c2=normalize(Q+x+z),c3=normalize(Q-x+z);
+  float F=abs(edge(c0,c1)+edge(c1,c2)+edge(c2,c3)+edge(c3,c0))/(2.*PI);
+  lit*=1.-F;
+  float side=dot(Q,Nf);
+  for(int i=0;i<NL;i++){
+    vec3 ln=normalize(cross(Lu[i],Lv[i]));
+    float step_=max(length(Lu[i]),length(Lv[i]))*2./GRID.;
+    for(int j=0;j<GRID;j++)for(int k=0;k<GRID;k++){
+      vec2 s=(vec2(j,k)+.5)/GRID.*2.-1.;
+      vec3 L=Lc[i]+Lu[i]*s.x+Lv[i]*s.y-P;
+      float r2=dot(L,L),e=max(L.z,0.)*abs(dot(L,ln))/(r2*r2);
+      float dn=dot(L,Nf),h=side/(abs(dn)<1e-4?1e-4:dn),occ=0.;
+      if(h>0.&&h<1.){
+        vec3 q=L*h-Q;
+        float w=.62*step_*h+.02;
+        // a card seen nearly edge-on by the light still has its thickness
+        occ=smoothstep(w,-w,sdCard(vec2(dot(q,X),q.z)));
+      }
+      float A=length(cross(Lu[i],Lv[i]))*4./(GRID.*GRID.);
+      all+=Le[i]*e*A;lit+=Le[i]*e*A*(1.-occ);
+    }
+  }
+  // the face this point can see tints the floor
+  vec3 tint=side<0.?textureLod(front,vec2(.5,.75),7.).rgb:textureLod(back,vec2(.5,.75),7.).rgb;
+  tint=mix(vec3(dot(tint,vec3(.3,.6,.1))),tint,.35);
+  lit+=F*PI*tint*.75;
+  vec3 c=lit/all;
+  // grounding shadow, tightest right under the card
+  vec2 gp=P.xy-C.xy;float gx=dot(gp,X.xy),gy=dot(gp,Nf.xy);
+  float gd=length(vec2(max(abs(gx)-HALF.x+.5,0.),gy));
+  float lo=C.z-HALF.y;
+  c*=1.-.20*exp(-gd*gd/(.55*lo*lo+.12));
+  c=1.-max(1.-c-.034,0.)*1.08;               // the faintest spill is clipped, so the page stays plain white
+  float fade=smoothstep(34.,18.,length(P.xy))*smoothstep(-7.5,-2.5,P.y);
+  c=mix(vec3(1),c,fade);
+  c=enc(clamp(c,0.,1.));
+  o=vec4(c+(hash(gl_FragCoord.xy)-.5)/255.*step(c.g,.998),1);
+}`.replaceAll('GRID.','8.').replaceAll('GRID','8');
+
+const CARD_VS=`#version 300 es
+in vec3 p,n;in vec2 uv;in float m;
+uniform mat4 VP;uniform vec3 C,X,Nf;
+out vec3 P,N;out vec2 U;flat out float M;
+void main(){
+  P=C+X*p.x-Nf*p.y+vec3(0,0,p.z);N=X*n.x-Nf*n.y+vec3(0,0,n.z);
+  U=uv;M=m;gl_Position=VP*vec4(P,1);
+}`;
+const CARD_FS=STUDIO+`
+in vec3 P,N;in vec2 U;flat in float M;out vec4 o;
+uniform vec3 eye;uniform vec4 chipF,chipB;uniform vec2 chipR;
+vec3 tex(vec2 u){return M<.5?texture(front,u).rgb:texture(back,u).rgb;}
+float soft(float x,float h,float s){return .5*(tanh((h-x)/s*1.2)+tanh((h+x)/s*1.2));}
+// what a reflected ray sees, blurred by roughness: softboxes, white floor with the card's own shadow, dim room
+vec3 studio(vec3 p,vec3 r,float rough){
+  vec3 c=mix(vec3(.05),vec3(.30),smoothstep(-.1,.9,r.z));
+  float fl=smoothstep(rough*.6,-rough*.6,r.z+.03);
+  float t=p.z/max(-r.z,.02);
+  c=mix(c,vec3(.85)*mix(.45,1.,1.-exp(-t*.3))*exp(-t*.045),fl); // the pool of light on the floor falls off
+  for(int i=0;i<NL;i++){
+    vec3 n=normalize(cross(Lu[i],Lv[i]));
+    float d=dot(r,n);if(abs(d)<1e-3)continue;
+    float h=dot(Lc[i]-p,n)/d;if(h<=0.)continue;
+    vec3 q=p+r*h-Lc[i];
+    float a=length(Lu[i]),b=length(Lv[i]),s=h*rough+.25;
+    float k=soft(dot(q,Lu[i])/a,a,s/max(abs(d),.3))*soft(dot(q,Lv[i])/b,b,s/max(abs(d),.3));
+    float up=.5+.5*tanh((p.z+r.z*h)/(h*rough*.5+.3));    // the floor hides what is below it
+    c+=Le[i]*k*up;
+  }
+  return c;
+}
+void main(){
+  vec3 n=normalize(N),v=normalize(eye-P),base;
+  float metal=0.,rough=.13;
+  if(M>1.5){base=vec3(.66,.675,.68);metal=1.;rough=.17;}
+  else{
+    base=tex(U);
+    vec4 ch=M<.5?chipF:chipB;float cr=M<.5?chipR.x:chipR.y;
+    vec2 px=U*vec2(1266,2000);
+    if(ch.z>0.){
+      vec2 q=abs(px-ch.xy)-ch.zw+cr;
+      float d=length(max(q,0.))+min(max(q.x,q.y),0.)-cr,aa=fwidth(px.y)+.7;
+      float in_=smoothstep(aa,-aa,d);
+      if(in_>0.){
+        const vec3 lum=vec3(.3,.6,.1);
+        vec2 e=vec2(1.6/1266.,0),f=vec2(0,1.6/2000.);
+        #define hh(u) smoothstep(.04,.3,dot(tex(u),lum))
+        float h=hh(U);
+        vec2 g=vec2(hh(U+e)-hh(U-e),hh(U+f)-hh(U-f));
+        vec2 out_=q.x>0.&&q.y>0.?normalize(q):q.x>q.y?vec2(1,0):vec2(0,1);
+        g+=out_*sign(px-ch.xy)*-smoothstep(7.,0.,abs(d+3.))*.5; // rolled rim
+        vec3 x=(M<.5?1.:-1.)*X;
+        n=normalize(n-(x*g.x-vec3(0,0,g.y))*.28*in_);
+        metal=in_*h*.4;rough=mix(rough,.24,in_);
+        base*=1.+.28*in_*h;
+      }
+    }
+    // satin laminate: a very fine tooth in the finish
+    float g1=hash(floor(px*.9)),g2=hash(floor(px*.9)+71.);
+    float near=smoothstep(2.2,.9,fwidth(px.y));
+    n=normalize(n+near*.006*(vec3(g1,g2,g1*g2*2.)-.5));
+  }
+  float nv=max(dot(n,v),.001);
+  // diffuse from every softbox, the room and the floor
+  vec3 E=AMB*PI*(.5+.5*n.z*.5)+vec3(.62)*PI*.5*(1.-.5*n.z)*mix(.62,1.,1.-exp(-P.z*.32));
+  for(int i=0;i<NL;i++){
+    vec3 ln=normalize(cross(Lu[i],Lv[i]));float A=length(cross(Lu[i],Lv[i]))*4./9.;
+    for(int j=0;j<9;j++){
+      vec2 s=vec2(j%3-1,j/3-1)*.667;
+      vec3 L=Lc[i]+Lu[i]*s.x+Lv[i]*s.y-P;float r2=dot(L,L);
+      E+=Le[i]*max(dot(L,n),0.)*abs(dot(L,ln))/(r2*r2)*A;
+    }
+  }
+  vec3 r=reflect(-v,n);
+  vec3 F0=mix(vec3(.05),base,metal);
+  vec3 F=F0+(max(vec3(1.-rough),F0)-F0)*pow(1.-nv,5.);
+  vec3 spec=studio(P,r,rough);
+  if(M>1.5)spec=mix(spec,vec3(.62),.45);  // the edge is brushed, so it also picks up the white room
+  spec*=F;
+  vec3 c=base*(1.-metal)*(1.-F)*E*KD+spec;
+  const float k=.80;vec3 y=(c-k)/(1.-k);
+  c=mix(c,k+(1.-k)*(1.-exp(-y)),step(k,c)); // film shoulder, so highlights roll off
+  c=enc(clamp(c,0.,1.));
+  o=vec4(c+(hash(gl_FragCoord.xy+9.)-.5)/255.,1);
+}`.replace('KD','(.335)');
+
+function program(vs,fs,attrs){
+  const p=gl.createProgram();
+  for(const [t,s] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
+    const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);
+    if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(h));
+    gl.attachShader(p,h);
+  }
+  attrs.forEach((a,i)=>gl.bindAttribLocation(p,i,a));
+  gl.linkProgram(p);
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
+  const u={};
+  for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){
+    const name=gl.getActiveUniform(p,i).name.replace('[0]','');u[name]=gl.getUniformLocation(p,name);
+  }
+  return {p,u};
+}
+
+/* ---------- card mesh: two faces, a bevelled metal edge ---------- */
+function cardMesh(){
+  const S=28,out=[];
+  const ring=ins=>{
+    const a=[],r=R-ins,w=W/2-ins,h=H/2-ins;
+    [[w-r,h-r],[-w+r,h-r],[-w+r,-h+r],[w-r,-h+r]].forEach(([x,z],q)=>{
+      for(let j=0;j<=S;j++){const t=(q+j/S)*Math.PI/2;a.push([x+r*Math.cos(t),z+r*Math.sin(t),Math.cos(t),Math.sin(t)]);}
+    });
+    return a;
+  };
+  const push=(x,y,z,nx,ny,nz,m)=>out.push(x,y,z,nx,ny,nz,.5+(m===1?-1:1)*x/W*.996,.5-z/H*.996,m);
+  const face=ring(BEVEL),n=face.length;
+  for(const m of [0,1]){
+    const y=m?T/2:-T/2,ny=m?1:-1;
+    for(let j=0;j<n;j++){
+      const a=face[j],b=face[(j+1)%n];
+      push(0,y,0,0,ny,0,m);push(a[0],y,a[1],0,ny,0,m);push(b[0],y,b[1],0,ny,0,m);
+    }
+  }
+  const prof=[];
+  for(let j=0;j<=4;j++){const t=j/4*Math.PI/2;prof.push([BEVEL*(1-Math.sin(t)),-T/2+BEVEL*(1-Math.cos(t)),Math.sin(t),-Math.cos(t)]);}
+  for(let j=4;j>=0;j--){const q=prof[j];prof.push([q[0],-q[1],q[2],-q[3]]);}
+  for(let k=0;k<prof.length-1;k++){
+    const A=prof[k],B=prof[k+1],ra=ring(A[0]),rb=ring(B[0]);
+    const v=(r,q,j)=>{const e=r[j%n];push(e[0],q[1],e[1],e[2]*q[2],q[3],e[3]*q[2],2);};
+    for(let j=0;j<n;j++){v(ra,A,j);v(rb,B,j);v(rb,B,j+1);v(ra,A,j);v(rb,B,j+1);v(ra,A,j+1);}
+  }
+  return new Float32Array(out);
+}
+
+/* ---------- small maths ---------- */
+const sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const norm=a=>{const l=Math.hypot(...a);return a.map(v=>v/l);};
+function invert(m){ // 4x4
+  const r=[...m],o=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+  for(let c=0;c<4;c++){
+    let p=c;for(let i=c;i<4;i++)if(Math.abs(r[i*4+c])>Math.abs(r[p*4+c]))p=i;
+    for(let j=0;j<4;j++){[r[c*4+j],r[p*4+j]]=[r[p*4+j],r[c*4+j]];[o[c*4+j],o[p*4+j]]=[o[p*4+j],o[c*4+j]];}
+    const d=r[c*4+c];for(let j=0;j<4;j++){r[c*4+j]/=d;o[c*4+j]/=d;}
+    for(let i=0;i<4;i++)if(i!==c){const f=r[i*4+c];for(let j=0;j<4;j++){r[i*4+j]-=f*r[c*4+j];o[i*4+j]-=f*o[c*4+j];}}
+  }
+  return o;
+}
+
+/* ---------- studio lights: place, width, height, radiance ---------- */
+const AIM=[0,0,HOVER+H/2];
+const softbox=(at,w,h,e)=>{
+  const f=norm(sub(AIM,at)),u=norm(cross(f,[0,0,1])),v=cross(u,f);
+  return {c:at,u:u.map(x=>x*w/2),v:v.map(x=>x*h/2),e};
+};
+const LIGHTS=[
+  softbox([-5.5,-13,26],10,10,[9.05,9.05,9.05]),     // key: high, front left
+  softbox([13,-21,9],3.4,20,[5.6,5.7,5.85]),     // strip right: the band that sweeps the face
+  softbox([-16,-17,9],2.4,20,[5,5,5]),           // strip left
+  softbox([3,7,24],12,6,[1.7,1.7,1.7]),          // top, behind: lights the upper edge
+  softbox([9,-32,17],13,9,[2.6,2.6,2.6])         // large front fill
+];
+
+/* ---------- set up ---------- */
+const ATTR=['p','n','uv','m'];
+const floorP=program(FLOOR_VS,FLOOR_FS,['p']),cardP=program(CARD_VS,CARD_FS,ATTR);
+const mesh=cardMesh(),count=mesh.length/9;
+const vaoF=gl.createVertexArray();gl.bindVertexArray(vaoF);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+const vaoC=gl.createVertexArray();gl.bindVertexArray(vaoC);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,mesh,gl.STATIC_DRAW);
+[[3,0],[3,12],[2,24],[1,32]].forEach(([s,o],i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,s,gl.FLOAT,false,36,o);});
+for(const {p,u} of [floorP,cardP]){
+  gl.useProgram(p);
+  gl.uniform3fv(u.Lc,LIGHTS.flatMap(l=>l.c));gl.uniform3fv(u.Lu,LIGHTS.flatMap(l=>l.u));
+  gl.uniform3fv(u.Lv,LIGHTS.flatMap(l=>l.v));gl.uniform3fv(u.Le,LIGHTS.flatMap(l=>l.e));
+  gl.uniform1i(u.front,0);gl.uniform1i(u.back,1);
+}
+const aniso=gl.getExtension('EXT_texture_filter_anisotropic');
+async function texture(src){
+  const im=new Image();im.src=src;await im.decode();
+  const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.SRGB8_ALPHA8,gl.RGBA,gl.UNSIGNED_BYTE,im);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  if(aniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(16,gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+  return t;
+}
+const chipBox=i=>{const c=CHIPS[i];return c?[(c[0]+c[2])/2,(c[1]+c[3])/2,(c[2]-c[0])/2,(c[3]-c[1])/2]:[0,0,0,0];};
+
+/* ---------- camera: a long lens, a little above the card ---------- */
+const EYE=[0,-36,10.6],LOOK=[.35,0,HOVER+H/2-.55];
+let VP,iVP;
+function camera(w,h,jx=0,jy=0){   // jx, jy: a shift in pixels, for the video export's anti-aliasing
+  const a=w/h,t=Math.max(6.15,5.0/a)/36.4;    // keeps the card and its shadow inside any frame
+  const f=norm(sub(LOOK,EYE)),r=norm(cross(f,[0,0,1])),u=cross(r,f),n=8,z=160;
+  const V=[...r,-dot(r,EYE),...u,-dot(u,EYE),...f.map(x=>-x),dot(f,EYE),0,0,0,1];
+  const P=[1/(t*a),0,2*jx/w,0,0,1/t,2*jy/h,0,0,0,-(z+n)/(z-n),-2*z*n/(z-n),0,0,-1,0];
+  VP=[];for(let i=0;i<4;i++)for(let j=0;j<4;j++)VP.push([0,1,2,3].reduce((s,k)=>s+P[i*4+k]*V[k*4+j],0));
+  iVP=invert(VP);
+}
+function resize(){
+  const d=Math.min(devicePixelRatio||1,2),w=Math.round(canvas.clientWidth*d),h=Math.round(canvas.clientHeight*d);
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+  gl.viewport(0,0,w,h);camera(w,h);
+}
+
+/* ---------- one frame ---------- */
+let tex=[];
+function draw(t,parts='fc'){
+  t=((t%LOOP)+LOOP)%LOOP;
+  const a=angle(t),k=Math.floor(t/BEAT),even=k%2===0;
+  // the side facing away takes the next design while nobody can see it
+  const f=(even?k:k+1)%N,b=(even?k+1:k)%N;
+  const X=[Math.cos(a),Math.sin(a),0],Nf=[Math.sin(a),-Math.cos(a),0],C=[0,0,lift(t)+H/2];
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex[f]);
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex[b]);
+  const pose=({p,u})=>{gl.useProgram(p);gl.uniform3fv(u.C,C);gl.uniform3fv(u.X,X);gl.uniform3fv(u.Nf,Nf);return u;};
+  gl.disable(gl.DEPTH_TEST);
+  if(parts.includes('f')){
+    const u=pose(floorP);gl.uniformMatrix4fv(u.iVP,true,iVP);gl.bindVertexArray(vaoF);gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+  if(parts.includes('c')){
+    gl.enable(gl.DEPTH_TEST);gl.clear(gl.DEPTH_BUFFER_BIT);
+    const u=pose(cardP);gl.uniformMatrix4fv(u.VP,true,VP);gl.uniform3fv(u.eye,EYE);
+    gl.uniform4fv(u.chipF,chipBox(f));gl.uniform4fv(u.chipB,chipBox(b));
+    gl.uniform2f(u.chipR,CHIPS[f]?.[4]??0,CHIPS[b]?.[4]??0);
+    gl.bindVertexArray(vaoC);gl.drawArrays(gl.TRIANGLES,0,count);
+  }
+}
+
+Promise.all(CARDS.map(texture)).then(t=>{
+  tex=t;resize();addEventListener('resize',resize);
+  window.cardFlip={draw,camera,angle,LOOP,BEAT,gl,canvas}; // tools/card-flip-video.cjs steps through this
+  if(location.hash==='#still'){draw(0);return;}
+  const calm=matchMedia('(prefers-reduced-motion: reduce)');
+  let t0;
+  const frame=now=>{
+    t0??=now;const s=(now-t0)/1000;
+    draw(calm.matches?Math.floor(s/3)*BEAT:s);   // reduced motion: the designs change without the spin
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+});
+}
+</script>
+</body>
+</html>
