@@ -1,17 +1,17 @@
   /* ---- footer: the orb and the field (js/footer-scene.js draws them), the last call to action over them, and a row of links.
      Always dark, whatever the theme. On a wide screen the links lie over the foot of the grass; on phones they follow it. */
-  .foot{position:relative;z-index:5;padding:0 15px 15px;color:#fff}
-  .foot-in{position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:calc(100vh - 30px);height:calc(100svh - 30px);min-height:620px;max-height:1100px;overflow:hidden;isolation:isolate;
-    border-radius:var(--radius-lg);background:#000;--foot-line:rgba(255,255,255,.2)}
-  .foot-win{position:relative;overflow:hidden;border-radius:var(--radius-lg);background:#000}
-  /* arriving: the footer is uncovered, not pushed in. Its contents start a quarter of their height up and half in the dark, and settle as it fills the
-     screen. Driven by the scroll itself, off the main thread; a browser without scroll timelines shows the footer at rest */
+  .foot{position:relative;z-index:5;color:#fff}
+  .foot-in{position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:100vh;height:100lvh;min-height:620px;overflow:hidden;isolation:isolate;
+    background:#000;--foot-line:rgba(255,255,255,.2)}
+  .foot-win{position:relative;overflow:hidden;background:#000}
+  /* arriving: the footer lies still under the page and the work lifts off it. .foot-win scrolls with the page and its contents are moved back by as much,
+     so they hold their place, coming out of the dark. Driven by the scroll itself, off the main thread; a browser without scroll timelines just scrolls to it */
   @supports (animation-timeline:view()){ @media (prefers-reduced-motion:no-preference){
     .foot{view-timeline:--foot block}
-    .foot-in,.foot-win::after{animation:footRise linear both;animation-timeline:--foot;animation-range:entry 0% entry 100%}
+    .foot-in,.foot-win::after{animation:footHold linear both;animation-timeline:--foot;animation-range:entry 0% entry 100%}
     .foot-win::after{content:"";position:absolute;inset:0;background:#000;pointer-events:none;animation-name:footLight}
   } }
-  @keyframes footRise{from{transform:translateY(-25%)}}
+  @keyframes footHold{from{transform:translateY(max(-100%,-100vh))}}
   @keyframes footLight{from{opacity:.5} to{opacity:0}}
   .foot-scene{position:absolute;inset:0;z-index:-1;overflow:hidden}
   /* the orb without the scene: seen until it loads, and where WebGL is off */
@@ -19,10 +19,11 @@
     background:linear-gradient(#244ee7 45%,#8d5fb7 68%,#f06f8a 80%,#ed583e 90%,#fff 99%);box-shadow:inset 0 0 60px rgba(252,244,219,.5)}
   .foot-scene canvas{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;transition:opacity .6s ease;touch-action:pan-y}
   .foot-scene canvas.on{opacity:1}
-  /* the ruler inside the orb's rim (js/footer.js): white over the colours, a dark ember at the foot, where the orb is white */
-  .foot-ruler{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;animation:footRuler 1s ease .3s backwards}
+  /* the ruler inside the orb's rim (js/footer.js): blended into the colours */
+  .foot-ruler svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;animation:footRuler 1s ease .3s backwards}
+  .foot-ruler .a{mix-blend-mode:overlay;stroke:url(#footInk)} .foot-ruler .b{opacity:.5;stroke:url(#footEnd)}
   @keyframes footRuler{from{opacity:0}}
-  .foot-ruler path{fill:none;stroke:url(#footInk);stroke-width:.75} .foot-ruler .a{opacity:.5} .foot-ruler .b{opacity:.65}
+  html.at-foot{scrollbar-color:rgba(255,255,255,.3) #000}      /* the scrollbar's strip, beside a footer that runs to the edges */
   .foot-say{position:absolute;left:0;right:0;top:7.1%;display:flex;flex-direction:column;align-items:center;padding:0 var(--s-4);text-align:center;pointer-events:none}
   .foot-say > *{pointer-events:auto}
   .foot-say p,.foot-bar{font-family:var(--font-body);font-weight:300;font-size:var(--text-md);line-height:1.3}
@@ -53,8 +54,8 @@
   .foot-made .fire{color:transparent;-webkit-background-clip:text;background-clip:text;
     background-image:linear-gradient(100deg,#fff 40%,var(--fire-5) 50%,var(--fire-4) 62%,var(--fire-3) 76%,var(--fire-2) 90%,var(--fire-3));background-size:250% 100%;background-position:100% 0}
   @media (max-width:1023px){
-    .foot-in{height:auto;min-height:0;max-height:none}
-    .foot-scene{position:relative;height:min(78vh,720px);height:min(78svh,720px);min-height:480px}
+    .foot-in{min-height:0;height:auto}
+    .foot-scene{position:relative;height:calc(100vh - 177px);height:calc(100lvh - 177px);min-height:480px}
     .foot-say{top:52px}
     .foot-mark{top:80.4%}
     .foot-bar{--frame:var(--foot-line);grid-template:68px 68px 50px/repeat(2,minmax(0,1fr));width:calc(100% - 2*var(--s-2));max-width:560px;margin:-17px auto 0;padding-bottom:var(--s-2)}
