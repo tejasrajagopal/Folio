@@ -5,6 +5,8 @@
   .ab{--edge:clamp(18px,4.4vw,56px);--over:min(28px,2.4vw + 4px);--dot-ink:color-mix(in srgb,var(--ink) 40%,var(--bg));position:relative;width:min(820px,100% - 48px);margin:0 auto;padding:22vh 0 26vh}
   .ab::before{content:"";position:absolute;inset:0;border-inline:1px solid var(--color-hairline);pointer-events:none}
   .ab h1{width:auto;margin:0;padding:clamp(28px,4vw,52px) var(--edge);text-align:left;white-space:normal;text-wrap:wrap;font-family:var(--font-display);font-weight:400;font-size:clamp(36px,5vw,72px);line-height:1.1;letter-spacing:-.03em}
+  .ab-tag{position:relative;width:max-content;margin:0 var(--edge);padding:9px 14px;border:1px solid var(--color-hairline);border-radius:var(--radius-sm,6px);font:400 12px/1.3 var(--font-ui);letter-spacing:-.01em;text-transform:uppercase;color:var(--color-text-muted);
+    background:radial-gradient(circle,var(--dot-ink) 1px,transparent 1.5px) 2px 2px/calc(100% - 7px) calc(100% - 7px)}   /* one dot, repeated into the four corners */
   .ab-text{position:relative;padding:clamp(32px,4.4vw,60px) var(--edge)}
   .ab-text::before{content:"";position:absolute;top:0;left:calc(var(--over)*-1);right:calc(var(--over)*-1);height:1px;transform:scaleX(var(--r,1));
     background:linear-gradient(90deg,transparent,var(--color-hairline) var(--over) calc(100% - var(--over)),transparent)}
