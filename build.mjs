@@ -25,7 +25,7 @@ const WORK = Object.keys(projects.PROJECT_INFO).filter(n => n !== '_default').ma
   const summary = `${name}: ${info.line}. ${p.pvKind(info)} by Tejas Rajagopal.`;
   const data = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'CreativeWork', '@id': url + '#project', name, headline: p.pvName(name), url, description: info.description, genre: info.disciplines.split('/').map(d => d + ' design'), about: info.industry, inLanguage: 'en',
-      creator: { '@type': 'Person', '@id': site + '#person', name: 'Tejas Rajagopal', url: site }, isPartOf: { '@id': site + '#website' },
+      creator: { '@type': 'Person', '@id': site + '#person', name: 'Tejas Rajagopal', url: site, sameAs: ['https://www.linkedin.com/in/tejasrajagopal', 'https://x.com/tejasrajagopal'] }, isPartOf: { '@id': site + '#website' },
       image: items.map((it, i) => ({ '@type': 'ImageObject', contentUrl: `${site}works/${slug}/${it.n}.webp`, caption: p.PROJECT_ALT[slug][i], width: it.w, height: it.h })) },
     { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Tejas Rajagopal', item: site }, { '@type': 'ListItem', position: 2, name, item: url }] }] };
   return ['src/project.html', `work/${slug}.html`, { title: p.pvName(name), summary, url, slug, data: JSON.stringify(data), page: p.pvMarkup(name, p.pvGallery(name, slug, items, true), read('src/parts/mark.svg').trim(), true) }]; });
