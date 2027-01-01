@@ -47,13 +47,13 @@
       if (!old) document.head.append(pvPin);
       pvRender(name, all.get(name)); pvEl.hidden = false; pvEl.scrollTop = 0; pvLoad(pvEl, pvEl);
       pvOpen = name; document.title = pvName(name); document.documentElement.classList.add('pv-open'); if (lenis) lenis.stop(); pvMotion(pvEl, pvIsOpen);
-      $('main').inert = true;
+      $('main').inert = foot.inert = true;
       requestAnimationFrame(() => { pvEl.classList.add('open'); $('pvTitle').focus({ preventScroll: true }); });
     } else if (pvOpen){
       pvOpen = ''; pvPin.remove(); document.title = pvHomeTitle; pvMotion(pvEl, pvIsOpen); pvEl.classList.remove('open'); document.documentElement.classList.remove('pv-open');
       // back exactly where the visitor was (the smooth scroller could otherwise resume from a stale position)
       scrollTo(0, pvY); if (lenis){ lenis.start(); lenis.scrollTo(pvY, { immediate: true, force: true }); }
-      $('main').inert = false;
+      $('main').inert = foot.inert = false;
       setTimeout(() => { if (!pvOpen){ pvEl.hidden = true; pvEl.innerHTML = ''; } }, 260);
       if (pvFocusBack && pvFocusBack.focus) pvFocusBack.focus({ preventScroll: true });
     }

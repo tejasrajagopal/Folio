@@ -4,6 +4,8 @@
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 /vendor/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/footer-scene.js
+  Cache-Control: public, max-age=604800
 /case-motion.*
   Cache-Control: public, max-age=604800
 /og-image.jpg

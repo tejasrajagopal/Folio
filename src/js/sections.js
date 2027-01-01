@@ -2,7 +2,7 @@
   let txtClear = null, waveHead = 0, statementWords = [], secs = { wkTop:0 }, workCells = [];
   function measureSections(){
     const wk = document.getElementById('works'), sy0 = scrollY;
-    secs = { wkTop: wk.offsetTop };
+    secs = { wkTop: wk.offsetTop, footTop: document.getElementById('foot').offsetTop };
     { const st = document.getElementById('statementText'), t = st.style.transform; st.style.transform = 'none';
       const r = st.getBoundingClientRect(); secs.stTop = r.top + sy0; secs.stH = r.height; st.style.transform = t;
       const sc = document.querySelector('.scroll-cue'), t2 = sc.style.transform; sc.style.transform = 'none';

@@ -193,6 +193,18 @@ sizes: new Set([...document.querySelectorAll('.wcell .wframe')].map(f => Math.ro
   check(name, 'browser bar colour follows the theme', await ev(() => document.querySelector('meta[name="theme-color"]').content.toLowerCase() === getComputedStyle(document.documentElement).getPropertyValue('--bg').trim().toLowerCase()));
   check(name, 'page can paint under the notch (viewport-fit=cover)', await ev(() => /viewport-fit=cover/.test(document.querySelector('meta[name="viewport"]').content)));
 
+  // footer: its scene is fetched on the way there, runs, and the menu bar makes way for it
+  const early = await ev(() => !!document.querySelector('#foot canvas'));
+  await ev(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })); await page.waitForTimeout(700); await ev(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+  await page.waitForFunction(() => document.querySelector('#foot.live canvas.on') && !document.getElementById('dock').classList.contains('show'), null, { timeout: 12000 }).catch(() => {});
+  const ft = await ev(() => { const f = document.getElementById('foot'), b = f.querySelector('.foot-say .btn').getBoundingClientRect(), s = f.querySelector('.foot-scene').getBoundingClientRect(); return { live: !!f.querySelector('canvas.on') && f.classList.contains('live'), dock: document.getElementById('dock').classList.contains('show'),
+    onOrb: b.bottom < s.top + s.height*.515, cut: [...f.querySelectorAll('.foot-bar > *')].some(e => e.scrollWidth > e.clientWidth + 1), wide: document.documentElement.scrollWidth > innerWidth, links: [...f.querySelectorAll('a')].map(a => a.getAttribute('href')).join() }; });
+  check(name, 'footer: the scene loads only near it, and runs', !early && ft.live, JSON.stringify({ early, ...ft }));
+  check(name, 'footer: the menu bar makes way, the button sits on the orb, nothing is cut off', !ft.dock && ft.onOrb && !ft.cut && !ft.wide, JSON.stringify(ft));
+  check(name, 'footer: email, LinkedIn and X links', /mailto:.+linkedin\.com.+x\.com/.test(ft.links), ft.links);
+  const sway = await ev(async () => { const c = document.querySelector('#foot canvas'), g = c.getContext('webgl2'); document.getElementById('footGrass').click(); await new Promise(r => setTimeout(r, 400)); return !g.isContextLost() && g.getError() === 0; });
+  check(name, 'footer: "click to touch grass" works', sway);
+
   check(name, 'no errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
 }

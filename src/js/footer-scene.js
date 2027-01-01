@@ -92,11 +92,13 @@ function FooterScene(canvas, opts = {}){
   const resize = () => { W = canvas.clientWidth || 1; H = canvas.clientHeight || 1; dpr = sharp; const w = Math.round(W*dpr), h = Math.round(H*dpr); if (canvas.width !== w || canvas.height !== h){ canvas.width = w; canvas.height = h; }
     blades = Math.round(Math.min(95000, Math.max(26000, W*H*.072))*(opts.density || 1)*load); };
   const layout = () => { const r = Math.min(H*.75, Math.max(W*.3857, H*.42)); return { r, x: W/2, y: H*.5143 - r }; };
-  const at = n => { const b = N[n], o = nodes[n]; return [((b[0] + OX)/W0*W + o.x)*dpr, ((b[1] + OY)/H0*H + o.y)*dpr]; };
+  // where a corner rests. The inner pair (e, f) frames the headline: it keeps clear of it on narrower screens, and drops below the button on phones
+  const home = n => { let x = (N[n][0] + OX)/W0*W, y = (N[n][1] + OY)/H0*H; if (n === 'e' || n === 'f'){ if (W < 700) y = H*.455; else { const s = n === 'e' ? -1 : 1; x = W/2 + s*Math.max(s*(x - W/2), 250); } } return [x, y]; };
+  const at = n => { const b = home(n), o = nodes[n]; return [(b[0] + o.x)*dpr, (b[1] + o.y)*dpr]; };
 
   function springs(dt){
     const vx = mouse.x - mouse.px, vy = mouse.y - mouse.py; mouse.px = mouse.x; mouse.py = mouse.y; mouse.near += ((mouse.on ? 1 : 0) - mouse.near)*Math.min(1, dt*3.5); mouse.sx += (mouse.x - mouse.sx)*Math.min(1, dt*6); mouse.sy += (mouse.y - mouse.sy)*Math.min(1, dt*6);
-    for (const n in nodes){ const o = nodes[n]; if (!o.free) continue; const b = N[n], x = (b[0] + OX)/W0*W, y = (b[1] + OY)/H0*H, dx = x - mouse.x, dy = y - mouse.y, d = Math.hypot(dx, dy) || 1, f = mouse.on ? Math.exp(-d*d/16200)*26 : 0;
+    for (const n in nodes){ const o = nodes[n]; if (!o.free) continue; const [x, y] = home(n), dx = x - mouse.x, dy = y - mouse.y, d = Math.hypot(dx, dy) || 1, f = mouse.on ? Math.exp(-d*d/16200)*26 : 0;
       o.vx += ((dx/d*f - o.x)*90 - o.vx*7)*dt; o.vy += ((dy/d*f - o.y)*90 - o.vy*7)*dt; o.x += o.vx*dt; o.y += o.vy*dt; }
     const reach = Math.max(60, H*.115), cw = W/GW, ch = H*.45/GH, top = H*.55;
     for (const g of rings) g.t += dt; while (rings.length && rings[0].t > 2.2) rings.shift();

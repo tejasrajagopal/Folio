@@ -3,7 +3,8 @@
 // (spaces, comments and long-winded syntax go; names stay). That needs esbuild: run `npm install` in tools/ once. `--plain` skips it.
 // Pages: index (the site), about, process, resume and styleguide (the design system reference), and one for each project in
 // PROJECT_INFO (config.js): work/<project>.html, from src/project.html with the project's text and gallery written into it.
-// Bundles: case-motion.css/.js (src/motion/), the animated gallery images, which index only loads when a project with some opens.
+// Bundles: case-motion.css/.js (src/motion/), the animated gallery images, which index only loads when a project with some opens;
+// and footer-scene.js, the footer's WebGL scene, fetched as the visitor nears it.
 // "@@hash file@@" becomes a short hash of that built file, so its address changes when it does.
 // Run `node build.mjs` after editing anything in src/; `node build.mjs --check` exits 1 if a built page is out of date.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -11,7 +12,7 @@ import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 const root = new URL('.', import.meta.url);
 const read = p => readFileSync(new URL(p, root), 'utf8');
-const MOTION = [['src/motion/bundle.css', 'case-motion.css'], ['src/motion/bundle.js', 'case-motion.js']];
+const MOTION = [['src/motion/bundle.css', 'case-motion.css'], ['src/motion/bundle.js', 'case-motion.js'], ['src/js/footer-scene.js', 'footer-scene.js']];
 const built = {}, plain = process.argv.includes('--plain');
 let es; if (!plain) try { es = createRequire(new URL('tools/', import.meta.url))('esbuild'); } catch(e){ console.error('esbuild is missing: run `npm install` in tools/, or build with --plain'); process.exit(1); }
 const min = (code, loader) => es.transformSync(code, { loader, minifyWhitespace: true, minifySyntax: true, charset: 'utf8', target: loader === 'js' ? 'es2022' : undefined, legalComments: 'none' }).code.trim();

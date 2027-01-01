@@ -1,0 +1,40 @@
+  /* ---- footer: the orb and the field (js/footer-scene.js draws them), the last call to action over them, and a row of links.
+     Always dark, whatever the theme. On a wide screen the links lie over the foot of the grass; on phones they stack below it. */
+  .foot{position:relative;z-index:5;padding:0 15px 15px;color:#fff}
+  .foot-in{position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:calc(100vh - 30px);height:calc(100svh - 30px);min-height:620px;max-height:1100px;overflow:hidden;isolation:isolate;
+    border-radius:var(--radius-lg);background:#000;--foot-line:rgba(255,255,255,.2)}
+  .foot-scene{position:absolute;inset:0;z-index:-1;overflow:hidden}
+  /* the orb without the scene: seen until it loads, and where WebGL is off */
+  .foot-scene::before{content:"";position:absolute;left:50%;bottom:48.57%;width:max(77.14%,84vh);aspect-ratio:1;translate:-50% 0;border-radius:50%;
+    background:linear-gradient(#244ee7 45%,#8d5fb7 68%,#f06f8a 80%,#ed583e 90%,#fff 99%);box-shadow:inset 0 0 60px rgba(252,244,219,.5)}
+  .foot-scene canvas{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;transition:opacity .6s ease;touch-action:pan-y}
+  .foot-scene canvas.on{opacity:1}
+  .foot-say{position:absolute;left:0;right:0;top:7.1%;display:flex;flex-direction:column;align-items:center;padding:0 var(--s-4);text-align:center;pointer-events:none}
+  .foot-say > *{pointer-events:auto}
+  .foot-say p,.foot-bar{font-family:var(--font-body);font-weight:300;font-size:var(--text-md);line-height:1.3}
+  .foot-say p{margin:0}
+  .foot-say h2{max-width:441px;margin:8px 0 32px;font-family:var(--font-display);font-weight:400;font-size:var(--text-display);line-height:1.08;letter-spacing:-.03em;text-wrap:balance}
+  .foot-bar{display:flex;border-top:1px solid var(--foot-line)}
+  .foot-bar > *{display:flex;flex:1 0 auto;align-items:center;justify-content:center;gap:8px;min-height:79px;margin:0;padding:0 16px;box-sizing:border-box;white-space:nowrap}
+  .foot-bar > * + *{border-left:1px solid var(--foot-line)}
+  .foot-year{gap:0!important;white-space:pre!important} .foot-year b{font-weight:inherit}
+  .foot-bar span{color:rgba(255,255,255,.7)}
+  .foot-bar a,.foot-bar button{display:inline-flex;align-items:center;min-height:44px;color:#fff;text-decoration:none}
+  .foot-bar button{justify-content:center;width:100%;margin:0;padding:0;border:0;background:none;font:inherit;cursor:pointer}
+  .foot-bar .foot-ic{justify-content:center;width:36px;margin:0 -4px}
+  .foot-bar svg{width:18px;height:18px;fill:currentColor}
+  .foot-bar :is(a,button){transition:opacity .15s ease}
+  @media (hover:hover) and (pointer:fine){ .foot-bar :is(a,button):hover{opacity:.65} }
+  .foot :is(a,button):focus-visible{outline:1px solid #fff;outline-offset:3px}
+  .foot:not(.live) .foot-grass{display:none}       /* nothing to touch without the moving scene */
+  @media (max-width:1279px){ .foot-bar{font-size:var(--text-sm)} .foot-bar > *{padding:0 10px;gap:6px} }
+  @media (max-width:1023px){
+    .foot-in{height:auto;min-height:0;max-height:none}
+    .foot-scene{position:relative;height:min(78vh,720px);height:min(78svh,720px);min-height:480px}
+    .foot-say{top:44px}
+    .foot-bar{display:grid;grid-template-columns:1fr 1fr;font-size:var(--text-md)}
+    .foot-bar > *{min-height:60px;border:0 solid var(--foot-line)!important;border-bottom-width:1px!important}
+    .foot-mail,.foot-social,.foot-made{grid-column:1/-1} .foot-made{border-bottom-width:0!important}
+    .foot-year{border-right-width:1px!important} .foot:not(.live) .foot-year{grid-column:1/-1;border-right-width:0!important}
+  }
+  @media (max-width:599px){ .foot-scene{min-height:500px} .foot-say{top:36px;padding:0} .foot-say h2{max-width:none;font-size:min(8.2vw,45px);margin-bottom:24px} .foot-bar{font-size:var(--text-sm)} }

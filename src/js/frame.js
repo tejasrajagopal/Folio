@@ -454,9 +454,9 @@
     // ---- dock + edge blur appear once the work is on screen
     // theme switch: away while scrolling down, dissolves back on the way up (6px of travel decides, so jitter doesn't flicker it)
     const sdy = y - uiLastY;
-    if (y < 60 || Math.abs(sdy) > 6){ const hide = y >= 60 && sdy > 0; uiLastY = y;
+    if (y < 60 || Math.abs(sdy) > 6){ const hide = y >= 60 && (sdy > 0 || y + 80 > secs.footTop); uiLastY = y;
       if (hide !== uiHide){ uiHide = hide; document.documentElement.classList.toggle('ui-hide', hide); } }
-    const showDock = !pvOpen && y + vh*0.6 > secs.wkTop;   // project pages have their own back button instead of the bar
+    const showDock = !pvOpen && y + vh*0.6 > secs.wkTop && y + vh*0.5 < secs.footTop;   // project pages have their own back button instead of the bar, and the footer has its own links
     if (dock._on !== showDock){ dock._on = showDock; dock.classList.toggle('show', showDock); document.documentElement.classList.toggle('bar-on', showDock); if (exId === -1) dock.inert = !showDock; }
     if (!listMode0) liquidBar.tick(showDock, (y - secs.wkTop) / vh);
     if (F.gradient && F.gradientSpin){ gAngle = ((gAngle ?? F.gradientAngle) + F.gradientSpin*dt) % 360; paintFrame(gAngle); } else gAngle = null;
