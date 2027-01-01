@@ -3,7 +3,7 @@
   // back up, the two flow together again. The sheet (.lq) carries the blur and tint and is clipped to the outline drawn here each
   // frame of the move; the bars above it carry only their text. In Chromium the edges also bend what is behind them, like a lens
   // (other browsers don't support that in backdrop-filter and get the same glass without the bend).
-  const LQ = { bend: 26, showAt: .2 };        // px the edge bends the picture by · how far into the work the toggle comes, in screens
+  const LQ = { bend: 26, edge: 15, showAt: .2 };        // px the edge bends the picture by · how far in the bend reaches, px · how far into the work the toggle comes, in screens
   const liquidBar = (() => {
     const dock = $('dock'), NS = 'http://www.w3.org/2000/svg', GAP = 8, PAD = 28;
     const box = document.createElement('div'); box.className = 'lq'; box.setAttribute('aria-hidden', 'true');
@@ -42,7 +42,7 @@
     const bend = k => { const url = lens && k > 0 && LQ.bend > 0; flip ^= 1; disp.setAttribute('scale', (LQ.bend * 2 * k).toFixed(1));
       glass.style.setProperty('--lens', url ? `url(#lqLens) brightness(${flip ? 1 : 1.0001})` : 'brightness(1)'); };   // the tiny change makes the browser redraw it
     const mapLens = () => { if (!lens || !W) return;
-      const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d'), im = cx.createImageData(W, H), D = im.data, B = 15;
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d'), im = cx.createImageData(W, H), D = im.data, B = LQ.edge;
       const { nl, tl, g } = spots(), bars = row && g > 0 ? [[tl, tl + w], [nl, nl + d]] : [[nl, nl + d]];
       for (let y = 0, o = 0; y < H; y++) for (let x = 0; x < W; x++, o += 4){
         let X = 0, Y = 0; const b = bars.find(b => x >= b[0] && x < b[1]);

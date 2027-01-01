@@ -5,8 +5,8 @@
   @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
     .m-list .dock{background:none}
     .m-list .dock::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:color-mix(in srgb,var(--color-surface) var(--pb-tint,74%),transparent);
-      -webkit-backdrop-filter:blur(10px) saturate(1.7);backdrop-filter:blur(10px) saturate(1.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.5);transition:background-color .25s ease}
-    html[data-theme="dark"].m-list .dock::before{--pb-tint:80%;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+      -webkit-backdrop-filter:blur(var(--pb-blur,10px)) saturate(var(--pb-sat,1.7));backdrop-filter:blur(var(--pb-blur,10px)) saturate(var(--pb-sat,1.7));box-shadow:inset 0 1px 0 rgba(255,255,255,var(--pb-hi,.5));transition:background-color .25s ease}
+    html[data-theme="dark"].m-list .dock::before{--pb-tint:80%;box-shadow:inset 0 1px 0 rgba(255,255,255,var(--pb-hi,.07))}
     .m-list .dock.menu-open::before{--pb-tint:88%}
   }
   @media (prefers-reduced-transparency:reduce){ .m-list .dock::before{--pb-tint:100%!important} }
@@ -28,7 +28,7 @@
     background:var(--color-surface);box-shadow:var(--shadow-bar);opacity:0;visibility:hidden;transform:translate(-50%,12px);transition:opacity .15s ease,transform .15s ease,visibility 0s .15s}
   .m-list .dock.show:not(.menu-open) + .work-toggle{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .25s ease .06s,transform .4s var(--ease-out-expo) .06s}
   @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-    .m-list .work-toggle{--pb-tint:74%;background:color-mix(in srgb,var(--color-surface) var(--pb-tint),transparent);-webkit-backdrop-filter:blur(10px) saturate(1.7);backdrop-filter:blur(10px) saturate(1.7)}
+    .m-list .work-toggle{--pb-tint:74%;background:color-mix(in srgb,var(--color-surface) var(--pb-tint),transparent);-webkit-backdrop-filter:blur(var(--pb-blur,10px)) saturate(var(--pb-sat,1.7));backdrop-filter:blur(var(--pb-blur,10px)) saturate(var(--pb-sat,1.7))}
     html[data-theme="dark"].m-list .work-toggle{--pb-tint:80%}
   }
   @media (prefers-reduced-transparency:reduce){ .m-list .work-toggle{--pb-tint:100%!important} }
@@ -37,7 +37,7 @@
     font-family:var(--font-ui);font-size:var(--text-sm);letter-spacing:-.02em;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 74%,transparent);transition:color .15s ease}
   .m-list .work-toggle button::before{content:"";position:absolute;inset:-4px 0}                       /* 46px to tap */
   .m-list .work-toggle button[aria-pressed="true"]{color:var(--ink)} .m-list .work-toggle button:focus-visible{outline:1px solid var(--ink);outline-offset:-3px}
-  .m-list .work-toggle i{position:absolute;top:var(--s-1);bottom:var(--s-1);height:auto;border-radius:var(--radius-md);background:color-mix(in srgb,var(--ink) 9%,transparent);transition:right .24s var(--ease-out-quad),left .5s var(--ease-out-expo) .04s}
+  .m-list .work-toggle i{position:absolute;top:var(--s-1);bottom:var(--s-1);height:auto;border-radius:var(--radius-md);background:color-mix(in srgb,var(--ink) var(--lq-pill,9%),transparent);transition:right .24s var(--ease-out-quad),left .5s var(--ease-out-expo) .04s}
   .m-list .work-toggle i.back{transition:left .24s var(--ease-out-quad),right .5s var(--ease-out-expo) .04s}
   @media (prefers-reduced-motion:reduce){ .m-list .work-toggle,.m-list .work-toggle i{transition:none!important} }
 

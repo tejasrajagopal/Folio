@@ -1,0 +1,116 @@
+<!-- The panel of the glass preview (tools/glass.cjs). Never part of the site. -->
+<style id="gpOut"></style>
+<style>
+  #gp,#gp *{box-sizing:border-box}
+  #gp{position:fixed;right:16px;top:16px;z-index:7000;width:304px;max-height:calc(100vh - 110px);overflow:auto;overscroll-behavior:contain;background:var(--color-surface);color:var(--ink);
+    border:1px solid var(--color-hairline);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.18);font:400 14px/1.35 var(--font-body,system-ui),system-ui,sans-serif;letter-spacing:0}
+  #gp header{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:10px 8px 10px 16px;background:inherit;border-bottom:1px solid var(--color-hairline);font-weight:500}
+  #gp .in{padding:12px 16px 16px} #gp.min .in{display:none} #gp.min header{border:0}
+  #gp button{min-height:36px;padding:0 10px;border:1px solid var(--color-hairline);border-radius:8px;background:none;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+  #gp button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)} #gp button[aria-pressed=true],#gp .go{background:var(--ink);color:var(--color-surface);border-color:var(--ink)}
+  #gp button:focus-visible,#gp input:focus-visible{outline:2px solid #F94C0D;outline-offset:2px} #gp header button{border:0}
+  #gp .g{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-bottom:6px}
+  #gp h3{margin:16px 0 8px;font:inherit;font-size:13px;color:color-mix(in srgb,var(--ink) 70%,transparent)}
+  #gp .r{display:grid;grid-template-columns:92px minmax(0,1fr) 48px;align-items:center;gap:8px;min-height:36px} #gp .r[hidden]{display:none}
+  #gp .r output{text-align:right;font-variant-numeric:tabular-nums} #gp input{width:100%;height:36px;margin:0;accent-color:#F94C0D;cursor:pointer}
+  #gp p{margin:8px 0 0;font-size:13px;color:color-mix(in srgb,var(--ink) 70%,transparent)} #gp p:empty{display:none}
+  #gp textarea{display:block;width:100%;height:96px;margin-top:8px;padding:8px;border:1px solid var(--color-hairline);border-radius:8px;background:none;color:inherit;font:12px/1.45 ui-monospace,Menlo,monospace} #gp textarea[hidden]{display:none}
+  #gpPhone{position:fixed;inset:0;z-index:6000;display:grid;place-items:center;background:rgba(20,20,22,.6);padding-right:320px} #gpPhone[hidden]{display:none}
+  #gpPhone div{width:410px;height:780px;padding:10px;border-radius:50px;background:#111;zoom:var(--z,1)} #gpPhone iframe{display:block;width:390px;height:760px;border:0;border-radius:40px;background:#fff}
+  @media (max-width:599px){ #gp{left:10px;right:10px;top:10px;width:auto;max-height:46vh} #gp button,#gp .r,#gp input{min-height:44px} #gpView{display:none!important} }
+</style>
+<div id="gpPhone" hidden><div><iframe title="Phone view"></iframe></div></div>
+<section id="gp" aria-label="Menu bar glass" data-lenis-prevent>
+  <header><span>Menu bar glass</span><button type="button" id="gpMin" aria-expanded="true">Hide</button></header>
+  <div class="in">
+    <div class="g" id="gpView"><button type="button" data-view="desktop">Desktop</button><button type="button" data-view="phone">Phone</button></div>
+    <div class="g"><button type="button" data-theme-is="light">Light</button><button type="button" data-theme-is="dark">Dark</button></div>
+    <h3>Start from</h3>
+    <div class="g" id="gpPre"></div>
+    <h3>Adjust</h3>
+    <div id="gpRows"></div>
+    <p id="gpNote"></p>
+    <h3>Try it over</h3>
+    <div class="g"><button type="button" data-over="cotravelin-1">Busy</button><button type="button" data-over="nyuway-1">Dark</button><button type="button" data-over="river-1">Bright</button><button type="button" data-over="">White</button></div>
+    <h3>When you’re happy</h3>
+    <div class="g"><button type="button" class="go" id="gpCopy">Copy settings</button></div>
+    <div class="g"><button type="button" id="gpOld">Hold: live site</button><button type="button" id="gpReset">Reset these</button></div>
+    <textarea id="gpText" readonly hidden aria-label="Your settings"></textarea>
+  </div>
+</section>
+<script>
+{
+  const $ = id => document.getElementById(id), root = document.documentElement, framed = !!window.FOLIO_PHONE, gp = $('gp');
+  // key: label, min, max, step, unit, where it applies
+  const ROWS = [['opacity', 'Opacity', 0, 100, 1, '%'], ['blur', 'Blur', 0, 40, .5, 'px'], ['colour', 'Colour boost', 0, 300, 5, '%'], ['bend', 'Edge bend', 0, 80, 1, 'px', 'desktop'], ['edge', 'Bend depth', 4, 29, 1, 'px', 'desktop'],
+    ['rim', 'Rim light', 0, 100, 1, '%'], ['glow', 'Inner glow', 0, 100, 1, '%', 'desktop'], ['line', 'Outline', 0, 60, 1, '%', 'desktop'], ['shadow', 'Shadow', 0, 300, 5, '%'], ['pill', 'Selected tab', 0, 40, 1, '%']];
+  // what the live site has
+  const LIVE = {
+    'desktop light': { opacity: 66, blur: 2.5, colour: 170, bend: 26, edge: 15, rim: 100, glow: 50, line: 13, shadow: 100, pill: 9 },
+    'desktop dark': { opacity: 80, blur: 2.5, colour: 170, bend: 26, edge: 15, rim: 50, glow: 9, line: 10, shadow: 100, pill: 9 },
+    'phone light': { opacity: 74, blur: 10, colour: 170, rim: 50, shadow: 100, pill: 9 },
+    'phone dark': { opacity: 80, blur: 10, colour: 170, rim: 7, shadow: 100, pill: 9 } };
+  const PRE = { Live: {}, Clear: { opacity: 28, blur: 1, colour: 190, bend: 40, edge: 20 }, Frosted: { opacity: 52, blur: 16, colour: 190, bend: 14, edge: 15 }, Milky: { opacity: 82, blur: 24, colour: 140, bend: 8, edge: 12 } };
+  const copy = o => JSON.parse(JSON.stringify(o)), KEY = 'folioGlass1';
+  let set = copy(LIVE), old = false, view = 'desktop';
+  try { const s = JSON.parse(localStorage.getItem(KEY)); for (const k in LIVE) for (const n in LIVE[k]) if (s && s[k] && isFinite(s[k][n])) set[k][n] = +s[k][n]; } catch(e){}
+  const dark = () => root.dataset.theme === 'dark', isPhone = () => root.classList.contains('m-list');
+  const now = () => (innerWidth < 600 ? 'phone' : view) + (dark() ? ' dark' : ' light');
+
+  const shade = (s, dk) => `0 1px 2px rgba(0,0,0,${s / 100 * (dk ? .5 : .06)}),0 8px 24px rgba(0,0,0,${Math.min(1, s / 100 * (dk ? .5 : .08))})` + (dk ? ',inset 0 0 0 .5px rgba(255,255,255,.07)' : '');
+  // puts a set of values on the page this runs in
+  let bendWas = '';
+  const paint = all => { const css = ['light', 'dark'].map(t => { const d = all['desktop ' + t], p = all['phone ' + t], h = t === 'dark' ? 'html[data-theme="dark"]' : 'html:not([data-theme="dark"])';
+      return `${h}:not(.m-list) .lq{--lq-tint:${d.opacity}%!important;--lq-more:0%!important;--lq-blur:${d.blur}px!important;--lq-sat:${d.colour / 100}!important;--lq-rim:${d.rim / 100}!important;--lq-glow:${d.glow / 100}!important;--lq-line:${d.line}%!important}
+        ${h}:not(.m-list) :is(.dock,.work-toggle){--shadow-bar:${shade(d.shadow, t === 'dark')}!important;--lq-pill:${d.pill}%!important}
+        ${h}.m-list :is(.dock,.work-toggle){--shadow-bar:${shade(p.shadow, t === 'dark')}!important;--lq-pill:${p.pill}%!important;--pb-blur:${p.blur}px!important;--pb-sat:${p.colour / 100}!important;--pb-hi:${p.rim / 100}!important}
+        ${h}.m-list .dock:not(.menu-open)::before,${h}.m-list .work-toggle{--pb-tint:${p.opacity}%!important}`; }).join('\n');
+    $('gpOut').textContent = css; const d = all['desktop ' + (dark() ? 'dark' : 'light')], G = window.FOLIO_GLASS, b = d.bend + '/' + d.edge;
+    if (G && b !== bendWas){ bendWas = b; G.LQ.bend = d.bend; G.LQ.edge = d.edge; G.liquidBar.refresh(); } };
+  // the page, with the picture of a project (or the white between two rows) right behind the bar
+  const over = id => { const c = document.querySelector(`.wcell[data-id="${id || 'nyuway-1'}"]`), w = c.querySelector('.wframe').getBoundingClientRect(), bar = $('dock').getBoundingClientRect(), y = id ? w.top + w.height * .55 : w.bottom + 32;
+    const to = Math.max(0, scrollY + y - (bar.height ? innerHeight - 52 : innerHeight - 60)), l = window.FOLIO_GLASS.lenis(); l ? l.scrollTo(to, { immediate: true, force: true }) : scrollTo(0, to); };
+  const theme = t => { if (dark() !== (t === 'dark')) window.FOLIO_GLASS.theme(); };
+  // only the home page is here: no project or page opens from it
+  addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]'); if (a && !gp.contains(a) && !/^(mailto:|#(works|orbit)?$)/.test(a.getAttribute('href'))){ e.preventDefault(); e.stopPropagation(); } }, true);
+
+  if (framed){ root.style.scrollbarWidth = 'none'; gp.remove(); $('gpPhone').remove();
+    addEventListener('message', e => { if (e.source !== parent || !e.data || !e.data.glass) return; const m = e.data; if (m.theme) theme(m.theme); paint(m.glass); if (m.over !== undefined) over(m.over); });
+    addEventListener('load', () => setTimeout(() => parent.postMessage({ glassReady: 1 }, '*'), 400));
+  } else {
+    const frame = $('gpPhone').querySelector('iframe'); let ready = false;
+    const shown = () => old ? LIVE : set, tell = more => ready && frame.contentWindow.postMessage({ glass: shown(), theme: dark() ? 'dark' : 'light', ...more }, '*');
+    $('gpRows').innerHTML = ROWS.map(([k, l, a, b, s, u]) => `<div class="r" data-k="${k}"><label for="gp-${k}">${l}</label><input id="gp-${k}" type="range" min="${a}" max="${b}" step="${s}"><output for="gp-${k}"></output></div>`).join('');
+    $('gpPre').innerHTML = Object.keys(PRE).map(n => `<button type="button" data-pre="${n}">${n}</button>`).join('');
+    const bends = !!(navigator.userAgentData && navigator.userAgentData.brands.some(b => b.brand === 'Chromium'));
+    const preset = (n, k) => { const o = { ...LIVE[k] }; for (const q in PRE[n]) if (q in o) o[q] = PRE[n][q]; if (n !== 'Live' && k.endsWith('dark')) o.opacity = Math.min(100, o.opacity + 12); return o; };
+    const same = (a, b) => Object.keys(a).every(k => a[k] === b[k]);
+    const sync = () => { const k = now(), v = shown()[k], ph = k.startsWith('phone');
+      ROWS.forEach(([n, , , , , u]) => { const r = gp.querySelector(`[data-k="${n}"]`); r.hidden = !(n in v); if (n in v){ const i = r.querySelector('input'); i.value = v[n]; i.disabled = old || (!bends && /bend|edge/.test(n)); r.querySelector('output').textContent = v[n] + u; } });
+      gp.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view)); gp.querySelectorAll('[data-theme-is]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.themeIs === 'dark') === dark()));
+      gp.querySelectorAll('[data-pre]').forEach(b => b.setAttribute('aria-pressed', same(v, preset(b.dataset.pre, k))));
+      $('gpNote').textContent = matchMedia('(prefers-reduced-transparency: reduce)').matches ? 'Your device is set to reduce transparency, so the bar stays solid here.' : !ph && !bends ? 'Edge bend only works in Chrome and Edge. Other browsers show the same glass without it.' : ''; };
+    const text = () => 'Menu bar glass settings\n' + Object.keys(set).map(k => `${k}: ` + ROWS.filter(r => r[0] in set[k]).map(r => `${r[1].toLowerCase()} ${set[k][r[0]]}${r[5]}`).join(', ') + (same(set[k], LIVE[k]) ? ' (unchanged)' : '')).join('\n');
+    const all = (save = true) => { paint(shown()); tell(); sync(); $('gpText').value = text(); if (save) try { localStorage.setItem(KEY, JSON.stringify(set)); } catch(e){} };
+    gp.addEventListener('input', e => { const k = e.target.id.replace('gp-', ''); if (e.target.type === 'range'){ set[now()][k] = +e.target.value; all(); } });
+    const fit = () => $('gpPhone').style.setProperty('--z', Math.min(1, (innerHeight - 24) / 780).toFixed(3)); addEventListener('resize', () => { fit(); sync(); }); fit();
+    const show = v => { view = v; $('gpPhone').hidden = v !== 'phone'; sync();
+      if (v === 'phone' && !frame.srcdoc) fetch('phone.html').then(r => r.text()).then(t => { frame.srcdoc = t; }); };
+    addEventListener('message', e => { if (e.source === frame.contentWindow && e.data && e.data.glassReady){ ready = true; tell({ over: 'cotravelin-1' }); } });
+    gp.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+      if (d.view) show(d.view);
+      if (d.themeIs){ theme(d.themeIs); bendWas = ''; all(false); }
+      if (d.pre){ set[now()] = preset(d.pre, now()); all(); }
+      if (d.over !== undefined) view === 'phone' ? tell({ over: d.over }) : over(d.over);
+      if (b.id === 'gpReset'){ set[now()] = { ...LIVE[now()] }; all(); }
+      if (b.id === 'gpMin'){ const m = gp.classList.toggle('min'); b.textContent = m ? 'Show' : 'Hide'; b.setAttribute('aria-expanded', !m); }
+      if (b.id === 'gpCopy'){ const T = $('gpText'), fail = () => { T.hidden = false; T.select(); b.textContent = 'Select and copy below'; }; T.value = text();
+        try { navigator.clipboard.writeText(T.value).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy settings', 1600); }, fail); } catch(x){ fail(); } } });
+    const hold = on => { if (old !== on){ old = on; all(false); } }, H = $('gpOld');
+    H.addEventListener('pointerdown', () => hold(true)); ['pointerup', 'pointercancel', 'blur'].forEach(t => addEventListener(t, () => hold(false)));
+    H.addEventListener('keydown', e => { if (/^( |Enter)$/.test(e.key)){ e.preventDefault(); hold(true); } }); H.addEventListener('keyup', () => hold(false));
+    new MutationObserver(() => { bendWas = ''; all(false); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    all(false); addEventListener('load', () => setTimeout(() => { over('cotravelin-1'); all(false); }, 500));
+  }
+}
+</script>

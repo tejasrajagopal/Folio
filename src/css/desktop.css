@@ -25,7 +25,7 @@
     .work-toggle button[aria-pressed="true"]{color:var(--ink)}
     .work-toggle button:focus-visible{outline:1px solid var(--ink);outline-offset:-3px}
     @media (hover:hover) and (pointer:fine){ .work-toggle button:hover{color:var(--ink)} }
-    .work-toggle i{position:absolute;top:var(--s-1);height:51px;border-radius:var(--radius-md);background:color-mix(in srgb,var(--ink) 9%,transparent);transition:right .24s var(--ease-out-quad),left .5s var(--ease-out-expo) .04s}
+    .work-toggle i{position:absolute;top:var(--s-1);height:51px;border-radius:var(--radius-md);background:color-mix(in srgb,var(--ink) var(--lq-pill,9%),transparent);transition:right .24s var(--ease-out-quad),left .5s var(--ease-out-expo) .04s}
     .work-toggle i.back{transition:left .24s var(--ease-out-quad),right .5s var(--ease-out-expo) .04s}
     .works.filtering{min-height:100vh}   /* a short list still leaves room to scroll, so the bar stays put */
     .wsample{cursor:default !important} .wsample .wimg{background:var(--dummy)}
@@ -289,21 +289,21 @@
     .lq svg{width:100%;height:100%;overflow:visible;fill:none}
     .lq-glass{background:var(--color-surface)}
     /* light: a bright rim, strongest at two opposite corners, over a hairline; and a soft light just inside the edge */
-    .lq-line{stroke:color-mix(in srgb,var(--ink) 13%,transparent);stroke-width:1} .lq-hi{stroke:url(#lqRim);stroke-width:1}
-    .lq-in{stroke:#fff;stroke-width:9;opacity:.5;filter:blur(3px)}
-    .lq stop{stop-color:#fff;stop-opacity:0} .lq stop:first-child,.lq stop:last-child{stop-opacity:1}
-    html[data-theme="dark"] .lq{--lq-more:14%} html[data-theme="dark"] .lq-in{opacity:.09}   /* dark glass is a little more solid: white pictures would wash the labels out */
+    .lq-line{stroke:color-mix(in srgb,var(--ink) var(--lq-line,13%),transparent);stroke-width:1} .lq-hi{stroke:url(#lqRim);stroke-width:1}
+    .lq-in{stroke:#fff;stroke-width:9;opacity:var(--lq-glow,.5);filter:blur(3px)}
+    .lq stop{stop-color:#fff;stop-opacity:0} .lq stop:first-child,.lq stop:last-child{stop-opacity:var(--lq-rim,1)}
+    html[data-theme="dark"] .lq{--lq-more:14%} html[data-theme="dark"] .lq-in{opacity:var(--lq-glow,.09)}   /* dark glass is a little more solid: white pictures would wash the labels out */
     /* the softer labels are a step stronger than on a solid bar */
     html:not(.m-list) :is(.dock-about,.dock-more:not([aria-disabled])),.work-toggle button{color:color-mix(in srgb,var(--ink) 74%,transparent)}
     html[data-theme="dark"]:not(.m-list) :is(.dock-about,.dock-more:not([aria-disabled])),html[data-theme="dark"] .work-toggle button{color:color-mix(in srgb,var(--ink) 80%,transparent)}
     html:not(.m-list) .work-toggle button[aria-pressed="true"]{color:var(--ink)}
-    @media (hover:hover) and (pointer:fine){ html:not(.m-list) :is(.dock-about,.dock-more:not([aria-disabled]),.work-toggle button):hover{color:var(--ink)} } html[data-theme="dark"] .lq-line{stroke:rgba(255,255,255,.1)}
-    html[data-theme="dark"] .lq stop:first-child,html[data-theme="dark"] .lq stop:last-child{stop-opacity:.5}
+    @media (hover:hover) and (pointer:fine){ html:not(.m-list) :is(.dock-about,.dock-more:not([aria-disabled]),.work-toggle button):hover{color:var(--ink)} } html[data-theme="dark"] .lq-line{stroke:color-mix(in srgb,#fff var(--lq-line,10%),transparent)}
+    html[data-theme="dark"] .lq stop:first-child,html[data-theme="dark"] .lq stop:last-child{stop-opacity:var(--lq-rim,.5)}
   }
   @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
     @media not (prefers-reduced-transparency: reduce){
       .lq-glass{background:color-mix(in srgb,var(--color-surface) calc(var(--lq-tint,66%) + var(--lq-more,0%)),transparent);
-        -webkit-backdrop-filter:blur(var(--lq-blur,2.5px)) saturate(1.7);backdrop-filter:blur(var(--lq-blur,2.5px)) var(--lens,brightness(1)) saturate(1.7)}
+        -webkit-backdrop-filter:blur(var(--lq-blur,2.5px)) saturate(var(--lq-sat,1.7));backdrop-filter:blur(var(--lq-blur,2.5px)) var(--lens,brightness(1)) saturate(var(--lq-sat,1.7))}
     }
   }
   /* short windows: the text closes up so the logo and the button stay clear of the ring */
