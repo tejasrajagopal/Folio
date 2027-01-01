@@ -18,10 +18,11 @@
   // "Made with …": a new pair every few seconds while the footer is on screen. Screen readers, and visitors who ask for less motion, get the first one only
   if (!reduce){
     const PAIRS = ['order & chaos', 'sweat & tears', 'design & code', 'love & hate', 'biryani & diet coke', 'logic & magic', 'trial & error', 'pixels & patience'], b = $('footWith'); let i = 0, timer = 0;
+    // both phrases are hidden in their own styles, so a slow device can't paint the two on top of each other before the animations start
     const next = () => { const old = b.lastElementChild, u = document.createElement('u'), roll = { duration: 550, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'both' };
-      b.style.width = old.offsetWidth + 'px'; u.textContent = PAIRS[i = (i + 1) % PAIRS.length]; u.style.cssText = 'position:absolute;left:0;top:0'; b.appendChild(u); const w = u.offsetWidth;
-      old.animate([{ transform: 'none', opacity: 1, filter: 'blur(0)' }, { transform: 'translateY(-70%)', opacity: 0, filter: 'blur(4px)' }], { ...roll, duration: 320 });
-      u.animate([{ transform: 'translateY(70%)', opacity: 0, filter: 'blur(4px)' }, { transform: 'none', opacity: 1, filter: 'blur(0)' }], roll).finished.then(a => { old.remove(); u.style.cssText = ''; a.cancel(); b.style.width = ''; }, () => {});
+      b.style.width = old.offsetWidth + 'px'; u.textContent = PAIRS[i = (i + 1) % PAIRS.length]; u.style.cssText = 'position:absolute;left:0;top:0;opacity:0'; old.style.opacity = 0; b.appendChild(u); const w = u.offsetWidth;
+      old.animate([{ transform: 'none', opacity: 1, filter: 'blur(0)' }, { transform: 'translateY(-70%)', opacity: 0, filter: 'blur(4px)' }], { ...roll, duration: 260, easing: 'ease-in' });
+      u.animate([{ transform: 'translateY(70%)', opacity: 0, filter: 'blur(4px)' }, { transform: 'none', opacity: 1, filter: 'blur(0)' }], { ...roll, delay: 170 }).finished.then(a => { old.remove(); u.style.cssText = ''; a.cancel(); b.style.width = ''; }, () => {});
       b.style.width = w + 'px'; };
     new IntersectionObserver(l => { clearInterval(timer); if (l.at(-1).isIntersecting) timer = setInterval(() => { if (!document.hidden) next(); }, 2600); }).observe(b);
   }

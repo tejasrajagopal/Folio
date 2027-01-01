@@ -203,7 +203,7 @@ sizes: new Set([...document.querySelectorAll('.wcell .wframe')].map(f => Math.ro
     onOrb: b.bottom < s.top + s.height*.515, cut: [...f.querySelectorAll('.foot-bar > *')].some(e => e.scrollWidth > e.clientWidth + 1), wide: document.documentElement.scrollWidth > innerWidth, links: [...f.querySelectorAll('a[href]')].map(a => a.getAttribute('href')).join() }; });
   check(name, 'footer: the scene waits for the work, is ready before the footer, and runs', !early && ready && ft.live, JSON.stringify({ early, ready, ...ft }));
   check(name, 'footer: the menu bar makes way, the button sits on the orb, nothing is cut off', !ft.dock && ft.onOrb && !ft.cut && !ft.wide, JSON.stringify(ft));
-  check(name, 'footer: email, LinkedIn and X links', /mailto:.+linkedin\.com.+x\.com/.test(ft.links), ft.links);
+  check(name, 'footer: email, LinkedIn, Instagram and X links', /mailto:.+linkedin\.com.+instagram\.com.+x\.com/.test(ft.links), ft.links);
   const sway = await ev(async () => { const c = document.querySelector('#foot canvas'), g = c.getContext('webgl2'); document.getElementById('footGrass').click(); await new Promise(r => setTimeout(r, 400)); return !g.isContextLost() && g.getError() === 0; });
   check(name, 'footer: "click to touch grass" works', sway);
   const said = () => document.getElementById('footWith').lastElementChild.textContent, was = await ev(said);
