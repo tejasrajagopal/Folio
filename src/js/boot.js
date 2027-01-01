@@ -17,7 +17,7 @@
         offsetY: [RING.offsetY, -200, 200, 1],             // moves the ring up or down, px
       },
       Glass: { strip: [72, 0, 100, 1], blur: [18, 0, 60, 1] },   // the logo strip: how solid it is (%) and its blur (px)
-      Liquid: { tint: [66, 0, 100, 1], blur: [2.5, 0, 40, .5], bend: [LQ.bend, 0, 80, 1], showAt: [LQ.showAt, -.4, 1.5, .05] },   // the menu bar's glass: how solid (%), blur (px), how much its edge bends the picture, and how far into the work the toggle comes (screens)
+      Liquid: { tint: [82, 0, 100, 1], blur: [24, 0, 40, .5], bend: [LQ.bend, 0, 80, 1], showAt: [LQ.showAt, -.4, 1.5, .05] },   // the menu bar's glass: how solid (%), blur (px), how much its edge bends the picture, and how far into the work the toggle comes (screens)
       Button: { press: [.3, .1, 1, .05], pull: [24, 4, 80, 1], bounce: [.35, 0, .95, .05], hold: [.9, .1, 3, .1], glow: [1, 0, 2, .1], disabled: false },                       // shows Get in touch in its disabled state
       Blueprint: { on: BP.on, hold: [BP.hold, .5, 8, .1], speed: [BP.speed, .3, 2, .05] },   // the framed words in the headline: pause between changes (s), drawing speed
       Reveal: {
@@ -55,7 +55,7 @@
         try { localStorage.setItem('heroReveal', style); } catch(e){}
         if (rvKey && rvKey !== key){ clearTimeout(rvT); rvT = setTimeout(startIntro, 350); }     // a changed setting plays the reveal again
         rvKey = key; }
-      if (p.Liquid){ const st = document.documentElement.style; st.setProperty('--lq-tint', p.Liquid.tint + '%'); st.setProperty('--lq-blur', p.Liquid.blur + 'px'); LQ.showAt = p.Liquid.showAt; if (LQ.bend !== p.Liquid.bend){ LQ.bend = p.Liquid.bend; liquidBar.refresh(); } }
+      if (p.Liquid){ const st = document.documentElement.style; st.setProperty('--lq-tint', p.Liquid.tint + '%'); st.setProperty('--lq-blur', p.Liquid.blur + 'px'); LQ.showAt = p.Liquid.showAt; if (LQ.bend !== p.Liquid.bend){ LQ.bend = LQ.dark.bend = p.Liquid.bend; liquidBar.refresh(); } }
       window.FOLIO_HERO = p.Hero.version; Object.assign(RING, p.Orbit); RING.cards = p.Orbit.pictures ?? RING.cards; RING.cardWidth = p.Orbit.pictureWidth ?? RING.cardWidth; window.FOLIO_WORKS = p.Work.layout; window.FOLIO_GUIDES = p.Statement?.guides ?? true; window.FOLIO_FILTER = p.Work.filter ?? true;
       window.FOLIO_HOVER = p.Work.hover; window.FOLIO_HOVER_SET && window.FOLIO_HOVER_SET(p.Work.hover);
       try { localStorage.setItem('heroVar5', p.Hero.version); localStorage.setItem('workLayout2', p.Work.layout); localStorage.setItem('workHover2', p.Work.hover); } catch(e){}

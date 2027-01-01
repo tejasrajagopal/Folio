@@ -39,7 +39,7 @@
     const tile = (c, ar) => { if (c.sample) return workFilter.sample(c, ar || '16/9'); const project = c.title.split('—')[0].trim();
       // the projects' tiles are links to their page; the Lab's works have none and open in the lightbox
       const lab = LAB.has(c.id), [w, h] = TILE[c.id], name = `${project}<span> — ${(c.title.split('—')[1] || '').trim()}</span>`;
-      if (masonry) return `<article class="wcell${lab ? ' wlab' : ''}" style="--r:${(w / h).toFixed(4)}" data-cat="${lab ? 'lab' : 'projects'}" data-id="${c.id}"><div class="wframe" style="--ar:${ar}"><div class="wimg" style="background-image:url(${blurSrc('tiles', c.id)})"><img data-src="works/avif/${c.id}${innerWidth < 600 ? '-s' : ''}.avif" data-alt-src="works/${c.id}.webp?v=2" alt="${c.title}" width="${w}" height="${h}" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle">${lab ? `<button type="button" class="wopen" aria-haspopup="dialog">${name}</button>` : `<a href="#project-${pvSlug(project)}">${name}</a>`}</h3></article>`;
+      if (masonry) return `<article class="wcell${lab ? ' wlab' : ''}" style="--r:${(w / h).toFixed(4)}" data-cat="${lab ? 'lab' : 'projects'}" data-id="${c.id}"><div class="wframe" style="--ar:${ar}"><div class="wimg" style="background-image:url(${blurSrc('tiles', c.id)})"><img data-src="works/avif/${c.id}${innerWidth < 600 ? '-s' : ''}.avif" data-alt-src="works/${c.id}.webp?v=2" alt="${c.title}" width="${w}" height="${h}" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle">${lab ? `<button type="button" class="wopen" aria-haspopup="dialog"${SERIES[c.id] ? ` aria-label="${c.title}, ${SERIES[c.id].length} pictures"` : ''}>${name}</button>` : `<a href="#project-${pvSlug(project)}">${name}</a>`}</h3></article>`;
       return `<article class="wcell" data-cat="projects" data-id="${c.id}"><div class="wframe"><div class="wimg" style="background-image:url(${blurSrc('tiles', c.id)})"><img data-src="works/avif/${c.id}${innerWidth < 600 ? '-s' : ''}.avif" data-alt-src="works/${c.id}.webp?v=2" alt="${c.title}" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-${pvSlug(project)}">${project}</a></h3></article>`; };
     const empty = '<p class="wempty" hidden>Nothing in the lab yet.</p>';
     if (rows){
@@ -85,7 +85,7 @@
     const dark = isDark(v), T = v.Theme;
     { const tc = document.querySelector('meta[name="theme-color"]'), want = dark ? T.darkBackground : '#ffffff';   // browser bar matches the page
       if (tc && tc.content !== want) tc.content = want; }
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    { const de = document.documentElement, t = dark ? 'dark' : 'light', flip = de.dataset.theme !== t; de.dataset.theme = t; if (flip) liquidBar.refresh(); }   // the bar's lens differs by theme
     WAVE.splice(0, 5, ...fire());
     // colours come from src/css/tokens.css (semantic tokens switch on data-theme); nothing is set inline here
     set('--dummy', dark ? '#1c1c1c' : v.Dummies.fill);

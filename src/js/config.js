@@ -3,31 +3,35 @@
   if (window.FOLIO_REVEAL === undefined) window.FOLIO_REVEAL = 'stack';
   // The hero's orbit: its own pictures (works/orbit/<id>.webp, 1024×576, made by tools/orbit-images.py), in ring order. Neighbours
   // are chosen so that no two from the same project, and no two of the same colour, sit side by side.
-  const ORBIT = ["doud","river-spend","paw","nyuway-shelter","cotravelin-stickers","then","wayfind","avant-vault",
+  const ORBIT = ["doud","river-spend","paw","nyuway-shelter","cotravelin-halftone","then","wayfind","avant-vault",
     "onli-logo","bento","nyuway-code","cotravelin-map","booking","health","onli-cards","ideas"];
   // The work. Every entry is a tile (works/<id>.webp; its proportions, from Figma's Works page, are in TILE, blur.js), in reading order.
   // GRID holds the six projects: their tiles open the project's gallery (GALLERIES, works/<project>/). Everything else is
   // in the Lab, and its tiles open in the lightbox.
   const WORKS = [
     ["nyuway-1","Nyuway — Wordmark"],["avant-1","Avant — Identity"],["river-1","River — AI agent for e-commerce"],
-    ["realised-1","Realised — Poster"],["cotravelin-1","Cotravelin — Campaign"],["then-1","Then — Identity"],
-    ["kurm-1","Kurm — Identity"],["scira-1","Scira — AI search"],["onli-1","Onli — Wordmark"],
-    ["cotravelin-2","Cotravelin — Poster"],["nyuway-2","Nyuway — Website"],["oud-1","D’Oud — Website"],
-    ["manda-1","Manda — Payments"],["wayfind-1","Wayfind — Website"],["cotravelin-3","Cotravelin — Stickers"],
-    ["avant-2","Avant — Computer"],["then-2","Then — Bottle"],["care-1","Elder care — Health app"],
-    ["river-2","River — Marketing spend"],["onli-2","Onli — Stickers"],["nyuway-3","Nyuway — Bus shelter"],
-    ["heart-1","Strength in my heart — Poster 1"],["heart-2","Strength in my heart — Poster 2"],["heart-3","Strength in my heart — Poster 3"],
-    ["heart-4","Strength in my heart — Poster 4"],["booking-1","Booking — One booking"],["avant-3","Avant — Vault"],
-    ["scira-2","Scira — Ask anything"],["onli-3","Onli — Newsletter"],["cotravelin-4","Cotravelin — Alps"],
-    ["timelaps-1","Timelaps — Wordmark"],["care-2","Elder care — Monitoring"],["nyuway-4","Nyuway — Code protection"],
-    ["bank-1","Banking — App"],["cotravelin-5","Cotravelin — Website"],["realised-2","Realised — Series"],
-    ["river-3","River — Funnel"],["then-3","Then — Cherry on top"],["onli-4","Onli — Club"],
-    ["river-4","River — Integration"],["nyuway-5","Nyuway — Dashboard"],["kurm-2","Kurm — Fast and slow"],
-    ["care-3","Elder care — Mark"],["avant-4","Avant — Cards"],["cotravelin-6","Cotravelin — Wordmark"],
-    ["bitewing-1","Bitewing — Website"],["manda-2","Manda — Brand"],["river-5","River — Interface"],
-    ["cotravelin-7","Cotravelin — Landing page"],["care-4","Palliative care — Companion"],["avant-5","Avant — Icons"],
-    ["care-5","Elder care — Statistics"]
+    ["cotravelin-1","Cotravelin — Campaign"],["onli-1","Onli — Wordmark"],["timelaps-1","Timelaps — Wordmark"],
+    ["nyuway-2","Nyuway — Website"],["oud-2","D’Oud — Website"],["scira-3","Scira — AI search"],
+    ["avant-2","Avant — Computer"],["river-2","River — Marketing spend"],["bank-1","Banking — App"],
+    ["booking-1","Booking — One booking"],["nyuway-3","Nyuway — Bus shelter"],["avant-3","Avant — Vault"],
+    ["wayfind-1","Wayfind — Website"],["bitewing-3","Bitewing — Website"],["nyuway-4","Nyuway — Code protection"],
+    ["river-3","River — Funnel"],["care-3","Elder care — Health app"],["realised-3","Realised — Posters"],
+    ["river-4","River — Integration"],["nyuway-5","Nyuway — Dashboard"],["different-1","Built Different — Posters"],
+    ["rupee-1","Zinc — Post series"],["avant-4","Avant — Cards"],["river-5","River — Interface"],
+    ["dacoits-1","Dacoits of Chambal — Posters"],["avant-5","Avant — Icons"]
   ];
+  // A Lab tile can stand for a series: it flips through these pictures (reel.js) and the lightbox goes through them, in this order.
+  // The first is the tile itself; the second value is what the lightbox calls the picture.
+  const SERIES = {
+    "oud-2": [["oud-2","Wordmark"],["oud-3","The Expedition"],["oud-1","Website"]],
+    "scira-3": [["scira-3","Wordmark"],["scira-2","Ask anything"],["scira-4","Speed of thought"],["scira-1","AI search"]],
+    "bitewing-3": [["bitewing-3","Website"],["bitewing-2","Documents"]],
+    "care-3": [["care-3","Mark"],["care-1","Health app"],["care-2","Monitoring"],["care-5","Statistics"]],
+    "realised-3": [["realised-3",""],["realised-7",""],["realised-4",""],["realised-5",""],["realised-6",""]],
+    "different-1": [["different-1",""],["different-2",""],["different-3",""],["different-4",""]],
+    "rupee-1": [["rupee-1","What moves the rupee"],["rupee-2","Capital gains"],["rupee-3","Fixed and fragile"],["rupee-4","INR-USD exchange"],["rupee-5","Double taxation"],["rupee-6","Why should I know this?"],["rupee-7","Every Indian investor"]],
+    "dacoits-1": [["dacoits-1",""],["dacoits-2",""],["dacoits-3",""],["dacoits-4",""],["dacoits-5",""]]
+  };
   const GRID = new Set(["nyuway-1","avant-1","river-1","cotravelin-1","onli-1","timelaps-1"]);
   const BIG = GRID;                                                             // what the Projects tab shows: one 16:9 tile for each project
   const LAB = new Set(WORKS.map(w => w[0]).filter(id => !/^(nyuway|avant|river)-/.test(id) && !GRID.has(id)));   // the Lab tab

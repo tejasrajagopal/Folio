@@ -1,5 +1,5 @@
   // ---- lightbox: a Lab work has no page of its own, so its tile opens the picture large, over the page. It grows out of the tile and
-  // goes back into it. Arrows, arrow keys or a swipe go through the other Lab works shown in the grid; Esc, a click, a swipe down
+  // goes back into it. A series (SERIES) opens at the picture its tile is showing, and arrows, arrow keys or a swipe go through it; Esc, a click, a swipe down
   // or the browser's Back closes it. A modal <dialog>, so focus stays inside and the page behind can't be reached.
   (() => {
     const wg = $('worksGrid'), box = document.createElement('dialog');
@@ -7,33 +7,33 @@
     const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>`;
     box.className = 'lb'; box.setAttribute('data-lenis-prevent', '');
     box.innerHTML = `<img class="lb-img" alt="" draggable="false"><button type="button" class="lb-b lb-x" aria-label="Close">${icon('M6 6l12 12M18 6L6 18')}</button>` +
-      `<div class="lb-bar"><button type="button" class="lb-b" data-step="-1" aria-label="Previous work">${icon('M14.5 5l-7 7 7 7')}</button><p class="lb-name" aria-live="polite"></p><button type="button" class="lb-b" data-step="1" aria-label="Next work">${icon('M9.5 5l7 7-7 7')}</button></div>`;
+      `<div class="lb-bar"><button type="button" class="lb-b" data-step="-1" aria-label="Previous picture">${icon('M14.5 5l-7 7 7 7')}</button><p class="lb-name" aria-live="polite"></p><button type="button" class="lb-b" data-step="1" aria-label="Next picture">${icon('M9.5 5l7 7-7 7')}</button></div>`;
     document.body.appendChild(box);
     const img = box.querySelector('.lb-img'), name = box.querySelector('.lb-name'), EASE = 'cubic-bezier(.22,1,.36,1)';
     let list = [], at = 0, on = false, leaving = false, from = 0, wide = 0, first = '';
     const cell = id => wg.querySelector(`.wcell[data-id="${id}"]`);                           // looked up each time: turning a phone draws the grid again
 
-    const full = t => (t.getAttribute('src') || t.dataset.src).replace('-s.avif', '.avif');   // phones: the tile has the small file
+    const full = id => `works/avif/${id}.avif`, tileImg = () => cell(first).querySelectorAll('.wimg img')[at];      // phones: the tile has the small file
     function show(i){
       at = (i + list.length) % list.length;
-      const id = list[at], c = cell(id), t = c.querySelector('img'), [w, h] = TILE[id];
+      const [id, sub] = list[at], t = tileImg(), [w, h] = TILE[id], title = works.find(c => c.id === first).title.split(' — '), part = sub ?? title[1];
       img.style.setProperty('--r', w / h); img.style.backgroundImage = `url(${blurSrc('tiles', id)})`;
-      img.width = w; img.height = h; img.alt = t.alt;
+      img.width = w; img.height = h; img.alt = title[0] + (part ? ' — ' + part : '') + (list.length > 1 ? `, ${at + 1} of ${list.length}` : '');
       img.onerror = () => { img.onerror = null; img.src = `works/${id}.webp?v=2`; };            // no AVIF
-      const big = full(t);
-      if (t.naturalWidth && t.getAttribute('src') !== big){                                    // the small one now, the full one once it's in
-        img.src = t.src; const n = new Image(); n.src = big; n.decode().then(() => { if (on && list[at] === id) img.src = big; }).catch(() => {});
+      const big = full(id);
+      if (t && t.naturalWidth && t.getAttribute('src') !== big){                                    // the small one now, the full one once it's in
+        img.src = t.src; const n = new Image(); n.src = big; n.decode().then(() => { if (on && list[at][0] === id) img.src = big; }).catch(() => {});
       } else img.src = big;
-      name.innerHTML = c.querySelector('.wopen').innerHTML;
-      for (const s of [1, -1]) new Image().src = full(cell(list[(at + s + list.length) % list.length]).querySelector('img'));   // the neighbours, ready
+      name.innerHTML = `${title[0]}<span>${part ? ' — ' + part : ''}${list.length > 1 ? ` ${part ? '· ' : '— '}${at + 1}/${list.length}` : ''}</span>`;
+      for (const s of [1, -1]) if (list.length > 1) new Image().src = full(list[(at + s + list.length) % list.length][0]);   // the neighbours, ready
     }
     // where the picture has to start (or end) to sit exactly on its tile; null when the tile is off the screen
-    const onTile = () => { const a = cell(list[at]).querySelector('.wframe').getBoundingClientRect(), b = img.getBoundingClientRect();
+    const onTile = () => { const a = cell(first).querySelector('.wframe').getBoundingClientRect(), b = img.getBoundingClientRect();
       return a.bottom < 0 || a.top > innerHeight ? null : `translate(${a.left + a.width/2 - b.left - b.width/2}px,${a.top + a.height/2 - b.top - b.height/2}px) scale(${a.width / b.width})`; };
     function open(id){
       if (on) return; on = true; leaving = false; first = id; img.getAnimations().forEach(a => a.cancel());
-      list = [...wg.querySelectorAll('.wcell.wlab:not([hidden])')].map(c => c.dataset.id); from = scrollY; wide = innerWidth;
-      show(list.indexOf(id)); if (!box.open) box.showModal(); document.documentElement.classList.add('lb-open'); if (lenis) lenis.stop();
+      list = SERIES[id] || [[id]]; box.classList.toggle('lb-one', list.length < 2); from = scrollY; wide = innerWidth;
+      show(reels.at(cell(id))); if (!box.open) box.showModal(); document.documentElement.classList.add('lb-open'); if (lenis) lenis.stop();
       history.scrollRestoration = 'manual'; history.pushState({ lightbox: true }, '');               // hide() puts the page back itself
       requestAnimationFrame(() => box.classList.add('open'));
       if (!reduce) img.animate({ transform: [onTile() || 'scale(.96)', 'none'] }, { duration: 520, easing: EASE });
@@ -42,9 +42,9 @@
     function hide(){
       if (!on) return; on = false; history.scrollRestoration = 'auto'; box.classList.remove('open');
       document.documentElement.classList.remove('lb-open');
-      if (innerWidth !== wide){ const b = cell(list[at]).getBoundingClientRect(); from = Math.max(0, Math.round(scrollY + b.top + b.height/2 - innerHeight/2)); }   // turned or resized: the same place is now this work
+      if (innerWidth !== wide){ const b = cell(first).getBoundingClientRect(); from = Math.max(0, Math.round(scrollY + b.top + b.height/2 - innerHeight/2)); }   // turned or resized: the same place is now this work
       if (Math.abs(scrollY - from) > 1) scrollTo({ top: from, behavior: 'instant' });
-      const to = reduce ? null : onTile(), done = () => { if (on) return; box.close(); cell(first).querySelector('.wopen').focus({ preventScroll: true }); img.getAnimations().forEach(a => a.cancel()); };
+      const same = reels.set(cell(first), at), to = reduce || !same ? null : onTile(), done = () => { if (on) return; box.close(); cell(first).querySelector('.wopen').focus({ preventScroll: true }); img.getAnimations().forEach(a => a.cancel()); };
       if (lenis){ lenis.start(); lenis.scrollTo(from, { immediate: true, force: true }); }
       if (reduce) return done();
       img.animate(to ? { transform: ['none', to] } : { opacity: [1, 0], transform: ['none', 'scale(.96)'] }, { duration: to ? 360 : 220, easing: EASE, fill: 'forwards' }).finished.then(done, done);

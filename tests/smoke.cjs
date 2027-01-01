@@ -66,13 +66,13 @@ async function run(browser, base, name, opts){
       full: bands.every(b => Math.abs(b.lastElementChild.getBoundingClientRect().right - bands[0].lastElementChild.getBoundingClientRect().right) < 2),
       even: (() => { const c = [...document.querySelectorAll('.wcell')].map(c => c.getBoundingClientRect()), d = k => Math.max(...c.map(r => r[k])) - Math.min(...c.map(r => r[k])); return d('width') < 1.5 && d('height') < 1.5; })(),
       single: innerWidth >= 600 || bands.every(b => b.children.length === 1) }; });
-  check(name, 'work: 52 tiles in their own proportions, in equal frames that fill the rows (phones: one to a row), with the six projects linked', all === 52 && mas.projects === 6 && !mas.cropped && mas.full && mas.even && mas.single, all + ' items ' + JSON.stringify(mas));
-  // the showreels: in the six projects' tiles only, one picture at a time, a new one each second, resting off screen
+  check(name, 'work: 29 tiles in their own proportions, in equal frames that fill the rows (phones: one to a row), with the six projects linked', all === 29 && mas.projects === 6 && !mas.cropped && mas.full && mas.even && mas.single, all + ' items ' + JSON.stringify(mas));
+  // the showreels: in the six projects' tiles and the Lab series' only, one picture at a time, a new one each second, resting off screen
   { await ev(() => document.querySelector('.wcell[data-id="nyuway-1"]').scrollIntoView({ block: 'center', behavior: 'instant' }));
     await page.waitForFunction(() => document.querySelector('.wcell[data-id="nyuway-1"] .wreel.on'), null, { timeout: 15000 }).catch(() => {});
     const r = await ev(async () => { const c = document.querySelector('.wcell[data-id="nyuway-1"]'), now = () => [...c.querySelectorAll('.wreel')].findIndex(p => p.classList.contains('on')), seen = new Set(), t = performance.now(); let most = 0;
       while (performance.now() - t < 4300){ seen.add(now()); most = Math.max(most, c.querySelectorAll('.wreel.on').length); await new Promise(r => setTimeout(r, 60)); }
-      return { frames: seen.size, most, only: [...document.querySelectorAll('.wreel')].every(x => /^(nyuway|avant|river|cotravelin|onli|timelaps)-1$/.test(x.closest('.wcell').dataset.id)) }; });
+      return { frames: seen.size, most, only: [...document.querySelectorAll('.wreel')].every(x => /^((nyuway|avant|river|cotravelin|onli|timelaps|different|rupee|dacoits)-1|oud-2|(scira|bitewing|care|realised)-3)$/.test(x.closest('.wcell').dataset.id)) }; });
     check(name, 'work: a project tile flips through its four pictures', r.frames === 4 && r.most === 1 && r.only, JSON.stringify(r)); }
   if (phone){
     // the statement fills one screen and the page snaps: from the statement, one scroll lands on the work
@@ -117,7 +117,13 @@ async function run(browser, base, name, opts){
     const a = await st(); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(700); const b = await st();
     await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.waitForTimeout(800); const c = await st();   // twice: a second Esc must not leave the site
     await ev(() => document.querySelector('.wopen').click()); await page.waitForTimeout(700); await page.goBack(); await page.waitForTimeout(700); const d = await st();
-    check(name, 'lightbox: a Lab tile opens large and fits, the arrow key moves on', a.open && a.ok && a.fits && a.inside && b.open && b.ok && b.fits && b.src !== a.src, JSON.stringify([a, b]));
+    check(name, 'lightbox: a Lab series opens large and fits, the arrow key moves on', a.open && a.ok && a.fits && a.inside && b.open && b.ok && b.fits && b.src !== a.src, JSON.stringify([a, b]));
+    // a series stays within its own pictures; a single work has no arrows
+    const s7 = await ev(async () => { const go = async id => { document.querySelector(`.wcell[data-id="${id}"] .wopen`).click(); await new Promise(r => setTimeout(r, 300)); const d = document.querySelector('.lb'), seen = new Set(), n = [];
+        for (let i = 0; i < 9; i++){ seen.add(d.querySelector('img').src.split('/').pop()); n.push(d.querySelector('.lb-name').textContent); d.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' })); await new Promise(r => setTimeout(r, 30)); }
+        const arrow = d.querySelector('[data-step]').getClientRects().length > 0; history.back(); await new Promise(r => setTimeout(r, 900)); return { files: [...seen].sort().join(), arrow, open: d.open, last: n[0] }; };
+      return [await go('dacoits-1'), await go('bank-1')]; });
+    check(name, 'lightbox: a series goes through its own pictures; a single work has no arrows', /^dacoits-1\.avif,dacoits-2\.avif,dacoits-3\.avif,dacoits-4\.avif,dacoits-5\.avif$/.test(s7[0].files) && s7[0].arrow && !s7[0].open && s7[1].files === 'bank-1.avif' && !s7[1].arrow, JSON.stringify(s7));
     check(name, 'lightbox: Esc and Back close it, in place', !c.open && !d.open && Math.abs(c.y - y0) < 4 && Math.abs(d.y - y0) < 4, JSON.stringify([y0, c, d])); }
   // project view: a tile opens its project over the page; Esc brings the work back where it was
   await page.locator('.wcell:not([hidden]) .wtitle a').first().scrollIntoViewIfNeeded(); await page.waitForTimeout(400);   // the click would scroll otherwise

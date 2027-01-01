@@ -17,6 +17,7 @@
   .lb-name span{color:var(--color-text-subtle)}
   .lb-b{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:1px solid var(--wframe);border-radius:var(--radius-md,8px);background:var(--bg);color:var(--ink);cursor:pointer}
   .lb-b svg{width:20px;height:20px} .lb-b:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
+  .lb-one [data-step]{display:none}   /* a single picture: nothing to go to */
   .lb-x{position:absolute;top:var(--s-4);right:var(--s-4)}
   @media (max-width:1023px){ .lb{--side:var(--s-4);--foot:calc(92px + env(safe-area-inset-bottom,0px))}
     .lb{padding-top:76px} .lb-img{width:min(100vw - 2*var(--side),(100vh - 76px - var(--foot))*var(--r));width:min(100vw - 2*var(--side),(100dvh - 76px - var(--foot))*var(--r))}

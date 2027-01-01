@@ -46,7 +46,7 @@
     ['rim', 'Rim light', 0, 100, 1, '%'], ['glow', 'Inner glow', 0, 100, 1, '%', 'desktop'], ['line', 'Outline', 0, 60, 1, '%', 'desktop'], ['shadow', 'Shadow', 0, 300, 5, '%'], ['pill', 'Selected tab', 0, 40, 1, '%']];
   // what the live site has
   const LIVE = {
-    'desktop light': { opacity: 66, blur: 2.5, colour: 170, bend: 26, edge: 15, rim: 100, glow: 50, line: 13, shadow: 100, pill: 9 },
+    'desktop light': { opacity: 82, blur: 24, colour: 140, bend: 8, edge: 12, rim: 100, glow: 50, line: 13, shadow: 100, pill: 9 },
     'desktop dark': { opacity: 80, blur: 2.5, colour: 170, bend: 26, edge: 15, rim: 50, glow: 9, line: 10, shadow: 100, pill: 9 },
     'phone light': { opacity: 74, blur: 10, colour: 170, rim: 50, shadow: 100, pill: 9 },
     'phone dark': { opacity: 80, blur: 10, colour: 170, rim: 7, shadow: 100, pill: 9 } };
@@ -61,12 +61,12 @@
   // puts a set of values on the page this runs in
   let bendWas = '';
   const paint = all => { const css = ['light', 'dark'].map(t => { const d = all['desktop ' + t], p = all['phone ' + t], h = t === 'dark' ? 'html[data-theme="dark"]' : 'html:not([data-theme="dark"])';
-      return `${h}:not(.m-list) .lq{--lq-tint:${d.opacity}%!important;--lq-more:0%!important;--lq-blur:${d.blur}px!important;--lq-sat:${d.colour / 100}!important;--lq-rim:${d.rim / 100}!important;--lq-glow:${d.glow / 100}!important;--lq-line:${d.line}%!important}
+      return `${h}:not(.m-list) .lq{--lq-tint:${d.opacity}%!important;--lq-blur:${d.blur}px!important;--lq-sat:${d.colour / 100}!important;--lq-rim:${d.rim / 100}!important;--lq-glow:${d.glow / 100}!important;--lq-line:${d.line}%!important}
         ${h}:not(.m-list) :is(.dock,.work-toggle){--shadow-bar:${shade(d.shadow, t === 'dark')}!important;--lq-pill:${d.pill}%!important}
         ${h}.m-list :is(.dock,.work-toggle){--shadow-bar:${shade(p.shadow, t === 'dark')}!important;--lq-pill:${p.pill}%!important;--pb-blur:${p.blur}px!important;--pb-sat:${p.colour / 100}!important;--pb-hi:${p.rim / 100}!important}
         ${h}.m-list .dock:not(.menu-open)::before,${h}.m-list .work-toggle{--pb-tint:${p.opacity}%!important}`; }).join('\n');
     $('gpOut').textContent = css; const d = all['desktop ' + (dark() ? 'dark' : 'light')], G = window.FOLIO_GLASS, b = d.bend + '/' + d.edge;
-    if (G && b !== bendWas){ bendWas = b; G.LQ.bend = d.bend; G.LQ.edge = d.edge; G.liquidBar.refresh(); } };
+    if (G && b !== bendWas){ bendWas = b; G.LQ.bend = G.LQ.dark.bend = d.bend; G.LQ.edge = G.LQ.dark.edge = d.edge; G.liquidBar.refresh(); } };
   // the page, with the picture of a project (or the white between two rows) right behind the bar
   const over = id => { const c = document.querySelector(`.wcell[data-id="${id || 'nyuway-1'}"]`), w = c.querySelector('.wframe').getBoundingClientRect(), bar = $('dock').getBoundingClientRect(), y = id ? w.top + w.height * .55 : w.bottom + 32;
     const to = Math.max(0, scrollY + y - (bar.height ? innerHeight - 52 : innerHeight - 60)), l = window.FOLIO_GLASS.lenis(); l ? l.scrollTo(to, { immediate: true, force: true }) : scrollTo(0, to); };

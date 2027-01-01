@@ -2,7 +2,7 @@
 //   node tools/share.cjs            → og-image.jpg (the still, also the first frame) and og-video.mp4
 const { chromium } = require('playwright'), fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process');
 const root = path.join(__dirname, '..'), W = 1200, H = 630, FPS = 30, STEP = 10;      // STEP: pixels a frame, whole, so the pictures stay sharp
-const CELL = 900, PIC = 864, ROW = 522, FIRST = 'cotravelin-stickers', line = '#dedede';  // FIRST: the work in the middle of the still
+const CELL = 900, PIC = 864, ROW = 522, FIRST = 'cotravelin-halftone', line = '#dedede';  // FIRST: the work in the middle of the still
 const cfg = fs.readFileSync(path.join(root, 'src/js/config.js'), 'utf8'), ids = [...cfg.match(/const ORBIT = \[([\s\S]*?)\]/)[1].matchAll(/"([^"]+)"/g)].map(m => m[1]);
 const pic = id => 'data:image/webp;base64,' + fs.readFileSync(path.join(root, `works/orbit/${id}.webp`)).toString('base64');
 const N = ids.length * CELL / STEP, start = ids.indexOf(FIRST) - 1, list = Array.from({ length: ids.length + 2 }, (_, i) => ids[(start + i + ids.length) % ids.length]);
