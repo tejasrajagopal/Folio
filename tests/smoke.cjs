@@ -30,7 +30,7 @@ async function run(browser, base, name, opts){
   await page.waitForTimeout(1500);
   const early = await page.evaluate(() => !!document.querySelector('#foot canvas, script[src*="footer-scene"]'));
   const phone = !!opts.isMobile;
-  const ev = f => page.evaluate(f);
+  const ev = (f, x) => page.evaluate(f, x);
   const overflow = () => ev(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   const to = async y => { await page.evaluate(y => scrollTo(0, y), y); await page.waitForTimeout(700); };
 
@@ -70,13 +70,20 @@ sizes: new Set([...document.querySelectorAll('.wcell .wframe')].map(f => Math.ro
       apart: [...document.querySelectorAll('.wcell .wimg')].map(f => f.getBoundingClientRect()).every((r, i, a) => !i || r.width > r.height * 1.3 || a[i - 1].width > a[i - 1].height * 1.3),
       names: [...document.querySelectorAll('.wtitle')].every(t => !t.textContent.includes('—')) }; });
   check(name, 'work: 20 tiles in their own proportions, in equal frames with no two square or upright ones together, named by the project alone, with the six projects linked', all === 20 && mas.projects === 6 && !mas.cropped && mas.full && mas.sizes >= 3 && mas.apart && mas.level && mas.names, all + ' items ' + JSON.stringify(mas));
-  // the showreels: in the six projects' tiles and the Lab series' only, one picture at a time, a new one each second, resting off screen
-  { await ev(() => document.querySelector('.wcell[data-id="nyuway-1"]').scrollIntoView({ block: 'center', behavior: 'instant' }));
-    await page.waitForFunction(() => document.querySelector('.wcell[data-id="nyuway-1"] .wreel.on'), null, { timeout: 15000 }).catch(() => {});
-    const r = await ev(async () => { const c = document.querySelector('.wcell[data-id="nyuway-1"]'), now = () => [...c.querySelectorAll('.wreel')].findIndex(p => p.classList.contains('on')), seen = new Set(), t = performance.now(); let most = 0;
-      while (performance.now() - t < 4300){ seen.add(now()); most = Math.max(most, c.querySelectorAll('.wreel.on').length); await new Promise(r => setTimeout(r, 60)); }
-      return { frames: seen.size, most, only: [...document.querySelectorAll('.wreel')].every(x => /^((nyuway|avant|river|cotravelin|onli|timelaps|different|rupee|dacoits)-1|oud-2|(scira|bitewing|care|realised)-3)$/.test(x.closest('.wcell').dataset.id)) }; });
-    check(name, 'work: a project tile flips through its four pictures', r.frames === 4 && r.most === 1 && r.only, JSON.stringify(r)); }
+  // the showreels: a tile flips through its pictures only while the mouse is on it, one at a time, and goes back to its own after. Never on touch screens
+  { const at = '#worksGrid .wcell[data-id="nyuway-1"]', now = () => ev(a => [...document.querySelectorAll(a + ' .wreel')].findIndex(p => p.classList.contains('on')), at);
+    await ev(a => document.querySelector(a).scrollIntoView({ block: 'center', behavior: 'instant' }), at); await page.mouse.move(2, 2);
+    const touch = await ev(() => !matchMedia('(any-hover: hover)').matches);
+    if (touch){ await page.waitForTimeout(1500); check(name, 'work: tiles stay still on a touch screen, and nothing extra loads', await ev(() => !document.querySelector('.wreel, .wclip'))); }
+    else {
+      await page.waitForFunction(a => { const p = [...document.querySelectorAll(a + ' .wreel')]; return p.length === 3 && p.every(x => x.complete && x.naturalWidth); }, at, { timeout: 15000 }).catch(() => {}); await page.waitForTimeout(1600);
+      const idle = await ev(() => document.querySelectorAll('.wreel.on, .wclip.on').length);
+      await page.hover(at, { timeout: 5000 });
+      const r = await ev(async a => { const c = document.querySelector(a), now = () => [...c.querySelectorAll('.wreel')].findIndex(p => p.classList.contains('on')), seen = new Set(), t = performance.now(); let most = 0, others = 0;
+        while (performance.now() - t < 4300){ seen.add(now()); most = Math.max(most, c.querySelectorAll('.wreel.on').length); others = Math.max(others, document.querySelectorAll('.wreel.on').length - c.querySelectorAll('.wreel.on').length); await new Promise(r => setTimeout(r, 60)); }
+        return { frames: seen.size, most, others, only: [...document.querySelectorAll('.wreel')].every(x => /^((nyuway|avant|river|cotravelin|onli|timelaps|different|rupee|dacoits)-1|oud-2|(scira|bitewing|care|realised)-3)$/.test(x.closest('.wcell').dataset.id)) }; }, at);
+      await page.mouse.move(2, 2); await page.waitForTimeout(300); const after = await now();
+      check(name, 'work: a tile flips through its pictures only under the mouse, then goes back to its own', !idle && r.frames === 4 && r.most === 1 && !r.others && r.only && after === -1, JSON.stringify({ idle, ...r, after })); } }
   if (phone){
     // the statement fills one screen; the page scrolls freely, with no snapping
     const free = await ev(async () => { const it = document.getElementById('mIntro');
@@ -128,13 +135,17 @@ sizes: new Set([...document.querySelectorAll('.wcell .wframe')].map(f => Math.ro
       return [await go('dacoits-1'), await go('bank-1')]; });
     check(name, 'lightbox: a series goes through its own pictures; a single work has no arrows', /^dacoits-1\.avif,dacoits-2\.avif,dacoits-3\.avif,dacoits-4\.avif,dacoits-5\.avif$/.test(s7[0].files) && s7[0].arrow && !s7[0].open && s7[1].files === 'bank-1.avif' && !s7[1].arrow, JSON.stringify(s7));
     check(name, 'lightbox: Esc and Back close it, in place', !c.open && !d.open && Math.abs(c.y - y0) < 4 && Math.abs(d.y - y0) < 4, JSON.stringify([y0, c, d])); }
-  // a tile that moves: loads near, plays on screen, stops off it; with reduced motion it stays a picture
-  { const clip = await ev(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)), c = document.querySelector('.wcell[data-id="card-flip"]'), y = scrollY, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      c.scrollIntoView({ block: 'center', behavior: 'instant' }); for (let i = 0; i < 60 && !c.querySelector('.wclip.on') && !(calm && i > 5); i++) await wait(100);
-      const v = c.querySelector('.wclip'); if (calm) return { still: !v };
-      const t = v.currentTime; await wait(500); const o = { on: v.classList.contains('on'), runs: v.currentTime !== t && !v.paused, silent: v.muted, covers: Math.abs(v.getBoundingClientRect().width - c.querySelector('.wimg').getBoundingClientRect().width) < 1 };
-      scrollTo({ top: 0, behavior: 'instant' }); await wait(400); o.rests = v.paused; scrollTo({ top: y, behavior: 'instant' }); await wait(200); return o; });
-    check(name, 'work: Card Flip plays its loop on screen only', Object.values(clip).every(Boolean), JSON.stringify(clip)); }
+  // a tile that moves: loads near, plays under the mouse, rewinds after; with reduced motion, and on touch screens, it stays a picture
+  { const at = '#worksGrid .wcell[data-id="card-flip"]', y = await ev(() => scrollY), still = await ev(() => matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(any-hover: hover)').matches);
+    await page.mouse.move(2, 2); await ev(a => document.querySelector(a).scrollIntoView({ block: 'center', behavior: 'instant' }), at); await page.waitForTimeout(1200); let clip;
+    if (still) clip = { still: await ev(a => !document.querySelector(a + ' .wclip'), at) };
+    else {
+      const v = a => { const v = document.querySelector(a + ' .wclip'); return { t: v.currentTime, paused: v.paused, silent: v.muted, on: v.classList.contains('on'), covers: Math.abs(v.getBoundingClientRect().width - v.closest('.wimg').getBoundingClientRect().width) < 1 }; };
+      const idle = await ev(v, at); await page.hover(at, { timeout: 5000 }); await page.waitForFunction(a => document.querySelector(a + ' .wclip.on'), at, { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(500);
+      const run = await ev(v, at); await page.mouse.move(2, 2); await page.waitForTimeout(300); const end = await ev(v, at);
+      clip = { idle: idle.paused && !idle.t, runs: !run.paused && run.t > 0 && run.on, silent: run.silent, covers: run.covers, rests: end.paused && !end.t }; }
+    await ev(y => scrollTo({ top: y, behavior: 'instant' }), y); await page.waitForTimeout(200);
+    check(name, 'work: Card Flip plays its loop under the mouse only', Object.values(clip).every(Boolean), JSON.stringify(clip)); }
   // an interactive piece runs full screen with nothing but the close button, and is gone once closed (Esc works from inside it)
   { const live = await ev(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)), d = document.querySelector('.lb'), y = scrollY; document.querySelector('.wcell[data-id="card-flip"] .wopen').click();
       for (let i = 0; i < 80 && !d.classList.contains('lb-on'); i++) await wait(100);
