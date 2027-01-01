@@ -2,19 +2,10 @@
   // (setting it up takes a moment), or when the footer is a screen and a half away. So it is there on arrival. It only runs while on screen.
   // A click or tap on the field sends a ripple through it.
   const foot = $('foot');
-  // The orb's ruler: equal ticks inside its rim, one a degree. One still SVG over the scene, redrawn only when the footer changes size. Drawn twice:
-  // blended into the colours, and plain at the foot, where the orb is nearly white and a blend can't show
-  const ruler = (box, { r, x, y }) => {
-    const W = box.clientWidth, f = n => n.toFixed(1), P = (a, q) => { a *= Math.PI/180; return [x + q*Math.sin(a), y + q*Math.cos(a)]; }; let d = '';      // a: degrees from the foot
-    for (let a = -110; a <= 110; a++){ const [u, v] = P(a, r); if (u >= 0 && u <= W && v >= 0) d += `M${P(a, r - 7).map(f).join(' ')}L${P(a, r - 18).map(f).join(' ')}`; }
-    const ink = (id, k, l, A, B) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${f(y + r*k)}" y2="${f(y + r*l)}"><stop ${A}/><stop offset="1" ${B}/></linearGradient>`;
-    return `<svg class="a"><defs>${ink('footInk', .74, .84, 'stop-color="#fff"', 'stop-color="#000"')}</defs><path d="${d}"/></svg><svg class="b"><defs>${ink('footEnd', .88, .97, 'stop-color="#c2491c" stop-opacity="0"', 'stop-color="#c2491c"')}</defs><path d="${d}"/></svg>`; };
   { let scene = null;
     const box = foot.querySelector('.foot-scene'), start = () => {
       const c = document.createElement('canvas'); c.setAttribute('aria-hidden', 'true'); box.appendChild(c);
       scene = FooterScene(c); if (!scene) return c.remove();
-      const ticks = document.createElement('div'); ticks.className = 'foot-ruler'; ticks.setAttribute('aria-hidden', 'true'); c.after(ticks);
-      new ResizeObserver(() => { ticks.innerHTML = ruler(box, scene.layout()); }).observe(box);
       c.classList.add('on'); foot.classList.toggle('live', !reduce); };
     const soon = () => { let t = 0; const go = () => { clearTimeout(t); removeEventListener('scroll', wait); near.disconnect(); if (!scene) start(); };
       const wait = () => { clearTimeout(t); t = setTimeout(go, 180); }, near = new IntersectionObserver(l => { if (l.at(-1).isIntersecting) go(); }, { rootMargin: '0px 0px 150% 0px' });

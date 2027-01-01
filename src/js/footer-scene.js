@@ -44,12 +44,12 @@ function FooterScene(canvas, opts = {}){
   const LINE_F = `in vec2 s; out vec4 o; uniform float w, box, alpha; uniform vec2 size; uniform vec3 hide; void main(){ float m = box > 0. ? max(abs(s.x), abs(s.y)) - box*.5 : abs(s.y) - w*.5; o = vec4(box > 0. ? vec3(.85) : vec3(1.), alpha*clamp(.5 - m, 0., 1.)*clamp(distance(vec2(gl_FragCoord.x, size.y - gl_FragCoord.y), hide.xy) - hide.z + .5, 0., 1.)); }`;   // hide: a disc the lines pass behind
 
   // one camera for the ground and the blades: eye height 1, level, with the horizon moved down the screen instead of tilting
-  const LAND = `uniform vec2 size; uniform float time; const float FOCUS = 2., SKYLINE = -.352, NEAR = 1.9, FAR = 19.;${NOISE}
+  const LAND = `uniform vec2 size; uniform float time; uniform vec4 field; const float FOCUS = 2., NEAR = 1.9, FAR = 19.;${NOISE}
     float land(vec2 g){ return .62*smoothstep(-1., -13., g.x)*smoothstep(5., 17., g.y) + .20*smoothstep(4., 13., g.x)*smoothstep(7., 17., g.y) + .10*sin(g.x*.55 + 1.)*smoothstep(3., 14., g.y) + .09*(noise(g*.7) - .5); }
-    vec4 see(vec3 p){ return vec4(p.x*FOCUS*size.y/size.x, (p.y - 1.)*FOCUS + SKYLINE*p.z, (p.z - 10.)/10.*p.z*.9, p.z); }
+    vec4 see(vec3 p){ return vec4(p.x*FOCUS*size.y/size.x, (p.y - 1.)*FOCUS + field.x*p.z, (p.z - 10.)/10.*p.z*.9, p.z); }
     float half_(float z){ return z*size.x/size.y/FOCUS; }`;
   const LIGHT = `uniform vec2 size, orb; uniform float r, time;
-    float dusk(float y){ return 1.42*exp(-max(y - .712, 0.)*10.5)*(1. - smoothstep(.88, .99, y)); }                                 // the field sinks into the dark towards the bottom
+    uniform vec4 field; float dusk(float y){ return 1.42*exp(-max(y - field.y, 0.)*field.z)*(1. - smoothstep(field.w, field.w + .11, y)); }                                 // the field sinks into the dark towards the bottom
     vec3 warm(vec2 at){ float x = (at.x*size.x - orb.x)/r, d = exp(-x*x*1.7); return vec3(1., .56, .36)*d + vec3(.50, .30, .95)*.35*(1. - d)*exp(-x*x*.5); }`;
   const GROUND_V = `${LAND} out vec2 at; out vec2 g; const int NX = 40; void main(){ int q = gl_VertexID/6, k = gl_VertexID%6; ivec2 c = ivec2(q%NX, q/NX) + ivec2(k == 1 || k == 2 || k == 4, k == 2 || k == 4 || k == 5);
       float z = NEAR*pow(FAR/NEAR, float(c.y)/30.); g = vec2((float(c.x)/float(NX)*2. - 1.)*half_(z)*1.1, z); gl_Position = see(vec3(g.x, land(g), z)); at = gl_Position.xy/gl_Position.w*vec2(.5, -.5) + .5; }`;
@@ -91,9 +91,10 @@ function FooterScene(canvas, opts = {}){
   const mouse = { x: -9999, y: -9999, px: 0, py: 0, on: 0, near: 0, sx: 0, sy: 0 }, rings = [];
   const resize = () => { W = canvas.clientWidth || 1; H = canvas.clientHeight || 1; dpr = sharp; const w = Math.round(W*dpr), h = Math.round(H*dpr); if (canvas.width !== w || canvas.height !== h){ canvas.width = w; canvas.height = h; }
     blades = Math.round(Math.min(95000, Math.max(26000, W*H*.072))*(opts.density || 1)*load); };
-  const layout = () => { const r = Math.min(H*.75, Math.max(W*.3857, H*.42)); return { r, x: W/2, y: H*.5143 - r }; };
+  // a wide screen shows a low, wide cut of the drawing: the orb's foot at 72% of the height, the field's horizon just below it
+  const layout = () => { if (W >= 1024){ const r = Math.min(H*.95, W*.3857); return { r, x: W/2, y: H*.722 - r }; } const r = Math.min(H*.75, Math.max(W*.3857, H*.42)); return { r, x: W/2, y: H*.5143 - r }; };
   // where a corner rests. The inner pair (e, f) frames the headline: it keeps clear of it on narrower screens, and drops below the button on phones
-  const home = n => { let x = (N[n][0] + OX)/W0*W, y = (N[n][1] + OY)/H0*H; if (n === 'e' || n === 'f'){ if (W < 700) y = H*.455; else { const s = n === 'e' ? -1 : 1; x = W/2 + s*Math.max(s*(x - W/2), 250); } } return [x, y]; };
+  const home = n => { let x = (N[n][0] + OX)/W0*W, y = W >= 1024 ? H*(.1475 + (N[n][1] - 159.4)/368.5*.5745) : (N[n][1] + OY)/H0*H; if (n === 'e' || n === 'f'){ if (W < 700) y = H*.455; else { const s = n === 'e' ? -1 : 1; x = W/2 + s*Math.max(s*(x - W/2), 250); } } return [x, y]; };
   const at = n => { const b = home(n), o = nodes[n]; return [(b[0] + o.x)*dpr, (b[1] + o.y)*dpr]; };
 
   function springs(dt){
@@ -115,11 +116,11 @@ function FooterScene(canvas, opts = {}){
     const stroke = ([a, b, s], under) => { const A = at(a), B = at(b); gl.uniform1f(u.alpha, s); const go = (p, q) => { gl.uniform2f(u.a, ...p); gl.uniform2f(u.b, ...q); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
       if (under && Math.abs(A[1] - B[1]) < r && a === 'a' && b === 'd'){ const dy = (A[1] + B[1])/2 - oy, c = Math.sqrt(Math.max(0, r*r - dy*dy)); if (ox - c > A[0]) go(A, [ox - c, A[1]]); if (ox + c < B[0]) go([ox + c, B[1]], B); } else go(A, B); };
     const few = W < 700, gone = n => few && /^[ad]/.test(n);                                       // a phone leaves out the outer pair
-    gl.uniform3f(u.hide, ox, oy, few ? r : -9);                                                     // and keeps the lines behind the orb, off the text
+    gl.uniform3f(u.hide, ox, oy, r);                                                                // and every line stops at the orb's edge: inside it there is only colour
     for (const l of UNDER) if (!few) stroke(l, true); for (const l of OVER) if (!gone(l[0])) stroke(l);
     gl.uniform1f(u.box, (few ? 5 : 6.4)*dpr); gl.uniform1f(u.alpha, 1); for (const n of SQUARES) if (!gone(n)){ gl.uniform2f(u.a, ...at(n)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
     gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST);
-    for (const g of [ground, grass]){ gl.useProgram(g.p); u = g.u; gl.uniform2f(u.size, w, h); gl.uniform2f(u.orb, ox, oy); gl.uniform1f(u.r, r); gl.uniform1f(u.time, time);
+    for (const g of [ground, grass]){ gl.useProgram(g.p); u = g.u; gl.uniform2f(u.size, w, h); gl.uniform2f(u.orb, ox, oy); gl.uniform1f(u.r, r); gl.uniform1f(u.time, time); W >= 1024 ? gl.uniform4f(u.field, -.47, .79, 7.5, .97) : gl.uniform4f(u.field, -.352, .712, 10.5, .88);      // horizon; where the field starts to darken, how fast, and where it is gone
       if (g === ground) gl.drawArrays(gl.TRIANGLES, 0, 40*30*6); else { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, GW, GH, gl.RG, gl.FLOAT, cells); gl.uniform1i(u.give, 0); gl.uniform1f(u.total, blades); gl.uniform1f(u.unit, dpr); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 9, blades); } }
   }
   function frame(now){ raf = requestAnimationFrame(frame); const dt = Math.min(.034, (now - last)/1000 || .016); if (last){ slow += Math.min(.2, (now - last)/1000); if (++seen === 50){ if (slow/50 > .025 && (sharp > .9 || load > .4)){ sharp = Math.max(.9, sharp*.82); load = Math.max(.4, load*.85); resize(); } slow = seen = 0; } } last = now; time += dt; springs(dt/2); springs(dt/2); draw(); }   // too slow for this device: fewer pixels and blades, not fewer frames

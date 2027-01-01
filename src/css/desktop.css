@@ -50,7 +50,7 @@
       html:not(.m-list) .wg:not(.wh-lines) .wcell:hover .wframe{outline-color:var(--color-border)}   /* not with the guides: two frames around one picture */
       html:not(.m-list) .wcell:hover .wframe img{transform:none}
     }
-    html:not(.m-list) .works-end{height:15px}      /* the grid's own side margin */
+    html:not(.m-list) .works-end{height:var(--grid-margin)}
 
     /* hero spacing and statement (Figma): left-aligned, the opening sentence in the gradient */
     html:not(.m-list) .sub{width:321px;align-self:center}
