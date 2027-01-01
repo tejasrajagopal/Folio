@@ -233,7 +233,7 @@
   @keyframes wgGuideH{0%{transform:scaleX(0);opacity:1}38%{transform:scaleX(1);opacity:1}72%{opacity:1}100%{transform:scaleX(1);opacity:0}}
   @keyframes wgGuideV{0%{transform:scaleY(0);opacity:1}38%{transform:scaleY(1);opacity:1}72%{opacity:1}100%{transform:scaleY(1);opacity:0}}
   .wempty{grid-column:1/-1;padding:120px 0;text-align:center;font-family:var(--font-ui);font-size:var(--text-sm);color:color-mix(in srgb,var(--ink) 60%,transparent)}
-  .works-end{height:200px}
+  .works-end{height:24px}      /* the foot of the sheet that lifts off the footer: as deep as its corners are round (css/footer.css) */
   /* phone layout: one work per row on phones, two on tablets */
   .m-list .wg{grid-template-columns:1fr} .m-list .wcell:nth-child(odd)::before{display:none}
   @media (min-width:600px){ .m-list .wg{grid-template-columns:1fr 1fr} .m-list .wcell:nth-child(even){margin-left:-.5px} }
