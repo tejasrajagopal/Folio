@@ -17,7 +17,9 @@
   .foot-bar{display:flex;border-top:1px solid var(--foot-line)}
   .foot-bar > *{display:flex;flex:1 0 auto;align-items:center;justify-content:center;gap:8px;min-height:79px;margin:0;padding:0 16px;box-sizing:border-box;white-space:nowrap}
   .foot-bar > * + *{border-left:1px solid var(--foot-line)}
-  .foot-year{gap:0!important;white-space:pre!important} .foot-year b{font-weight:inherit}
+  .foot-year{gap:0!important;white-space:pre!important} .foot-bar i{font-style:normal;white-space:pre} .foot-mark{display:none}
+  /* "Made with …": the ending rolls over (js/footer.js) and its width follows, so the words before it glide. The cell keeps room for the longest */
+  .foot-made{position:relative;color:rgba(255,255,255,.7)} .foot-bar > .foot-made{flex-basis:262px} .foot-made b{display:inline-block;position:relative;font-weight:inherit;color:#fff;transition:width .55s var(--ease-out-expo)} .foot-made u{display:inline-block;text-decoration:none}
   .foot-bar span{color:rgba(255,255,255,.7)}
   .foot-bar a,.foot-bar button{display:inline-flex;align-items:center;min-height:44px;color:#fff;text-decoration:none}
   .foot-bar button{justify-content:center;width:100%;margin:0;padding:0;border:0;background:none;font:inherit;cursor:pointer}
@@ -29,24 +31,26 @@
   .foot :is(a,button):focus-visible{outline:1px solid #fff;outline-offset:3px}
   .foot:not(.live) .foot-grass{display:none}       /* nothing to touch without the moving scene */
   @media (min-width:1024px){ .foot-ig:not([href]){display:none!important} }
-  @media (max-width:1279px){ .foot-bar{font-size:var(--text-sm)} .foot-bar > *{padding:0 10px;gap:6px} }
+  @media (max-width:1279px){ .foot-bar{font-size:var(--text-sm)} .foot-bar > *{padding:0 10px;gap:6px} .foot-bar > .foot-made{flex-basis:222px} }
   @media (max-width:1023px){
     .foot-in{height:auto;min-height:0;max-height:none}
     .foot-scene{position:relative;height:min(78vh,720px);height:min(78svh,720px);min-height:480px}
-    .foot-say{top:44px}
-    /* the links, drawn like the phone menu (css/phone-bar.css): cells, hairlines and corner dots, then the copyright line, then the sign-off.
-       Touching the grass is just that here, so its button goes. The frame is ::before, around the cells and the copyright */
-    .foot-bar{--dot:radial-gradient(circle,rgba(255,255,255,.26) 1.8px,transparent 2.3px);position:relative;display:grid;grid-template-columns:1fr 1fr;width:calc(100% - 2*var(--s-2));max-width:560px;margin:-64px auto 0;padding-bottom:20px;border:0;font-size:var(--text-sm)}
+    .foot-say{top:52px}
+    .foot-mark{display:block;position:absolute;z-index:1;left:50%;top:80.4%;width:98px;height:50px;translate:-50% -50%;fill:#fff;pointer-events:none}      /* on the grass; taps go through to it */
+    /* the links, drawn like the phone menu (css/phone-bar.css): cells, hairlines and corner dots, then a row with the copyright and the sign-off.
+       Touching the grass is just that here, so its button goes. The frame is ::before, around all three rows */
+    .foot-bar{--dot:radial-gradient(circle,rgba(255,255,255,.26) 1.8px,transparent 2.3px);position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:calc(100% - 2*var(--s-2));max-width:560px;margin:-17px auto 0;padding-bottom:var(--s-2);border:0;font-size:var(--text-sm)}
     .foot-bar::before{content:"";grid-area:1/1/4/-1;border:1px solid var(--foot-line);border-radius:var(--radius-md);pointer-events:none}
     .foot-bar > *{min-height:0;border:0!important}
     .foot-bar :is(.foot-mail,.foot-social){display:contents} .foot-mail em,.foot-bar :is(span,svg),.foot .foot-grass{display:none}
     .foot-bar :is(a,.foot-ic){display:flex;justify-content:center;width:auto;height:68px;margin:0;box-sizing:border-box;
       background:var(--dot) 6px 6px/6px 6px no-repeat,var(--dot) calc(100% - 6px) 6px/6px 6px no-repeat,var(--dot) 6px calc(100% - 6px)/6px 6px no-repeat,var(--dot) calc(100% - 6px) calc(100% - 6px)/6px 6px no-repeat}
-    .foot-bar a b{display:block;font-family:var(--font-ui);font-weight:400;font-size:var(--text-md);letter-spacing:-.03em;text-transform:uppercase}
+    .foot-bar a b{display:block;font-family:var(--font-ui);font-weight:400;font-size:var(--text-sm);letter-spacing:-.03em;text-transform:uppercase;color:rgba(255,255,255,.7)}
     .foot-bar a:active{background-color:rgba(255,255,255,.07)}
     .foot-mail a{grid-area:1/1} .foot-social a:nth-of-type(1){grid-area:1/2;border-left:1px solid var(--foot-line)}
     .foot-social a:nth-of-type(2){grid-area:2/1;border-top:1px solid var(--foot-line)} .foot-social a:nth-of-type(3){grid-area:2/2;border-top:1px solid var(--foot-line);border-left:1px solid var(--foot-line)}
-    .foot-year{grid-area:3/1/4/-1;height:48px;border-top:1px solid var(--foot-line)!important}
-    .foot-made{grid-area:4/1/5/-1;padding-top:16px!important;color:rgba(255,255,255,.7)}
+    .foot-bar :is(.foot-year,.foot-made){grid-row:3;height:50px;padding:0 var(--s-3);border-top:1px solid var(--foot-line)!important}
+    .foot-year{grid-column:1;justify-content:flex-start!important} .foot-made{grid-column:1/-1;justify-content:flex-end!important}
+    .foot-wide{display:none}
   }
-  @media (max-width:599px){ .foot-scene{min-height:500px} .foot-say{top:36px;padding:0} .foot-say h2{max-width:none;font-size:min(8.2vw,45px);margin-bottom:24px} }
+  @media (max-width:599px){ .foot-scene{min-height:500px} .foot-say{padding:0} .foot-say h2{max-width:none;font-size:min(8.2vw,45px);margin-bottom:24px} }

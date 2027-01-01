@@ -206,6 +206,8 @@ sizes: new Set([...document.querySelectorAll('.wcell .wframe')].map(f => Math.ro
   check(name, 'footer: email, LinkedIn and X links', /mailto:.+linkedin\.com.+x\.com/.test(ft.links), ft.links);
   const sway = await ev(async () => { const c = document.querySelector('#foot canvas'), g = c.getContext('webgl2'); document.getElementById('footGrass').click(); await new Promise(r => setTimeout(r, 400)); return !g.isContextLost() && g.getError() === 0; });
   check(name, 'footer: "click to touch grass" works', sway);
+  const said = () => document.getElementById('footWith').lastElementChild.textContent, was = await ev(said);
+  check(name, 'footer: "Made with …" changes', await page.waitForFunction(w => document.getElementById('footWith').lastElementChild.textContent !== w, was, { timeout: 8000 }).then(() => true, () => false), was);
 
   check(name, 'no errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
