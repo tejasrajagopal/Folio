@@ -206,6 +206,8 @@ sizes: new Set([...document.querySelectorAll('.wcell .wframe')].map(f => Math.ro
   check(name, 'footer: email, LinkedIn, Instagram and X links', /mailto:.+linkedin\.com.+instagram\.com.+x\.com/.test(ft.links), ft.links);
   const sway = await ev(async () => { const c = document.querySelector('#foot canvas'), g = c.getContext('webgl2'); const q = c.getBoundingClientRect(), at = { clientX: q.left + q.width/2, clientY: q.top + q.height*.78, bubbles: true }; c.dispatchEvent(new PointerEvent('pointerdown', at)); c.dispatchEvent(new PointerEvent('pointerup', at)); await new Promise(r => setTimeout(r, 400)); return !g.isContextLost() && g.getError() === 0; });
   check(name, 'footer: touching the grass works', sway);
+  check(name, 'footer: the orb has its scale, clear of the text', await ev(() => { const hit = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top, say = [...document.querySelectorAll('.foot-say > *')].map(e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); });
+    return !!document.querySelector('.foot-plan path') && ![...document.querySelectorAll('.foot-plan text')].some(t => say.some(r => hit(t.getBoundingClientRect(), r))); }));
   const said = () => document.getElementById('footWith').lastElementChild.textContent, was = await ev(said);
   check(name, 'footer: "Made with …" changes', await page.waitForFunction(w => document.getElementById('footWith').lastElementChild.textContent !== w, was, { timeout: 8000 }).then(() => true, () => false), was);
 

@@ -1,5 +1,5 @@
 /* The footer's scene, in plain WebGL 2: an orb over a field at night, with the drawing's guide lines between them.
-   FooterScene(canvas) → { play, pause, still(seconds), touch(x, y), destroy }, or null where WebGL 2 is missing.
+   FooterScene(canvas) → { play, pause, still(seconds), touch(x, y), layout() → the orb { r, x, y }, destroy }, or null where WebGL 2 is missing.
    Sizes come from the Figma frame (1409 × 898); R is the orb, LINES and NODES are its guide lines.
    - sky    one full-screen shader: a soft ball of colour behind a sharp disc of glass
    - lines  a quad per line; the corners are on springs and lean away from the pointer
@@ -135,5 +135,5 @@ function FooterScene(canvas, opts = {}){
   const hid = () => document.hidden ? pause() : play(); document.addEventListener('visibilitychange', hid);
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); pause(); }); canvas.addEventListener('webglcontextrestored', () => { build(); resize(); calm ? still() : play(); });
   resize(); still(6);
-  return { play, pause, still, touch, mouse, draw, springs, get blades(){ return blades; }, destroy(){ dead = true; pause(); ro.disconnect(); io.disconnect(); document.removeEventListener('visibilitychange', hid); for (const [n, f] of on) canvas.removeEventListener(n, f); gl.getExtension('WEBGL_lose_context')?.loseContext(); } };
+  return { play, pause, still, touch, layout, mouse, draw, springs, get blades(){ return blades; }, destroy(){ dead = true; pause(); ro.disconnect(); io.disconnect(); document.removeEventListener('visibilitychange', hid); for (const [n, f] of on) canvas.removeEventListener(n, f); gl.getExtension('WEBGL_lose_context')?.loseContext(); } };
 }
