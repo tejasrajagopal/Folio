@@ -16,9 +16,9 @@ Every startup starts as a story. I help founders tell it through brand, product 
 
 ## Selected work
 
-- [Nyuway](https://tejasrajagopal.com/#project-nyuway): Enterprise AI security and compliance. Brand and web design.
-- [Avant](https://tejasrajagopal.com/#project-avant): Real-world asset tokenisation platform. Brand and product design.
-- [River](https://tejasrajagopal.com/#project-river): AI audits for Meta Ads campaigns. Brand and product design.
-- [Cotravelin](https://tejasrajagopal.com/#project-cotravelin): Expert-led small group trips. Brand and web design.
-- [Onli](https://tejasrajagopal.com/#project-onli): A club for learning AI by building. Brand and web design.
-- [Timelaps](https://tejasrajagopal.com/#project-timelaps): AI-native brand tracking for consumer brands. Brand and web design.
+- [Nyuway](https://tejasrajagopal.com/work/nyuway): Enterprise AI security and compliance. Brand and web design.
+- [Avant](https://tejasrajagopal.com/work/avant): Real-world asset tokenisation platform. Brand and product design.
+- [River](https://tejasrajagopal.com/work/river): AI audits for Meta Ads campaigns. Brand and product design.
+- [Cotravelin](https://tejasrajagopal.com/work/cotravelin): Expert-led small group trips. Brand and web design.
+- [Onli](https://tejasrajagopal.com/work/onli): A club for learning AI by building. Brand and web design.
+- [Timelaps](https://tejasrajagopal.com/work/timelaps): AI-native brand tracking for consumer brands. Brand and web design.

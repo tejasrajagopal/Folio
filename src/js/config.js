@@ -39,17 +39,17 @@
   // what the project view says about each project (descriptions as on enframe.studio; `_default` is the Figma placeholder)
   const PROJECT_INFO = {
     _default: { description: 'Project is a company that does so and so across so many verticals', industry: 'Industry', disciplines: 'Brand/Motion/Product' },
-    'Nyuway': { industry: 'AI Security', disciplines: 'Brand/Web',
+    'Nyuway': { line: 'Enterprise AI security and compliance', industry: 'AI Security', disciplines: 'Brand/Web',
       description: 'Nyuway empowers enterprises to stay secure by preventing data leaks, shadow AI, and compliance risks across modern AI tools. Its brand identity blends the dynamic energy of matrix-style technographics with the clarity of glass — a visual language of transparency and strength.' },
-    'Avant': { industry: 'Crypto', disciplines: 'Brand/Product',
+    'Avant': { line: 'Real-world asset tokenisation platform', industry: 'Crypto', disciplines: 'Brand/Product',
       description: 'Avant is a wealth management platform for crypto treasury teams to collateralize bitcoin and earn real-world yield. Users borrow stablecoins against their bitcoin collateral and trade ownership stakes of whiskey, real estate, and clean energy.' },
-    'River': { industry: 'AI / Marketing', disciplines: 'Brand/Product',
+    'River': { line: 'AI audits for Meta Ads campaigns', industry: 'AI / Marketing', disciplines: 'Brand/Product',
       description: 'River is an AI-powered tool that gives you a clear, actionable audit of your Meta Ads campaigns. It pinpoints what’s working, what’s wasting budget, and what to do next — all explained in plain English, not marketing jargon.' },
-    'Cotravelin': { industry: 'Travel', disciplines: 'Brand/Web',
+    'Cotravelin': { line: 'Expert-led small group trips', industry: 'Travel', disciplines: 'Brand/Web',
       description: 'Cotravelin runs expert-led group trips for people who want more than just a holiday. Small groups, big adventures: solo, with friends or with a better half, on 50+ epic destinations.' },
-    'Onli': { industry: 'AI / Education', disciplines: 'Brand/Web',
+    'Onli': { line: 'A club for learning AI by building', industry: 'AI / Education', disciplines: 'Brand/Web',
       description: 'Onli is a club where people learn AI by building, guided by experts and surrounded by others taking the same first step. Every session ends with something they made.' },
-    'Timelaps': { industry: 'AI / Brand tracking', disciplines: 'Brand/Web',
+    'Timelaps': { line: 'AI-native brand tracking for consumer brands', industry: 'AI / Brand tracking', disciplines: 'Brand/Web',
       description: 'Timelaps is AI-native brand intelligence for consumer brands. It tracks 82 markets with one consistent methodology, so the numbers are comparable everywhere.' },
   };
   // the gallery images that move (scenes in src/motion/scenes.js)

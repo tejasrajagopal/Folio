@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="../">   <!-- the page is at /work/<project>; files are at the site's root -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{title}}</title>
+<meta name="description" content="{{summary}}">
+<link rel="canonical" href="{{url}}">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="author" content="Tejas Rajagopal">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="only light">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tejas Rajagopal">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{summary}}">
+<meta property="og:url" content="{{url}}">
+<meta property="og:image" content="https://tejasrajagopal.com/works/og/{{slug}}.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{{data}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Faculty+Glyphic&family=Google+Sans+Code:wght@400;500&family=Google+Sans+Flex:wght@300..500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Faculty+Glyphic&family=Google+Sans+Code:wght@400;500&family=Google+Sans+Flex:wght@300..500&display=swap" rel="stylesheet"></noscript>
+<script>try { if (sessionStorage.getItem('orbitTheme') === 'dark'){ document.documentElement.dataset.theme = 'dark'; document.querySelector('meta[name="theme-color"]').content = '#0f0f0f'; } } catch(e){}</script>
+<style>
+@@include css/tokens.css@@
+@@include css/base.css@@
+@@include css/project.css@@
+  /* the view from the home page, standing as a page: it scrolls with the window */
+  .pv{position:static;opacity:1;visibility:visible;overflow:visible}
+  .pv-title{margin:0}
+</style>
+</head>
+<body>
+<main class="pv open" id="project">{{page}}</main>
+<script>
+(() => {
+@@include js/project-gallery.js@@
+  const project = document.getElementById('project');
+  pvLoad(project, null); pvMotion(project, () => true);
+})();
+</script>
+</body>
+</html>

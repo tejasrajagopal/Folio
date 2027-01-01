@@ -10,7 +10,7 @@ const TYPES = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css',
   '.woff2':'font/woff2', '.png':'image/png', '.jpg':'image/jpeg', '.txt':'text/plain', '.xml':'application/xml' };
 const server = http.createServer((req, res) => {
   let p = path.normalize(decodeURIComponent(req.url.split('?')[0])); if (p.endsWith(path.sep) || p === '/') p = path.join(p, 'index.html');
-  const f = path.join(ROOT, p);
+  let f = path.join(ROOT, p); if (!path.extname(f) && fs.existsSync(f + '.html')) f += '.html';      // /work/nyuway is work/nyuway.html, as on the live site
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ res.writeHead(404); res.end(); return; }
   res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
 });
@@ -145,24 +145,27 @@ sizes: new Set([...document.querySelectorAll('.wcell .wframe')].map(f => Math.ro
   await page.locator('.wcell:not([hidden]) .wtitle a').first().scrollIntoViewIfNeeded(); await page.waitForTimeout(400);   // the click would scroll otherwise
   const yBefore = await ev(() => Math.round(scrollY));
   await page.click('.wcell:not([hidden]) .wtitle a'); await page.waitForTimeout(1200);
-  const pv = await ev(() => { const v = document.getElementById('projectView'); return { open: v.classList.contains('open'), hash: location.hash,
+  const pv = await ev(() => { const v = document.getElementById('projectView'); return { open: v.classList.contains('open'), at: location.pathname, tab: document.title, loads: new URL('works/x', document.baseURI).pathname,
     title: (v.querySelector('.pv-title') || {}).textContent || '', imgs: v.querySelectorAll('.pv-g img').length, bar: document.getElementById('dock').classList.contains('show'),
     wide: v.scrollWidth - v.clientWidth }; });
-  check(name, 'a tile opens its project', pv.open && pv.hash.startsWith('#project-') && pv.title.length > 1 && pv.imgs > 0, JSON.stringify(pv));
+  check(name, 'a tile opens its project', pv.open && pv.at === '/work/nyuway' && pv.tab.startsWith('Nyuway — ') && pv.loads === '/works/x' && pv.title.length > 1 && pv.imgs > 0, JSON.stringify(pv));
   check(name, 'project view hides the bar and fits the screen', !pv.bar && pv.wide <= 0, JSON.stringify(pv));
   await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.waitForTimeout(900);
-  const back = await ev(() => ({ open: document.getElementById('projectView').classList.contains('open'), hash: location.hash, y: Math.round(scrollY) }));
-  check(name, 'Esc closes the project and returns to the work', !back.open && back.hash === '' && Math.abs(back.y - yBefore) < 4, JSON.stringify(Object.assign(back, { before: yBefore })));
+  const back = await ev(() => ({ open: document.getElementById('projectView').classList.contains('open'), at: location.pathname, base: document.querySelectorAll('base').length, tab: document.title, y: Math.round(scrollY) }));
+  check(name, 'Esc closes the project and returns to the work', !back.open && back.at === '/' && !back.base && back.tab.startsWith('Tejas') && Math.abs(back.y - yBefore) < 4, JSON.stringify(Object.assign(back, { before: yBefore })));
 
   // the back button closes it too, and at the very bottom of a project the pinned column stays where it was
+  await page.goForward(); await page.waitForTimeout(900); const fw = await ev(() => [location.pathname, document.getElementById('projectView').classList.contains('open')].join());
+  await page.goBack(); await page.waitForTimeout(900); check(name, 'the browser\'s Forward and Back open and close it', fw === '/work/nyuway,true' && await ev(() => location.pathname === '/' && !document.getElementById('projectView').classList.contains('open')), fw);
   await ev(() => { location.hash = '#project-avant'; }); await page.waitForTimeout(1500);
+  check(name, 'an older #project- link opens the project at its new address', await ev(() => location.pathname === '/work/avant' && !location.hash && document.querySelector('.pv-title').textContent === 'Avant'));
   if (!phone){
     const pin = await ev(async () => { const v = document.getElementById('projectView'), top = () => Math.round(v.querySelector('.pv-info').getBoundingClientRect().top);
       v.scrollTop = 400; await new Promise(r => setTimeout(r, 300)); const a = top(); v.scrollTop = v.scrollHeight; await new Promise(r => setTimeout(r, 300)); return { mid: a, end: top() }; });
     check(name, 'project page: the side column does not shift at the bottom', pin.mid === pin.end, JSON.stringify(pin));
   }
   await page.click('.pv-back'); await page.waitForTimeout(900);
-  check(name, 'project page: Back returns to the work', await ev(() => !document.getElementById('projectView').classList.contains('open') && location.hash === ''));
+  check(name, 'project page: Back returns to the work', await ev(() => !document.getElementById('projectView').classList.contains('open') && !location.hash && location.pathname === '/'));
   // a project with its own gallery: every image is there and the first ones have loaded
   await ev(() => { location.hash = '#project-river'; }); await page.waitForTimeout(2500);
   const gal = await ev(() => { const im = [...document.querySelectorAll('#projectView .pv-g picture img')];

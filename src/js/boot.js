@@ -78,7 +78,7 @@
   }
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', begin); else begin();
   requestAnimationFrame(frame);
-  requestAnimationFrame(pvSync);   // a shared #project-… link opens straight on that project
+  requestAnimationFrame(() => pvSync());   // an older #project-… link opens straight on that project
   // client logos: copied (hidden from screen readers) until the line is a set longer than the widest screen, so the loop has no seam and no gap
   { const tr = document.getElementById('logoTrack');
     if (tr && !tr.dataset.looped){ tr.dataset.looped = '1';

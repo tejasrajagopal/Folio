@@ -176,8 +176,9 @@
   const paint = (m, kit) => { m.el.innerHTML = SCENES[m.id](kit); if (LIVE[m.id]) LIVE[m.id](mover(m), m.el, kit, m); };
   // mounts the scenes of an open project; each loads as it nears the screen and only runs while it's on it
   window.caseMotion = function (root){
-    const made = [], io = new IntersectionObserver(es => es.forEach(e => { const m = e.target._m; m.near = e.isIntersecting; if (m.near && !m.el) mount(m); else if (m.el) run(m); }), { root, rootMargin: '30% 0px' });
-    const seen = new IntersectionObserver(es => es.forEach(e => { const m = e.target._m; m.on = e.isIntersecting; if (m.el) run(m); }), { root, threshold: .05 });
+    const el = root, view = getComputedStyle(el).overflowY === 'visible' ? null : el;      // the view over the home page scrolls by itself; a project's own page scrolls with the window
+    const made = [], io = new IntersectionObserver(es => es.forEach(e => { const m = e.target._m; m.near = e.isIntersecting; if (m.near && !m.el) mount(m); else if (m.el) run(m); }), { root: view, rootMargin: '30% 0px' });
+    const seen = new IntersectionObserver(es => es.forEach(e => { const m = e.target._m; m.on = e.isIntersecting; if (m.el) run(m); }), { root: view, threshold: .05 });
     const run = m => { const go = m.on && !document.hidden; m.el.classList.toggle('run', go); if (m.globe) m.globe.play(go); if (m.play) m.play(go);
       if (m.ready) m.el.querySelectorAll('video').forEach(v => go ? v.play().catch(() => {}) : v.pause()); };
     function mount(m){

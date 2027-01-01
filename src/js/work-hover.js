@@ -13,7 +13,7 @@
       if (c._wh) return c._wh;
       const f = c.querySelector('.wframe'), wimg = c.querySelector('.wimg');
       f.insertAdjacentHTML('beforeend', '<b class="cl h t"></b><b class="cl h b"></b><b class="cl v l"></b><b class="cl v r"></b>');
-      const slug = (c.querySelector('.wtitle a') || { getAttribute: () => '' }).getAttribute('href').replace('#project-', '');
+      const slug = (c.querySelector('.wtitle a') || { getAttribute: () => '' }).getAttribute('href').replace('work/', '');
       const gal = (typeof GALLERIES !== 'undefined' && GALLERIES[slug]) || [];
       const sc = document.createElement('img'); sc.className = 'wscrub'; sc.alt = ''; sc.decoding = 'async'; wimg.appendChild(sc);
       const ticks = document.createElement('div'); ticks.className = 'wticks'; ticks.innerHTML = gal.map(() => '<span></span>').join(''); f.appendChild(ticks);

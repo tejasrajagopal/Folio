@@ -3,7 +3,7 @@
 const { chromium } = require('playwright'), http = require('node:http'), fs = require('node:fs'), path = require('node:path');
 const ROOT = path.join(__dirname, '..'), T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2', '.pdf': 'application/pdf' };
 let bad = 0, n = 0; const check = (who, what, ok, got) => { n++; if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${who}: ${what}${ok ? '' : '  → ' + JSON.stringify(got)}`); };
-const srv = http.createServer((q, r) => { const f = path.join(ROOT, path.normalize(decodeURIComponent(q.url.split('?')[0])).replace(/\/$/, '/index.html')); if (!f.startsWith(ROOT) || !fs.existsSync(f)){ r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
+const srv = http.createServer((q, r) => { let f = path.join(ROOT, path.normalize(decodeURIComponent(q.url.split('?')[0])).replace(/\/$/, '/index.html')); if (!path.extname(f) && fs.existsSync(f + '.html')) f += '.html'; if (!f.startsWith(ROOT) || !fs.existsSync(f)){ r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
 srv.listen(0, async () => {
   const at = `http://localhost:${srv.address().port}/`, gl = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), flat = await chromium.launch({ args: ['--disable-3d-apis'] });
   const open = async (b, u, o = {}) => { const c = await b.newContext({ viewport: { width: 1280, height: 800 }, ...o }), p = await c.newPage(); p.er = []; p.on('pageerror', e => p.er.push(e.message)); p.on('response', r => r.status() >= 400 && p.er.push(r.status() + ' ' + r.url())); await p.goto(at + u); return p; };
@@ -41,6 +41,21 @@ srv.listen(0, async () => {
     const j = await open(flat, 'about.html', { javaScriptEnabled: false }); check('about', 'reads without scripts', await j.locator('.job p').first().isVisible() && await j.locator('#cvH').isVisible());
     const pdf = fs.readFileSync(path.join(ROOT, 'Tejas-Rajagopal-Resume.pdf')); check('resume', 'the PDF is one page', (pdf.toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length === 1);
   };
-  await Promise.all([sky(), story().then(dial), sizes().then(rest)].map(p => p.catch(e => check('run', e.message.split('\n')[0], false)))); await proc().catch(e => check('run', e.message.split('\n')[0], false));
+  // a project's own page: everything is in the HTML, pictures load on the way down, the moving ones move, and it leads back to the work
+  const MOVES = { nyuway: 7, avant: 1, river: 5, cotravelin: 4, onli: 4, timelaps: 7 }, N = { nyuway: 16, avant: 12, river: 13, cotravelin: 13, onli: 13, timelaps: 14 };
+  const work = async slug => {
+    const html = fs.readFileSync(path.join(ROOT, 'work', slug + '.html'), 'utf8'), ld = JSON.parse(/ld\+json">(.*?)<\/script>/s.exec(html)[1])['@graph'], alts = [...html.matchAll(/<img [^>]*?alt="([^"]*)" decoding/g)].map(m => m[1]), url = 'https://tejasrajagopal.com/work/' + slug;
+    check(slug, 'its text, picture descriptions and search data are in the page', html.split('<script>')[1].split('<h1').length === 2 && alts.length === N[slug] && new Set(alts).size === alts.length && ld[0].image.length === N[slug] && html.includes(`rel="canonical" href="${url}"`) && fs.existsSync(path.join(ROOT, 'works/og', slug + '.jpg')) && fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8').includes(`<loc>${url}</loc>`), [alts.length, ld[0].image.length]);
+    for (const [who, o] of [['desktop', {}], ['phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }]]){
+      const p = await open(flat, 'work/' + slug, o); await p.waitForTimeout(600); const early = await p.evaluate(() => document.querySelectorAll('.pv-g img[data-srcset]').length);
+      const r = await p.evaluate(async () => { const wait = async (f, t = 7000) => { const e = performance.now() + t; while (!f() && performance.now() < e) await new Promise(r => setTimeout(r, 40)); return f(); }, bad = [], tiles = [...document.querySelectorAll('.pv-t')];
+        for (const t of tiles){ t.scrollIntoView({ block: 'center', behavior: 'instant' }); const i = t.querySelector('picture img'); if (!await wait(() => i.complete && i.naturalWidth > 0 && (!t.dataset.m || t.querySelector('.tm.in.run')))) bad.push(i.alt); }
+        const last = [...document.querySelectorAll('[data-m]')].pop(); scrollTo({ top: 0, behavior: 'instant' }); const rests = document.querySelectorAll('[data-m]').length < 2 || await wait(() => !last.querySelector('.tm.run'), 2000);
+        return { bad, rests, moves: document.querySelectorAll('.tm.in').length, wide: document.documentElement.scrollWidth - innerWidth }; });
+      check(slug, who + ': every picture loads on the way down, the moving ones run and rest', early > 2 && !r.bad.length && r.rests && r.moves === MOVES[slug] && r.wide <= 0, { early, ...r }); check(slug, who + ': no errors', !p.er.length, p.er);
+      if (who === 'phone'){ await p.tap('.pv-back'); await p.waitForURL('**/#works'); check(slug, 'its arrow leads back to the work', true); } await p.context().close(); } };
+  const works = async () => { await Promise.all([['nyuway', 'avant'], ['river', 'cotravelin'], ['onli', 'timelaps']].map(async l => { for (const s of l) await work(s); }));
+    const p = await open(flat, 'work/nyuway', { javaScriptEnabled: false }); check('nyuway', 'reads without scripts', await p.locator('h1').isVisible() && await p.locator('.pv-t').nth(5).locator('> img, noscript img').count() > 0); await p.context().close(); };
+  await Promise.all([sky(), story().then(dial), sizes().then(rest)].map(p => p.catch(e => check('run', e.message.split('\n')[0], false)))); await proc().catch(e => check('run', e.message.split('\n')[0], false)); await works().catch(e => check('run', e.message.split('\n')[0], false));
   await gl.close(); await flat.close(); srv.close(); console.log(`${n - bad}/${n} checks passed`); process.exit(bad ? 1 : 0);
 });
