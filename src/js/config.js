@@ -13,7 +13,7 @@
     ["cotravelin-1","Cotravelin — Campaign"],["onli-1","Onli — Wordmark"],["timelaps-1","Timelaps — Wordmark"],
     ["nyuway-2","Nyuway — Website"],["oud-2","D’Oud — Website"],["scira-3","Scira — AI search"],
     ["avant-2","Avant — Computer"],["river-2","River — Marketing spend"],["bank-1","Banking — App"],
-    ["booking-1","Booking — One booking"],["nyuway-3","Nyuway — Bus shelter"],["avant-3","Avant — Vault"],
+    ["booking-1","Snabbit — One booking"],["nyuway-3","Nyuway — Bus shelter"],["avant-3","Avant — Vault"],
     ["wayfind-1","Wayfind — Website"],["bitewing-3","Bitewing — Website"],["nyuway-4","Nyuway — Code protection"],
     ["river-3","River — Funnel"],["care-3","Elder care — Health app"],["realised-3","Realised — Posters"],
     ["river-4","River — Integration"],["nyuway-5","Nyuway — Dashboard"],["different-1","Built Different — Posters"],
