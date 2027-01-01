@@ -1,22 +1,23 @@
   /* ---- footer: the orb and the field (js/footer-scene.js draws them), the last call to action over them, and a row of links.
      Always dark, whatever the theme. On a wide screen the links lie over the foot of the grass; on phones they follow it. */
-  html{--sheet:var(--bg)}      /* the page's own colour, for use inside the dark footer */
   .foot{position:relative;z-index:5;color:#fff}
   .foot-in{position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:82vh;height:82svh;min-height:600px;max-height:960px;overflow:hidden;isolation:isolate;
     background:#000;--foot-line:rgba(255,255,255,.2)}
   .foot-win{position:relative;overflow:hidden;background:#000}
-  /* the page above ends as a sheet with round corners: two corner pieces in the page's colour, which travel with it */
-  .foot-win::before{content:"";position:absolute;z-index:1;inset:-1px 0 auto;height:25px;pointer-events:none;
-    background:radial-gradient(circle at 100% 100%,transparent 23.5px,var(--sheet) 24px) 0 0/24px 25px no-repeat,radial-gradient(circle at 0 100%,transparent 23.5px,var(--sheet) 24px) 100% 0/24px 25px no-repeat}
-  /* arriving: the footer lies still under the page and the work lifts off it. .foot-win scrolls with the page and its contents are moved back by as much,
-     so they hold their place, coming out of the dark. Driven by the scroll itself, off the main thread; a browser without scroll timelines just scrolls to it */
+  /* arriving: the footer comes up top first as a framed card, as wide as one frame of the work grid, and opens to the edges of the screen, its corners
+     squaring and its frame line fading on the way. Only the card's outline moves: what is in it keeps its place and size. --in is how far the card is
+     from the sides, --round its corners. Driven by the scroll itself; a browser without scroll timelines shows the footer already open */
+  @property --in{syntax:"<length>";inherits:true;initial-value:0px}
+  @property --round{syntax:"<length>";inherits:true;initial-value:0px}
   @supports (animation-timeline:view()){ @media (prefers-reduced-motion:no-preference){
     .foot{view-timeline:--foot block}
-    .foot-in,.foot-win::after{animation:footHold linear both;animation-timeline:--foot;animation-range:entry 0% entry 100%}
-    .foot-win::after{content:"";position:absolute;inset:0;background:#000;pointer-events:none;animation-name:footLight}
+    .foot-win{--dot:radial-gradient(circle,rgba(255,255,255,.5) 1.8px,transparent 2.3px);clip-path:inset(0 var(--in) round var(--round));animation:footOpen cubic-bezier(.45,0,.3,1) both;animation-timeline:--foot;animation-range:entry 22% entry 88%}
+    .foot-win::after{content:"";position:absolute;z-index:1;inset:10px calc(var(--in) + 10px);border:1px solid rgba(255,255,255,.35);border-radius:max(0px,calc(var(--round) - 10px));pointer-events:none;
+      background:var(--dot) 6px 6px/6px 6px no-repeat,var(--dot) calc(100% - 6px) 6px/6px 6px no-repeat,var(--dot) 6px calc(100% - 6px)/6px 6px no-repeat,var(--dot) calc(100% - 6px) calc(100% - 6px)/6px 6px no-repeat;
+      animation:footFrame linear both;animation-timeline:--foot;animation-range:entry 50% entry 85%}
   } }
-  @keyframes footHold{from{transform:translateY(max(-100%,-100vh))}}
-  @keyframes footLight{from{opacity:.5} to{opacity:0}}
+  @keyframes footOpen{from{--in:max(15px,min(25vw,50vw - 280px));--round:24px} 55%{--round:20px} to{--in:0px;--round:0px}}
+  @keyframes footFrame{to{opacity:0}}
   .foot-scene{position:absolute;inset:0;z-index:-1;overflow:hidden}
   /* the orb without the scene: seen until it loads, and where WebGL is off */
   .foot-scene::before{content:"";position:absolute;left:50%;bottom:48.57%;width:max(77.14%,84vh);aspect-ratio:1;translate:-50% 0;border-radius:50%;

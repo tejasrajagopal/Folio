@@ -207,6 +207,7 @@ sizes: new Set([...document.querySelectorAll('.wcell .wframe')].map(f => Math.ro
   const sway = await ev(async () => { const c = document.querySelector('#foot canvas'), g = c.getContext('webgl2'); const q = c.getBoundingClientRect(), at = { clientX: q.left + q.width/2, clientY: q.top + q.height*.78, bubbles: true }; c.dispatchEvent(new PointerEvent('pointerdown', at)); c.dispatchEvent(new PointerEvent('pointerup', at)); await new Promise(r => setTimeout(r, 400)); return !g.isContextLost() && g.getError() === 0; });
   check(name, 'footer: touching the grass works', sway);
   check(name, 'footer: the orb has its ruler', await ev(() => document.querySelectorAll('.foot-ruler path').length === 2));
+  check(name, 'footer: ends open to the edges', await page.waitForFunction(() => { scrollTo({ top: 1e7, behavior: 'instant' }); return getComputedStyle(document.querySelector('.foot-win')).getPropertyValue('--in') === '0px'; }, null, { timeout: 5000 }).then(() => true, () => false));
   const said = () => document.getElementById('footWith').lastElementChild.textContent, was = await ev(said);
   check(name, 'footer: "Made with …" changes', await page.waitForFunction(w => document.getElementById('footWith').lastElementChild.textContent !== w, was, { timeout: 8000 }).then(() => true, () => false), was);
 
