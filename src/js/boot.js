@@ -34,7 +34,7 @@
       },
       Statement: { guides: true },                         // the guide lines behind the paragraph
       Work: {
-        layout: sel([{ value: 'rows', label: 'Rows' }, { value: 'masonry', label: 'Masonry' }, { value: 'grid', label: 'Grid' }], window.FOLIO_WORKS || 'rows'),
+        layout: sel([{ value: 'mix', label: 'Mixed sizes' }, { value: 'rows', label: 'Rows' }, { value: 'masonry', label: 'Masonry' }, { value: 'grid', label: 'Grid' }], window.FOLIO_WORKS || 'mix'),
         hover: sel([{ value: 'lines', label: 'Lines' }, { value: 'scrub', label: 'Scrub' }, { value: 'both', label: 'Both' }, { value: 'off', label: 'Off' }], window.FOLIO_HOVER || 'lines'),
         filter: window.FOLIO_FILTER !== false,            // the All / Projects / Lab toggle beside the menu bar
         replayDrawing: { type: 'action' },

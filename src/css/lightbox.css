@@ -19,6 +19,9 @@
   .lb-b svg{width:20px;height:20px} .lb-b:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
   .lb-one [data-step]{display:none}   /* a single picture: nothing to go to */
   .lb-x{position:absolute;top:var(--s-4);right:var(--s-4)}
+  /* an interactive piece: over everything but the close button, fading in over its picture once it's in */
+  .lb-live{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;pointer-events:none;background:transparent;cursor:default}
+  .lb-on .lb-live{opacity:1;pointer-events:auto;transition:opacity .6s ease .25s}
   @media (max-width:1023px){ .lb{--side:var(--s-4);--foot:calc(92px + env(safe-area-inset-bottom,0px))}
     .lb{padding-top:76px} .lb-img{width:min(100vw - 2*var(--side),(100vh - 76px - var(--foot))*var(--r));width:min(100vw - 2*var(--side),(100dvh - 76px - var(--foot))*var(--r))}
     .lb-name{width:min(300px,100vw - 152px);font-size:var(--text-sm)} }

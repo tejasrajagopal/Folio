@@ -20,7 +20,7 @@
   .bar button:hover{background:rgb(60 6 12/.8)} .bar button:focus-visible{outline:2px solid #f1d9cf;outline-offset:3px}
   .bar span{color:rgb(241 217 207/.72);pointer-events:none}
   #msg{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;pointer-events:none}
-  #msg[hidden]{display:none}
+  #msg[hidden],.show .bar{display:none}
   @media(max-width:600px){.bar span{display:none}}
   /* DialKit's 2D pad, dressed as a colour wheel: the disc on the left, its name and two numbers on the right */
   .dialkit-root .dialkit-pad{grid-template-columns:120px minmax(0,1fr);gap:6px 10px;align-items:center;margin-top:4px}
@@ -37,6 +37,7 @@
 </style>
 </head>
 <body>
+<script>if (location.hash === '#show') document.documentElement.classList.add('show');</script>
 <canvas id="c" role="img" aria-label="A stretched sheet of skin laced into a steel frame against a dark red wall. The words Silence of the Lambs tear open from beneath it and bleed."></canvas>
 <p id="msg" role="status">Loading</p>
 <div class="bar"><button id="replay" type="button">Tear it open again</button><span>Drag to turn, scroll to zoom</span></div>
@@ -363,7 +364,7 @@ function buildGrade(renderer){
     }};
 }
 
-/* ---------- the DialKit panel. Add #clean to the address to hide it. */
+/* ---------- the DialKit panel. Add #clean to the address to hide it, or #show to hide the button and hint too (how the Lab opens it). */
 const tint = d => ({type: 'color', default: d}), wheel = (x, y) => ({type: 'pad', x: [x, -1, 1, .01], y: [y, -1, 1, .01], labels: {x: 'Blue', y: 'Red'}}), level = d => [d, -1, 1, .01], still = {x: 0, y: 0};
 const chroma = (x, y) => [1.402*y, -.344*x - .714*y, 1.772*x];        // right is blue, up is red, and brightness never moves
 function wheelImage(n = 240){                                        // the disc is painted with the same sum the grade uses, so the puck adds the colour it sits on
@@ -491,7 +492,7 @@ async function start(){
 
   /* the panel */
   let kit = null, lookNow = null;
-  if (window.DialKit && location.hash !== '#clean' && !window.SILENCE_STILL){
+  if (window.DialKit && !/^#(clean|show)$/.test(location.hash) && !window.SILENCE_STILL){
     document.documentElement.style.setProperty('--wheel', wheelImage());
     DialKit.createDialRoot({position: 'top-right', theme: 'dark', defaultOpen: innerWidth > 800});
     kit = DialKit.createDialKit('Silence', DIALS, {id: 'silence-v2', persist: true, onAction: a => { a = String(a); if (a.includes('replay')) replay(); if (a.includes('resetAll')) kit.resetValues(); }});

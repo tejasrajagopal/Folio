@@ -33,16 +33,21 @@
     // project. So that no shape looks small beside another, the wide ones get more width: a band of 16:9 tiles (two side by
     // side; one on phones), then a band of columns that each stack a 4:5 and a 1:1 in alternating order, so every column in
     // the band ends on the same line. Tiles keep their reading order.
-    const masonry = window.FOLIO_WORKS !== 'grid', rows = masonry && window.FOLIO_WORKS !== 'masonry';   // rows is the default
+    const masonry = window.FOLIO_WORKS !== 'grid', rows = masonry && window.FOLIO_WORKS !== 'masonry', mix = rows && window.FOLIO_WORKS !== 'rows' && !duo;   // mix is the default; on an open foldable, rows: one tile on each side of the fold
     wg.classList.toggle('wg-masonry', masonry);
     const shown = workFilter.pick(works.filter(c => c.show && (masonry || GRID.has(c.id) || LAB.has(c.id))));
     const tile = (c, ar) => { if (c.sample) return workFilter.sample(c, ar || '16/9'); const project = c.title.split('—')[0].trim();
       // the projects' tiles are links to their page; the Lab's works have none and open in the lightbox
-      const lab = LAB.has(c.id), [w, h] = TILE[c.id], name = `${project}<span> — ${(c.title.split('—')[1] || '').trim()}</span>`;
+      const lab = LAB.has(c.id), [w, h] = TILE[c.id], name = project;
       if (masonry) return `<article class="wcell${lab ? ' wlab' : ''}" style="--r:${(w / h).toFixed(4)}" data-cat="${lab ? 'lab' : 'projects'}" data-id="${c.id}"><div class="wframe" style="--ar:${ar}"><div class="wimg" style="background-image:url(${blurSrc('tiles', c.id)})"><img data-src="works/avif/${c.id}${innerWidth < 600 ? '-s' : ''}.avif" data-alt-src="works/${c.id}.webp?v=2" alt="${c.title}" width="${w}" height="${h}" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle">${lab ? `<button type="button" class="wopen" aria-haspopup="dialog"${SERIES[c.id] ? ` aria-label="${c.title}, ${SERIES[c.id].length} pictures"` : ''}>${name}</button>` : `<a href="#project-${pvSlug(project)}">${name}</a>`}</h3></article>`;
       return `<article class="wcell" data-cat="projects" data-id="${c.id}"><div class="wframe"><div class="wimg" style="background-image:url(${blurSrc('tiles', c.id)})"><img data-src="works/avif/${c.id}${innerWidth < 600 ? '-s' : ''}.avif" data-alt-src="works/${c.id}.webp?v=2" alt="${c.title}" width="1280" height="720" decoding="async"></div><i></i><i></i><i></i><i></i></div><h3 class="wtitle"><a href="#project-${pvSlug(project)}">${project}</a></h3></article>`; };
     const empty = '<p class="wempty" hidden>Nothing in the lab yet.</p>';
-    if (rows){
+    if (mix){
+      // large and small tiles together (work-mix.js); in All, the six projects come first
+      const real = shown.filter(c => !c.sample), six = real.filter(c => GRID.has(c.id)), rest = real.filter(c => !GRID.has(c.id));
+      wg.dataset.small = innerWidth < 600;
+      wg.innerHTML = workMix([six, rest].filter(s => s.length), innerWidth < 600, tile) + empty;
+    } else if (rows){
       // every tile is the same size, the one a 16:9 picture needs: two to a row, one on phones. The picture inside keeps its own
       // proportions (TILE), as large as fits, so nothing is cropped (.wg-even in desktop.css). Tiles keep their reading order.
       const n = innerWidth < 600 && !duo ? 1 : 2, out = []; for (let k = 0; k < shown.length; k += n) out.push(shown.slice(k, k + n));

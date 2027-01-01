@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Sky</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#cfd9e4}
+  #field{position:fixed;inset:0;touch-action:none}
+  #msg{position:fixed;inset:0;display:grid;place-items:center;margin:0;padding:24px;text-align:center;font:400 14px/1.5 system-ui,sans-serif;color:#333}
+  #msg[hidden]{display:none}
+</style>
+</head>
+<body>
+<!-- a meadow under a clean sky: drag the sun along its arc to change the time of day. Opened by the Lab's Sky tile (src/js/lightbox.js) -->
+<div id="field" role="application" aria-label="A meadow under an open sky. Drag the sun to change the time of day."></div>
+<p id="msg" role="status" hidden>This piece needs WebGL, which this browser doesn’t have on.</p>
+<script src="../../vendor/golden-field.js"></script>
+<script>
+  const field = GoldenField.createField(document.getElementById('field'), { look: 'wild', quality: 'auto' });
+  window.field = field;
+  field.ready.then(ok => { if (ok) GoldenField.attachSkySlider(field, { haptics: true }); else document.getElementById('msg').hidden = false; });
+</script>
+</body>
+</html>

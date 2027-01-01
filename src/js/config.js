@@ -11,17 +11,13 @@
   const WORKS = [
     ["nyuway-1","Nyuway — Wordmark"],["avant-1","Avant — Identity"],["river-1","River — AI agent for e-commerce"],
     ["cotravelin-1","Cotravelin — Campaign"],["onli-1","Onli — Wordmark"],["timelaps-1","Timelaps — Wordmark"],
-    ["nyuway-2","Nyuway — Website"],["oud-2","D’Oud — Website"],["scira-3","Scira — AI search"],
-    ["avant-2","Avant — Computer"],["river-2","River — Marketing spend"],["bank-1","Banking — App"],
-    ["booking-1","Snabbit — One booking"],["nyuway-3","Nyuway — Bus shelter"],["avant-3","Avant — Vault"],
-    ["wayfind-1","Wayfind — Website"],["bitewing-3","Bitewing — Website"],["nyuway-4","Nyuway — Code protection"],
-    ["river-3","River — Funnel"],["care-3","Elder care — Health app"],["realised-3","Realised — Posters"],
-    ["river-4","River — Integration"],["nyuway-5","Nyuway — Dashboard"],["different-1","Built Different — Posters"],
-    ["rupee-1","Zinc — Post series"],["avant-4","Avant — Cards"],["river-5","River — Interface"],
-    ["dacoits-1","Dacoits of Chambal — Posters"],["avant-5","Avant — Icons"]
+    ["oud-2","D’Oud — Website"],["scira-3","Scira — AI search"],["sky","Sky — Interactive"],["bank-1","IDFC — App"],
+    ["card-flip","Card Flip — Interactive"],["booking-1","Snabbit — One booking"],["wayfind-1","Wayfind — Website"],["bitewing-3","Bitewing — Website"],
+    ["labyrinth","Labyrinth — Interactive"],["care-3","Ra Health — Health app"],["realised-3","Realised — Posters"],["different-1","Built Different — Posters"],
+    ["silence","Silence of the Lambs — Interactive"],["rupee-1","Zinc — Post series"],["dacoits-1","Dacoits of Chambal — Posters"]
   ];
   // A Lab tile can stand for a series: it flips through these pictures (reel.js) and the lightbox goes through them, in this order.
-  // The first is the tile itself; the second value is what the lightbox calls the picture.
+  // The first is the tile itself; the second value describes the picture for screen readers.
   const SERIES = {
     "oud-2": [["oud-2","Wordmark"],["oud-3","The Expedition"],["oud-1","Website"]],
     "scira-3": [["scira-3","Wordmark"],["scira-2","Ask anything"],["scira-4","Speed of thought"],["scira-1","AI search"]],
@@ -32,6 +28,8 @@
     "rupee-1": [["rupee-1","What moves the rupee"],["rupee-2","Capital gains"],["rupee-3","Fixed and fragile"],["rupee-4","INR-USD exchange"],["rupee-5","Double taxation"],["rupee-6","Why should I know this?"],["rupee-7","Every Indian investor"]],
     "dacoits-1": [["dacoits-1",""],["dacoits-2",""],["dacoits-3",""],["dacoits-4",""],["dacoits-5",""]]
   };
+  // Lab tiles that open something live instead of a picture: the piece itself, full screen, on a page of its own without any controls.
+  const LIVE = { "sky": "lab/sky/", "labyrinth": "lab/labyrinth/", "silence": "prototypes/silence/#show", "card-flip": "lab/card-flip/" };
   const GRID = new Set(["nyuway-1","avant-1","river-1","cotravelin-1","onli-1","timelaps-1"]);
   const BIG = GRID;                                                             // what the Projects tab shows: one 16:9 tile for each project
   const LAB = new Set(WORKS.map(w => w[0]).filter(id => !/^(nyuway|avant|river)-/.test(id) && !GRID.has(id)));   // the Lab tab

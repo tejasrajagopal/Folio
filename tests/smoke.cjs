@@ -64,9 +64,10 @@ async function run(browser, base, name, opts){
     return { projects: new Set([...document.querySelectorAll('.wcell .wtitle a')].map(a => a.getAttribute('href'))).size,
       cropped: [...document.querySelectorAll('.wcell:not(.wsample) img')].filter(m => { const r = m.closest('.wframe').getBoundingClientRect(); return Math.abs(r.width / r.height / (m.getAttribute('width') / m.getAttribute('height')) - 1) > .02; }).length,
       full: bands.every(b => Math.abs(b.lastElementChild.getBoundingClientRect().right - bands[0].lastElementChild.getBoundingClientRect().right) < 2),
-      even: (() => { const c = [...document.querySelectorAll('.wcell')].map(c => c.getBoundingClientRect()), d = k => Math.max(...c.map(r => r[k])) - Math.min(...c.map(r => r[k])); return d('width') < 1.5 && d('height') < 1.5; })(),
-      single: innerWidth >= 600 || bands.every(b => b.children.length === 1) }; });
-  check(name, 'work: 29 tiles in their own proportions, in equal frames that fill the rows (phones: one to a row), with the six projects linked', all === 29 && mas.projects === 6 && !mas.cropped && mas.full && mas.even && mas.single, all + ' items ' + JSON.stringify(mas));
+sizes: new Set([...document.querySelectorAll('.wcell .wframe')].map(f => Math.round(f.getBoundingClientRect().width / 20))).size,
+      level: bands.every(b => { const r = [...b.children].map(c => [c.offsetTop, c.offsetTop + c.offsetHeight]); return r.every(x => Math.abs(x[0] - r[0][0]) < 2 && Math.abs(x[1] - r[0][1]) < 2); }),
+      names: [...document.querySelectorAll('.wtitle')].every(t => !t.textContent.includes('—')) }; });
+  check(name, 'work: 21 tiles in their own proportions, large and small, in bands that fill the width, named by the project alone, with the six projects linked', all === 21 && mas.projects === 6 && !mas.cropped && mas.full && mas.sizes >= 3 && mas.level && mas.names, all + ' items ' + JSON.stringify(mas));
   // the showreels: in the six projects' tiles and the Lab series' only, one picture at a time, a new one each second, resting off screen
   { await ev(() => document.querySelector('.wcell[data-id="nyuway-1"]').scrollIntoView({ block: 'center', behavior: 'instant' }));
     await page.waitForFunction(() => document.querySelector('.wcell[data-id="nyuway-1"] .wreel.on'), null, { timeout: 15000 }).catch(() => {});
@@ -125,6 +126,13 @@ async function run(browser, base, name, opts){
       return [await go('dacoits-1'), await go('bank-1')]; });
     check(name, 'lightbox: a series goes through its own pictures; a single work has no arrows', /^dacoits-1\.avif,dacoits-2\.avif,dacoits-3\.avif,dacoits-4\.avif,dacoits-5\.avif$/.test(s7[0].files) && s7[0].arrow && !s7[0].open && s7[1].files === 'bank-1.avif' && !s7[1].arrow, JSON.stringify(s7));
     check(name, 'lightbox: Esc and Back close it, in place', !c.open && !d.open && Math.abs(c.y - y0) < 4 && Math.abs(d.y - y0) < 4, JSON.stringify([y0, c, d])); }
+  // an interactive piece runs full screen with nothing but the close button, and is gone once closed (Esc works from inside it)
+  { const live = await ev(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)), d = document.querySelector('.lb'), y = scrollY; document.querySelector('.wcell[data-id="card-flip"] .wopen').click();
+      for (let i = 0; i < 80 && !d.classList.contains('lb-on'); i++) await wait(100);
+      const f = d.querySelector('iframe'), r = f.getBoundingClientRect(), w = f.contentWindow, x = d.querySelector('.lb-x').getBoundingClientRect(), top = document.elementFromPoint(x.left + x.width/2, x.top + x.height/2);
+      const o = { on: d.classList.contains('lb-on'), full: r.width === innerWidth && Math.abs(r.height - innerHeight) < 1, bare: !w.document.querySelector('.dialkit-root,button,nav'), canvas: !!w.document.querySelector('canvas'), close: !!top.closest('.lb-x') };
+      w.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape' })); await wait(1000); return { ...o, shut: !d.open && !d.querySelector('iframe') && Math.abs(scrollY - y) < 4 }; });
+    check(name, 'lightbox: an interactive piece runs full screen without controls, and closes', Object.values(live).every(Boolean), JSON.stringify(live)); }
   // project view: a tile opens its project over the page; Esc brings the work back where it was
   await page.locator('.wcell:not([hidden]) .wtitle a').first().scrollIntoViewIfNeeded(); await page.waitForTimeout(400);   // the click would scroll otherwise
   const yBefore = await ev(() => Math.round(scrollY));
