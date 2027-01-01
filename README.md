@@ -33,7 +33,7 @@ fonts/       Jeju Myeongjo, Geist Mono and Geist Pixel (WOFF2, subset to Latin);
 works/       work images (WebP, 1280px); works/<project>/ the gallery of a project (tools/gallery-images.py), and in m/ the parts of its animated images
 case-motion.js, case-motion.css   the animated gallery images; only loaded when a project that has some is opened
 vendor/      DialKit (tuning panel), Lenis (smooth scroll), Matter (loose letters, paneer), golden-field.js (the sky on About), three-process.min.js (the scenes on Process)
-prototypes/card-flip/   the ZINC card turning in a white studio, one design per half turn (WebGL, no libraries; settings at the top of its script). node tools/card-flip-video.cjs out.mp4 exports it as a looping video
+prototypes/card-flip/   the ZINC card in a white studio, changing design on a loop: a plain flip and six versions with fluted glass (WebGL, no libraries), with a DialKit panel. Keys: 1 to 7 versions, space pause, H hide the controls. node tools/card-flip-page.cjs out.html packs it into one file; node tools/card-flip-video.cjs out.mp4 1080 1350 60 sweep exports a version as a looping video
 404.html     real 404 page (stops every unknown URL returning the homepage)
 robots.txt, sitemap.xml, llms.txt, favicon.svg, apple-touch-icon.png, og-image.jpg, og-video.mp4   search and sharing (the last two: node tools/share.cjs)
 _headers     cache rules for Cloudflare
