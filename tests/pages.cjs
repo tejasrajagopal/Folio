@@ -8,20 +8,15 @@ srv.listen(0, async () => {
   const at = `http://localhost:${srv.address().port}/`, gl = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), flat = await chromium.launch({ args: ['--disable-3d-apis'] });
   const open = async (b, u, o = {}) => { const c = await b.newContext({ viewport: { width: 1280, height: 800 }, ...o }), p = await c.newPage(); p.er = []; p.on('pageerror', e => p.er.push(e.message)); p.on('response', r => r.status() >= 400 && p.er.push(r.status() + ' ' + r.url())); await p.goto(at + u); return p; };
   const theme = p => p.evaluate(() => document.documentElement.dataset.theme || 'light'), into = (p, s) => p.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'center' }), s);
-  const sky = async () => {
-    const p = await open(gl, 'about.html?q=low'); await p.waitForFunction(() => document.getElementById('hint').style.transform, null, { timeout: 30000 });
-    const [x, y] = await p.evaluate(() => { const m = new DOMMatrix(getComputedStyle(document.getElementById('hint')).transform); return [m.e - 26, m.f + 7]; });
-    await p.mouse.move(x, y); await p.mouse.down(); for (let i = 1; i <= 8; i++){ await p.mouse.move(x + i*25, y + i*i*6); await p.waitForTimeout(80); } await p.mouse.up();
-    const dark = await p.waitForFunction(() => document.documentElement.dataset.theme === 'dark', null, { timeout: 9000 }).then(() => 1, () => 0); check('about', 'dragging the sun down turns the site dark', dark);
-    await p.waitForTimeout(1200); await p.click('.dock-right [data-theme-btn]'); const day = await p.waitForFunction(() => !document.documentElement.dataset.theme, null, { timeout: 9000 }).then(() => 1, () => 0); check('about', 'the theme button brings the day back', day);
-    check('about', 'no errors with the sky running', !p.er.length, p.er); await p.context().close();       // the sky is drawn in software here: left open it would starve the next page
-  };
   const story = async () => {
-    const p = await open(flat, 'about.html'); await into(p, '#say2'); await p.waitForTimeout(1200); const before = parseInt(await p.textContent('#protein')) || 0; await p.click('[data-toy=paneer]'); await p.waitForTimeout(900);
-    check('about', 'paneer drops six cubes', parseInt(await p.textContent('#protein')) === before + 6, before); await p.click('[data-toy=book]'); check('about', 'book throws pages', await p.locator('.leaf').count() === 9); await p.click('[data-toy=music]'); check('about', 'music throws a note', await p.locator('.note').count() > 0);
-    await into(p, '#jobs'); await p.waitForTimeout(700); await p.hover('.job:nth-child(10)'); await p.waitForTimeout(900); const y = await p.evaluate(() => [...document.querySelectorAll('#year b')].map(b => -parseInt(b.style.transform.slice(11))/10).join('')); check('about', 'hovering FamPay rolls the year to 2022', y === '2022', y);
-    check('about', 'eleven places of work', await p.locator('.job').count() === 11); await into(p, '#wall'); await p.waitForTimeout(500); const h = await p.evaluate(() => document.getElementById('wall').offsetHeight); await p.mouse.move(420, 400, { steps: 4 }); await p.waitForTimeout(700);
-    const w = await p.evaluate(() => [Math.max(...[...document.querySelectorAll('#wall i')].map(i => +i.style.getPropertyValue('--wt'))), document.getElementById('wall').offsetHeight]); check('about', 'names get heavier near the cursor without moving lines', w[0] > 600 && w[1] === h, [w, h]); check('about', 'no errors without WebGL', !p.er.length, p.er);
+    const p = await open(flat, 'about.html'), shown = () => p.evaluate(() => { const w = [...document.querySelectorAll('.ab .w')]; return [w.filter(x => getComputedStyle(x).transform === 'none').length, w.length]; });
+    await p.waitForSelector('.ab.on', { timeout: 8000 }); const a = await shown(); await p.waitForTimeout(3500); const b = await shown(); check('about', 'the title arrives by itself, the rest waits for the scroll', a[0] < 8 && b[0] >= 8 && b[0] < b[1], [a, b]);
+    await p.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' })); const all = await p.waitForFunction(() => [...document.querySelectorAll('.ab .w')].every(x => getComputedStyle(x).transform === 'none'), null, { timeout: 9000 }).then(() => 1, () => 0); check('about', 'every word is in at the end of the page', all, await shown()); const cool = await p.waitForFunction(() => !document.querySelector('.ab .hot'), null, { timeout: 5000 }).then(() => 1, () => 0); check('about', 'the gradient drains to plain text', cool);
+    check('about', 'the title wraps inside its column', await p.evaluate(() => { const r = document.querySelector('.ab').getBoundingClientRect(); return [...document.querySelectorAll('.ab .w')].every(w => w.getBoundingClientRect().right <= r.right); }));
+    await p.setViewportSize({ width: 700, height: 800 }); await p.waitForTimeout(400); const c = await shown(); check('about', 'a new width keeps the words that have arrived', c[0] === c[1], c);
+    check('about', 'screen readers get whole sentences', await p.evaluate(() => document.querySelectorAll('.ab .sr-only').length === 12 && document.querySelector('.ab h1 .sr-only').textContent.replace(/\u00a0/g, ' ') === 'Somewhere between curiosity and obsession, I found design.' && document.querySelectorAll('.ab svg,.ab img').length === 0));
+    check('about', 'no errors', !p.er.length, p.er);
+    const r = await open(flat, 'about.html', { reducedMotion: 'reduce' }); check('about', 'reduced motion: the text is simply there', await r.locator('.ab p').last().isVisible() && await r.locator('.ab .w').count() === 0);
   };
   const proc = async () => {
     const p = await open(gl, 'process.html'); await p.evaluate(() => scrollTo(0, document.querySelector('.steps-w').offsetTop)); 
@@ -38,7 +33,7 @@ srv.listen(0, async () => {
     const m = await open(flat, 'about.html', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); await m.tap('#dockMenu'); await m.waitForTimeout(450); check('about', 'phone menu opens', await m.getAttribute('#dockMenu', 'aria-expanded') === 'true'); await m.tap('#dockPanel a[href="process.html"]'); await m.waitForURL('**/process.html'); check('about', 'phone menu goes to Process', true);
     const r = await open(flat, 'process.html', { reducedMotion: 'reduce' }); check('process', 'reduced motion: the title stays put', await r.evaluate(() => [...document.querySelectorAll('#chaos i')].every(i => !i.style.transform)));
     await r.click('.dock-right [data-theme-btn]'); await r.click('.dock-right a[href="about.html"]'); await r.waitForURL('**/about.html'); check('about', 'the theme carries over between pages', await theme(r) === 'dark');
-    const j = await open(flat, 'about.html', { javaScriptEnabled: false }); check('about', 'reads without scripts', await j.locator('.job p').first().isVisible() && await j.locator('#cvH').isVisible());
+    const j = await open(flat, 'about.html', { javaScriptEnabled: false }); check('about', 'reads without scripts', await j.locator('.ab h1').isVisible() && await j.locator('.ab p').last().isVisible());
     const pdf = fs.readFileSync(path.join(ROOT, 'Tejas-Rajagopal-Resume.pdf')); check('resume', 'the PDF is one page', (pdf.toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length === 1);
   };
   // a project's own page: everything is in the HTML, pictures load on the way down, the moving ones move, and it leads back to the work
@@ -56,6 +51,6 @@ srv.listen(0, async () => {
       if (who === 'phone'){ await p.tap('.pv-back'); await p.waitForURL('**/#works'); check(slug, 'its arrow leads back to the work', true); } await p.context().close(); } };
   const works = async () => { await Promise.all([['nyuway', 'avant'], ['river', 'cotravelin'], ['onli', 'timelaps']].map(async l => { for (const s of l) await work(s); }));
     const p = await open(flat, 'work/nyuway', { javaScriptEnabled: false }); check('nyuway', 'reads without scripts', await p.locator('h1').isVisible() && await p.locator('.pv-t').nth(5).locator('> img, noscript img').count() > 0); await p.context().close(); };
-  await Promise.all([sky(), story().then(dial), sizes().then(rest)].map(p => p.catch(e => check('run', e.message.split('\n')[0], false)))); await proc().catch(e => check('run', e.message.split('\n')[0], false)); await works().catch(e => check('run', e.message.split('\n')[0], false));
+  await Promise.all([story().then(dial), sizes().then(rest)].map(p => p.catch(e => check('run', e.message.split('\n')[0], false)))); await proc().catch(e => check('run', e.message.split('\n')[0], false)); await works().catch(e => check('run', e.message.split('\n')[0], false));
   await gl.close(); await flat.close(); srv.close(); console.log(`${n - bad}/${n} checks passed`); process.exit(bad ? 1 : 0);
 });
