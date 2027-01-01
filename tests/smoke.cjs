@@ -28,6 +28,7 @@ async function run(browser, base, name, opts){
   await page.goto(base, { waitUntil: 'load' });
   await page.waitForFunction(() => document.getElementById('centre').classList.contains('in'), null, { timeout: 15000 }).catch(() => {});
   await page.waitForTimeout(1500);
+  const early = await page.evaluate(() => !!document.querySelector('#foot canvas, script[src*="footer-scene"]'));
   const phone = !!opts.isMobile;
   const ev = f => page.evaluate(f);
   const overflow = () => ev(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -194,12 +195,13 @@ sizes: new Set([...document.querySelectorAll('.wcell .wframe')].map(f => Math.ro
   check(name, 'page can paint under the notch (viewport-fit=cover)', await ev(() => /viewport-fit=cover/.test(document.querySelector('meta[name="viewport"]').content)));
 
   // footer: its scene is fetched on the way there, runs, and the menu bar makes way for it
-  const early = await ev(() => !!document.querySelector('#foot canvas'));
+  await ev(() => scrollTo({ top: document.getElementById('works').offsetTop, behavior: 'instant' }));
+  const ready = await page.waitForFunction(() => document.querySelector('#foot canvas.on') && document.getElementById('foot').getBoundingClientRect().top > innerHeight, null, { timeout: 12000 }).then(() => true, () => false);
   await ev(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })); await page.waitForTimeout(700); await ev(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
   await page.waitForFunction(() => document.querySelector('#foot.live canvas.on') && !document.getElementById('dock').classList.contains('show'), null, { timeout: 12000 }).catch(() => {});
   const ft = await ev(() => { const f = document.getElementById('foot'), b = f.querySelector('.foot-say .btn').getBoundingClientRect(), s = f.querySelector('.foot-scene').getBoundingClientRect(); return { live: !!f.querySelector('canvas.on') && f.classList.contains('live'), dock: document.getElementById('dock').classList.contains('show'),
-    onOrb: b.bottom < s.top + s.height*.515, cut: [...f.querySelectorAll('.foot-bar > *')].some(e => e.scrollWidth > e.clientWidth + 1), wide: document.documentElement.scrollWidth > innerWidth, links: [...f.querySelectorAll('a')].map(a => a.getAttribute('href')).join() }; });
-  check(name, 'footer: the scene loads only near it, and runs', !early && ft.live, JSON.stringify({ early, ...ft }));
+    onOrb: b.bottom < s.top + s.height*.515, cut: [...f.querySelectorAll('.foot-bar > *')].some(e => e.scrollWidth > e.clientWidth + 1), wide: document.documentElement.scrollWidth > innerWidth, links: [...f.querySelectorAll('a[href]')].map(a => a.getAttribute('href')).join() }; });
+  check(name, 'footer: the scene waits for the work, is ready before the footer, and runs', !early && ready && ft.live, JSON.stringify({ early, ready, ...ft }));
   check(name, 'footer: the menu bar makes way, the button sits on the orb, nothing is cut off', !ft.dock && ft.onOrb && !ft.cut && !ft.wide, JSON.stringify(ft));
   check(name, 'footer: email, LinkedIn and X links', /mailto:.+linkedin\.com.+x\.com/.test(ft.links), ft.links);
   const sway = await ev(async () => { const c = document.querySelector('#foot canvas'), g = c.getContext('webgl2'); document.getElementById('footGrass').click(); await new Promise(r => setTimeout(r, 400)); return !g.isContextLost() && g.getError() === 0; });

@@ -1,5 +1,5 @@
   /* ---- footer: the orb and the field (js/footer-scene.js draws them), the last call to action over them, and a row of links.
-     Always dark, whatever the theme. On a wide screen the links lie over the foot of the grass; on phones they stack below it. */
+     Always dark, whatever the theme. On a wide screen the links lie over the foot of the grass; on phones they are a panel like the menu's. */
   .foot{position:relative;z-index:5;padding:0 15px 15px;color:#fff}
   .foot-in{position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:calc(100vh - 30px);height:calc(100svh - 30px);min-height:620px;max-height:1100px;overflow:hidden;isolation:isolate;
     border-radius:var(--radius-lg);background:#000;--foot-line:rgba(255,255,255,.2)}
@@ -22,19 +22,31 @@
   .foot-bar a,.foot-bar button{display:inline-flex;align-items:center;min-height:44px;color:#fff;text-decoration:none}
   .foot-bar button{justify-content:center;width:100%;margin:0;padding:0;border:0;background:none;font:inherit;cursor:pointer}
   .foot-bar .foot-ic{justify-content:center;width:36px;margin:0 -4px}
+  .foot-bar a b{display:none} .foot-mail em{font-style:normal}
   .foot-bar svg{width:18px;height:18px;fill:currentColor}
   .foot-bar :is(a,button){transition:opacity .15s ease}
   @media (hover:hover) and (pointer:fine){ .foot-bar :is(a,button):hover{opacity:.65} }
   .foot :is(a,button):focus-visible{outline:1px solid #fff;outline-offset:3px}
   .foot:not(.live) .foot-grass{display:none}       /* nothing to touch without the moving scene */
+  @media (min-width:1024px){ .foot-ig:not([href]){display:none!important} }
   @media (max-width:1279px){ .foot-bar{font-size:var(--text-sm)} .foot-bar > *{padding:0 10px;gap:6px} }
   @media (max-width:1023px){
     .foot-in{height:auto;min-height:0;max-height:none}
     .foot-scene{position:relative;height:min(78vh,720px);height:min(78svh,720px);min-height:480px}
     .foot-say{top:44px}
-    .foot-bar{display:grid;grid-template-columns:1fr 1fr;font-size:var(--text-md)}
-    .foot-bar > *{min-height:60px;border:0 solid var(--foot-line)!important;border-bottom-width:1px!important}
-    .foot-mail,.foot-social,.foot-made{grid-column:1/-1} .foot-made{border-bottom-width:0!important}
-    .foot-year{border-right-width:1px!important} .foot:not(.live) .foot-year{grid-column:1/-1;border-right-width:0!important}
+    /* the links, drawn like the phone menu (css/phone-bar.css): cells, hairlines and corner dots, then the copyright line, then the sign-off.
+       Touching the grass is just that here, so its button goes. The frame is ::before, around the cells and the copyright */
+    .foot-bar{--dot:radial-gradient(circle,rgba(255,255,255,.26) 1.8px,transparent 2.3px);position:relative;display:grid;grid-template-columns:1fr 1fr;width:calc(100% - 2*var(--s-2));max-width:560px;margin:-64px auto 0;padding-bottom:20px;border:0;font-size:var(--text-sm)}
+    .foot-bar::before{content:"";grid-area:1/1/4/-1;border:1px solid var(--foot-line);border-radius:var(--radius-md);pointer-events:none}
+    .foot-bar > *{min-height:0;border:0!important}
+    .foot-bar :is(.foot-mail,.foot-social){display:contents} .foot-mail em,.foot-bar :is(span,svg),.foot .foot-grass{display:none}
+    .foot-bar :is(a,.foot-ic){display:flex;justify-content:center;width:auto;height:68px;margin:0;box-sizing:border-box;
+      background:var(--dot) 6px 6px/6px 6px no-repeat,var(--dot) calc(100% - 6px) 6px/6px 6px no-repeat,var(--dot) 6px calc(100% - 6px)/6px 6px no-repeat,var(--dot) calc(100% - 6px) calc(100% - 6px)/6px 6px no-repeat}
+    .foot-bar a b{display:block;font-family:var(--font-ui);font-weight:400;font-size:var(--text-md);letter-spacing:-.03em;text-transform:uppercase}
+    .foot-bar a:active{background-color:rgba(255,255,255,.07)}
+    .foot-mail a{grid-area:1/1} .foot-social a:nth-of-type(1){grid-area:1/2;border-left:1px solid var(--foot-line)}
+    .foot-social a:nth-of-type(2){grid-area:2/1;border-top:1px solid var(--foot-line)} .foot-social a:nth-of-type(3){grid-area:2/2;border-top:1px solid var(--foot-line);border-left:1px solid var(--foot-line)}
+    .foot-year{grid-area:3/1/4/-1;height:48px;border-top:1px solid var(--foot-line)!important}
+    .foot-made{grid-area:4/1/5/-1;padding-top:16px!important;color:rgba(255,255,255,.7)}
   }
-  @media (max-width:599px){ .foot-scene{min-height:500px} .foot-say{top:36px;padding:0} .foot-say h2{max-width:none;font-size:min(8.2vw,45px);margin-bottom:24px} .foot-bar{font-size:var(--text-sm)} }
+  @media (max-width:599px){ .foot-scene{min-height:500px} .foot-say{top:36px;padding:0} .foot-say h2{max-width:none;font-size:min(8.2vw,45px);margin-bottom:24px} }

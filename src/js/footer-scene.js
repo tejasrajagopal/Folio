@@ -41,7 +41,7 @@ function FooterScene(canvas, opts = {}){
   const LINE_V = `uniform vec2 size, a, b; uniform float w, box; out vec2 s; void main(){ vec2 k = vec2(gl_VertexID & 1, gl_VertexID >> 1), p; 
       if (box > 0.){ p = a + (k - .5)*(box + 2.); s = (k - .5)*(box + 2.); } else { vec2 d = normalize(b - a), n = vec2(-d.y, d.x); float h = w*.5 + 1.; p = mix(a, b, k.x) + n*(k.y*2. - 1.)*h; s = vec2(0., (k.y*2. - 1.)*h); }
       gl_Position = vec4(p.x/size.x*2. - 1., 1. - p.y/size.y*2., 0., 1.); }`;
-  const LINE_F = `in vec2 s; out vec4 o; uniform float w, box, alpha; void main(){ float m = box > 0. ? max(abs(s.x), abs(s.y)) - box*.5 : abs(s.y) - w*.5; o = vec4(box > 0. ? vec3(.85) : vec3(1.), alpha*clamp(.5 - m, 0., 1.)); }`;
+  const LINE_F = `in vec2 s; out vec4 o; uniform float w, box, alpha; uniform vec2 size; uniform vec3 hide; void main(){ float m = box > 0. ? max(abs(s.x), abs(s.y)) - box*.5 : abs(s.y) - w*.5; o = vec4(box > 0. ? vec3(.85) : vec3(1.), alpha*clamp(.5 - m, 0., 1.)*clamp(distance(vec2(gl_FragCoord.x, size.y - gl_FragCoord.y), hide.xy) - hide.z + .5, 0., 1.)); }`;   // hide: a disc the lines pass behind
 
   // one camera for the ground and the blades: eye height 1, level, with the horizon moved down the screen instead of tilting
   const LAND = `uniform vec2 size; uniform float time; const float FOCUS = 2., SKYLINE = -.352, NEAR = 1.9, FAR = 19.;${NOISE}
@@ -115,6 +115,7 @@ function FooterScene(canvas, opts = {}){
     const stroke = ([a, b, s], under) => { const A = at(a), B = at(b); gl.uniform1f(u.alpha, s); const go = (p, q) => { gl.uniform2f(u.a, ...p); gl.uniform2f(u.b, ...q); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
       if (under && Math.abs(A[1] - B[1]) < r && a === 'a' && b === 'd'){ const dy = (A[1] + B[1])/2 - oy, c = Math.sqrt(Math.max(0, r*r - dy*dy)); if (ox - c > A[0]) go(A, [ox - c, A[1]]); if (ox + c < B[0]) go([ox + c, B[1]], B); } else go(A, B); };
     const few = W < 700, gone = n => few && /^[ad]/.test(n);                                       // a phone leaves out the outer pair
+    gl.uniform3f(u.hide, ox, oy, few ? r : -9);                                                     // and keeps the lines behind the orb, off the text
     for (const l of UNDER) if (!few) stroke(l, true); for (const l of OVER) if (!gone(l[0])) stroke(l);
     gl.uniform1f(u.box, (few ? 5 : 6.4)*dpr); gl.uniform1f(u.alpha, 1); for (const n of SQUARES) if (!gone(n)){ gl.uniform2f(u.a, ...at(n)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
     gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST);
