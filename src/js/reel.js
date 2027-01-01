@@ -3,7 +3,7 @@
   // tile's own picture comes first; the rest (works/<project>/r/, made from the gallery's) lie over it and load as the tile comes near.
   // Runs only on screen; with reduced motion or when the visitor saves data, the tile keeps its one picture.
   const reels = (() => {
-    const FRAMES = { nyuway: '01 05 08', avant: '05 08 12', river: '05 08 13', cotravelin: '05h 08 13', onli: '05 08 13', timelaps: '05 10 11' }, SEC = 1000;
+    const FRAMES = { nyuway: '14 01 08', avant: '05 08 12', river: '05 08 13', cotravelin: '05h 08 13', onli: '05 08 13', timelaps: '05 10 11' }, SEC = 1000;
     // the files that lie over a tile's own picture, without their ending; the WebP's address when there's no AVIF
     const files = id => SERIES[id] ? SERIES[id].slice(1).map(([p]) => [`works/avif/${p}`, `works/${p}.webp`])
       : GRID.has(id) ? (FRAMES[id.replace(/-1$/, '')] || '').split(' ').filter(Boolean).map(n => `works/${id.replace(/-1$/, '')}/r/${n}`).map(f => [f, f + '.webp']) : [];

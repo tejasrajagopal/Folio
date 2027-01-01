@@ -150,16 +150,10 @@
                radial-gradient(circle,var(--color-border) 1.8px,transparent 2.3px) calc(var(--wp)/2 - 3px) calc(100% - var(--wp)/2 + 3px)/6px 6px no-repeat,
                radial-gradient(circle,var(--color-border) 1.8px,transparent 2.3px) calc(100% - var(--wp)/2 + 3px) calc(100% - var(--wp)/2 + 3px)/6px 6px no-repeat}
   .wg-masonry .wframe{aspect-ratio:var(--ar,16/9);width:100% !important}
-  /* equal tiles: the picture in its own shape (--r, width over height), as large as fits in a 16:9 space, centred in it (--w is
+  /* equal tiles: the picture in its own shape (--r, width over height), sized within a 16:9 space by --s (1: as large as fits), centred in it (--w is
      its share of the width; the margins make up the height of a wider one) */
-  .wg-even .wframe{--w:min(1,var(--r,1.7778)*.5625);width:calc(var(--w)*100%) !important;margin-block:calc((.5625 - var(--w)/var(--r,1.7778))*50%)}
-  /* mixed sizes (work-mix.js). --v: what a tile holds besides its picture, top to bottom. The large tile is as tall as the two small
-     ones beside it, so its picture is twice as wide as theirs plus the width that matches one --v */
-  .wg-big,.wg-tied{--wp:var(--s-6);--v:calc(2*var(--wp) + var(--s-4) + 1.2*var(--text-md) + 1px)}
-  .m-list :is(.wg-big,.wg-tied){--wp:var(--s-3);--v:calc(2*var(--wp) + var(--s-2) + 1.2*var(--text-sm) + .5px)}
-  .wg-big > .wcell{flex:2 1 calc(2*var(--wp) + 1.7778*var(--v));min-width:0} .wg-big > .wg-col{flex:1 1 calc(2*var(--wp))}
-  .wg-tied > .wcell{flex:var(--r) 1 calc(2*var(--wp));min-width:0}        /* widths by proportion: every picture in the band is equally tall */
-  .wg-big .wcell,.wg-tied .wcell{justify-content:center !important} .wg-big .wg-col > .wcell{flex:1 0 auto}
+  .wg-even .wframe{--w:calc(min(1,var(--r,1.7778)*.5625)*var(--s,1));width:calc(var(--w)*100%) !important;margin-block:calc((.5625 - var(--w)/var(--r,1.7778))*50%)}
+  .m-list .wg-even .wframe{--w:calc(min(1,var(--r,1.7778)*.5625)*(1 - (1 - var(--s,1))*.6))}   /* phones: less difference, or the small ones get tiny */
   /* hover guides stay inside their own tile: they run past the picture by the width of the inset and fade out there, the same on every side whatever its shape */
   .wg-masonry .wcell{overflow:hidden}
   .wg-masonry.wh-lines .wframe .cl.h{left:calc(-1*var(--wp));right:calc(-1*var(--wp));transform:none;

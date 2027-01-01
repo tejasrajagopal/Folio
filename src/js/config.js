@@ -9,7 +9,7 @@
   // GRID holds the six projects: their tiles open the project's gallery (GALLERIES, works/<project>/). Everything else is
   // in the Lab, and its tiles open in the lightbox.
   const WORKS = [
-    ["nyuway-1","Nyuway — Wordmark"],["avant-1","Avant — Identity"],["river-1","River — AI agent for e-commerce"],
+    ["nyuway-1","Nyuway — Website"],["avant-1","Avant — Identity"],["river-1","River — AI agent for e-commerce"],
     ["cotravelin-1","Cotravelin — Campaign"],["onli-1","Onli — Wordmark"],["timelaps-1","Timelaps — Wordmark"],
     ["oud-2","D’Oud — Website"],["scira-3","Scira — AI search"],["sky","Sky — Interactive"],["bank-1","IDFC — App"],
     ["card-flip","Card Flip — Interactive"],["booking-1","Snabbit — One booking"],["wayfind-1","Wayfind — Website"],["bitewing-3","Bitewing — Website"],
@@ -30,6 +30,9 @@
   };
   // Lab tiles that open something live instead of a picture: the piece itself, full screen, on a page of its own without any controls.
   const LIVE = { "sky": "lab/sky/", "labyrinth": "lab/labyrinth/", "silence": "prototypes/silence/#show", "card-flip": "lab/card-flip/" };
+  const CLIPS = new Set(["card-flip"]);                                         // tiles that play a loop (clips.js)
+  const SCALE = [1, .72, .84, 1, .66, .88];                                     // how much of its frame each tile's picture takes, in turn
+  const VER = { "nyuway-1": "?v=3" };                                           // a picture changed under the same name: a new address, past the cache
   const GRID = new Set(["nyuway-1","avant-1","river-1","cotravelin-1","onli-1","timelaps-1"]);
   const BIG = GRID;                                                             // what the Projects tab shows: one 16:9 tile for each project
   const LAB = new Set(WORKS.map(w => w[0]).filter(id => !/^(nyuway|avant|river)-/.test(id) && !GRID.has(id)));   // the Lab tab

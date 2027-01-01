@@ -24,7 +24,7 @@ async function run(browser, base, name, opts){
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-  page.on('requestfailed', r => errors.push('request failed: ' + r.url()));
+  page.on('requestfailed', r => { if (!(/\/clips\//.test(r.url()) && /ABORTED/.test(r.failure().errorText))) errors.push('request failed: ' + r.url()); });
   await page.goto(base, { waitUntil: 'load' });
   await page.waitForFunction(() => document.getElementById('centre').classList.contains('in'), null, { timeout: 15000 }).catch(() => {});
   await page.waitForTimeout(1500);
@@ -65,9 +65,9 @@ async function run(browser, base, name, opts){
       cropped: [...document.querySelectorAll('.wcell:not(.wsample) img')].filter(m => { const r = m.closest('.wframe').getBoundingClientRect(); return Math.abs(r.width / r.height / (m.getAttribute('width') / m.getAttribute('height')) - 1) > .02; }).length,
       full: bands.every(b => Math.abs(b.lastElementChild.getBoundingClientRect().right - bands[0].lastElementChild.getBoundingClientRect().right) < 2),
 sizes: new Set([...document.querySelectorAll('.wcell .wframe')].map(f => Math.round(f.getBoundingClientRect().width / 20))).size,
-      level: bands.every(b => { const r = [...b.children].map(c => [c.offsetTop, c.offsetTop + c.offsetHeight]); return r.every(x => Math.abs(x[0] - r[0][0]) < 2 && Math.abs(x[1] - r[0][1]) < 2); }),
+      level: (() => { const r = [...document.querySelectorAll('.wg-band > *')].map(c => [c.offsetWidth, c.offsetHeight]); return r.every(x => Math.abs(x[0] - r[0][0]) < 3 && Math.abs(x[1] - r[0][1]) < 3); })(),
       names: [...document.querySelectorAll('.wtitle')].every(t => !t.textContent.includes('—')) }; });
-  check(name, 'work: 21 tiles in their own proportions, large and small, in bands that fill the width, named by the project alone, with the six projects linked', all === 21 && mas.projects === 6 && !mas.cropped && mas.full && mas.sizes >= 3 && mas.level && mas.names, all + ' items ' + JSON.stringify(mas));
+  check(name, 'work: 21 tiles in their own proportions, at different sizes inside equal frames, named by the project alone, with the six projects linked', all === 21 && mas.projects === 6 && !mas.cropped && mas.full && mas.sizes >= 3 && mas.level && mas.names, all + ' items ' + JSON.stringify(mas));
   // the showreels: in the six projects' tiles and the Lab series' only, one picture at a time, a new one each second, resting off screen
   { await ev(() => document.querySelector('.wcell[data-id="nyuway-1"]').scrollIntoView({ block: 'center', behavior: 'instant' }));
     await page.waitForFunction(() => document.querySelector('.wcell[data-id="nyuway-1"] .wreel.on'), null, { timeout: 15000 }).catch(() => {});
@@ -126,6 +126,13 @@ sizes: new Set([...document.querySelectorAll('.wcell .wframe')].map(f => Math.ro
       return [await go('dacoits-1'), await go('bank-1')]; });
     check(name, 'lightbox: a series goes through its own pictures; a single work has no arrows', /^dacoits-1\.avif,dacoits-2\.avif,dacoits-3\.avif,dacoits-4\.avif,dacoits-5\.avif$/.test(s7[0].files) && s7[0].arrow && !s7[0].open && s7[1].files === 'bank-1.avif' && !s7[1].arrow, JSON.stringify(s7));
     check(name, 'lightbox: Esc and Back close it, in place', !c.open && !d.open && Math.abs(c.y - y0) < 4 && Math.abs(d.y - y0) < 4, JSON.stringify([y0, c, d])); }
+  // a tile that moves: loads near, plays on screen, stops off it; with reduced motion it stays a picture
+  { const clip = await ev(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)), c = document.querySelector('.wcell[data-id="card-flip"]'), y = scrollY, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      c.scrollIntoView({ block: 'center', behavior: 'instant' }); for (let i = 0; i < 60 && !c.querySelector('.wclip.on') && !(calm && i > 5); i++) await wait(100);
+      const v = c.querySelector('.wclip'); if (calm) return { still: !v };
+      const t = v.currentTime; await wait(500); const o = { on: v.classList.contains('on'), runs: v.currentTime !== t && !v.paused, silent: v.muted, covers: Math.abs(v.getBoundingClientRect().width - c.querySelector('.wimg').getBoundingClientRect().width) < 1 };
+      scrollTo({ top: 0, behavior: 'instant' }); await wait(400); o.rests = v.paused; scrollTo({ top: y, behavior: 'instant' }); await wait(200); return o; });
+    check(name, 'work: Card Flip plays its loop on screen only', Object.values(clip).every(Boolean), JSON.stringify(clip)); }
   // an interactive piece runs full screen with nothing but the close button, and is gone once closed (Esc works from inside it)
   { const live = await ev(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)), d = document.querySelector('.lb'), y = scrollY; document.querySelector('.wcell[data-id="card-flip"] .wopen').click();
       for (let i = 0; i < 80 && !d.classList.contains('lb-on'); i++) await wait(100);

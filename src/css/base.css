@@ -190,6 +190,7 @@
   .wframe{position:relative;width:100%;aspect-ratio:614/338;border:1px solid var(--wframe)}
   .wframe .wimg{position:absolute;inset:0;overflow:hidden;background-size:cover;background-position:center}   /* its background is a blurred copy, until the picture is in */
   .wframe img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s ease}
+  .wframe video.wclip{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;visibility:hidden} .wframe video.wclip.on{visibility:visible}   /* a tile that moves (clips.js) */
   .wframe img.wreel{position:absolute;inset:0;visibility:hidden} .wframe img.wreel.on{visibility:visible}   /* the project's showreel (reel.js): plain cuts */
   @media (hover:hover) and (pointer:fine){ .wcell:hover .wframe img{transform:scale(1.02)} }
   .wframe i{position:absolute;width:8px;height:8px;background:var(--whandle)}
