@@ -75,13 +75,13 @@ async function run(browser, base, name, opts){
       return { frames: seen.size, most, only: [...document.querySelectorAll('.wreel')].every(x => /^((nyuway|avant|river|cotravelin|onli|timelaps|different|rupee|dacoits)-1|oud-2|(scira|bitewing|care|realised)-3)$/.test(x.closest('.wcell').dataset.id)) }; });
     check(name, 'work: a project tile flips through its four pictures', r.frames === 4 && r.most === 1 && r.only, JSON.stringify(r)); }
   if (phone){
-    // the statement fills one screen and the page snaps: from the statement, one scroll lands on the work
-    const snapped = await ev(async () => { const it = document.getElementById('mIntro');
+    // the statement fills one screen; the page scrolls freely, with no snapping
+    const free = await ev(async () => { const it = document.getElementById('mIntro');
       scrollTo(0, it.getBoundingClientRect().top + scrollY); await new Promise(r => setTimeout(r, 900));
       const fits = Math.abs(it.getBoundingClientRect().height - innerHeight) < 2;
       const cs = getComputedStyle(document.documentElement);
-      return { fits, snap: cs.scrollSnapType, stop: getComputedStyle(document.getElementById('works')).scrollSnapStop }; });
-    check(name, 'phone: statement fills one screen; snapping is soft (proximity, no forced stops)', snapped.fits && /^y/.test(snapped.snap) && !/mandatory/.test(snapped.snap) && snapped.stop === 'normal', JSON.stringify(snapped));
+      const top = it.getBoundingClientRect().top + scrollY + 60; scrollTo(0, top); await new Promise(r => setTimeout(r, 700)); return { fits, snap: cs.scrollSnapType, drift: Math.round(Math.abs(scrollY - top)) }; });
+    check(name, 'phone: statement fills one screen; the page stays where a scroll leaves it (no snapping)', free.fits && free.snap === 'none' && free.drift < 2, JSON.stringify(free));
     await to(wk + 300);
     // the bar: logo, Get in touch, and a menu button that grows the bar into a panel of links; Esc closes it
     await page.click('#dockMenu'); await page.waitForTimeout(500);

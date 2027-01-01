@@ -41,10 +41,11 @@
   function startIntro(){ introStart = performance.now(); introDone = false; introSkipped = false; lenis ? lenis.scrollTo(0, { immediate:true, force:true }) : scrollTo(0,0); flightRank = null; stage.classList.remove('ready'); centre.classList.remove('in'); stage.classList.remove('in'); document.documentElement.classList.remove('rv-frame'); }
   let scrollLocked = false;
   const blockScroll = e => { if (scrollLocked && e.cancelable) e.preventDefault(); };
-  if (!lenis){ addEventListener('wheel', blockScroll, { passive:false }); addEventListener('touchmove', blockScroll, { passive:false }); }   // Lenis blocks these itself when stopped
   addEventListener('keydown', e => { if (scrollLocked && /^( |PageDown|PageUp|ArrowDown|ArrowUp|Home|End)$/.test(e.key) && !e.target.closest('input,textarea,select,[contenteditable]')) e.preventDefault(); });
   function lock(on){
     scrollLocked = on;
+    // listened for only while locked: a listener that may cancel a touch makes every swipe wait for the page's code. Lenis blocks these itself when stopped
+    if (!lenis) for (const t of ['wheel', 'touchmove']) on ? addEventListener(t, blockScroll, { passive: false }) : removeEventListener(t, blockScroll);
     if (lenis){ if (on && !lenis.isStopped) lenis.stop(); else if (!on && lenis.isStopped) lenis.start(); }
   }
   // ---- phone menu: the bar grows upward into a panel of links; the page behind blurs. Tap the button, the blur, a link,
