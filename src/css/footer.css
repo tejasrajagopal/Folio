@@ -3,6 +3,16 @@
   .foot{position:relative;z-index:5;padding:0 15px 15px;color:#fff}
   .foot-in{position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:calc(100vh - 30px);height:calc(100svh - 30px);min-height:620px;max-height:1100px;overflow:hidden;isolation:isolate;
     border-radius:var(--radius-lg);background:#000;--foot-line:rgba(255,255,255,.2)}
+  .foot-win{position:relative;overflow:hidden;border-radius:var(--radius-lg);background:#000}
+  /* arriving: the footer is uncovered, not pushed in. Its contents start a quarter of their height up and half in the dark, and settle as it fills the
+     screen. Driven by the scroll itself, off the main thread; a browser without scroll timelines shows the footer at rest */
+  @supports (animation-timeline:view()){ @media (prefers-reduced-motion:no-preference){
+    .foot{view-timeline:--foot block}
+    .foot-in,.foot-win::after{animation:footRise linear both;animation-timeline:--foot;animation-range:entry 0% entry 100%}
+    .foot-win::after{content:"";position:absolute;inset:0;background:#000;pointer-events:none;animation-name:footLight}
+  } }
+  @keyframes footRise{from{transform:translateY(-25%)}}
+  @keyframes footLight{from{opacity:.5} to{opacity:0}}
   .foot-scene{position:absolute;inset:0;z-index:-1;overflow:hidden}
   /* the orb without the scene: seen until it loads, and where WebGL is off */
   .foot-scene::before{content:"";position:absolute;left:50%;bottom:48.57%;width:max(77.14%,84vh);aspect-ratio:1;translate:-50% 0;border-radius:50%;
