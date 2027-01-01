@@ -9,11 +9,10 @@
     background:linear-gradient(#244ee7 45%,#8d5fb7 68%,#f06f8a 80%,#ed583e 90%,#fff 99%);box-shadow:inset 0 0 60px rgba(252,244,219,.5)}
   .foot-scene canvas{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;transition:opacity .6s ease;touch-action:pan-y}
   .foot-scene canvas.on{opacity:1}
-  /* drafting marks on the orb (js/footer.js): white over the colours, a dark ember at the foot, where the orb is white */
-  .foot-plan{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;animation:footPlan 1s ease .3s backwards}
-  @keyframes footPlan{from{opacity:0}}
-  .foot-plan path{fill:none;stroke:url(#footInk);stroke-width:.75} .foot-plan .a{opacity:.5} .foot-plan .b{opacity:.65} .foot-plan .c{opacity:.5;stroke-dasharray:10 3 2 3}
-  .foot-plan .d{fill:#8a2f12} .foot-plan text:not(.d){fill:#fff} .foot-plan text{opacity:.85;font:400 8px/1 "Geist Mono",var(--font-ui);letter-spacing:.04em;text-anchor:middle;dominant-baseline:central}
+  /* the ruler inside the orb's rim (js/footer.js): white over the colours, a dark ember at the foot, where the orb is white */
+  .foot-ruler{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;animation:footRuler 1s ease .3s backwards}
+  @keyframes footRuler{from{opacity:0}}
+  .foot-ruler path{fill:none;stroke:url(#footInk);stroke-width:.75} .foot-ruler .a{opacity:.5} .foot-ruler .b{opacity:.65}
   .foot-say{position:absolute;left:0;right:0;top:7.1%;display:flex;flex-direction:column;align-items:center;padding:0 var(--s-4);text-align:center;pointer-events:none}
   .foot-say > *{pointer-events:auto}
   .foot-say p,.foot-bar{font-family:var(--font-body);font-weight:300;font-size:var(--text-md);line-height:1.3}
