@@ -13,7 +13,7 @@
     ["cotravelin-1","Cotravelin — Campaign"],["onli-1","Onli — Wordmark"],["timelaps-1","Timelaps — Wordmark"],
     ["oud-2","D’Oud — Website"],["scira-3","Scira — AI search"],["sky","Sky — Interactive"],["bank-1","IDFC — App"],
     ["card-flip","Card Flip — Interactive"],["booking-1","Snabbit — One booking"],["wayfind-1","Wayfind — Website"],["bitewing-3","Bitewing — Website"],
-    ["labyrinth","Labyrinth — Interactive"],["care-3","Ra Health — Health app"],["realised-3","Realised — Posters"],["different-1","Built Different — Posters"],
+    ["care-3","Ra Health — Health app"],["realised-3","Realised — Posters"],["different-1","Built Different — Posters"],
     ["silence","Silence of the Lambs — Interactive"],["rupee-1","Zinc — Post series"],["dacoits-1","Dacoits of Chambal — Posters"]
   ];
   // A Lab tile can stand for a series: it flips through these pictures (reel.js) and the lightbox goes through them, in this order.
@@ -29,7 +29,7 @@
     "dacoits-1": [["dacoits-1",""],["dacoits-2",""],["dacoits-3",""],["dacoits-4",""],["dacoits-5",""]]
   };
   // Lab tiles that open something live instead of a picture: the piece itself, full screen, on a page of its own without any controls.
-  const LIVE = { "sky": "lab/sky/", "labyrinth": "lab/labyrinth/", "silence": "prototypes/silence/#show", "card-flip": "lab/card-flip/" };
+  const LIVE = { "sky": "lab/sky/", "silence": "prototypes/silence/#show", "card-flip": "lab/card-flip/" };
   const CLIPS = new Set(["card-flip"]);                                         // tiles that play a loop (clips.js)
   const VER = { "nyuway-1": "?v=3" };                                           // a picture changed under the same name: a new address, past the cache
   const GRID = new Set(["nyuway-1","avant-1","river-1","cotravelin-1","onli-1","timelaps-1"]);
