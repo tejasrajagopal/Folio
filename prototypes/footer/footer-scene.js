@@ -1,7 +1,7 @@
 /* The footer's scene, in plain WebGL 2: an orb over a field at night, with the drawing's guide lines between them.
    FooterScene(canvas) → { play, pause, still(seconds), touch(x, y), destroy }, or null where WebGL 2 is missing.
    Sizes come from the Figma frame (1409 × 898); R is the orb, LINES and NODES are its guide lines.
-   - sky    one full-screen shader: the orb, its rim and its glow
+   - sky    one full-screen shader: a soft ball of colour behind a sharp disc of glass
    - lines  a quad per line; the corners are on springs and lean away from the pointer
    - grass  instanced blades with no buffers: each one works out its own place from its number. They are spread evenly over the screen,
             not over the ground, so the far field is as full as the near one
@@ -17,23 +17,25 @@ function FooterScene(canvas, opts = {}){
 
   const SKY_V = `out vec2 v; void main(){ v = vec2(gl_VertexID & 1, gl_VertexID >> 1)*2.; gl_Position = vec4(v*2. - 1., 0., 1.); }`;
   const SKY_F = `in vec2 v; out vec4 o; uniform vec2 size, orb, mouse; uniform float r, time, near;${NOISE}
-    vec3 ramp(float t){                                                  // the gradient down the orb, read off the design
-      vec3 c = vec3(.17, .22, .90);
-      c = mix(c, vec3(.263, .271, .945), smoothstep(-.25, .15, t)); c = mix(c, vec3(.365, .302, .929), smoothstep(.15, .23, t)); c = mix(c, vec3(.561, .353, .902), smoothstep(.21, .35, t));
-      c = mix(c, vec3(.741, .431, .875), smoothstep(.32, .46, t)); c = mix(c, vec3(.925, .525, .808), smoothstep(.43, .57, t)); c = mix(c, vec3(.992, .588, .690), smoothstep(.55, .68, t));
-      c = mix(c, vec3(.996, .560, .530), smoothstep(.66, .76, t)); return mix(c, vec3(.980, .525, .380), smoothstep(.74, .84, t)); }
+    // Built like the drawing: a soft ball of colour, and a sharp disc of glass in front of it. The glass blurs the ball, adds a white bloom from
+    // below and a cream light inside its edge, and is then laid over the ball as hard light. Lengths are in radii of the glass.
+    float erf_(float x){ float a = abs(x), d = 1. + a*(.278393 + a*(.230389 + a*(.000972 + a*.078108))); d *= d; return sign(x)*(1. - 1./(d*d)); }
+    vec3 hue(float t){ vec3 c = mix(vec3(.141, .306, .906), vec3(.553, .373, .718), clamp(t/.456, 0., 1.)); c = mix(c, vec3(.941, .435, .541), clamp((t - .456)/.203, 0., 1.)); c = mix(c, vec3(.929, .345, .243), clamp((t - .659)/.1227, 0., 1.)); return mix(c, vec3(0.), clamp((t - .7817)/.2183, 0., 1.)); }
+    vec3 ball(vec2 p, float soft){
+      vec2 e = vec2((p.x + .0109)/(p.x < -.0109 ? .979 : 1.001), max(p.y - .0162, 0.)/.962); float m = .5 - .5*erf_((length(e) - 1.)*.97/(soft*1.414)); vec3 c = vec3(0.);
+      for (int i = -3; i <= 3; i++){ float k = float(i)*.6; c += hue(length(vec2((p.y + k*soft + .080)/1.1245, (p.x - .056)/4.98)))*exp(-k*k*.5); } return c*m/4.109; }
+    vec3 hard(vec3 b, vec3 s){ return mix(2.*b*s, 1. - 2.*(1. - b)*(1. - s), step(.5, s)); }
     void main(){
-      vec2 p = vec2(v.x, 1. - v.y)*size, q = (p - orb)/r; float d = length(q) - 1., e = max(-d, 0.), low = smoothstep(.15, .95, q.y/max(length(q), .001)), px = 1./r;
-      vec2 m = (p - mouse)/r; float lens = near*exp(-dot(m, m)*9.);
-      float slow = noise(q*1.6 + vec2(time*.05, -time*.07)) + .5*noise(q*3.1 - vec2(time*.06, time*.03)) - .75;
-      float t = q.y + .13*q.x*q.x*(1. - .8*q.y*q.y) + slow*.10*(1. - .5*low) + lens*.13*(1. - low*.6) + .012*sin(time*.5);
-      vec3 c = ramp(t); c = mix(vec3(dot(c, vec3(.3, .5, .2))), c, 1. + .32*q.x*q.x);
-      float foot = pow(max(q.y/max(length(q), .001), 0.), 11.), soft = exp(-pow(e/(.090 + .008*sin(time*.6)), 2.));                    // the rim: its own colour, lit, and white hot underneath
-      c = mix(c, c*.66 + mix(vec3(.36, .27, .38), vec3(.36, .28, .15), low), soft*.80*(1. - foot*.5)); c = mix(c, vec3(1., .985, .94), min(1., foot*1.25*exp(-pow(e/.082, 2.))));
-      c += lens*.05;
-      vec3 halo = vec3(1., .44, .26)*low*(.24*exp(-max(d, 0.)*38.) + .030*exp(-max(d, 0.)*8.)) + vec3(.45, .30, 1.)*(1. - low)*.10*exp(-max(d, 0.)*26.);
-      c = mix(halo, c, 1. - smoothstep(-mix(.016, .004, foot), .0035, d));
-      o = vec4(c + (hash(p + fract(time)*91.) - .5)*.014, 1.); }`;
+      vec2 p = vec2(v.x, 1. - v.y)*size, q = (p - orb)/r; float d = length(q) - 1.;
+      vec2 m = (p - mouse)/r; float lens = near*exp(-dot(m, m)*7.);                                                    // only the ball moves: a slow drift, and a bulge towards the pointer
+      float slow = noise(q*1.5 + vec2(time*.06, -time*.08)) + .5*noise(q*2.9 - vec2(time*.07, time*.04)) - .75, in_ = smoothstep(1.0, .72, length(q));
+      vec2 b = q - vec2(.007*sin(time*.37), .005*sin(time*.5)) + vec2(0., (slow*.085 + lens*.10)*in_);
+      vec3 back = ball(b, .0263), front = ball(b, .0309);
+      front = mix(front, vec3(1.), mix(.5982, .0355, clamp(length(q - vec2(0., 1.))/.9373, 0., 1.)));
+      float edge = .8583*(.5 - .5*erf_((1. - length(q + vec2(0., .0584)) + .0197)/(.0822*1.414)));
+      vec3 glass = clamp(hard(back, clamp(front + edge*vec3(.988, .957, .859), 0., 1.)), 0., 1.);
+      vec3 c = mix(ball(q, .0263)*.4538, glass, clamp(.5 - d*r, 0., 1.));
+      o = vec4(c + (hash(p + fract(time)*91.) - .5)*.006, 1.); }`;
 
   // a line in px: a, b its ends, w its width; also the small squares on the corners
   const LINE_V = `uniform vec2 size, a, b; uniform float w, box; out vec2 s; void main(){ vec2 k = vec2(gl_VertexID & 1, gl_VertexID >> 1), p; 
