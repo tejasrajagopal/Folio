@@ -166,7 +166,7 @@
     -webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--wp),#000 calc(100% - var(--wp)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--wp),#000 calc(100% - var(--wp)),transparent)}
   .wg-masonry.wh-lines .wframe .cl.v{top:calc(-1*var(--wp));bottom:calc(-1*var(--wp));transform:none;
     -webkit-mask-image:linear-gradient(180deg,transparent,#000 var(--wp),#000 calc(100% - var(--wp)),transparent);mask-image:linear-gradient(180deg,transparent,#000 var(--wp),#000 calc(100% - var(--wp)),transparent)}
-  .wg-masonry .wtitle{line-height:1.2;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wg-masonry .wtitle{text-transform:none;line-height:1.2;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .wg-masonry .wtitle span{color:var(--color-text-subtle)}
   .m-list .wg.wg-masonry{padding:0}
   .m-list .wg-masonry .wcell{--wp:var(--s-3);border-width:.5px;margin:0 -.5px -.5px 0 !important;gap:var(--s-2)}

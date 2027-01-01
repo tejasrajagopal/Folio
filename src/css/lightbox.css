@@ -13,7 +13,7 @@
     background-size:cover;box-shadow:0 0 0 1px var(--wframe);user-select:none;-webkit-user-select:none}
   .lb-bar,.lb-x{opacity:0;transition:opacity .25s ease} .lb.open :is(.lb-bar,.lb-x){opacity:1;transition-delay:.12s}
   .lb-bar{position:absolute;left:0;right:0;bottom:calc((var(--foot) - 44px)/2);display:flex;align-items:center;justify-content:center;gap:var(--s-4);cursor:default;width:max-content;max-width:calc(100vw - 2*var(--s-4));margin:0 auto}
-  .lb-name{margin:0;width:300px;text-align:center;font-family:var(--font-body);font-size:var(--text-md);line-height:1.3;text-transform:capitalize;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lb-name{margin:0;width:300px;text-align:center;font-family:var(--font-body);font-size:var(--text-md);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .lb-name span{color:var(--color-text-subtle)}
   .lb-b{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:1px solid var(--wframe);border-radius:var(--radius-md,8px);background:var(--bg);color:var(--ink);cursor:pointer}
   .lb-b svg{width:20px;height:20px} .lb-b:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
@@ -21,6 +21,8 @@
   .lb-x{position:absolute;top:var(--s-4);right:var(--s-4)}
   /* an interactive piece: over everything but the close button, fading in over its picture once it's in */
   .lb-live{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;pointer-events:none;background:transparent;cursor:default}
+  .lb.lb-on .lb-bar{visibility:hidden}
+  html:has(.lb-on){scrollbar-gutter:auto}   /* the strip kept for the page's scrollbar goes too */
   .lb-on .lb-live{opacity:1;pointer-events:auto;transition:opacity .6s ease .25s}
   @media (max-width:1023px){ .lb{--side:var(--s-4);--foot:calc(92px + env(safe-area-inset-bottom,0px))}
     .lb{padding-top:76px} .lb-img{width:min(100vw - 2*var(--side),(100vh - 76px - var(--foot))*var(--r));width:min(100vw - 2*var(--side),(100dvh - 76px - var(--foot))*var(--r))}
