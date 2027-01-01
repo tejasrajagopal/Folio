@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>ZINC card flip</title>
-<meta name="claude:search" content="A realistic 3D ZINC Visa card turning in a white studio, changing between six card designs on a loop. Seven versions of the transition: a plain flip and six that use fluted (reeded) glass. A DialKit control panel tunes the motion, glass, light, shadow, card and camera. A product motion study, tuning playground or card flip animation.">
+<meta name="claude:search" content="A realistic 3D ZINC Visa card turning in a white studio, changing between seven card designs on a loop. Seven versions of the transition: a plain flip and six that use fluted (reeded) glass. A DialKit control panel tunes the motion, glass, light, shadow, card and camera. A product motion study, tuning playground or card flip animation.">
 <link rel="stylesheet" href="../../vendor/styles.css">
 <style>
   html,body{margin:0;height:100%;background:#fff;color-scheme:light}
@@ -31,9 +31,9 @@
 <script>
 {
 /* ---------- settings ---------- */
-const CARDS = ['cards/1.jpg','cards/2.jpg','cards/3.jpg','cards/4.jpg','cards/5.jpg','cards/6.jpg'];
+const CARDS = ['cards/1.jpg','cards/2.jpg','cards/3.jpg','cards/4.jpg','cards/5.jpg','cards/6.jpg','cards/7.jpg'];
 // the chip on each artwork, in px of the 1266 x 2000 file: left, top, right, bottom, corner radius (null = no chip)
-const CHIPS = [[664,148,854,411,17],[664,148,854,411,17],null,[600,238,796,465,34],[600,238,796,465,34],[600,238,796,465,34]];
+const CHIPS = [[664,148,854,411,17],[664,148,854,411,17],null,[600,238,796,465,34],[600,238,796,465,34],[599,235,797,464,36],[579,226,771,448,36]];
 
 /* ---------- the versions. Each one starts from its own motion and glass settings; the panel can change any of them. */
 const VERSIONS = {
@@ -52,7 +52,7 @@ const DIALS = {
   version: {type:'select', options:IDS.map(v=>({value:v,label:VERSIONS[v].name})), default:'flip'},
   Motion: {
     playing: true,
-    position: [0,0,6,.005],               // which moment is shown while paused, in cards
+    position: [0,0,CARDS.length,.005],               // which moment is shown while paused, in cards
     secondsPerCard: [2,1,8,.1],
     transition: [.66,.3,1,.01],           // share of that time the change takes
     drift: [8,0,25,.5],                   // degrees the card creeps between changes, so the light always moves
