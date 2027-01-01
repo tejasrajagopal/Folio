@@ -49,12 +49,12 @@ const IDS = Object.keys(VERSIONS);
 
 /* ---------- the DialKit panel: [default, min, max, step] */
 const DIALS = {
-  version: {type:'select', options:IDS.map(v=>({value:v,label:VERSIONS[v].name})), default:'behind'},
+  version: {type:'select', options:IDS.map(v=>({value:v,label:VERSIONS[v].name})), default:'flip'},
   Motion: {
     playing: true,
     position: [0,0,6,.005],               // which moment is shown while paused, in cards
-    secondsPerCard: [3,1,8,.1],
-    transition: [.86,.3,1,.01],           // share of that time the change takes
+    secondsPerCard: [2,1,8,.1],
+    transition: [.66,.3,1,.01],           // share of that time the change takes
     drift: [8,0,25,.5],                   // degrees the card creeps between changes, so the light always moves
     lift: [.18,0,1.5,.01],                // cm it rises mid change
     hover: [1.15,.1,4,.05],               // cm above the floor
@@ -82,7 +82,7 @@ const defaults=c=>Object.fromEntries(Object.entries(c).filter(([k,v])=>k!=='_col
 const BASE=defaults(DIALS);
 const merge=(a,b)=>{const o={...a};for(const k in b)o[k]=b[k]&&typeof b[k]==='object'?merge(a[k]||{},b[k]):b[k];return o;};
 const presetOf=id=>{const {name,...v}=VERSIONS[id];return merge({...BASE,version:id},v);};
-let V=presetOf('behind');
+let V=presetOf('flip');
 const rgb=h=>[1,3,5].map(i=>{const v=parseInt(h.slice(i,i+2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;});
 
 /* ---------- a real card, in cm (ISO 7810) ---------- */
